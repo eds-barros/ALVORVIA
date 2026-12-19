@@ -815,6 +815,559 @@ paths:
               schema:
                 $ref: '#/components/schemas/Session'
           description: ''
+  /api/v1/institution/events/:
+    get:
+      operationId: institution_events_list
+      parameters:
+      - in: query
+        name: academic_period_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: kind
+        schema:
+          type: string
+      - in: query
+        name: unit_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - institution
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Event'
+          description: ''
+    post:
+      operationId: institution_events_create
+      tags:
+      - institution
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+          description: ''
+  /api/v1/institution/events/{event_id}/:
+    put:
+      operationId: institution_events_update
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - institution
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+          description: ''
+    delete:
+      operationId: institution_events_destroy
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - institution
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/institution/grading-periods/{grading_id}/:
+    put:
+      operationId: institution_grading_periods_update
+      parameters:
+      - in: path
+        name: grading_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - institution
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GradingPeriodWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GradingPeriodWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GradingPeriodWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradingPeriod'
+          description: ''
+    delete:
+      operationId: institution_grading_periods_destroy
+      parameters:
+      - in: path
+        name: grading_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - institution
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/institution/parameters/:
+    get:
+      operationId: institution_parameters_list
+      parameters:
+      - in: query
+        name: unit_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - institution
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Parameter'
+          description: ''
+  /api/v1/institution/parameters/{code}/:
+    put:
+      operationId: institution_parameters_set
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - institution
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParameterWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ParameterWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ParameterWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Parameter'
+          description: ''
+    delete:
+      operationId: institution_parameters_clear
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: unit_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - institution
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Parameter'
+          description: ''
+  /api/v1/institution/periods/:
+    get:
+      operationId: institution_periods_list
+      parameters:
+      - in: query
+        name: education_level
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+      - in: query
+        name: unit_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: year
+        schema:
+          type: integer
+      tags:
+      - institution
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Period'
+          description: ''
+    post:
+      operationId: institution_periods_create
+      tags:
+      - institution
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeriodWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PeriodWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PeriodWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PeriodDetail'
+          description: ''
+  /api/v1/institution/periods/{period_id}/:
+    get:
+      operationId: institution_periods_retrieve
+      parameters:
+      - in: path
+        name: period_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - institution
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PeriodDetail'
+          description: ''
+    put:
+      operationId: institution_periods_update
+      parameters:
+      - in: path
+        name: period_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - institution
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeriodWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PeriodWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PeriodWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PeriodDetail'
+          description: ''
+  /api/v1/institution/periods/{period_id}/grading-periods/:
+    post:
+      operationId: institution_grading_periods_create
+      parameters:
+      - in: path
+        name: period_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - institution
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GradingPeriodWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GradingPeriodWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GradingPeriodWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradingPeriod'
+          description: ''
+  /api/v1/institution/periods/{period_id}/school-days/:
+    get:
+      operationId: institution_periods_school_days
+      parameters:
+      - in: path
+        name: period_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - institution
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SchoolDays'
+          description: ''
+  /api/v1/institution/periods/{period_id}/status/:
+    post:
+      operationId: institution_periods_change_status
+      parameters:
+      - in: path
+        name: period_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - institution
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeriodStatus'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PeriodStatus'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PeriodStatus'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PeriodDetail'
+          description: ''
+  /api/v1/institution/units/:
+    get:
+      operationId: institution_units_list
+      tags:
+      - institution
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Unit'
+          description: ''
+    post:
+      operationId: institution_units_create
+      tags:
+      - institution
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnitWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UnitWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UnitWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unit'
+          description: ''
+  /api/v1/institution/units/{unit_id}/:
+    get:
+      operationId: institution_units_retrieve
+      parameters:
+      - in: path
+        name: unit_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - institution
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unit'
+          description: ''
+    put:
+      operationId: institution_units_update
+      parameters:
+      - in: path
+        name: unit_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - institution
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnitWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UnitWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UnitWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unit'
+          description: ''
+  /api/v1/institution/units/options/:
+    get:
+      operationId: institution_units_options
+      description: Unidades para seletores (calendário e períodos), no escopo de consulta
+        do calendário.
+      tags:
+      - institution
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UnitOption'
+          description: ''
   /api/v1/platform/audit/entries/:
     get:
       operationId: platform_audit_entries_list
@@ -1391,6 +1944,26 @@ paths:
           description: ''
 components:
   schemas:
+    AcademicPeriodKindEnum:
+      enum:
+      - annual
+      - semester
+      - modular
+      type: string
+      description: |-
+        * `annual` - Anual
+        * `semester` - Semestral
+        * `modular` - Modular
+    AcademicPeriodStatusEnum:
+      enum:
+      - planned
+      - in_progress
+      - closed
+      type: string
+      description: |-
+        * `planned` - Planejado
+        * `in_progress` - Em andamento
+        * `closed` - Encerrado
     ActionEnum:
       enum:
       - create
@@ -1519,6 +2092,22 @@ components:
       - actor_type
       - id
       - occurred_at
+    CalendarEventKindEnum:
+      enum:
+      - holiday
+      - recess
+      - non_school_day
+      - extra_school_day
+      - event
+      - deadline
+      type: string
+      description: |-
+        * `holiday` - Feriado
+        * `recess` - Recesso
+        * `non_school_day` - Dia não letivo
+        * `extra_school_day` - Dia letivo extra
+        * `event` - Evento
+        * `deadline` - Prazo
     ContextOption:
       type: object
       properties:
@@ -1534,6 +2123,169 @@ components:
       - target
       - tenant
       - type
+    EducationLevelEnum:
+      enum:
+      - basic
+      - higher
+      type: string
+      description: |-
+        * `basic` - Educação básica
+        * `higher` - Educação superior
+    Event:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        unit_id:
+          type: string
+          format: uuid
+        academic_period_id:
+          type: string
+          format: uuid
+          nullable: true
+        kind:
+          $ref: '#/components/schemas/CalendarEventKindEnum'
+        title:
+          type: string
+          maxLength: 150
+        description:
+          type: string
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        suspends_classes:
+          type: boolean
+        counts_as_school_day:
+          type: boolean
+        is_public:
+          type: boolean
+      required:
+      - academic_period_id
+      - counts_as_school_day
+      - description
+      - end_date
+      - id
+      - is_public
+      - kind
+      - start_date
+      - suspends_classes
+      - title
+      - unit_id
+    EventWrite:
+      type: object
+      properties:
+        unit_id:
+          type: string
+          format: uuid
+        academic_period_id:
+          type: string
+          format: uuid
+          nullable: true
+        kind:
+          $ref: '#/components/schemas/CalendarEventKindEnum'
+        title:
+          type: string
+          maxLength: 150
+        description:
+          type: string
+          default: ''
+          maxLength: 2000
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        is_public:
+          type: boolean
+          default: true
+      required:
+      - end_date
+      - kind
+      - start_date
+      - title
+      - unit_id
+    GradingPeriod:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        sequence:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        name:
+          type: string
+          maxLength: 40
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        entry_deadline:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/GradingPeriodStatusEnum'
+        is_final_assessment:
+          type: boolean
+      required:
+      - end_date
+      - entry_deadline
+      - id
+      - is_final_assessment
+      - name
+      - sequence
+      - start_date
+      - status
+    GradingPeriodStatusEnum:
+      enum:
+      - open
+      - closed
+      type: string
+      description: |-
+        * `open` - Aberta
+        * `closed` - Fechada
+    GradingPeriodWrite:
+      type: object
+      properties:
+        sequence:
+          type: integer
+          maximum: 20
+          minimum: 1
+        name:
+          type: string
+          maxLength: 40
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        entry_deadline:
+          type: string
+          format: date
+        is_final_assessment:
+          type: boolean
+          default: false
+        status:
+          allOf:
+          - $ref: '#/components/schemas/GradingPeriodStatusEnum'
+          default: open
+      required:
+      - end_date
+      - entry_deadline
+      - name
+      - sequence
+      - start_date
     InvitationAccept:
       type: object
       properties:
@@ -1877,6 +2629,16 @@ components:
         preauth_token:
           type: string
           maxLength: 2000
+    OriginEnum:
+      enum:
+      - unit
+      - institution
+      - default
+      type: string
+      description: |-
+        * `unit` - unit
+        * `institution` - institution
+        * `default` - default
     OutcomeEnum:
       enum:
       - success
@@ -1950,6 +2712,74 @@ components:
       - next
       - previous
       - results
+    Parameter:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+        group:
+          type: string
+        nullable:
+          type: boolean
+        unit_scope:
+          type: boolean
+        min_value:
+          type: string
+          nullable: true
+        max_value:
+          type: string
+          nullable: true
+        pending_validation:
+          type: string
+        default:
+          nullable: true
+        value:
+          nullable: true
+        origin:
+          $ref: '#/components/schemas/OriginEnum'
+        institution_value:
+          nullable: true
+        has_institution_value:
+          type: boolean
+        unit_value:
+          nullable: true
+        has_unit_value:
+          type: boolean
+      required:
+      - code
+      - default
+      - description
+      - group
+      - has_institution_value
+      - has_unit_value
+      - institution_value
+      - max_value
+      - min_value
+      - name
+      - nullable
+      - origin
+      - pending_validation
+      - type
+      - unit_scope
+      - unit_value
+      - value
+    ParameterWrite:
+      type: object
+      properties:
+        unit_id:
+          type: string
+          format: uuid
+          nullable: true
+        value:
+          nullable: true
+      required:
+      - value
     PasswordChange:
       type: object
       properties:
@@ -2024,6 +2854,180 @@ components:
           items:
             type: string
           readOnly: true
+    Period:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        unit_id:
+          type: string
+          format: uuid
+        unit_name:
+          type: string
+        education_level:
+          $ref: '#/components/schemas/EducationLevelEnum'
+        kind:
+          $ref: '#/components/schemas/AcademicPeriodKindEnum'
+        name:
+          type: string
+          maxLength: 40
+        year:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        sequence:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/AcademicPeriodStatusEnum'
+        school_weekdays:
+          type: array
+          items:
+            type: integer
+            maximum: 32767
+            minimum: 0
+      required:
+      - education_level
+      - end_date
+      - id
+      - kind
+      - name
+      - school_weekdays
+      - sequence
+      - start_date
+      - status
+      - unit_id
+      - unit_name
+      - year
+    PeriodDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        unit_id:
+          type: string
+          format: uuid
+        unit_name:
+          type: string
+        education_level:
+          $ref: '#/components/schemas/EducationLevelEnum'
+        kind:
+          $ref: '#/components/schemas/AcademicPeriodKindEnum'
+        name:
+          type: string
+          maxLength: 40
+        year:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        sequence:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/AcademicPeriodStatusEnum'
+        school_weekdays:
+          type: array
+          items:
+            type: integer
+            maximum: 32767
+            minimum: 0
+        grading_periods:
+          type: array
+          items:
+            $ref: '#/components/schemas/GradingPeriod'
+      required:
+      - education_level
+      - end_date
+      - grading_periods
+      - id
+      - kind
+      - name
+      - school_weekdays
+      - sequence
+      - start_date
+      - status
+      - unit_id
+      - unit_name
+      - year
+    PeriodStatus:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/AcademicPeriodStatusEnum'
+        reason:
+          type: string
+          default: ''
+          maxLength: 500
+      required:
+      - status
+    PeriodWrite:
+      type: object
+      properties:
+        unit_id:
+          type: string
+          format: uuid
+        education_level:
+          $ref: '#/components/schemas/EducationLevelEnum'
+        kind:
+          $ref: '#/components/schemas/AcademicPeriodKindEnum'
+        name:
+          type: string
+          maxLength: 40
+        year:
+          type: integer
+          maximum: 2100
+          minimum: 2000
+        sequence:
+          type: integer
+          maximum: 12
+          minimum: 1
+          default: 1
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        school_weekdays:
+          type: array
+          items:
+            type: integer
+            maximum: 7
+            minimum: 1
+          default:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          maxItems: 7
+          minItems: 1
+      required:
+      - education_level
+      - end_date
+      - kind
+      - name
+      - start_date
+      - unit_id
+      - year
     Permission:
       type: object
       properties:
@@ -2202,6 +3206,42 @@ components:
       - code
       - name
       - permissions
+    SchoolDays:
+      type: object
+      properties:
+        school_days:
+          type: integer
+        daily_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        expected_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        min_school_days:
+          type: integer
+          nullable: true
+        min_hours:
+          type: integer
+          nullable: true
+        deficit_days:
+          type: integer
+        deficit_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        below_minimum:
+          type: boolean
+      required:
+      - below_minimum
+      - daily_hours
+      - deficit_days
+      - deficit_hours
+      - expected_hours
+      - min_hours
+      - min_school_days
+      - school_days
     SelectContext:
       type: object
       properties:
@@ -2556,6 +3596,226 @@ components:
       description: |-
         * `tenant` - tenant
         * `platform` - platform
+    Unit:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 150
+        kind:
+          $ref: '#/components/schemas/UnitKindEnum'
+        offers_basic:
+          type: boolean
+        offers_higher:
+          type: boolean
+        parent_id:
+          type: string
+          format: uuid
+          nullable: true
+        cnpj:
+          type: string
+          maxLength: 14
+        inep_code:
+          type: string
+          maxLength: 8
+        emec_code:
+          type: string
+          maxLength: 20
+        timezone:
+          type: string
+          maxLength: 40
+        postal_code:
+          type: string
+          maxLength: 8
+        street:
+          type: string
+          maxLength: 150
+        number:
+          type: string
+          maxLength: 20
+        complement:
+          type: string
+          maxLength: 80
+        district:
+          type: string
+          maxLength: 80
+        city_ibge_code:
+          type: string
+          maxLength: 7
+        city_name:
+          type: string
+          maxLength: 80
+        state:
+          type: string
+          maxLength: 2
+        phone:
+          type: string
+          maxLength: 20
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - city_ibge_code
+      - city_name
+      - cnpj
+      - code
+      - complement
+      - created_at
+      - district
+      - email
+      - emec_code
+      - id
+      - inep_code
+      - is_active
+      - kind
+      - name
+      - number
+      - offers_basic
+      - offers_higher
+      - parent_id
+      - phone
+      - postal_code
+      - state
+      - street
+      - timezone
+      - updated_at
+    UnitKindEnum:
+      enum:
+      - school
+      - campus
+      - hub
+      - administrative
+      type: string
+      description: |-
+        * `school` - Escola
+        * `campus` - Campus
+        * `hub` - Polo EAD
+        * `administrative` - Unidade administrativa
+    UnitOption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 150
+        offers_basic:
+          type: boolean
+        offers_higher:
+          type: boolean
+      required:
+      - code
+      - id
+      - name
+      - offers_basic
+      - offers_higher
+    UnitWrite:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 150
+        kind:
+          $ref: '#/components/schemas/UnitKindEnum'
+        offers_basic:
+          type: boolean
+          default: false
+        offers_higher:
+          type: boolean
+          default: false
+        parent_id:
+          type: string
+          format: uuid
+          nullable: true
+        cnpj:
+          type: string
+          default: ''
+          maxLength: 18
+        inep_code:
+          type: string
+          default: ''
+          maxLength: 10
+        emec_code:
+          type: string
+          default: ''
+          maxLength: 20
+        timezone:
+          type: string
+          default: America/Sao_Paulo
+          maxLength: 40
+        postal_code:
+          type: string
+          default: ''
+          maxLength: 9
+        street:
+          type: string
+          default: ''
+          maxLength: 150
+        number:
+          type: string
+          default: ''
+          maxLength: 20
+        complement:
+          type: string
+          default: ''
+          maxLength: 80
+        district:
+          type: string
+          default: ''
+          maxLength: 80
+        city_ibge_code:
+          type: string
+          default: ''
+          maxLength: 7
+        city_name:
+          type: string
+          default: ''
+          maxLength: 80
+        state:
+          type: string
+          default: ''
+          maxLength: 2
+        phone:
+          type: string
+          default: ''
+          maxLength: 20
+        email:
+          type: string
+          format: email
+          default: ''
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - code
+      - kind
+      - name
   securitySchemes:
     jwtAuth:
       type: http

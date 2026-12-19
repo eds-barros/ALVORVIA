@@ -446,6 +446,215 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/institution/events/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["institution_events_list"];
+        put?: never;
+        post: operations["institution_events_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/institution/events/{event_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["institution_events_update"];
+        post?: never;
+        delete: operations["institution_events_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/institution/grading-periods/{grading_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["institution_grading_periods_update"];
+        post?: never;
+        delete: operations["institution_grading_periods_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/institution/parameters/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["institution_parameters_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/institution/parameters/{code}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["institution_parameters_set"];
+        post?: never;
+        delete: operations["institution_parameters_clear"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/institution/periods/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["institution_periods_list"];
+        put?: never;
+        post: operations["institution_periods_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/institution/periods/{period_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["institution_periods_retrieve"];
+        put: operations["institution_periods_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/institution/periods/{period_id}/grading-periods/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["institution_grading_periods_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/institution/periods/{period_id}/school-days/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["institution_periods_school_days"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/institution/periods/{period_id}/status/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["institution_periods_change_status"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/institution/units/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["institution_units_list"];
+        put?: never;
+        post: operations["institution_units_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/institution/units/{unit_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["institution_units_retrieve"];
+        put: operations["institution_units_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/institution/units/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Unidades para seletores (calendário e períodos), no escopo de consulta do calendário. */
+        get: operations["institution_units_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/audit/entries/": {
         parameters: {
             query?: never;
@@ -691,6 +900,20 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * @description * `annual` - Anual
+         *     * `semester` - Semestral
+         *     * `modular` - Modular
+         * @enum {string}
+         */
+        AcademicPeriodKindEnum: "annual" | "semester" | "modular";
+        /**
+         * @description * `planned` - Planejado
+         *     * `in_progress` - Em andamento
+         *     * `closed` - Encerrado
+         * @enum {string}
+         */
+        AcademicPeriodStatusEnum: "planned" | "in_progress" | "closed";
+        /**
          * @description * `create` - Criação
          *     * `update` - Alteração
          *     * `delete` - Exclusão
@@ -750,10 +973,94 @@ export interface components {
             request_id?: string;
             correlation_id?: string;
         };
+        /**
+         * @description * `holiday` - Feriado
+         *     * `recess` - Recesso
+         *     * `non_school_day` - Dia não letivo
+         *     * `extra_school_day` - Dia letivo extra
+         *     * `event` - Evento
+         *     * `deadline` - Prazo
+         * @enum {string}
+         */
+        CalendarEventKindEnum: "holiday" | "recess" | "non_school_day" | "extra_school_day" | "event" | "deadline";
         ContextOption: {
             target: string;
             type: components["schemas"]["TypeEnum"];
             tenant: components["schemas"]["TenantRef"] | null;
+        };
+        /**
+         * @description * `basic` - Educação básica
+         *     * `higher` - Educação superior
+         * @enum {string}
+         */
+        EducationLevelEnum: "basic" | "higher";
+        Event: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            unit_id: string;
+            /** Format: uuid */
+            academic_period_id: string | null;
+            kind: components["schemas"]["CalendarEventKindEnum"];
+            title: string;
+            description: string;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            suspends_classes: boolean;
+            counts_as_school_day: boolean;
+            is_public: boolean;
+        };
+        EventWrite: {
+            /** Format: uuid */
+            unit_id: string;
+            /** Format: uuid */
+            academic_period_id?: string | null;
+            kind: components["schemas"]["CalendarEventKindEnum"];
+            title: string;
+            /** @default  */
+            description: string;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            /** @default true */
+            is_public: boolean;
+        };
+        GradingPeriod: {
+            /** Format: uuid */
+            readonly id: string;
+            sequence: number;
+            name: string;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            /** Format: date */
+            entry_deadline: string;
+            status: components["schemas"]["GradingPeriodStatusEnum"];
+            is_final_assessment: boolean;
+        };
+        /**
+         * @description * `open` - Aberta
+         *     * `closed` - Fechada
+         * @enum {string}
+         */
+        GradingPeriodStatusEnum: "open" | "closed";
+        GradingPeriodWrite: {
+            sequence: number;
+            name: string;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            /** Format: date */
+            entry_deadline: string;
+            /** @default false */
+            is_final_assessment: boolean;
+            /** @default open */
+            status: components["schemas"]["GradingPeriodStatusEnum"];
         };
         InvitationAccept: {
             token: string;
@@ -899,6 +1206,13 @@ export interface components {
             preauth_token?: string;
         };
         /**
+         * @description * `unit` - unit
+         *     * `institution` - institution
+         *     * `default` - default
+         * @enum {string}
+         */
+        OriginEnum: "unit" | "institution" | "default";
+        /**
          * @description * `success` - Sucesso
          *     * `denied` - Negado
          *     * `failure` - Falha
@@ -934,6 +1248,30 @@ export interface components {
             previous: string | null;
             results: components["schemas"]["Tenant"][];
         };
+        Parameter: {
+            code: string;
+            name: string;
+            description: string;
+            type: string;
+            group: string;
+            nullable: boolean;
+            unit_scope: boolean;
+            min_value: string | null;
+            max_value: string | null;
+            pending_validation: string;
+            default: unknown;
+            value: unknown;
+            origin: components["schemas"]["OriginEnum"];
+            institution_value: unknown;
+            has_institution_value: boolean;
+            unit_value: unknown;
+            has_unit_value: boolean;
+        };
+        ParameterWrite: {
+            /** Format: uuid */
+            unit_id?: string | null;
+            value: unknown;
+        };
         PasswordChange: {
             current_password: string;
             new_password: string;
@@ -958,6 +1296,72 @@ export interface components {
             monthly_price?: string;
             is_active?: boolean;
             readonly modules?: string[];
+        };
+        Period: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            education_level: components["schemas"]["EducationLevelEnum"];
+            kind: components["schemas"]["AcademicPeriodKindEnum"];
+            name: string;
+            year: number;
+            sequence: number;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            status: components["schemas"]["AcademicPeriodStatusEnum"];
+            school_weekdays: number[];
+        };
+        PeriodDetail: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            education_level: components["schemas"]["EducationLevelEnum"];
+            kind: components["schemas"]["AcademicPeriodKindEnum"];
+            name: string;
+            year: number;
+            sequence: number;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            status: components["schemas"]["AcademicPeriodStatusEnum"];
+            school_weekdays: number[];
+            grading_periods: components["schemas"]["GradingPeriod"][];
+        };
+        PeriodStatus: {
+            status: components["schemas"]["AcademicPeriodStatusEnum"];
+            /** @default  */
+            reason: string;
+        };
+        PeriodWrite: {
+            /** Format: uuid */
+            unit_id: string;
+            education_level: components["schemas"]["EducationLevelEnum"];
+            kind: components["schemas"]["AcademicPeriodKindEnum"];
+            name: string;
+            year: number;
+            /** @default 1 */
+            sequence: number;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            /**
+             * @default [
+             *       1,
+             *       2,
+             *       3,
+             *       4,
+             *       5
+             *     ]
+             */
+            school_weekdays: number[];
         };
         Permission: {
             code: string;
@@ -1018,6 +1422,19 @@ export interface components {
             /** @default false */
             requires_mfa: boolean;
             permissions: string[];
+        };
+        SchoolDays: {
+            school_days: number;
+            /** Format: decimal */
+            daily_hours: string;
+            /** Format: decimal */
+            expected_hours: string;
+            min_school_days: number | null;
+            min_hours: number | null;
+            deficit_days: number;
+            /** Format: decimal */
+            deficit_hours: string;
+            below_minimum: boolean;
         };
         SelectContext: {
             preauth_token: string;
@@ -1166,6 +1583,97 @@ export interface components {
          * @enum {string}
          */
         TypeEnum: "tenant" | "platform";
+        Unit: {
+            /** Format: uuid */
+            readonly id: string;
+            code: string;
+            name: string;
+            kind: components["schemas"]["UnitKindEnum"];
+            offers_basic: boolean;
+            offers_higher: boolean;
+            /** Format: uuid */
+            parent_id: string | null;
+            cnpj: string;
+            inep_code: string;
+            emec_code: string;
+            timezone: string;
+            postal_code: string;
+            street: string;
+            number: string;
+            complement: string;
+            district: string;
+            city_ibge_code: string;
+            city_name: string;
+            state: string;
+            phone: string;
+            /** Format: email */
+            email: string;
+            is_active: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description * `school` - Escola
+         *     * `campus` - Campus
+         *     * `hub` - Polo EAD
+         *     * `administrative` - Unidade administrativa
+         * @enum {string}
+         */
+        UnitKindEnum: "school" | "campus" | "hub" | "administrative";
+        UnitOption: {
+            /** Format: uuid */
+            readonly id: string;
+            code: string;
+            name: string;
+            offers_basic: boolean;
+            offers_higher: boolean;
+        };
+        UnitWrite: {
+            code: string;
+            name: string;
+            kind: components["schemas"]["UnitKindEnum"];
+            /** @default false */
+            offers_basic: boolean;
+            /** @default false */
+            offers_higher: boolean;
+            /** Format: uuid */
+            parent_id?: string | null;
+            /** @default  */
+            cnpj: string;
+            /** @default  */
+            inep_code: string;
+            /** @default  */
+            emec_code: string;
+            /** @default America/Sao_Paulo */
+            timezone: string;
+            /** @default  */
+            postal_code: string;
+            /** @default  */
+            street: string;
+            /** @default  */
+            number: string;
+            /** @default  */
+            complement: string;
+            /** @default  */
+            district: string;
+            /** @default  */
+            city_ibge_code: string;
+            /** @default  */
+            city_name: string;
+            /** @default  */
+            state: string;
+            /** @default  */
+            phone: string;
+            /**
+             * Format: email
+             * @default
+             */
+            email: string;
+            /** @default true */
+            is_active: boolean;
+        };
     };
     responses: never;
     parameters: never;
@@ -1913,6 +2421,504 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Session"];
+                };
+            };
+        };
+    };
+    institution_events_list: {
+        parameters: {
+            query?: {
+                academic_period_id?: string;
+                date_from?: string;
+                date_to?: string;
+                kind?: string;
+                unit_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Event"][];
+                };
+            };
+        };
+    };
+    institution_events_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventWrite"];
+                "multipart/form-data": components["schemas"]["EventWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Event"];
+                };
+            };
+        };
+    };
+    institution_events_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventWrite"];
+                "multipart/form-data": components["schemas"]["EventWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Event"];
+                };
+            };
+        };
+    };
+    institution_events_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    institution_grading_periods_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grading_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingPeriodWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["GradingPeriodWrite"];
+                "multipart/form-data": components["schemas"]["GradingPeriodWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingPeriod"];
+                };
+            };
+        };
+    };
+    institution_grading_periods_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grading_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    institution_parameters_list: {
+        parameters: {
+            query?: {
+                unit_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Parameter"][];
+                };
+            };
+        };
+    };
+    institution_parameters_set: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParameterWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["ParameterWrite"];
+                "multipart/form-data": components["schemas"]["ParameterWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Parameter"];
+                };
+            };
+        };
+    };
+    institution_parameters_clear: {
+        parameters: {
+            query?: {
+                unit_id?: string;
+            };
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Parameter"];
+                };
+            };
+        };
+    };
+    institution_periods_list: {
+        parameters: {
+            query?: {
+                education_level?: string;
+                status?: string;
+                unit_id?: string;
+                year?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Period"][];
+                };
+            };
+        };
+    };
+    institution_periods_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeriodWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["PeriodWrite"];
+                "multipart/form-data": components["schemas"]["PeriodWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodDetail"];
+                };
+            };
+        };
+    };
+    institution_periods_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                period_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodDetail"];
+                };
+            };
+        };
+    };
+    institution_periods_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                period_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeriodWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["PeriodWrite"];
+                "multipart/form-data": components["schemas"]["PeriodWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodDetail"];
+                };
+            };
+        };
+    };
+    institution_grading_periods_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                period_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingPeriodWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["GradingPeriodWrite"];
+                "multipart/form-data": components["schemas"]["GradingPeriodWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingPeriod"];
+                };
+            };
+        };
+    };
+    institution_periods_school_days: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                period_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolDays"];
+                };
+            };
+        };
+    };
+    institution_periods_change_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                period_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeriodStatus"];
+                "application/x-www-form-urlencoded": components["schemas"]["PeriodStatus"];
+                "multipart/form-data": components["schemas"]["PeriodStatus"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodDetail"];
+                };
+            };
+        };
+    };
+    institution_units_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Unit"][];
+                };
+            };
+        };
+    };
+    institution_units_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnitWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["UnitWrite"];
+                "multipart/form-data": components["schemas"]["UnitWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Unit"];
+                };
+            };
+        };
+    };
+    institution_units_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Unit"];
+                };
+            };
+        };
+    };
+    institution_units_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnitWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["UnitWrite"];
+                "multipart/form-data": components["schemas"]["UnitWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Unit"];
+                };
+            };
+        };
+    };
+    institution_units_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitOption"][];
                 };
             };
         };

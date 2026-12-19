@@ -19,10 +19,10 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-IAM-004 | Selecionar instituição | RF-IAM-004 | `apps/identity/services/auth.py::select_context`, `::context_options`, `::assert_token_context` | `test_auth_flow.py::test_public_login_offers_tenant_selection`, `::test_token_from_other_tenant_is_rejected`, `::test_x_tenant_header_on_internal_host_is_bound_to_token` | Implementada |
 | HU-IAM-005 | Atribuir perfis com escopo | RF-IAM-005, RF-IAM-007, RN-IAM-006, RN-IAM-007 | `apps/access/services.py::assign_role`, `::revoke_assignment`; `apps/access/policies.py::EffectiveAccess` (escopo por unidade) | `test_rbac.py::test_admin_invites_user_with_role`, `::test_cannot_change_own_roles`, `::test_cannot_grant_permissions_not_owned`; `test_abac_unit.py` | Implementada (escopo por turma/vínculo nos módulos acadêmicos) |
 | HU-IAM-006 | Perfis personalizados | RF-IAM-006 | `apps/access/services.py::create_role`, `::update_role`, `::delete_role`; `apps/access/catalog.py::sync_catalog` | `test_rbac.py::test_custom_role_crud`, `::test_system_roles_are_immutable`, `::test_catalog_and_default_roles_are_seeded` | Implementada |
-| HU-NUC-001 | Cadastrar unidades | RF-NUC-001 | _pendente_ | _pendente_ | Especificada |
-| HU-NUC-002 | Período letivo | RF-NUC-002, RF-NUC-003, RN-NUC-001, RN-NUC-004 | _pendente_ | _pendente_ | Especificada |
-| HU-NUC-003 | Calendário acadêmico | RF-NUC-004, RF-NUC-005, RN-NUC-002, RN-NUC-003 | _pendente_ | _pendente_ | Especificada |
-| HU-NUC-004 | Parâmetros da instituição | RF-NUC-006 | _pendente_ | _pendente_ | Especificada |
+| HU-NUC-001 | Cadastrar unidades | RF-NUC-001 | `apps/institution/services.py::create_unit`, `::update_unit`; telas `/app/unidades` | `apps/institution/tests/test_institution_api.py::test_admin_creates_and_updates_unit`, `::test_unit_validation`, `::test_unit_level_in_use_and_parent_cycle`, `::test_period_requires_level_offered_by_unit` | Implementada |
+| HU-NUC-002 | Período letivo | RF-NUC-002, RF-NUC-003, RN-NUC-001, RN-NUC-004 | `apps/institution/services.py::create_period`, `::update_period`, `::change_period_status`, `::create_grading_period`; telas `/app/periodos` | `apps/institution/tests/test_institution_api.py::test_period_overlap_and_grading_outside`, `::test_status_flow_and_reopen_with_justification` | Implementada (bloqueio dos lançamentos acadêmicos no C3) |
+| HU-NUC-003 | Calendário acadêmico | RF-NUC-004, RF-NUC-005, RN-NUC-002, RN-NUC-003 | `apps/institution/services.py::create_event`; `apps/institution/selectors.py::school_dates`, `::school_days_summary`; tela `/app/calendario` | `apps/institution/tests/test_institution_api.py::test_school_days_alert_and_event_flags`, `::test_private_events_hidden_from_viewers`; `test_institution_unit.py::test_school_dates_*` | Implementada (mínimos A VALIDAR, AV-02) |
+| HU-NUC-004 | Parâmetros da instituição | RF-NUC-006 | `apps/institution/parameters.py::REGISTRY`; `apps/institution/selectors.py::resolve_parameter`; `apps/institution/services.py::set_parameter`, `::clear_parameter`; tela `/app/parametros` | `apps/institution/tests/test_institution_api.py::test_parameter_precedence_via_api`, `::test_director_cannot_change_parameters`; `test_institution_unit.py::test_precedence_unit_then_institution_then_default` | Implementada |
 | HU-AUD-001 | Trilha de alterações | RF-AUD-001, RF-AUD-004, RF-AUD-005, RN-AUD-003, RN-AUD-004 | `apps/audit/services.py::record`, `::compute_changes`; `apps/audit/api/views.py` (consulta e CSV) | `test_audit_db.py`, `test_audit_unit.py`, `test_audit_api.py` | Implementada (tela `/app/auditoria` no C1B.2) |
 | HU-AUD-002 | Registro de consulta a dados sensíveis | RF-AUD-002, RN-CAD-006 | Base: `apps/audit/services.py::record` (`VIEW_SENSITIVE`, `fields_viewed`); uso pelos módulos a partir do C1C | `apps/audit/tests/test_audit_db.py::test_record_uses_context_and_lands_in_monthly_partition` | Em desenvolvimento |
 | HU-CAD-001 | Cadastrar aluno | RF-CAD-001, RF-CAD-002, RF-CAD-003, RN-CAD-001 | _pendente_ | _pendente_ | Especificada |
@@ -139,3 +139,13 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | T-053 (acessos de suporte ativos) | — | — | Pendente: sem endpoint |
 | DT-16 (navegação por permissão) | `lib/navigation.ts`, `lib/server/session.ts` | `navigation.test.ts`, `server.test.ts::requirePermission só passa com a permissão` | Implementada |
 | RNF-SEG-03 (CSRF, redirecionamento aberto, IP forjado) | `lib/auth/actions.ts` (CSRF, zod, 16 KB), `lib/client-ip.ts`; backend `apps/core/middleware.py::client_ip` | `auth-actions.test.ts::rejeita ação desconhecida, método, CSRF e corpo inválido`, `auth-utils.test.ts`, `apps/core/tests/test_client_ip.py` | Implementada (ADR-0025) |
+
+## 8. Núcleo da instituição (ciclo C1C.1)
+
+| Requisito | Implementação | Testes |
+|---|---|---|
+| RF-NUC-007 (numeração de RA) | `apps/institution/services.py::next_registration_number` (`SELECT ... FOR UPDATE`); máscara no parâmetro `registration.number_mask` | `apps/institution/tests/test_institution_api.py::test_registration_numbers_are_sequential` |
+| RF-IAM-005 (escopo de perfil por unidade) | `apps/access/services.py::assign_role` valida a unidade por `apps/institution/interfaces.py::unit_exists` | `apps/institution/tests/test_institution_api.py::test_role_assignment_requires_existing_unit` |
+| RF-IAM-007 (ABAC por unidade) nos recursos do núcleo | `apps/institution/api/views.py` (`scope_queryset`, `_require_unit`; fora do escopo responde 404) | `apps/institution/tests/test_institution_api.py::test_unit_scope_restricts_periods` |
+| Isolamento entre tenants | Schemas separados (ADR-0002) | `apps/institution/tests/test_institution_api.py::test_tenant_isolation` |
+

@@ -80,11 +80,35 @@ def tenants(transactional_db: None) -> list[Any]:
             },
         )
         tenant.create_schema(check_if_exists=True, verbosity=0)
+        _reset_tenant_schema(schema)
         Domain.objects.get_or_create(
             domain=f"{tenant.slug}.alvorvia.test", defaults={"tenant": tenant, "is_primary": True}
         )
         result.append(tenant)
     return result
+
+
+def _reset_tenant_schema(schema: str) -> None:
+    """Esvazia as tabelas do schema do tenant e ressincroniza o catálogo de permissões.
+
+    O ``flush`` dos testes transacionais só alcança o ``search_path`` corrente; sem isto, dados de
+    um teste vazariam para o seguinte no mesmo schema de tenant.
+    """
+    from django.db import connection
+    from django_tenants.utils import schema_context
+
+    from apps.access.catalog import sync_catalog
+
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT tablename FROM pg_tables WHERE schemaname = %s AND tablename <> 'django_migrations'", [schema]
+        )
+        tables = [row[0] for row in cursor.fetchall()]
+        if tables:
+            names = ", ".join(f'"{schema}"."{name}"' for name in tables)
+            cursor.execute(f"TRUNCATE {names} RESTART IDENTITY CASCADE")
+    with schema_context(schema):
+        sync_catalog()
 
 
 @pytest.fixture(autouse=True)

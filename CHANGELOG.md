@@ -4,6 +4,30 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C1C.1 (2026-12-19)
+
+- App `institution` (schema do tenant), com API em `/api/v1/institution/`:
+  - unidades com tipo, níveis ofertados, vínculo de polo, CNPJ, INEP, e-MEC e endereço (HU-NUC-001);
+  - períodos letivos com dias da semana letivos e situação planejado → em andamento → encerrado, com reabertura pela Direção mediante justificativa auditada (HU-NUC-002, RN-NUC-001, RN-NUC-004);
+  - etapas avaliativas dentro do período, com prazo de lançamento (RF-NUC-003);
+  - calendário acadêmico com efeito no cômputo derivado do tipo do evento; eventos internos ou públicos (RF-NUC-004);
+  - dias letivos, carga prevista e alerta de mínimo por período (RF-NUC-005, RN-NUC-002, RN-NUC-003);
+  - parâmetros tipados definidos em código, sobrescritos por instituição ou unidade, com histórico na auditoria (RF-NUC-006, HU-NUC-004);
+  - numeração de RA por unidade e ano com `SELECT ... FOR UPDATE` e máscara parametrizável (RF-NUC-007).
+- Permissões `institution.*` nos perfis padrão, conforme a matriz de perfis.
+- `assign_role` recusa unidade inexistente (`unit_not_found`).
+- Telas: Unidades, Períodos letivos (lista e detalhe com etapas e dias letivos), Calendário e Parâmetros, nos temas claro e escuro, com tabelas zebradas.
+- Nomes estáveis para enums homônimos no OpenAPI (`ENUM_NAME_OVERRIDES`).
+- ADR-0027 (proposto); `docs/modulos/nucleo.md`; seção 8 da rastreabilidade; dicionário de dados do `institution`.
+
+### Corrigido — ciclo C1C.1
+
+- Testes: dados do schema de tenant vazavam entre testes, porque o `flush` só alcança o `search_path` corrente. A fixture `tenants` agora esvazia os schemas e ressincroniza o catálogo.
+
+### Alterado — ciclo C1C.1
+
+- Menu: o item "Configurações" (permissão prevista `institution.settings.view`) deu lugar a Unidades, Períodos letivos, Calendário e Parâmetros, com as permissões reais.
+
 ### Adicionado — ciclo C1B.2 (2026-12-18)
 
 - BFF de autenticação (ADR-0025):

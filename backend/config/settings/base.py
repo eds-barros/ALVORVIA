@@ -47,6 +47,7 @@ TENANT_APPS = [
     "apps.core",
     "apps.audit",
     "apps.access",
+    "apps.institution",
 ]
 
 INSTALLED_APPS = SHARED_APPS + [app for app in TENANT_APPS if app not in SHARED_APPS]
@@ -202,6 +203,14 @@ SPECTACULAR_SETTINGS = {
     # O schema da API não é público em staging/produção; o ambiente local libera (local.py).
     "SERVE_PERMISSIONS": ["rest_framework.permissions.IsAuthenticated"],
     "SCHEMA_PATH_PREFIX": r"/api/v[0-9]+",
+    # Nomes estáveis para enums homônimos (evita sufixos de hash no cliente TypeScript).
+    "ENUM_NAME_OVERRIDES": {
+        "UnitKindEnum": "apps.institution.models.Unit.Kind",
+        "AcademicPeriodKindEnum": "apps.institution.models.AcademicPeriod.Kind",
+        "AcademicPeriodStatusEnum": "apps.institution.models.AcademicPeriod.Status",
+        "CalendarEventKindEnum": "apps.institution.models.CalendarEvent.Kind",
+        "GradingPeriodStatusEnum": "apps.institution.models.GradingPeriod.Status",
+    },
 }
 
 # ------------------------------------------------------------------ criptografia (ADR-0013)

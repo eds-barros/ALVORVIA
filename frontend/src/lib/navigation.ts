@@ -5,7 +5,7 @@
  * permissão exigida (ADR-0007), ambos lidos de `GET /api/v1/access/me` (ou
  * `/platform/me` no Console). O menu só esconde: a API continua negando por conta própria.
  *
- * Os códigos seguem `<modulo>.<recurso>.<acao>`. Os itens de `access`, `audit` e `platform`
+ * Os códigos seguem `<modulo>.<recurso>.<acao>`. Os itens de `access`, `audit`, `institution` e `platform`
  * usam o catálogo real (docs/seguranca/matriz-permissoes.md). Os dos módulos ainda não
  * implementados são **previstos** e serão conferidos no ciclo de cada módulo.
  */
@@ -18,6 +18,7 @@ export type NavIcon =
   | "megaphone"
   | "settings"
   | "calendar"
+  | "calendarRange"
   | "book"
   | "bell"
   | "more"
@@ -112,6 +113,34 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     permission: "communication.notice.view",
   },
   {
+    id: "units",
+    label: "Unidades",
+    href: "/app/unidades",
+    icon: "building",
+    permission: "institution.unit.view",
+  },
+  {
+    id: "periods",
+    label: "Períodos letivos",
+    href: "/app/periodos",
+    icon: "calendarRange",
+    permission: "institution.calendar.view",
+  },
+  {
+    id: "calendar",
+    label: "Calendário",
+    href: "/app/calendario",
+    icon: "calendar",
+    permission: "institution.calendar.view",
+  },
+  {
+    id: "parameters",
+    label: "Parâmetros",
+    href: "/app/parametros",
+    icon: "settings",
+    permission: "institution.parameter.view",
+  },
+  {
     id: "users",
     label: "Usuários",
     href: "/app/usuarios",
@@ -138,13 +167,6 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     href: "/app/auditoria",
     icon: "history",
     permission: "audit.entry.view",
-  },
-  {
-    id: "settings",
-    label: "Configurações",
-    href: "/app/configuracoes",
-    icon: "settings",
-    permission: "institution.settings.view",
   },
 ];
 

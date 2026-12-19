@@ -8,4 +8,5 @@
 | [audit](audit.md) | `audit_entry` |
 | [core](core.md) | `core_inbox_record`, `core_integration_config`, `core_outbox_event` |
 | [identity](identity.md) | `identity_recovery_code`, `identity_tenant_membership`, `identity_totp_device`, `identity_user` |
+| [institution](institution.md) | `institution_academic_period`, `institution_calendar_event`, `institution_grading_period`, `institution_parameter_value`, `institution_registration_sequence`, `institution_unit` |
 | [platform](platform.md) | `platform_domain`, `platform_module`, `platform_plan`, `platform_plan_module`, `platform_subscription_invoice`, `platform_support_access_grant`, `platform_tenant`, `platform_tenant_module` |

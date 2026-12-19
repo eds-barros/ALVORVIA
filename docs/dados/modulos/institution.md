@@ -50,10 +50,11 @@ erDiagram
 ## Justificativas
 
 - `Unit.offers_basic`/`offers_higher` (dois booleanos com constraint “ao menos um”) em vez de enum `both`: consultas mais simples e extensível.
-- `AcademicPeriod.education_level` separa períodos da escola e do superior na mesma unidade (unidade “ambos”). **Sobreposição** proibida por `ExclusionConstraint` (unidade + nível + intervalo de datas) — RN-NUC-001; **um único período em andamento** por unidade e nível por constraint parcial.
+- `AcademicPeriod.education_level` separa períodos da escola e do superior na mesma unidade (unidade “ambos”). **Sobreposição** proibida no service, com bloqueio da linha da unidade (`SELECT ... FOR UPDATE`) antes da verificação, conforme o [ADR-0027](../../adr/0027-nao-sobreposicao-de-periodos-no-service.md) (RN-NUC-001); **um único período em andamento** por unidade e nível por constraint parcial.
 - Dias letivos (RN-NUC-002) são **calculados**, não armazenados: dias da semana letivos do período (`school_weekdays`) menos eventos que suspendem aulas, mais eventos que contam como dia letivo (ex.: sábado letivo). O total é cacheado e recalculado quando o calendário muda.
 - **Parâmetros**: as definições (código, tipo, padrão, escopos permitidos, validação) ficam no **código** (registro em `apps/institution/parameters.py`), versionadas e testadas; o banco guarda apenas valores sobrescritos. Precedência: unidade → instituição → padrão (HU-NUC-004). Histórico pela auditoria.
-- `RegistrationSequence` gera RA com `SELECT ... FOR UPDATE` para evitar duplicidade sob concorrência (RF-NUC-007).
+- `RegistrationSequence` gera RA com `SELECT ... FOR UPDATE` para evitar duplicidade sob concorrência (RF-NUC-007). A máscara é o parâmetro `registration.number_mask` (precedência e histórico dos parâmetros), e não um campo da sequência.
+- Os efeitos de um evento no cômputo (`suspends_classes`, `counts_as_school_day`) são derivados do tipo pelo service.
 
 ## Código
 
@@ -256,4 +257,4 @@ class RegistrationSequence(models.Model):
         constraints = [models.UniqueConstraint(fields=["unit", "year"], name="registration_sequence_uniq")]
 ```
 
-A extensão `btree_gist` é necessária para combinar igualdade e sobreposição na `ExclusionConstraint` (criada na migração inicial do `core`).
+Código efetivo: `backend/apps/institution/models.py`. O trecho acima é a versão de referência; as diferenças são a ausência da `ExclusionConstraint` (ADR-0027) e do campo `RegistrationSequence.mask`.

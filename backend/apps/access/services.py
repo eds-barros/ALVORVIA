@@ -13,6 +13,7 @@ from apps.access.models import Permission, Role, RoleAssignment, RolePermission,
 from apps.access.selectors import EffectiveAccess, bump_epoch, effective_access
 from apps.audit.interfaces import AuditAction, record
 from apps.core.exceptions import ConflictError, DomainError, NotFoundError, PermissionDeniedError
+from apps.institution.interfaces import unit_exists
 
 MANAGE_USERS = "access.user.manage"
 
@@ -152,6 +153,8 @@ def assign_role(
     role = Role.objects.filter(code=role_code, is_hidden=False).first()
     if role is None:
         raise NotFoundError("Perfil não encontrado.", code="role_not_found")
+    if unit_id is not None and not unit_exists(unit_id):
+        raise DomainError("Unidade não encontrada.", code="unit_not_found", errors={"unit_id": ["Inexistente."]})
     if actor_id is not None:
         if actor_id == user_id:
             raise PermissionDeniedError("Você não pode alterar os próprios perfis.", code="cannot_change_own_roles")

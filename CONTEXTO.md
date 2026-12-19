@@ -2,14 +2,14 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-19 · C1B.2 aprovado; início do C1C
+**Última atualização:** 2026-12-19 · C1C.1 entregue para revisão
 
 ## Etapas
 
 | Etapa | Situação |
 |---|---|
 | 1 Descoberta · 2 Requisitos · 3 Arquitetura · 4 Dados · 5 Roadmap · 6 Protótipos | Aprovadas (ADRs 0001–0020 aceitos) |
-| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1 e C1B.2 aprovados (ADRs 0021 a 0026 aceitos); C1C em planejamento |
+| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1 e C1B.2 aprovados (ADRs 0021 a 0026 aceitos); C1C.1 em revisão (ADR-0027 proposto) |
 | 8 Qualidade e implantação | Não iniciada |
 
 ## Ciclo C1A dividido em duas entregas
@@ -29,6 +29,19 @@ Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabal
 Documentação: [identidade-e-acesso.md](docs/modulos/identidade-e-acesso.md), [plataforma.md](docs/modulos/plataforma.md) e [matriz de permissões](docs/seguranca/matriz-permissoes.md).
 
 O roadmap previa as duas partes em 3 sprints. A divisão não muda o prazo do C1A; foi feita para revisão incremental.
+
+## Ciclo C1C dividido em três entregas
+
+| Entrega | Escopo | Situação |
+|---|---|---|
+| **C1C.1** | `institution` (backend e telas): unidades, períodos letivos e etapas, calendário acadêmico com cálculo de dias letivos e alerta de mínimo, parâmetros tipados por instituição ou unidade com histórico, numeração de RA; vínculo dos escopos de perfil (`RoleAssignment.unit_id`) às unidades | **Em revisão** ([nucleo.md](docs/modulos/nucleo.md)) |
+| **C1C.2** | `people` (backend): pessoa única, contatos, endereços com consulta de CEP (`AddressLookup`), duplicidade, aluno com RA, responsáveis e vínculos (RN-CAD-002 a 005), saúde e necessidades especiais cifradas com leitura auditada, contatos de emergência, autorizados a buscar, professor, funcionário, anonimização | Não iniciado |
+| **C1C.3** | `documents` (upload S3 com URL pré-assinada, versões, validade, fotos) e telas de pessoas (aluno, responsáveis, saúde restrita, professores, funcionários, documentos) | Não iniciado |
+
+Proposta de escopo, **a confirmar** com o Product Owner:
+
+- RF-CAD-013 (estrutura acadêmica da escola) e RF-CAD-015 (salas) ficam no C2, no app `curriculum`, onde o modelo de dados e o ADR-0014 já os colocam. O roadmap os lista no C1C.
+- RF-CAD-016 (anonimização): no C1C.2 entra o serviço de anonimização da pessoa, bloqueado enquanto houver vínculo acadêmico ou financeiro (RN-CAD-007). O fluxo de solicitação do titular fica no C7 (`privacy`). Os prazos de guarda dependem do AV-09.
 
 ## Decisões tomadas na implementação (não exigiram ADR novo)
 
@@ -158,6 +171,14 @@ Resultado do C1B.2 em 2026-12-18:
 - Dependências entre módulos.
 - Tag da imagem `axllent/mailpit:v1.29` (não conferida sem Docker).
 
+## A VALIDAR (C1C.1)
+
+- AV-02: mínimos de dias letivos e de carga horária, horas letivas por dia, mínimo do superior (parâmetros com padrão sugerido).
+- Frequência mínima no ensino superior (padrão 75%, igual ao da básica).
+- Permissões do núcleo para o perfil Funcionário (ausente da matriz de perfis; hoje sem acesso).
+- ADR-0027 (não sobreposição de períodos no service).
+- Ambiente local sem `pg_trgm`, necessário à busca de pessoas do C1C.2. CI e RDS têm a extensão.
+
 ## A VALIDAR (C1B.2)
 
 - ECS Service Connect e `X-Forwarded-For` (`TRUSTED_PROXY_COUNT` da `api`: 1 ou 2).
@@ -167,5 +188,5 @@ Resultado do C1B.2 em 2026-12-18:
 ## Próximos passos
 
 1. Respostas aos itens A VALIDAR pendentes.
-2. C1C — Núcleo e cadastros (`institution`, `people`, `documents`, CEP), começando pela Parte A (plano).
+2. Revisão do C1C.1; em seguida, C1C.2 (`people`).
 3. Publicar o repositório no GitHub e rodar o CI pela primeira vez: portão R-A03 (PgBouncer), builds de imagem e workflows.
