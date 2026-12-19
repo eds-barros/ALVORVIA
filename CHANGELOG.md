@@ -1,0 +1,155 @@
+# Changelog
+
+Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento semântico.
+
+## [Não lançado]
+
+### Adicionado — ciclo C1B.2 (2026-12-18)
+
+- BFF de autenticação (ADR-0025):
+  - rota `/api/auth/[action]` com as ações `login`, `mfa-verify`, `select`, `mfa-setup`, `mfa-confirm`, `password-forgot`, `password-reset`, `invitation-accept`, `logout` e `logout-all`;
+  - corpo validado com zod, limite de 16 KB e CSRF por mesma origem;
+  - tokens e pré-autenticação só em cookies `__Host-` httpOnly (`alv_at`, `alv_rt`, `alv_pa`);
+  - renovação do access no `proxy.ts` e no BFF genérico, com uma única chamada de refresh por processo;
+  - no host do Console, só sessão de plataforma; as instituições aparecem como links para o host de cada uma.
+- Telas:
+  - login em etapas (senha, MFA, código de recuperação, escolha de contexto) e ativação obrigatória do MFA com QR Code e códigos de recuperação;
+  - recuperação e redefinição de senha, aceite de convite, conta (troca de senha, MFA, logout global);
+  - backoffice: usuários, perfis, autorização do suporte, auditoria com filtros, cursor e CSV;
+  - Console: instituições (lista, provisionamento, detalhe, ciclo de vida, módulos, faturas), planos, auditoria e conta.
+- Navegação filtrada por permissões e módulos reais (`/access/me`, `/platform/me`) e faixa de sessão de suporte.
+- Leitura no servidor (`serverApiGet`, `getTenantAccess`, `getPlatformAccess`) com redirecionamento por status.
+- Backend:
+  - `TRUSTED_PROXY_COUNT` (também no `NUM_PROXIES` do DRF);
+  - `MeTenantSerializer`;
+  - `paginated_schema`;
+  - log `http_request` por requisição (método, padrão da rota, status, duração).
+- Modo local sem Docker nem Redis (`ALVORVIA_LOCAL_INMEMORY` em `config/settings/local.py`).
+- `ALVORVIA_MFA_ENFORCED` (padrão `true`): `false` dispensa o MFA obrigatório (RN-IAM-003) só em testes manuais locais. `production.py` sempre força `True`. Quem já ativou o MFA continua precisando informar o código.
+- Modo escuro:
+  - seletor no cabeçalho com as opções Claro, Escuro e Automático (sistema);
+  - preferência guardada no cookie `alv_theme` e aplicada pelo servidor, sem piscar e sem script inline;
+  - cores semânticas próprias para o tema escuro e toolbar "Tema" no Storybook.
+- Menu lateral escuro (`#0e182c`), com item ativo em `#1d65f1`.
+- Zebrado leve nas tabelas e na lista de permissões dos perfis.
+- Links com a cor própria `--link` em vez da cor da marca, para manter o contraste nos dois temas.
+- Portas locais: frontend em **3010** (`pnpm dev` e Compose) e API em **8010** no host. Dentro do Compose e na AWS, a API continua em `api:8000`, e a imagem de produção do frontend em 3000.
+- Terraform: `TRUSTED_PROXY_COUNT` na `api` e no `web`; `ALVORVIA_PUBLIC_SCHEME` no `web`.
+- ADR-0025 e ADR-0026 (propostos); `docs/modulos/frontend-acesso.md`; seção 7 da rastreabilidade.
+
+### Corrigido — ciclo C1B.2
+
+- **Segurança — tokens nos logs:** o Celery registrava os argumentos da tarefa de e-mail, incluindo o link de convite ou de redefinição de senha com o token e o endereço do destinatário. Agora:
+  - as tarefas são enfileiradas por `enqueue_identity_email`, com `argsrepr`/`kwargsrepr` ocultos;
+  - o mascaramento dos logs também remove `token=`, `uid=`, `code=` e parâmetros semelhantes em URLs, o que cobre o modo eager local e outros caminhos.
+
+- **Segurança:** o IP do cliente vinha do primeiro endereço do `X-Forwarded-For`, que o cliente pode forjar. Isso permitia contornar o bloqueio por tentativas e o *rate limiting* e falsificava a trilha. Agora o IP é contado a partir do fim, pelo número de proxies confiáveis.
+- **Links entre hosts sem a porta:** os links dos e-mails (convite, redefinição de senha) e os links do Console para as instituições não incluíam a porta, o que quebrava o uso local em `:3000`. Agora existe a variável `ALVORVIA_PUBLIC_PORT`, vazia em staging e produção.
+- **Contrato:** listas paginadas do Console (instituições e faturas) estavam declaradas como lista simples no OpenAPI.
+
+### Alterado — ciclo C1B.2
+
+- ADR-0023 e ADR-0024 aceitos; C1B.1 aprovado.
+- Removidos `components/auth/login-form.tsx` e as rotas `/api/auth/login` e `/api/auth/logout`, substituídos pela rota dinâmica.
+
+### Adicionado — ciclo C1B.1 (2026-12-18)
+
+- Resolução de tenant (`TenantResolutionMiddleware`):
+  - por domínio, ou por `X-Tenant` somente nos hosts internos (`TENANT_HEADER_HOSTS`);
+  - host do Console sempre no `public`;
+  - 404 `tenant_not_found` e 403 `tenant_unavailable`;
+  - tenant suspenso fica somente leitura, exceto a autenticação;
+  - cache global invalidado por sinais.
+- Autenticação (ADR-0023):
+  - login por e-mail ou CPF em etapas (`authenticated`, `mfa_required`, `select_tenant`, `mfa_setup_required`), com tokens de pré-autenticação assinados e de uso único;
+  - JWT com claims `ctx`, `tid` e `amr`; refresh com rotação e blacklist; logout e logout global;
+  - MFA TOTP (`pyotp`, QR em SVG) com 10 códigos de recuperação;
+  - bloqueio após 5 falhas em 15 minutos, com aviso por e-mail;
+  - rate limiting (`auth` 20/min, `auth_sensitive` 5/min);
+  - recuperação e troca de senha, convite por e-mail e vínculos com a instituição.
+- App `access` (tenant):
+  - catálogo de permissões declarado por app e sincronizado em cada migração;
+  - 10 perfis padrão (MFA obrigatório para Administrador, Secretaria, Financeiro, Orientação e Suporte);
+  - perfis personalizados, atribuição com escopo por unidade e `EffectiveAccess` em cache;
+  - permissões `HasPermission` e `ModuleEnabled`, negando por padrão e auditando recusas;
+  - convite de membros e acesso temporário do suporte, somente leitura.
+- `platform`:
+  - provisionamento de tenant assíncrono e idempotente (schema, catálogo, convite do administrador), com remoção do schema em caso de falha;
+  - transições de situação; módulos por plano e por tenant; catálogo de módulos semeado;
+  - faturas manuais e API do Console, com perfis da equipe da plataforma e MFA obrigatório.
+- Auditoria:
+  - consulta com filtros e paginação por cursor;
+  - exportação CSV com neutralização de fórmulas;
+  - trilha da plataforma no `public`.
+- Portas entre apps `public` e de tenant (`apps.core.ports`, ADR-0024).
+- Validadores de CNPJ (inclusive alfanumérico) e CPF.
+- E-mails transacionais (convite, redefinição e troca de senha, bloqueio, MFA ativado) por tarefa Celery; Mailpit no Compose.
+- Segredo `jwt-signing-key` e variáveis de domínio no Terraform.
+- ADR-0023 e ADR-0024, propostos.
+- Documentação: `docs/modulos/identidade-e-acesso.md`, `docs/modulos/plataforma.md`, `docs/seguranca/matriz-permissoes.md`.
+
+### Alterado — ciclo C1B.1
+
+- `audit` passa a ser app compartilhado (public e tenant). As partições usam nomes qualificados pelo schema; antes, uma partição do `public` podia ser encontrada pelo `search_path`.
+- O contrato OpenAPI é gerado com `--urlconf config.urls_openapi` e reúne as rotas do `public` e do tenant.
+- C1A.2 aprovado; ADR-0021 e ADR-0022 aceitos.
+- DT-01, DT-04 e DT-09 resolvidos.
+
+### Adicionado — ciclo C1A.2 (2026-12-18)
+
+- Frontend Next.js 16 (React 19, TypeScript estrito, pnpm):
+  - `proxy.ts` com resolução de tenant pelo host, áreas por tipo de host, sessão obrigatória, CSP com nonce e `X-Request-ID`;
+  - BFF `/api/bff/*` → `/api/v1/*` com Bearer do cookie, `X-Tenant`, lista branca de cabeçalhos, proteção contra CSRF e erros padronizados;
+  - cookies de sessão `__Host-` httpOnly e logout;
+  - shells do backoffice, da área do professor, do portal e do console;
+  - páginas de login, sem permissão, módulo indisponível, 404 e erro.
+- Design system base: tokens (Tailwind 4), Button, Input, Field, Card, StatusBadge, InlineAlert, EmptyState, Skeleton, Dialog/ConfirmDialog, Tabs, AppShell, PageHeader e SkipLink; validação de contraste da marca do tenant.
+- Storybook 11 com addon a11y e seletor de marca; axe em todas as stories no CI.
+- Contrato OpenAPI versionado em `docs/api/openapi.yaml` e tipos TypeScript gerados, ambos conferidos no CI.
+- Dockerfile do frontend (`standalone`, usuário não root) e serviço `web` no Compose.
+- Terraform (AWS sa-east-1):
+  - bootstrap do estado (S3 com bloqueio nativo);
+  - módulos de rede, KMS, ECR, RDS, ElastiCache, S3, Secrets Manager, ALB com WAF, cluster e serviços ECS (incluindo PgBouncer e tarefa de migração) e OIDC do GitHub;
+  - ambientes dev e staging;
+  - testes de plano com provedor simulado.
+- CI: workflows `frontend` e `infra` (fmt, validate, test, checkov); `pnpm audit` no workflow de segurança; contrato OpenAPI conferido no workflow `backend`.
+- ADR-0021 (Terraform) e ADR-0022 (frontend: segurança e testes), propostos.
+- Documentação: `docs/modulos/frontend-shell.md`, `docs/infraestrutura/`, `docs/api/`.
+
+### Alterado — ciclo C1A.2
+
+- ADR-0019 e ADR-0020 aceitos; protótipos (docs/ux) aprovados na versão 1.0.0.
+- DT-03 (observabilidade) movido para o C1B.
+
+### Adicionado — ciclo C1A.1 (2026-12-18)
+
+- Backend Django 5.2 com django-tenants (schema por tenant), settings por ambiente e Celery ciente de tenant.
+- `core`:
+  - `BaseModel`/`SoftDeleteModel` com UUIDv7;
+  - classificação LGPD por campo com system checks `core.E001`/`core.E002`;
+  - `EncryptedTextField` (MultiFernet com rotação) e HMAC de identificadores;
+  - contexto de requisição e `X-Request-ID`;
+  - outbox transacional e inbox idempotente;
+  - logs JSON com mascaramento de dados pessoais;
+  - formato de erro padrão da API;
+  - `/healthz` e `/readyz`;
+  - gerador do dicionário de dados.
+- `audit`: tabela append-only particionada por mês, com gatilho de imutabilidade, mascaramento de campos restritos e sensíveis e manutenção de partições.
+- Models iniciais de `platform` (`Module`, `Plan`, `PlanModule`, `Tenant`, `Domain`) e `identity` (`User`).
+- Testes de isolamento entre tenants e de `search_path` sob concorrência (R-A03).
+- Docker Compose (PostgreSQL 16, PgBouncer em modo transação, Redis, API, worker, beat) e Dockerfile.
+- CI:
+  - qualidade (ruff, mypy, import-linter, checks, migrações, dicionário);
+  - testes com cobertura mínima de 85%;
+  - testes via PgBouncer;
+  - segurança (gitleaks, pip-audit, SAST);
+  - documentação (`mkdocs build --strict`).
+- MkDocs Material e documentação do módulo de fundação.
+
+### Alterado
+
+- Documentação de dados alinhada à implementação:
+  - `User.email` passa a ser único;
+  - o gatilho de auditoria é escrito em SQL;
+  - o formato de `changes` foi definido;
+  - `Tenant.contact_email` foi classificado.

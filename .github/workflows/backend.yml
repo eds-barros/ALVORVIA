@@ -1,0 +1,110 @@
+# CI do backend: qualidade, testes no PostgreSQL e teste de isolamento através do PgBouncer (R-A03).
+name: backend
+
+on:
+  pull_request:
+    paths: ["backend/**", "infra/**", ".github/workflows/backend.yml"]
+  push:
+    branches: [main]
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: backend
+
+env:
+  DJANGO_SETTINGS_MODULE: config.settings.test
+  PYTHONIOENCODING: utf-8
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen --extra dev
+      - name: ruff
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: mypy
+        run: uv run mypy .
+      - name: Fronteiras entre módulos (import-linter)
+        run: uv run lint-imports
+      - name: System checks (inclui core.E001)
+        run: uv run python manage.py check --fail-level WARNING
+      - name: Migrações sem pendências
+        run: uv run python manage.py makemigrations --check --dry-run
+      - name: Dicionário de dados atualizado (ADR-0016)
+        run: uv run python manage.py generate_data_dictionary --check
+      - name: Contrato OpenAPI atualizado e válido (ADR-0011)
+        run: |
+          uv run python manage.py spectacular --urlconf config.urls_openapi --file ../docs/api/openapi.yaml --validate --fail-on-warn
+          git diff --exit-code -- ../docs/api/openapi.yaml
+
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: alvorvia
+          POSTGRES_PASSWORD: alvorvia
+          POSTGRES_DB: alvorvia
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U alvorvia" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://alvorvia:alvorvia@localhost:5432/alvorvia
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen --extra dev
+      - name: Testes com cobertura
+        run: uv run pytest --cov --cov-report=term --cov-report=xml --cov-fail-under=85
+
+  tenancy-via-pgbouncer:
+    # Critério de saída do ciclo C1A: isolamento de search_path com PgBouncer em modo transação.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: alvorvia
+          POSTGRES_PASSWORD: alvorvia
+          POSTGRES_DB: alvorvia
+        options: >-
+          --health-cmd "pg_isready -U alvorvia" --health-interval 5s --health-retries 10
+      pgbouncer:
+        image: edoburu/pgbouncer:v1.26.2-p0
+        env:
+          DB_HOST: postgres
+          DB_USER: alvorvia
+          DB_PASSWORD: alvorvia
+          LISTEN_PORT: "6432"
+          POOL_MODE: transaction
+          AUTH_TYPE: scram-sha-256
+          MAX_CLIENT_CONN: "500"
+          DEFAULT_POOL_SIZE: "4"   # pool pequeno força troca de conexões de servidor entre transações
+        ports: ["6432:6432"]
+    env:
+      DATABASE_URL: postgres://alvorvia:alvorvia@localhost:6432/alvorvia
+      DATABASE_POOL_MODE: transaction
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen --extra dev
+      - name: Isolamento entre tenants via PgBouncer (repetido 5 vezes)
+        run: |
+          for i in 1 2 3 4 5; do
+            uv run pytest -m "pgbouncer" -p no:cacheprovider -q || exit 1
+          done
+      - name: Suíte de multi-tenancy completa via PgBouncer
+        run: uv run pytest apps/core/tests/test_tenancy.py apps/core/tests/test_outbox.py -q

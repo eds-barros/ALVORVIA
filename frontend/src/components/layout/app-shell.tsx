@@ -1,0 +1,108 @@
+"use client";
+
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import * as React from "react";
+import { useState } from "react";
+
+import type { NavItem } from "@/lib/navigation";
+import { cn } from "@/lib/utils";
+
+import { ThemeToggle } from "@/components/theme/theme-toggle";
+
+import { BottomNav } from "./bottom-nav";
+import { MobileNav } from "./mobile-nav";
+import { SidebarNav } from "./sidebar-nav";
+import { SkipLink } from "./skip-link";
+
+export interface AppShellProps {
+  /** Nome da instituição exibido no cabeçalho (a marca fica só no cabeçalho no backoffice, §3.1). */
+  institutionName: string;
+  navItems: readonly NavItem[];
+  pathname: string;
+  /**
+   * - "sidebar": backoffice e console (gaveta no celular);
+   * - "bottom": portal (barra inferior);
+   * - "responsive": área do professor (barra lateral no desktop e inferior no celular).
+   */
+  navigation?: "sidebar" | "bottom" | "responsive";
+  headerEnd?: React.ReactNode;
+  /** Seletores de contexto (unidade e período), sempre visíveis (princípio P3). */
+  contextBar?: React.ReactNode;
+  children: React.ReactNode;
+}
+
+export function AppShell({
+  institutionName,
+  navItems,
+  pathname,
+  navigation = "sidebar",
+  headerEnd,
+  contextBar,
+  children,
+}: AppShellProps) {
+  const [collapsed, setCollapsed] = useState(false);
+  const withSidebar = navigation !== "bottom";
+  const withBottomNav = navigation !== "sidebar";
+
+  return (
+    <div className="bg-bg flex min-h-dvh flex-col">
+      <SkipLink />
+      <header className="border-border bg-brand text-brand-foreground sticky top-0 z-30 flex h-14 items-center gap-3 border-b px-4">
+        {navigation === "sidebar" ? <MobileNav items={navItems} pathname={pathname} /> : null}
+        {withSidebar ? (
+          <button
+            type="button"
+            onClick={() => setCollapsed((value) => !value)}
+            aria-expanded={!collapsed}
+            aria-controls="menu-lateral"
+            aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
+            className="hidden rounded-md p-2 hover:bg-black/10 md:inline-flex"
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="size-5" aria-hidden="true" />
+            ) : (
+              <PanelLeftClose className="size-5" aria-hidden="true" />
+            )}
+          </button>
+        ) : null}
+        <p className="truncate font-semibold">{institutionName}</p>
+        <ThemeToggle className="ml-auto" />
+        <div className="bg-surface text-text flex items-center gap-2 rounded-md">{headerEnd}</div>
+      </header>
+      {contextBar ? (
+        <div className="border-border bg-surface border-b px-4 py-2">{contextBar}</div>
+      ) : null}
+      <div className="flex flex-1">
+        {withSidebar ? (
+          <aside
+            id="menu-lateral"
+            className={cn(
+              "border-sidebar-border bg-sidebar hidden shrink-0 border-r p-3 md:block",
+              collapsed ? "w-16" : "w-60",
+            )}
+          >
+            <SidebarNav items={navItems} pathname={pathname} collapsed={collapsed} />
+          </aside>
+        ) : null}
+        <main
+          id="conteudo"
+          tabIndex={-1}
+          className={cn(
+            "flex-1 p-4 md:p-6",
+            withBottomNav && "pb-24",
+            navigation === "responsive" && "md:pb-6",
+          )}
+        >
+          {children}
+        </main>
+      </div>
+      {withBottomNav ? (
+        <BottomNav
+          items={navItems}
+          pathname={pathname}
+          className={navigation === "responsive" ? "md:hidden" : undefined}
+        />
+      ) : null}
+    </div>
+  );
+}

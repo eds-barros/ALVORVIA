@@ -1,0 +1,66 @@
+# RNF-SEG-05 (segredos) e RNF-SEG-07 (SCA e SAST). Vulnerabilidade conhecida em dependência reprova o PR.
+name: security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 9 * * 1"   # semanal, para novas CVEs em dependências já aprovadas
+
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Varredura de segredos (gitleaks)
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            git /repo --config /repo/.gitleaks.toml --redact --exit-code 1
+
+  dependencies:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: SCA das dependências Python (pip-audit)
+        run: |
+          uv export --frozen --no-hashes --no-emit-project --extra dev -o /tmp/requirements.txt
+          uvx pip-audit -r /tmp/requirements.txt --strict
+
+  frontend-dependencies:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: SCA das dependências JavaScript (pnpm audit)
+        run: pnpm audit --audit-level moderate
+
+  sast:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      # As regras S (flake8-bandit) do ruff já rodam no job de qualidade; aqui, o relatório completo.
+      - name: SAST (bandit via ruff, regras S)
+        run: uvx ruff check --select S --output-format github .

@@ -1,0 +1,141 @@
+# Matriz de Rastreabilidade
+
+Rastreia **história → requisitos/regras → código → teste**. As colunas de código e teste são preenchidas na Etapa 7 (Parte I de cada ciclo), com caminhos no formato `apps/<modulo>/services/<arquivo>.py::<função>` e `apps/<modulo>/tests/<arquivo>.py::<teste>`.
+
+Status possíveis: Especificada → Em desenvolvimento → Implementada → Verificada (testes passando no CI).
+
+## 1. Histórias da R1
+
+| História | Título | Requisitos e regras | Código | Testes | Status |
+|---|---|---|---|---|---|
+| HU-PLT-001 | Provisionar nova instituição | RF-PLT-001, RF-PLT-002, RN-PLT-005 | `apps/platform/services/tenants.py::create_tenant`, `::provision_tenant`, `::change_status`; `apps/platform/tasks.py::provision_tenant_task`; comando `provision_tenant` | `apps/platform/tests/test_provisioning.py` (5 testes) | Implementada |
+| HU-PLT-002 | Habilitar módulos por tenant | RF-PLT-004, RN-PLT-003 | `apps/platform/services/catalog.py::set_plan_modules`, `::set_tenant_module`; `apps/platform/interfaces.py::is_module_enabled`; `apps/core` `ModuleEnabled` | `test_resolution.py::test_effective_modules_follow_plan_and_overrides`, `test_console_api.py::test_superadmin_manages_tenants_modules_and_invoices` | Implementada |
+| HU-PLT-003 | Limite de alunos do plano | RF-PLT-007, RN-PLT-001, RN-PLT-002 | _pendente_ | _pendente_ | Especificada |
+| HU-PLT-004 | Personalizar marca | RF-PLT-005 | _pendente_ | _pendente_ | Especificada |
+| HU-PLT-005 | Acesso temporário do suporte | RF-PLT-008, RN-AUD-001 | `apps/access/members.py::grant_support`, `::revoke_support`; `apps/platform/services/catalog.py::grant_support_access`; `apps/access/permissions.py::HasPermission` (somente leitura) | `test_rbac.py::test_support_access_requires_grant_and_is_read_only`, `::test_support_grant_duration_is_limited` | Implementada (escopo e duração A VALIDAR) |
+| HU-IAM-001 | Login com JWT | RF-IAM-001, RF-IAM-008, RN-IAM-002, RN-IAM-004 | `apps/identity/services/auth.py::login`, `::refresh_session`, `::logout`; `apps/identity/services/lockout.py`; `apps/identity/authentication.py::TenantJWTAuthentication` | `test_auth_flow.py::test_login_without_mfa_role_issues_tenant_tokens`, `::test_lockout_after_five_failures_notifies_owner`, `::test_refresh_rotates_and_old_refresh_is_revoked`, `::test_login_by_cpf` | Implementada |
+| HU-IAM-002 | MFA TOTP | RF-IAM-002, RN-IAM-003 | `apps/identity/services/mfa.py::start_setup`, `::confirm_setup`, `::verify`; `apps/identity/services/auth.py::verify_mfa` | `test_auth_flow.py::test_mfa_required_role_forces_setup_then_verify`, `::test_recovery_code_is_single_use`, `::test_platform_staff_needs_mfa_for_console` | Implementada |
+| HU-IAM-003 | Recuperar senha | RF-IAM-003, RN-IAM-001, RN-IAM-004 | `apps/identity/services/accounts.py::request_password_reset`, `::reset_password`, `::change_password` | `test_auth_flow.py::test_password_reset_flow`, `::test_password_reset_expired_token_is_distinguished`, `::test_weak_password_is_rejected_on_change` | Implementada (HIBP pendente, DT-17) |
+| HU-IAM-004 | Selecionar instituição | RF-IAM-004 | `apps/identity/services/auth.py::select_context`, `::context_options`, `::assert_token_context` | `test_auth_flow.py::test_public_login_offers_tenant_selection`, `::test_token_from_other_tenant_is_rejected`, `::test_x_tenant_header_on_internal_host_is_bound_to_token` | Implementada |
+| HU-IAM-005 | Atribuir perfis com escopo | RF-IAM-005, RF-IAM-007, RN-IAM-006, RN-IAM-007 | `apps/access/services.py::assign_role`, `::revoke_assignment`; `apps/access/policies.py::EffectiveAccess` (escopo por unidade) | `test_rbac.py::test_admin_invites_user_with_role`, `::test_cannot_change_own_roles`, `::test_cannot_grant_permissions_not_owned`; `test_abac_unit.py` | Implementada (escopo por turma/vínculo nos módulos acadêmicos) |
+| HU-IAM-006 | Perfis personalizados | RF-IAM-006 | `apps/access/services.py::create_role`, `::update_role`, `::delete_role`; `apps/access/catalog.py::sync_catalog` | `test_rbac.py::test_custom_role_crud`, `::test_system_roles_are_immutable`, `::test_catalog_and_default_roles_are_seeded` | Implementada |
+| HU-NUC-001 | Cadastrar unidades | RF-NUC-001 | _pendente_ | _pendente_ | Especificada |
+| HU-NUC-002 | Período letivo | RF-NUC-002, RF-NUC-003, RN-NUC-001, RN-NUC-004 | _pendente_ | _pendente_ | Especificada |
+| HU-NUC-003 | Calendário acadêmico | RF-NUC-004, RF-NUC-005, RN-NUC-002, RN-NUC-003 | _pendente_ | _pendente_ | Especificada |
+| HU-NUC-004 | Parâmetros da instituição | RF-NUC-006 | _pendente_ | _pendente_ | Especificada |
+| HU-AUD-001 | Trilha de alterações | RF-AUD-001, RF-AUD-004, RF-AUD-005, RN-AUD-003, RN-AUD-004 | `apps/audit/services.py::record`, `::compute_changes`; `apps/audit/api/views.py` (consulta e CSV) | `test_audit_db.py`, `test_audit_unit.py`, `test_audit_api.py` | Implementada (tela `/app/auditoria` no C1B.2) |
+| HU-AUD-002 | Registro de consulta a dados sensíveis | RF-AUD-002, RN-CAD-006 | Base: `apps/audit/services.py::record` (`VIEW_SENSITIVE`, `fields_viewed`); uso pelos módulos a partir do C1C | `apps/audit/tests/test_audit_db.py::test_record_uses_context_and_lands_in_monthly_partition` | Em desenvolvimento |
+| HU-CAD-001 | Cadastrar aluno | RF-CAD-001, RF-CAD-002, RF-CAD-003, RN-CAD-001 | _pendente_ | _pendente_ | Especificada |
+| HU-CAD-002 | Responsável legal obrigatório para menor | RF-CAD-004, RF-CAD-005, RN-CAD-002, RN-CAD-003 | _pendente_ | _pendente_ | Especificada |
+| HU-CAD-003 | Vínculos familiares e responsável financeiro | RF-CAD-004, RN-CAD-004, RN-CAD-005, RN-CAD-008 | _pendente_ | _pendente_ | Especificada |
+| HU-CAD-004 | Dados de saúde e necessidades especiais | RF-CAD-006, RF-CAD-007, RN-CAD-006 | _pendente_ | _pendente_ | Especificada |
+| HU-CAD-005 | Professores e funcionários | RF-CAD-009, RF-CAD-010, RN-CAD-008 | _pendente_ | _pendente_ | Especificada |
+| HU-CAD-006 | Documentos digitalizados | RF-CAD-011 | _pendente_ | _pendente_ | Especificada |
+| HU-CAD-007 | Estrutura acadêmica da escola | RF-CAD-013, RF-CAD-015 | _pendente_ | _pendente_ | Especificada |
+| HU-CAD-008 | Anonimização a pedido do titular | RF-CAD-016, RN-CAD-007, RN-LGPD-004 | _pendente_ | _pendente_ | Especificada |
+| HU-MAT-001 | Pré-matrícula online | RF-MAT-004 | _pendente_ | _pendente_ | Especificada |
+| HU-MAT-002 | Efetivar matrícula | RF-MAT-005, RF-MAT-012, RN-MAT-001, RN-MAT-006, RN-MAT-008 | _pendente_ | _pendente_ | Especificada |
+| HU-MAT-003 | Contrato com assinatura eletrônica | RF-MAT-006 | _pendente_ | _pendente_ | Especificada |
+| HU-MAT-004 | Rematrícula online | RF-MAT-007, RN-MAT-003, RN-MAT-004 | _pendente_ | _pendente_ | Especificada |
+| HU-MAT-005 | Transferência, trancamento e cancelamento | RF-MAT-009, RF-MAT-010, RF-FIN-014, RN-MAT-005 | _pendente_ | _pendente_ | Especificada |
+| HU-MAT-006 | Bolsas e descontos na matrícula | RF-MAT-011, RF-FIN-003, RN-FIN-003 | _pendente_ | _pendente_ | Especificada |
+| HU-ACA-001 | Registrar aula e frequência | RF-ACA-001, RN-ACA-006, RN-ACA-008 | _pendente_ | _pendente_ | Especificada |
+| HU-ACA-002 | Configurar sistema de avaliação | RF-ACA-003, RF-ACA-004, RN-ACA-003 | _pendente_ | _pendente_ | Especificada |
+| HU-ACA-003 | Lançar notas e recuperação | RF-ACA-005, RF-ACA-006, RN-ACA-005, RN-ACA-007 | _pendente_ | _pendente_ | Especificada |
+| HU-ACA-004 | Apurar resultado final | RF-ACA-007, RF-ACA-008, RN-ACA-001, RN-ACA-004 | _pendente_ | _pendente_ | Especificada |
+| HU-ACA-005 | Boletim | RF-ACA-009, RF-POR-002 | _pendente_ | _pendente_ | Especificada |
+| HU-ACA-006 | Alerta de frequência | RF-ACA-018, RN-ACA-009 | _pendente_ | _pendente_ | Especificada |
+| HU-FIN-001 | Planos de pagamento | RF-FIN-001, RN-FIN-001, RN-FIN-008 | _pendente_ | _pendente_ | Especificada |
+| HU-FIN-002 | Emitir boleto e PIX | RF-FIN-004, RN-FIN-010 | _pendente_ | _pendente_ | Especificada |
+| HU-FIN-003 | Baixa automática | RF-FIN-005, RN-FIN-006 | _pendente_ | _pendente_ | Especificada |
+| HU-FIN-004 | Encargos e descontos | RF-FIN-003, RF-FIN-006, RN-FIN-004, RN-FIN-005 | _pendente_ | _pendente_ | Especificada |
+| HU-FIN-005 | Régua de cobrança | RF-FIN-008, RN-FIN-009 | _pendente_ | _pendente_ | Especificada |
+| HU-POR-001 | Visão de vários filhos | RF-POR-001 | _pendente_ | _pendente_ | Especificada |
+| HU-POR-002 | Financeiro no portal | RF-POR-003 | _pendente_ | _pendente_ | Especificada |
+| HU-POR-003 | Atualizar dados cadastrais | RF-POR-006 | _pendente_ | _pendente_ | Especificada |
+| HU-POR-004 | Direitos do titular | RF-POR-011, RN-LGPD-007 | _pendente_ | _pendente_ | Especificada |
+| HU-COM-001 | Comunicado segmentado | RF-COM-001, RF-COM-002, RF-COM-003 | _pendente_ | _pendente_ | Especificada |
+| HU-IMP-001 | Importar cadastros legados | RF-IMP-001, RF-IMP-002, RF-IMP-004 | _pendente_ | _pendente_ | Especificada |
+
+## 2. Requisitos da R1 ainda sem história detalhada
+
+Requisitos de R1 que serão detalhados em histórias na Parte A do ciclo do respectivo módulo (RF-PLT-003, RF-PLT-010, RF-IAM-009, RF-IAM-010 e RF-AUD-003 foram atendidos no C1B.1, §6):
+
+RF-NUC-007, RF-CAD-008, RF-ACA-002, RF-ACA-010, RF-FIN-002, RF-POR-004, RF-POR-005, RF-BI-002, RF-IMP-003
+
+## 3. Regras transversais
+
+| Regra | Verificação prevista |
+|---|---|
+| RNF-SEG-04 (isolamento entre tenants) | Teste de isolamento obrigatório em cada módulo (`tests/test_tenant_isolation.py`) |
+| RN-AUD-001 (auditoria) | Teste de auditoria por serviço que altera dados auditáveis |
+| RNF-QUA-01 (cobertura) | Relatório de cobertura no CI, gate por módulo |
+
+## 4. Requisitos não funcionais atendidos pela fundação (ciclo C1A.1)
+
+| Requisito | Código | Testes / verificação | Status |
+|---|---|---|---|
+| RNF-SEG-02 (criptografia de campos) | `apps/core/crypto.py`, `apps/core/fields.py::EncryptedTextField` | `apps/core/tests/test_crypto.py` | Implementada |
+| RNF-SEG-04 (isolamento entre tenants) | `config/settings/base.py` (django-tenants, `ATOMIC_REQUESTS`, `TENANT_LIMIT_SET_CALLS`), `apps/core/tasks.py::TenantAtomicTask` | `apps/core/tests/test_tenancy.py` (direto e via PgBouncer no CI) | Implementada; via PgBouncer pendente da 1ª execução do CI |
+| RNF-SEG-05 (segredos) | `.env.example`, `config/settings/base.py` (somente variáveis de ambiente) | `.github/workflows/security.yml` (gitleaks) | Implementada; pendente da 1ª execução do CI |
+| RNF-SEG-07 (SCA e SAST) | `backend/pyproject.toml` (regras `S` do ruff) | `.github/workflows/security.yml` (pip-audit, ruff S); pip-audit local sem achados | Implementada |
+| RNF-LGPD-01 (classificação de campos) | `apps/core/data_classification.py`, `apps/core/checks.py` (`core.E001`/`E002`), `apps/core/data_dictionary.py` | `apps/core/tests/test_foundation_unit.py` (checks e dicionário) | Implementada |
+| RNF-LGPD-02 (mascaramento em logs e trilhas) | `apps/core/logging.py::redact_pii`, `apps/audit/services.py::compute_changes` | `test_foundation_unit.py::test_log_redaction_masks_keys_cpf_and_email`, `test_audit_unit.py` | Implementada |
+| RNF-OBS-01 (logs estruturados) | `apps/core/logging.py`, `apps/core/middleware.py::RequestContextMiddleware` | `test_foundation_unit.py::test_request_context_middleware_propagates_safe_request_id`, `::test_request_context_middleware_logs_route_status_and_duration` | Parcial: `actor_id` desde o C1B.1 e log `http_request` no C1B.2; `trace_id` com OpenTelemetry (DT-03, ADR-0026 proposto) |
+| RNF-DES-03 (paginação) | `apps/core/api/pagination.py::StandardPagination` | Verificada nos testes de API de cada módulo | Implementada |
+| ADR-0005 (outbox/inbox) | `apps/core/events/`, `apps/core/tasks.py` | `apps/core/tests/test_outbox.py` | Implementada |
+| ADR-0010 (auditoria append-only) | `apps/audit/migrations/0001_initial.py`, `apps/audit/partitions.py` | `test_audit_db.py::test_audit_entries_cannot_be_updated_or_deleted`, `test_audit_maintenance.py` | Implementada |
+
+## 5. Requisitos atendidos pelo shell do frontend e pela IaC (ciclo C1A.2)
+
+| Requisito | Código | Testes / verificação | Status |
+|---|---|---|---|
+| RNF-SEG-01 (TLS e HSTS) | `infra/terraform/modules/alb` (TLS 1.2/1.3, HTTP → HTTPS), `modules/database` (`rds.force_ssl`), `modules/cache` (TLS em trânsito), `frontend/src/lib/csp.ts` (`upgrade-insecure-requests`) | `terraform validate`; checkov | Implementada em código; sem `apply` |
+| RNF-SEG-02 (criptografia em repouso) | `modules/kms`, RDS, ElastiCache, S3, ECR e logs com KMS | checkov (0 falhas) | Implementada em código; sem `apply` |
+| RNF-SEG-03 (OWASP: XSS, CSRF, redirecionamento aberto) | `frontend/src/proxy.ts`, `src/lib/csp.ts`, `src/lib/bff/`, `src/lib/routing.ts::safeNextPath` | `proxy.test.ts`, `bff.test.ts`, `routing.test.ts` | Implementada |
+| RNF-SEG-04 (isolamento entre tenants no navegador) | Cookies `__Host-` (`src/lib/session.ts`), resolução de host (`src/lib/tenant.ts`) | `tenant.test.ts`, `proxy.test.ts` | Implementada; conferência `X-Tenant` × `tid` no backend implementada no C1B.1 (DT-09) |
+| RNF-SEG-05 (segredos) | `modules/secrets` (valores fora do estado), `modules/github-oidc` (sem chaves estáticas), `manage_master_user_password` | checkov; gitleaks | Implementada em código |
+| RNF-SEG-07 (SCA e SAST) | `.github/workflows/security.yml` (`pnpm audit`), `infra.yml` (checkov) | `pnpm audit` e checkov locais sem achados | Implementada |
+| RNF-USA-01 (WCAG 2.1 AA) | `frontend/src/components`, `src/lib/brand.ts` (contraste de marca) | `components/__tests__/a11y.test.tsx` (axe em todas as stories), `brand.test.ts` | Parcial: contraste em navegador e leitor de tela no checklist manual (DT-15) |
+| RNF-USA-02 (responsivo a partir de 360 px) | `src/components/layout/app-shell.tsx` (barra lateral, gaveta, barra inferior) | `behavior.test.tsx`; checklist manual | Implementada no shell; PWA no C3 |
+| RNF-DIS-01/02 (disponibilidade, PITR) | Multi-AZ e backup ≥ 7 dias obrigatórios fora de dev (`modules/environment/variables.tf`), autoscaling, *circuit breaker* | `modules/environment/tests/plan.tftest.hcl` | Implementada em código (staging) |
+| RNF-DIS-04 (deploy sem indisponibilidade) | `modules/ecs-service` (rolling 100/200%, rollback automático), tarefa `migrate` separada | `terraform test` | Parcial: pipeline de deploy na Etapa 8 |
+| RNF-QUA-02 (lint e tipos como portão) | ESLint sem avisos, TypeScript estrito | `frontend.yml` | Implementada |
+| RNF-QUA-03 (OpenAPI sincronizada) | `docs/api/openapi.yaml`, `pnpm gen:api` | `backend.yml` e `frontend.yml` (diff obrigatório) | Implementada |
+| HU-PLT-004 (marca por tenant), base | `src/lib/brand.ts`, tokens `--brand-primary` | `brand.test.ts`; story "Fundamentos/Tokens" | Parcial: configuração por tenant no C1C (DT-10) |
+
+## 6. Requisitos atendidos por identidade, acesso e plataforma (ciclo C1B.1)
+
+| Requisito | Código | Testes / verificação | Status |
+|---|---|---|---|
+| RF-PLT-003 (planos e módulos) | `apps/platform/services/catalog.py::set_plan_modules`; migração `0003_seed_module_catalog` | `test_console_api.py::test_superadmin_manages_tenants_modules_and_invoices` | Parcial: limites do plano (HU-PLT-003) no C1C; preços A VALIDAR |
+| RF-PLT-010 (faturas manuais) | `apps/platform/services/catalog.py::create_invoice`, `::set_invoice_status` | `test_console_api.py::test_superadmin_manages_tenants_modules_and_invoices` | Implementada (R1) |
+| RF-IAM-009 (convite por e-mail) | `apps/identity/services/accounts.py::invite_user`, `::accept_invitation`; `apps/access/members.py::invite_member` | `test_auth_flow.py::test_invitation_acceptance_activates_membership`, `test_rbac.py::test_invite_is_all_or_nothing` | Implementada (validade de 7 dias A VALIDAR) |
+| RF-IAM-010 (logout global) | `apps/identity/services/auth.py::logout_all`; `tokens_valid_after` | `test_auth_flow.py::test_logout_all_invalidates_access_tokens`, `::test_membership_suspension_revokes_sessions_immediately` | Implementada |
+| RF-AUD-003 (eventos de autenticação) | `apps/identity/services/auth.py`, `accounts.py`, `mfa.py` (chamadas a `audit.record`) | `test_auth_flow.py::test_invalid_password_is_generic_and_audited`, `test_audit_api.py::test_tenant_trail_lists_auth_events` | Implementada |
+| RN-PLT-003 (módulo desabilitado → 403) | `ModuleEnabled` (`required_module`) | `test_rbac.py::test_me_lists_permissions_and_modules`, `test_resolution.py::test_effective_modules_follow_plan_and_overrides` | Implementada |
+| RN-PLT-004 (tenant suspenso) | `apps/platform/middleware.py::TenantResolutionMiddleware` | `test_resolution.py::test_blocked_statuses`, `::test_suspended_tenant_is_read_only_except_auth`, `::test_suspended_tenant_only_admin_can_enter` | Implementada |
+| RNF-SEG-04 (isolamento: token × tenant) | `apps/identity/authentication.py`, `apps/identity/services/auth.py::assert_token_context` | `test_auth_flow.py::test_token_from_other_tenant_is_rejected`, `test_rbac.py::test_role_data_is_isolated_between_tenants`, `test_resolution.py::test_x_tenant_is_ignored_on_public_hosts` | Implementada |
+
+## 7. Telas e BFF de autenticação, acesso e Console (ciclo C1B.2)
+
+Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/components/__tests__/`; acessibilidade pelo axe em todas as stories.
+
+| Requisito / tela | Código | Testes / verificação | Status |
+|---|---|---|---|
+| HU-IAM-001; T-001 (login) | `app/login/page.tsx`, `components/auth/login-flow.tsx`, `lib/auth/actions.ts` (`login`) | `auth-actions.test.ts` ("login"), `auth-flow.test.tsx::credenciais inválidas mostram a mensagem genérica (RN-IAM-002)` | Implementada |
+| HU-IAM-002; T-002, T-005 (MFA) | `components/auth/login-flow.tsx`, `mfa-setup.tsx`, `recovery-codes.tsx`; ações `mfa-verify`, `mfa-setup`, `mfa-confirm` | `auth-actions.test.ts` ("MFA"), `auth-flow.test.tsx::perfil que exige MFA: configura, mostra os códigos e só conclui após confirmar` | Implementada |
+| HU-IAM-003; T-004 (recuperar senha) | `app/esqueci-senha`, `app/redefinir-senha`, `components/auth/password-forms.tsx` | `auth-flow.test.tsx` ("formulários de senha"), `auth-actions.test.ts::pedido de redefinição é sempre aceito` | Implementada (HIBP A VALIDAR, DT-17) |
+| HU-IAM-004; T-003 (escolher instituição) | Ação `select`; `mapOptions` com links por host no Console | `auth-actions.test.ts` ("Console"), `auth-flow.test.tsx::escolha de contexto` | Implementada |
+| RF-IAM-009 (aceite de convite) | `app/convite`, `InvitationForm`, ação `invitation-accept` | `auth-flow.test.tsx::convite mostra o erro da política de senha no campo` | Implementada |
+| RF-IAM-008, RF-IAM-010; RN-IAM-004 (sessão, troca de senha, logout global) | `proxy.ts`, `lib/auth/refresh.ts`, `fresh-session.ts`, `components/auth/account-security.tsx` | `proxy.test.ts` (renovação), `bff.test.ts` ("sessão"), `admin.test.tsx::troca de senha encerra a sessão e volta ao login` | Implementada |
+| HU-IAM-005 (usuários e perfis atribuídos) | `app/(backoffice)/usuarios`, `components/access/invite-user-dialog.tsx`, `member-actions.tsx` | `admin.test.tsx` ("usuários") | Implementada |
+| HU-IAM-006 (perfis personalizados) | `app/(backoffice)/perfis`, `components/access/role-form.tsx` | `admin.test.tsx` ("perfis") | Implementada |
+| HU-PLT-005 (autorizar suporte) | `app/(backoffice)/suporte`, `components/access/support-grants.tsx`, `layout/support-banner.tsx` | `admin.test.tsx::autorização do suporte converte o horário de Brasília`, `admin-extra.test.tsx::revogação do suporte pede confirmação` | Implementada (prazo A VALIDAR) |
+| HU-AUD-001, RF-AUD-003 (consulta da trilha) | `app/(backoffice)/auditoria`, `app/console/auditoria`, `components/audit/audit-trail.tsx`, `lib/server/audit.ts` | `admin.test.tsx` ("auditoria"), `server.test.ts` ("auditoria e parâmetros") | Implementada |
+| HU-PLT-001; T-050, T-051 (instituições e provisionamento) | `app/console/instituicoes`, `components/console/tenant-create-form.tsx`, `tenant-actions.tsx` | `admin-extra.test.tsx` ("Console: planos, faturas e provisionamento"), `admin.test.tsx::cancelamento exige justificativa e data de retenção` | Implementada (formulário único em vez de assistente) |
+| HU-PLT-002, RF-PLT-003 (módulos e planos) | `components/console/tenant-modules.tsx`, `plan-modules.tsx`, `app/console/planos` | `admin.test.tsx::exceção de módulo`, `admin-extra.test.tsx::módulos do plano` | Implementada |
+| RF-PLT-010; T-052 (faturas manuais) | `components/console/invoices.tsx` | `admin.test.tsx::fatura manual usa o primeiro dia do mês e ponto decimal`, `admin-extra.test.tsx::baixa e cancelamento de fatura pedem confirmação` | Implementada |
+| T-053 (acessos de suporte ativos) | — | — | Pendente: sem endpoint |
+| DT-16 (navegação por permissão) | `lib/navigation.ts`, `lib/server/session.ts` | `navigation.test.ts`, `server.test.ts::requirePermission só passa com a permissão` | Implementada |
+| RNF-SEG-03 (CSRF, redirecionamento aberto, IP forjado) | `lib/auth/actions.ts` (CSRF, zod, 16 KB), `lib/client-ip.ts`; backend `apps/core/middleware.py::client_ip` | `auth-actions.test.ts::rejeita ação desconhecida, método, CSRF e corpo inválido`, `auth-utils.test.ts`, `apps/core/tests/test_client_ip.py` | Implementada (ADR-0025) |

@@ -1,0 +1,11 @@
+# Configuração do gitleaks (RNF-SEG-05). Usa as regras padrão e libera apenas valores
+# fictícios de teste e exemplo, que nunca são usados fora de testes.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Valores fictícios de teste e de exemplo"
+paths = [
+  '''backend/config/settings/test\.py''',
+  '''\.env\.example''',
+]

@@ -1,0 +1,296 @@
+"""Configurações comuns a todos os ambientes.
+
+Valores sensíveis vêm sempre de variáveis de ambiente (ver ``.env.example``).
+Decisões relevantes: ADR-0003 (schema por tenant), ADR-0013 (criptografia de campos),
+ADR-0015 (Django 5.2 LTS) e multi-tenancy §9.1 (PgBouncer e ``search_path``).
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import environ
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+env = environ.Env()
+environ.Env.read_env(BASE_DIR / ".env", overwrite=False)
+
+# ------------------------------------------------------------------ núcleo
+SECRET_KEY = env("DJANGO_SECRET_KEY")
+DEBUG = env.bool("DJANGO_DEBUG", default=False)
+ALLOWED_HOSTS: list[str] = env.list("DJANGO_ALLOWED_HOSTS", default=[])
+ENVIRONMENT = env("ALVORVIA_ENVIRONMENT", default="local")
+
+# ------------------------------------------------------------------ apps (ADR-0003)
+SHARED_APPS = [
+    "django_tenants",
+    "apps.core",
+    "apps.platform",
+    "apps.identity",
+    "django.contrib.contenttypes",
+    "django.contrib.auth",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "django.contrib.admin",
+    "django.contrib.postgres",
+    "rest_framework",
+    "rest_framework_simplejwt.token_blacklist",
+    "drf_spectacular",
+    # Trilha da plataforma no public (DT-01); cada tenant tem a sua tabela no próprio schema.
+    "apps.audit",
+]
+
+TENANT_APPS = [
+    "django.contrib.contenttypes",
+    "apps.core",
+    "apps.audit",
+    "apps.access",
+]
+
+INSTALLED_APPS = SHARED_APPS + [app for app in TENANT_APPS if app not in SHARED_APPS]
+
+TENANT_MODEL = "platform.Tenant"
+TENANT_DOMAIN_MODEL = "platform.Domain"
+PUBLIC_SCHEMA_NAME = "public"
+PUBLIC_SCHEMA_URLCONF = "config.urls_public"
+ROOT_URLCONF = "config.urls_tenant"
+SHOW_PUBLIC_IF_NO_TENANT_FOUND = False
+# R-A03: reaplica o search_path em todo cursor (nunca confiar em estado da conexão).
+TENANT_LIMIT_SET_CALLS = False
+
+AUTH_USER_MODEL = "identity.User"
+
+MIDDLEWARE = [
+    "apps.core.middleware.HealthCheckMiddleware",
+    # Antes da resolução de tenant: erros do middleware também levam o request_id.
+    "apps.core.middleware.RequestContextMiddleware",
+    # Resolve o tenant por domínio ou, no host interno do BFF, por X-Tenant (DT-09, ADR-0023).
+    "apps.platform.middleware.TenantResolutionMiddleware",
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = "config.wsgi.application"
+ASGI_APPLICATION = "config.asgi.application"
+
+# ------------------------------------------------------------------ banco de dados
+DATABASES = {"default": env.db("DATABASE_URL")}
+DATABASES["default"]["ENGINE"] = "django_tenants.postgresql_backend"
+# Multi-tenancy §9.1: SET search_path e consultas na mesma transação (mesma conexão de servidor no PgBouncer).
+DATABASES["default"]["ATOMIC_REQUESTS"] = True
+DATABASES["default"]["CONN_MAX_AGE"] = env.int("DATABASE_CONN_MAX_AGE", default=0)
+DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
+DATABASE_POOL_MODE = env("DATABASE_POOL_MODE", default="session")
+if DATABASE_POOL_MODE == "transaction":
+    # Cursores no servidor não sobrevivem à troca de conexão do PgBouncer em modo transação.
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+DATABASE_ROUTERS = ("django_tenants.routers.TenantSyncRouter",)
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# ------------------------------------------------------------------ senhas (Argon2id)
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+]
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 10}},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+# ------------------------------------------------------------------ i18n (RNF-USA-03)
+LANGUAGE_CODE = "pt-br"
+TIME_ZONE = "America/Sao_Paulo"
+USE_I18N = True
+USE_TZ = True
+
+STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# ------------------------------------------------------------------ cache e Celery
+REDIS_URL = env("REDIS_URL", default="redis://localhost:6379/0")
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": REDIS_URL,
+        # R-A01: chaves sempre prefixadas pelo schema do tenant.
+        "KEY_FUNCTION": "django_tenants.cache.make_key",
+        "REVERSE_KEY_FUNCTION": "django_tenants.cache.reverse_key",
+    },
+    # Chaves globais (sem prefixo de schema): bloqueio de login, tokens de uso único, resolução
+    # de tenant. Usar somente para dados de identidade e plataforma, nunca dados de tenant.
+    "global": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": REDIS_URL,
+        "KEY_PREFIX": "alv-global",
+    },
+}
+
+CELERY_BROKER_URL = env("CELERY_BROKER_URL", default=REDIS_URL)
+CELERY_RESULT_BACKEND = None
+CELERY_TASK_ACKS_LATE = True
+CELERY_TASK_REJECT_ON_WORKER_LOST = True
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+CELERY_TASK_DEFAULT_QUEUE = "default"
+CELERY_TASK_ROUTES = {
+    "apps.core.tasks.*": {"queue": "events"},
+    "apps.platform.tasks.*": {"queue": "default"},
+    "apps.identity.tasks.*": {"queue": "default"},
+}
+CELERY_BEAT_SCHEDULE = {
+    "dispatch-outbox-all-tenants": {
+        "task": "apps.core.tasks.dispatch_outbox_all_tenants",
+        "schedule": env.float("OUTBOX_SWEEP_SECONDS", default=30.0),
+    },
+    "ensure-audit-partitions": {
+        "task": "apps.audit.tasks.ensure_audit_partitions_all_tenants",
+        "schedule": 6 * 60 * 60.0,
+    },
+}
+
+# ------------------------------------------------------------------ Proxies confiáveis
+# Quantidade de proxies confiáveis que acrescentam o IP ao X-Forwarded-For (ALB = 1). Define o IP
+# do cliente na auditoria e no rate limiting; 0 usa REMOTE_ADDR (desenvolvimento sem proxy).
+TRUSTED_PROXY_COUNT: int = env.int("TRUSTED_PROXY_COUNT", default=0)
+
+# ------------------------------------------------------------------ DRF e OpenAPI
+REST_FRAMEWORK = {
+    # Mesmo critério de ``apps.core.middleware.client_ip`` (o DRF trata None como "XFF inteiro").
+    "NUM_PROXIES": TRUSTED_PROXY_COUNT,
+    "DEFAULT_AUTHENTICATION_CLASSES": ["apps.identity.authentication.TenantJWTAuthentication"],
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_THROTTLE_RATES": {
+        # Por IP, além do bloqueio por conta (RN-IAM-002).
+        "auth": env("THROTTLE_AUTH", default="20/min"),
+        "auth_sensitive": env("THROTTLE_AUTH_SENSITIVE", default="5/min"),
+    },
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "DEFAULT_PAGINATION_CLASS": "apps.core.api.pagination.StandardPagination",
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "EXCEPTION_HANDLER": "apps.core.api.exceptions.problem_exception_handler",
+    "UNAUTHENTICATED_USER": None,
+}
+SPECTACULAR_SETTINGS = {
+    "TITLE": "ALVORVIA API",
+    "DESCRIPTION": "API da plataforma ALVORVIA Gestão Educacional.",
+    "VERSION": "0.1.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    # O schema da API não é público em staging/produção; o ambiente local libera (local.py).
+    "SERVE_PERMISSIONS": ["rest_framework.permissions.IsAuthenticated"],
+    "SCHEMA_PATH_PREFIX": r"/api/v[0-9]+",
+}
+
+# ------------------------------------------------------------------ criptografia (ADR-0013)
+# Lista de chaves Fernet; a primeira cifra, todas decifram (rotação).
+FIELD_ENCRYPTION_KEYS: list[str] = env.list("FIELD_ENCRYPTION_KEYS")
+# Chave do HMAC para colunas de busca (ex.: cpf_hmac).
+PII_HMAC_KEY: str = env("PII_HMAC_KEY")
+
+# ------------------------------------------------------------------ autenticação (ADR-0023)
+from datetime import timedelta  # noqa: E402
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=env.int("JWT_ACCESS_MINUTES", default=15)),  # RN-IAM-004
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=env.int("JWT_REFRESH_DAYS", default=7)),
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "UPDATE_LAST_LOGIN": False,
+    "ALGORITHM": "HS256",
+    # Chave própria, separada da SECRET_KEY, para permitir rotação independente.
+    "SIGNING_KEY": env("JWT_SIGNING_KEY"),
+    "AUDIENCE": "alvorvia-api",
+    "ISSUER": "alvorvia",
+    "LEEWAY": 5,
+    "AUTH_HEADER_TYPES": ("Bearer",),
+    "USER_ID_FIELD": "id",
+    "USER_ID_CLAIM": "sub",
+    "TOKEN_OBTAIN_SERIALIZER": None,
+}
+
+IAM_LOCKOUT_THRESHOLD = env.int("IAM_LOCKOUT_THRESHOLD", default=5)  # RN-IAM-002
+IAM_LOCKOUT_WINDOW_SECONDS = env.int("IAM_LOCKOUT_WINDOW_SECONDS", default=15 * 60)
+IAM_LOCKOUT_DURATION_SECONDS = env.int("IAM_LOCKOUT_DURATION_SECONDS", default=15 * 60)
+IAM_PREAUTH_TTL_SECONDS = env.int("IAM_PREAUTH_TTL_SECONDS", default=5 * 60)
+IAM_HANDOFF_TTL_SECONDS = env.int("IAM_HANDOFF_TTL_SECONDS", default=60)
+IAM_INVITATION_TTL_SECONDS = env.int("IAM_INVITATION_TTL_SECONDS", default=7 * 24 * 60 * 60)  # A VALIDAR
+IAM_MEMBERSHIP_CACHE_SECONDS = env.int("IAM_MEMBERSHIP_CACHE_SECONDS", default=60)
+IAM_RECOVERY_CODES = 10
+PASSWORD_RESET_TIMEOUT = env.int("PASSWORD_RESET_TIMEOUT", default=60 * 60)  # RF-IAM-003
+
+# Hosts internos (chamadas do BFF) em que o cabeçalho X-Tenant é aceito (DT-09).
+TENANT_HEADER_HOSTS: list[str] = env.list("TENANT_HEADER_HOSTS", default=["api"])
+TENANT_RESOLUTION_CACHE_SECONDS = env.int("TENANT_RESOLUTION_CACHE_SECONDS", default=60)
+# Duração máxima de uma autorização de acesso do suporte (RF-PLT-008) — A VALIDAR (AV-C1B-02).
+SUPPORT_GRANT_MAX_HOURS = env.int("SUPPORT_GRANT_MAX_HOURS", default=72)
+
+# URLs públicas usadas nos e-mails (convite, redefinição de senha).
+ALVORVIA_BASE_DOMAIN = env("ALVORVIA_BASE_DOMAIN", default="alvorvia.com.br")
+ALVORVIA_CONSOLE_HOST = env("ALVORVIA_CONSOLE_HOST", default=f"console.{ALVORVIA_BASE_DOMAIN}")
+ALVORVIA_PUBLIC_SCHEME = env("ALVORVIA_PUBLIC_SCHEME", default="https")
+#: Porta pública dos links (vazia em staging/produção; ``3010`` no desenvolvimento local).
+ALVORVIA_PUBLIC_PORT = env("ALVORVIA_PUBLIC_PORT", default="")
+
+#: MFA obrigatório para a equipe da plataforma, o suporte e os perfis marcados (RN-IAM-003).
+#: ``false`` somente para testes manuais locais; ``production.py`` força ``True``.
+MFA_ENFORCED = env.bool("ALVORVIA_MFA_ENFORCED", default=True)
+
+# ------------------------------------------------------------------ e-mail
+EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.smtp.EmailBackend")
+EMAIL_HOST = env("EMAIL_HOST", default="localhost")
+EMAIL_PORT = env.int("EMAIL_PORT", default=25)
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=False)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="ALVORVIA <nao-responda@alvorvia.com.br>")
+
+# ------------------------------------------------------------------ auditoria
+AUDIT_PARTITION_MONTHS_AHEAD = env.int("AUDIT_PARTITION_MONTHS_AHEAD", default=3)
+
+# ------------------------------------------------------------------ segurança
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = "DENY"
+
+# ------------------------------------------------------------------ logs estruturados
+LOG_LEVEL = env("LOG_LEVEL", default="INFO")
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "json": {
+            "()": "structlog.stdlib.ProcessorFormatter",
+            "processors": "ext://apps.core.logging.FORMATTER_PROCESSORS",
+            "foreign_pre_chain": "ext://apps.core.logging.FOREIGN_PRE_CHAIN",
+        },
+    },
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "json"}},
+    "root": {"handlers": ["console"], "level": LOG_LEVEL},
+    "loggers": {
+        "django.db.backends": {"level": "WARNING", "propagate": True},
+    },
+}

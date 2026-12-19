@@ -1,0 +1,17 @@
+# Módulos implementados
+
+Documentação técnica dos módulos entregues na Etapa 7 (Parte G de cada ciclo).
+
+| Módulo | Ciclo | Situação | Documento |
+|---|---|---|---|
+| Fundação (`core`, `platform`*, `identity`*, `audit`) | C1A.1 | Aprovado | [fundacao.md](fundacao.md) |
+| Shell do frontend, BFF e design system base | C1A.2 | Aprovado | [frontend-shell.md](frontend-shell.md) |
+| Identidade e acesso (`identity`, `access`, auditoria via API) | C1B.1 | Aprovado | [identidade-e-acesso.md](identidade-e-acesso.md) |
+| Plataforma (`platform`: resolução de tenant, provisionamento, módulos, Console) | C1B.1 | Aprovado | [plataforma.md](plataforma.md) |
+| Frontend de autenticação, acesso, auditoria e Console (BFF de sessão, navegação por permissão) | C1B.2 | Entregue, aguardando aprovação | [frontend-acesso.md](frontend-acesso.md) |
+
+\* No C1A.1, somente os models necessários à fundação; o restante entrou no C1B.1.
+
+Infraestrutura dos ambientes dev e staging (C1A.2): [infraestrutura/terraform.md](../infraestrutura/terraform.md).
+
+Matriz de permissões por perfil: [seguranca/matriz-permissoes.md](../seguranca/matriz-permissoes.md).

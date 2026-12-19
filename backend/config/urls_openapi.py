@@ -1,0 +1,13 @@
+"""Urlconf usado apenas para gerar o OpenAPI único (rotas do tenant + rotas do Console).
+
+``python manage.py spectacular --urlconf config.urls_openapi --file ../docs/api/openapi.yaml``
+"""
+
+from django.urls import URLPattern, URLResolver, include, path
+
+urlpatterns: list[URLPattern | URLResolver] = [
+    path("api/v1/auth/", include("apps.identity.api.urls")),
+    path("api/v1/access/", include("apps.access.api.urls")),
+    path("api/v1/audit/", include("apps.audit.api.urls")),
+    path("api/v1/platform/", include("apps.platform.api.urls")),
+]

@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+/*
+ * Tokens do design system ALVORVIA (docs/ux/principios-e-design-system.md §3, ADR-0020).
+ *
+ * - Cores neutras e semânticas são fixas da plataforma: estados nunca dependem da marca.
+ * - A marca do tenant sobrescreve apenas --brand-primary e --brand-primary-foreground em
+ *   tempo de execução (src/lib/brand.ts), sem rebuild.
+ * - Os valores foram escolhidos para contraste ≥ 4,5:1 do texto sobre --bg/--surface.
+ */
+:root {
+    --brand-primary: #1d4ed8;
+    --brand-primary-foreground: #ffffff;
+
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-muted: #f1f5f9;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+
+    --success: #15803d;
+    --success-surface: #f0fdf4;
+    --warning: #a16207;
+    --warning-surface: #fefce8;
+    --danger: #b91c1c;
+    --danger-surface: #fef2f2;
+    --info: #1d4ed8;
+    --info-surface: #eff6ff;
+
+    --focus-ring: #2563eb;
+
+    /* Links: cor própria, com contraste garantido nos dois temas (a marca pode ser clara). */
+    --link: #1d4ed8;
+    /* Fundo sólido de ações destrutivas, com texto branco. */
+    --danger-solid: #b91c1c;
+    /* Linhas pares de tabelas e listas (zebrado leve). */
+    --surface-stripe: #f8fafc;
+
+    /* Menu lateral escuro nos dois temas (contrastes ≥ 4,5:1 conferidos). */
+    --sidebar-bg: #0e182c;
+    --sidebar-border: #1e293b;
+    --sidebar-text: #cbd5e1;
+    --sidebar-label: #94a3b8;
+    --sidebar-hover: #16233d;
+    --sidebar-active: #1d65f1;
+    --sidebar-active-text: #ffffff;
+
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+
+    --shadow-1: 0 1px 2px rgb(15 23 42 / 0.08);
+    --shadow-2: 0 8px 24px rgb(15 23 42 / 0.14);
+}
+
+/*
+ * Modo escuro (antecipado do R2). Escolha do usuário no cookie `alv_theme`:
+ * - `dark`/`light`: o servidor grava `data-theme` no <html> (sem piscar na carga);
+ * - `system` (padrão): segue `prefers-color-scheme`.
+ * Os dois blocos abaixo têm os mesmos valores; contraste ≥ 4,5:1 conferido.
+ */
+[data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-muted: #1f2937;
+    --surface-stripe: #172033;
+    --border: #374151;
+    --text: #f1f5f9;
+    --text-muted: #cbd5e1;
+
+    --success: #4ade80;
+    --success-surface: #052e16;
+    --warning: #facc15;
+    --warning-surface: #422006;
+    --danger: #f87171;
+    --danger-surface: #450a0a;
+    --danger-solid: #dc2626;
+    --info: #93c5fd;
+    --info-surface: #172554;
+
+    --link: #93c5fd;
+    --focus-ring: #93c5fd;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-2: 0 8px 24px rgb(0 0 0 / 0.5);
+    color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-muted: #1f2937;
+        --surface-stripe: #172033;
+        --border: #374151;
+        --text: #f1f5f9;
+        --text-muted: #cbd5e1;
+
+        --success: #4ade80;
+        --success-surface: #052e16;
+        --warning: #facc15;
+        --warning-surface: #422006;
+        --danger: #f87171;
+        --danger-surface: #450a0a;
+        --danger-solid: #dc2626;
+        --info: #93c5fd;
+        --info-surface: #172554;
+
+        --link: #93c5fd;
+        --focus-ring: #93c5fd;
+        --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+        --shadow-2: 0 8px 24px rgb(0 0 0 / 0.5);
+        color-scheme: dark;
+    }
+}
+
+@theme inline {
+    --color-brand: var(--brand-primary);
+    --color-brand-foreground: var(--brand-primary-foreground);
+    --color-bg: var(--bg);
+    --color-surface: var(--surface);
+    --color-surface-muted: var(--surface-muted);
+    --color-border: var(--border);
+    --color-text: var(--text);
+    --color-text-muted: var(--text-muted);
+    --color-success: var(--success);
+    --color-success-surface: var(--success-surface);
+    --color-warning: var(--warning);
+    --color-warning-surface: var(--warning-surface);
+    --color-danger: var(--danger);
+    --color-danger-surface: var(--danger-surface);
+    --color-info: var(--info);
+    --color-info-surface: var(--info-surface);
+    --color-link: var(--link);
+    --color-danger-solid: var(--danger-solid);
+    --color-surface-stripe: var(--surface-stripe);
+    --color-sidebar: var(--sidebar-bg);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-text: var(--sidebar-text);
+    --color-sidebar-label: var(--sidebar-label);
+    --color-sidebar-hover: var(--sidebar-hover);
+    --color-sidebar-active: var(--sidebar-active);
+    --color-sidebar-active-text: var(--sidebar-active-text);
+    --color-focus: var(--focus-ring);
+
+    --radius-sm: var(--radius-sm);
+    --radius-md: var(--radius-md);
+    --radius-lg: var(--radius-lg);
+    --shadow-1: var(--shadow-1);
+    --shadow-2: var(--shadow-2);
+
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+    /* Escala tipográfica 12/14/16/20/24/32 */
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.25rem;
+    --text-xl: 1.5rem;
+    --text-2xl: 2rem;
+}
+
+@layer base {
+    :root {
+        color-scheme: light;
+    }
+
+    html {
+        color: var(--text);
+        background: var(--bg);
+        font-family: var(--font-sans);
+        -webkit-text-size-adjust: 100%;
+    }
+
+    /* Foco sempre visível na navegação por teclado (2 px, contraste ≥ 3:1). */
+    :focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}

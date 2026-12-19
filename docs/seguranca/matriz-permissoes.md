@@ -1,0 +1,45 @@
+# Matriz de permissões
+
+Matriz das permissões atômicas (`<módulo>.<recurso>.<ação>`) por perfil padrão, conforme [ADR-0007](../adr/0007-autorizacao-rbac-abac.md) e [perfis.md](../requisitos/perfis.md).
+
+**Fonte da verdade:** o código. Cada app declara `PERMISSIONS` em `<app>/permissions.py`. A função `apps.access.catalog.sync_catalog` sincroniza o catálogo e os perfis padrão em cada tenant no provisionamento e após cada `migrate_schemas`. Esta página deve ser atualizada no mesmo PR que alterar um catálogo (verificação manual por enquanto; a geração automática está prevista com o dicionário de dados, conforme [ADR-0016](../adr/0016-dicionario-gerado-dos-models.md)).
+
+Legenda: ● concedida · — não concedida · **S** permissão sensível, que exige MFA na sessão e gera auditoria reforçada.
+
+## 1. Perfis da instituição (tenant)
+
+Situação em C1B.1. As permissões dos módulos acadêmicos, financeiros e demais entram nos ciclos seguintes.
+
+| Permissão | S | Admin | Direção | Secretaria | Financeiro | Professor | Orientação | Aluno | Responsável | Funcionário | Suporte¹ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `access.user.view` |  | ● | — | ● | — | — | — | — | — | — | ● |
+| `access.user.manage` |  | ● | — | — | — | — | — | — | — | — | — |
+| `access.role.view` |  | ● | — | ● | — | — | — | — | — | — | ● |
+| `access.role.manage` |  | ● | — | — | — | — | — | — | — | — | — |
+| `access.support_grant.manage` |  | ● | — | — | — | — | — | — | — | — | — |
+| `audit.entry.view` | S | ● | — | — | — | — | — | — | — | — | — |
+| `audit.entry.export` | S | ● | — | — | — | — | — | — | — | — | — |
+
+¹ O perfil **Suporte da plataforma** é oculto e só vale durante uma autorização temporária concedida pelo Administrador (HU-IAM-005). Mesmo com permissões de consulta, a sessão de suporte é **somente leitura**: o `HasPermission` recusa métodos de escrita (escopo a validar, marcado **A VALIDAR**).
+
+**MFA obrigatório por perfil (RN-IAM-003):** Administrador, Secretaria, Financeiro, Orientação e Suporte.
+
+**Perfis personalizados:** a instituição pode criar perfis próprios com qualquer subconjunto das permissões ativas (RF-IAM-006). Os perfis padrão não são editáveis.
+
+**Escopo por unidade (ABAC):** toda atribuição de perfil pode ser restrita a uma unidade (`RoleAssignment.unit_id`). Sem unidade, vale para todas as unidades da mantenedora.
+
+## 2. Perfis da plataforma (Console)
+
+São `Group` do Django no schema public e são atribuídos pelo superusuário. Toda sessão do Console exige MFA (`amr` contém `otp` ou `rec`).
+
+| Permissão | Superadmin | Suporte | Financeiro |
+|---|---|---|---|
+| `platform.tenant.view` | ● | ● | ● |
+| `platform.tenant.manage` | ● | — | — |
+| `platform.plan.view` | ● | ● | ● |
+| `platform.plan.manage` | ● | — | — |
+| `platform.invoice.view` | ● | — | ● |
+| `platform.invoice.manage` | ● | — | ● |
+| `platform.audit.view` | ● | — | — |
+
+O superusuário do Django (`is_superuser`) recebe todas as permissões da plataforma.

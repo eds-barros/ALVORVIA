@@ -1,0 +1,50 @@
+# CI da infraestrutura como código (ADR-0021): formatação, validação, testes de plano com
+# provedor simulado e SAST de IaC. Não executa plan/apply contra a AWS (deploy: Etapa 8).
+name: infra
+
+on:
+  pull_request:
+    paths: ["infra/terraform/**", ".github/workflows/infra.yml"]
+  push:
+    branches: [main]
+
+concurrency:
+  group: infra-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: infra/terraform
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+      - name: Formatação
+        run: terraform fmt -recursive -check -diff
+      - name: Validação das raízes
+        run: |
+          for dir in bootstrap envs/dev envs/staging; do
+            terraform -chdir="$dir" init -backend=false -input=false -lockfile=readonly
+            terraform -chdir="$dir" validate
+          done
+      - name: Testes de plano (provedor simulado)
+        run: |
+          terraform -chdir=modules/environment init -backend=false -input=false -lockfile=readonly
+          terraform -chdir=modules/environment test
+
+  checkov:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: SAST de IaC (checkov)
+        run: |
+          pip install --quiet "checkov>=3,<4"
+          checkov -d . --config-file .checkov.yaml

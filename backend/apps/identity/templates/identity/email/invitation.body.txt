@@ -1,0 +1,11 @@
+{% autoescape off %}Olá, {{ name }}.
+
+Você foi convidado(a) para acessar o ALVORVIA da instituição {{ institution }}.
+
+Para aceitar o convite e definir sua senha, acesse:
+{{ link }}
+
+O link é válido por {{ valid_days }} dia(s). Se você não esperava este convite, ignore esta mensagem.
+
+Equipe ALVORVIA
+{% endautoescape %}

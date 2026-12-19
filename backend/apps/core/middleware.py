@@ -1,0 +1,101 @@
+"""Middlewares da fundação."""
+
+from __future__ import annotations
+
+import re
+import time
+import uuid
+from collections.abc import Callable
+
+import structlog
+from django.conf import settings
+from django.http import HttpRequest, HttpResponse
+
+from apps.core.api.health import healthz, readyz
+from apps.core.context import RequestContext, reset_context, set_context
+
+_SAFE_ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+_access_log = structlog.get_logger("alvorvia.http")
+
+
+def route_of(request: HttpRequest) -> str:
+    """Padrão da rota (``api/v1/access/users/<uuid:pk>/``), nunca o caminho concreto.
+
+    O padrão não carrega identificadores nem dados pessoais e tem cardinalidade baixa, o que
+    permite agregar latência e erros por rota nos logs (DT-03).
+    """
+    match = getattr(request, "resolver_match", None)
+    return str(match.route) if match is not None and match.route else "unmatched"
+
+
+def client_ip(request: HttpRequest) -> str | None:
+    """IP do cliente considerando apenas os proxies confiáveis (``TRUSTED_PROXY_COUNT``).
+
+    Cada proxy confiável (ALB, BFF) acrescenta um endereço ao **fim** do ``X-Forwarded-For``;
+    os primeiros itens vêm do cliente e podem ser forjados. Com N proxies confiáveis, o IP do
+    cliente é o N-ésimo a partir do fim — a mesma regra do ``NUM_PROXIES`` do DRF, usada no
+    rate limiting. Sem proxy confiável, vale ``REMOTE_ADDR``.
+    """
+    trusted: int = settings.TRUSTED_PROXY_COUNT
+    forwarded: str = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    if trusted > 0 and forwarded:
+        addresses = [a.strip() for a in forwarded.split(",") if a.strip()]
+        if addresses:
+            return addresses[-min(trusted, len(addresses))]
+    remote: str | None = request.META.get("REMOTE_ADDR")
+    return remote or None
+
+
+class RequestContextMiddleware:
+    """Cria o contexto de rastreabilidade da requisição e devolve ``X-Request-ID``.
+
+    O ator autenticado é preenchido pela autenticação (C1B). Ao final, registra uma linha de
+    log por requisição (``http_request``: método, rota, status e duração), base para medir
+    latência e taxa de erro até a adoção de métricas dedicadas (DT-03).
+    """
+
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
+        self.get_response = get_response
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        incoming = request.headers.get("X-Request-ID", "")
+        request_id = incoming if _SAFE_ID.match(incoming) else uuid.uuid4().hex
+        correlation = request.headers.get("X-Correlation-ID", "")
+        ctx = RequestContext(
+            request_id=request_id,
+            correlation_id=correlation if _SAFE_ID.match(correlation) else request_id,
+            actor_type="anonymous",
+            ip_address=client_ip(request),
+            user_agent=request.headers.get("User-Agent", "")[:300],
+        )
+        token = set_context(ctx)
+        started = time.perf_counter()
+        status = 500
+        try:
+            response = self.get_response(request)
+            status = response.status_code
+        finally:
+            _access_log.info(
+                "http_request",
+                method=request.method,
+                route=route_of(request),
+                status=status,
+                duration_ms=round((time.perf_counter() - started) * 1000, 1),
+            )
+            reset_context(token)
+        response["X-Request-ID"] = request_id
+        return response
+
+
+class HealthCheckMiddleware:
+    """Atende ``/healthz`` e ``/readyz`` antes da resolução de tenant (o ALB chama pelo IP)."""
+
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
+        self.get_response = get_response
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        if request.path == "/healthz":
+            return healthz(request)
+        if request.path == "/readyz":
+            return readyz(request)
+        return self.get_response(request)

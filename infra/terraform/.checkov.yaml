@@ -1,0 +1,41 @@
+# Configuração do checkov (SAST de IaC, RNF-SEG-07). Cada exceção tem justificativa e,
+# quando aplicável, dívida técnica registrada em CONTEXTO.md. Detalhes em
+# docs/infraestrutura/terraform.md §7.
+framework:
+  - terraform
+compact: true
+quiet: true
+skip-check:
+  # Política de chave KMS padrão da AWS: administração pela conta; o uso é concedido por IAM.
+  - CKV_AWS_109
+  - CKV_AWS_111
+  - CKV_AWS_356
+  - CKV2_AWS_64
+  # Porta 80 aberta apenas para redirecionar a HTTPS (listener sem encaminhamento).
+  - CKV_AWS_260
+  # TLS termina no ALB; o tráfego ALB → tarefas fica na VPC privada (TLS ponta a ponta: Etapa 8, se exigido).
+  - CKV_AWS_378
+  # Proteção contra exclusão do ALB é variável: desligada só em dev.
+  - CKV_AWS_150
+  # A regra Log4j está no grupo AWSManagedRulesKnownBadInputsRuleSet, declarado em bloco dinâmico.
+  - CKV_AWS_192
+  - CKV2_AWS_76
+  # PgBouncer não suporta autenticação IAM no RDS; a senha do usuário da aplicação está no Secrets Manager.
+  - CKV_AWS_161
+  # Retenção de logs definida por ambiente (dev 30 dias, staging 90); produção (≥ 1 ano) na Etapa 8.
+  - CKV_AWS_338
+  # Logs do ALB só aceitam SSE-S3.
+  - CKV_AWS_145
+  # Replicação entre regiões e logs de acesso S3: produção (Etapa 8), com CloudTrail data events (DT-13).
+  - CKV_AWS_144
+  - CKV_AWS_18
+  - CKV2_AWS_62
+  # Rotação de segredos: chaves de campo seguem o procedimento do ADR-0013; rotação automática da senha
+  # do banco com Lambda fica para a Etapa 8 (DT-12).
+  - CKV2_AWS_57
+  # Redis sem AUTH/RBAC em dev/staging: acesso restrito por security group e TLS em trânsito (DT-11).
+  # Sem failover automático em dev por custo; staging tem réplica.
+  - CKV_AWS_31
+  - CKV2_AWS_50
+  # Fixação de zonas por ID: as AZs são escolhidas na criação e não mudam depois.
+  - CKV_AWS_394

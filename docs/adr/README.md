@@ -1,0 +1,40 @@
+# Registros de Decisão de Arquitetura (ADR)
+
+Toda decisão arquitetural relevante é registrada aqui na mesma entrega que a implementa ([ADR-0001](0001-registro-de-decisoes-arquiteturais.md)). Use o [modelo](0000-modelo.md).
+
+Ciclo de vida: **Proposto** → **Aceito** → (**Substituído por ADR-XXXX** | **Obsoleto**). ADRs aceitos não têm o mérito editado; uma nova decisão gera novo ADR.
+
+| ADR | Título | Status | Data |
+|---|---|---|---|
+| [0001](0001-registro-de-decisoes-arquiteturais.md) | Registrar decisões arquiteturais em ADRs | Aceito | 2026-12-18 |
+| [0002](0002-monolito-modular-django.md) | Adotar monólito modular em Django 5 + DRF | Aceito | 2026-12-18 |
+| [0003](0003-multi-tenancy-schema-por-tenant.md) | Isolar tenants por schema PostgreSQL com django-tenants | Aceito | 2026-12-18 |
+| [0004](0004-identidade-global-schema-publico.md) | Manter identidade global no schema público e perfis no tenant | Aceito | 2026-12-18 |
+| [0005](0005-eventos-de-dominio-outbox.md) | Comunicar módulos por eventos de domínio com outbox transacional | Aceito | 2026-12-18 |
+| [0006](0006-tenant-mantenedora-unidades.md) | Definir tenant como mantenedora e unidades dentro do schema | Aceito | 2026-12-18 |
+| [0007](0007-autorizacao-rbac-abac.md) | Implementar autorização com permissões atômicas (RBAC) e políticas ABAC em código | Aceito | 2026-12-18 |
+| [0008](0008-infraestrutura-aws-ecs.md) | Hospedar na AWS sa-east-1 com ECS Fargate | Aceito | 2026-12-18 |
+| [0009](0009-integracoes-portas-adaptadores.md) | Integrar serviços externos por portas e adaptadores configurados por tenant | Aceito | 2026-12-18 |
+| [0010](0010-auditoria-append-only.md) | Registrar auditoria em tabela append-only por tenant, de forma síncrona | Aceito | 2026-12-18 |
+| [0011](0011-frontend-nextjs-bff.md) | Usar Next.js com BFF e tokens em cookies httpOnly | Aceito | 2026-12-18 |
+| [0012](0012-armazenamento-arquivos-s3.md) | Armazenar arquivos em S3 com prefixo por tenant e URLs pré-assinadas | Aceito | 2026-12-18 |
+| [0013](0013-criptografia-campos-sensiveis.md) | Criptografar campos sensíveis na aplicação com rotação de chaves | Aceito | 2026-12-18 |
+| [0014](0014-modelo-academico-unificado.md) | Adotar modelo acadêmico unificado para escola e universidade | Aceito | 2026-12-18 |
+| [0015](0015-django-52-uuidv7.md) | Usar Django 5.2 LTS, UUIDv7 e chave composta em tabelas particionadas | Aceito | 2026-12-18 |
+| [0016](0016-dicionario-gerado-dos-models.md) | Gerar o dicionário de dados a partir dos models | Aceito | 2026-12-18 |
+| [0017](0017-gateway-de-pagamento-mvp.md) | Escolher o gateway de pagamento do MVP por critérios objetivos e spike técnico | Aceito | 2026-12-18 |
+| [0018](0018-provedor-assinatura-eletronica.md) | Escolher o provedor de assinatura eletrônica de contratos por critérios objetivos e spike técnico | Aceito | 2026-12-18 |
+| [0019](0019-pwa-offline-e-cache.md) | Usar PWA com cache apenas do app shell e fila offline restrita à chamada do professor | Aceito | 2026-12-18 |
+| [0020](0020-design-system-base.md) | Construir o design system sobre Radix UI, componentes no padrão shadcn/ui e Tailwind CSS | Aceito | 2026-12-18 |
+| [0021](0021-infraestrutura-como-codigo-terraform.md) | Organizar a infraestrutura em Terraform com módulos locais, uma raiz por ambiente e PgBouncer no ECS | Aceito | 2026-12-18 |
+| [0022](0022-frontend-nextjs16-seguranca-e-testes.md) | Implementar o frontend em Next.js 16 com proxy de segurança, CSP com nonce e testes de acessibilidade sobre as stories | Aceito | 2026-12-18 |
+| [0023](0023-fluxo-de-autenticacao-e-tokens.md) | Autenticar em etapas com tokens assinados e emitir JWT vinculado ao contexto (tenant, suporte ou plataforma) | Aceito | 2026-12-18 |
+| [0024](0024-portas-entre-apps-public-e-tenant.md) | Consultar o schema do tenant a partir de apps do public por portas registradas no core, e tornar a auditoria compartilhada | Aceito | 2026-12-18 |
+| [0025](0025-sessao-no-bff-renovacao-e-ip-do-cliente.md) | Renovar a sessão no servidor Next.js com chamada única por refresh e calcular o IP do cliente por número de proxies confiáveis | Proposto | 2026-12-18 |
+| [0026](0026-observabilidade-metricas-tracing-erros.md) | Instrumentar com OpenTelemetry, coletar pelo ADOT na AWS e capturar erros no Sentry, condicionado à validação de LGPD | Proposto | 2026-12-18 |
+
+## ADRs previstos
+
+| Tema | Gatilho |
+|---|---|
+| Arquitetura de células e diretório global de tenants | 700 tenants em um cluster (R-A10) |

@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.tools-venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.import_linter_cache/
+.coverage
+coverage.xml
+htmlcov/
+backend/staticfiles/
+
+# Banco local descartável (pgserver)
+backend/.pgdata/
+
+# Ambiente
+.env
+.env.*
+!.env.example
+
+# Documentação gerada
+site/
+
+# Node (frontend, ciclo C1A.2)
+node_modules/
+.next/
+
+# Editores e SO
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+.tools/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+.terraform.tfstate.lock.info
+backend.hcl

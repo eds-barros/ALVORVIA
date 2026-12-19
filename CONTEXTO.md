@@ -1,0 +1,171 @@
+# CONTEXTO — estado do projeto
+
+Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
+
+**Última atualização:** 2026-12-18 · ciclo C1B.2
+
+## Etapas
+
+| Etapa | Situação |
+|---|---|
+| 1 Descoberta · 2 Requisitos · 3 Arquitetura · 4 Dados · 5 Roadmap · 6 Protótipos | Aprovadas (ADRs 0001–0020 aceitos) |
+| 7 Implementação | Em andamento: C1A.1, C1A.2 e C1B.1 aprovados (ADRs 0021 a 0024 aceitos); C1B.2 entregue, aguardando aprovação (ADRs 0025 e 0026 propostos) |
+| 8 Qualidade e implantação | Não iniciada |
+
+## Ciclo C1A dividido em duas entregas
+
+| Entrega | Escopo | Situação |
+|---|---|---|
+| **C1A.1** | Backend: repositório, settings, `core` (base de models, LGPD, criptografia, contexto, eventos/outbox, tarefas, logs, erros, saúde), multi-tenancy, `audit` particionado, models mínimos de `platform`/`identity`, Docker Compose com PgBouncer, CI, MkDocs | **Aprovado** |
+| **C1A.2** | Frontend Next.js 16 com proxy de segurança, BFF e sessão em cookies `__Host-` (ADR-0011/0022); design system base, Storybook e axe no CI (ADR-0020); contrato OpenAPI versionado; Terraform de dev e staging (ADR-0021) | **Aprovado** |
+
+## Ciclo C1B dividido em duas entregas
+
+| Entrega | Escopo | Situação |
+|---|---|---|
+| **C1B.1** | Backend: resolução de tenant (domínio, `X-Tenant` em hosts internos, Console), login JWT com MFA TOTP, códigos de recuperação, bloqueio, rate limiting, recuperação e troca de senha, convites, vínculos, RBAC/ABAC (`access`), acesso temporário do suporte, provisionamento de tenants, módulos por plano, faturas manuais, API do Console e consulta/exportação da auditoria (tenant e plataforma) | **Aprovado** |
+| **C1B.2** | Frontend: login, MFA, recuperação de senha, aceite de convite e seleção de instituição no BFF (DT-07); telas de usuários, perfis, suporte e auditoria; telas do Console; navegação por permissão (DT-16); observabilidade (DT-03: log por requisição e ADR-0026 proposto) | **Entregue**, aguardando aprovação |
+
+Documentação: [identidade-e-acesso.md](docs/modulos/identidade-e-acesso.md), [plataforma.md](docs/modulos/plataforma.md) e [matriz de permissões](docs/seguranca/matriz-permissoes.md).
+
+O roadmap previa as duas partes em 3 sprints. A divisão não muda o prazo do C1A; foi feita para revisão incremental.
+
+## Decisões tomadas na implementação (não exigiram ADR novo)
+
+- Gatilho append-only da auditoria em SQL na migração, em vez de `django-pgtrigger`.
+- `User.email` com `unique=True` (exigência do Django para `USERNAME_FIELD`).
+- `AuditEntry.ActorType.ANONYMOUS`.
+- Schema OpenAPI exige autenticação fora do ambiente local.
+- `/healthz` e `/readyz` atendidos antes da resolução de tenant.
+- Dependências com faixas que excluem versões com vulnerabilidade conhecida (`cryptography>=50`, `djangorestframework>=3.18.2`, `pytest>=9.0.3`).
+
+Detalhes: [docs/modulos/fundacao.md §5](docs/modulos/fundacao.md#5-decisoes-de-implementacao-deste-ciclo).
+
+No C1A.2, as decisões com impacto arquitetural viraram ADRs propostos:
+
+- **ADR-0021:** Terraform com módulos locais e uma raiz por ambiente; estado em S3 com bloqueio nativo; segredos fora do estado; OIDC no CI; PgBouncer como serviço ECS em vez de RDS Proxy.
+- **ADR-0022:** Next.js 16 com `proxy.ts`; CSP com nonce e todas as páginas dinâmicas; cookies `__Host-`; CSRF por mesma origem; axe sobre as stories; contrato em `docs/api/openapi.yaml`.
+
+As demais decisões estão em [frontend-shell.md §5](docs/modulos/frontend-shell.md#5-decisoes-de-implementacao-deste-ciclo).
+
+No C1B.1, as decisões com impacto arquitetural viraram ADRs propostos:
+
+- **ADR-0023:** login em etapas com tokens de pré-autenticação assinados e de uso único; JWT com chave própria, `aud`/`iss` e claims `ctx`, `tid` e `amr`; sem versão de perfis no token; revogação por `tokens_valid_after` e blacklist do refresh; MFA TOTP com `pyotp`.
+- **ADR-0024:** apps do `public` consultam o schema do tenant por portas em `apps.core.ports`, registradas pelo app de tenant; `audit` passa a ser app compartilhado (resolve DT-01).
+
+As demais decisões estão em [identidade-e-acesso.md §5](docs/modulos/identidade-e-acesso.md#5-decisoes-de-implementacao-deste-ciclo) e [plataforma.md §4](docs/modulos/plataforma.md#4-decisoes-de-implementacao-deste-ciclo).
+
+No C1B.2, as decisões com impacto arquitetural viraram ADRs propostos:
+
+- **ADR-0025:** renovação da sessão no servidor Next.js (proxy e BFF), com uma única chamada de refresh por processo; cookies `__Host-alv_at/rt/pa`; rota `/api/auth/[action]`; sessão de instituição nunca no host do Console; IP do cliente contado a partir do fim do `X-Forwarded-For` (`TRUSTED_PROXY_COUNT`). Corrige uma falha anterior: o IP podia ser forjado.
+- **ADR-0026:** observabilidade com OpenTelemetry, coletor ADOT, X-Ray, Managed Prometheus e Grafana. Erros no Sentry, condicionado ao DPO. Implementação antes da Etapa 8; até lá, vale o log `http_request` por requisição.
+
+Demais decisões e desvios dos wireframes (campo único de código MFA; provisionamento em formulário único): [frontend-acesso.md](docs/modulos/frontend-acesso.md).
+
+## Como verificar
+
+Ver [docs/modulos/fundacao.md §6](docs/modulos/fundacao.md#6-execucao). Resultado em 2026-12-18 (Windows, Python 3.12, PostgreSQL 16.2 local):
+
+- ruff, formatação, mypy estrito, import-linter (3 contratos), `check`, `check --deploy`, `makemigrations --check`, dicionário `--check`: **sem pendências**;
+- pytest: **34 testes passando**, cobertura **91,8%**;
+- teste de concorrência de `search_path`: passou 5 vezes seguidas **com conexão direta**;
+- `pip-audit`: sem vulnerabilidades conhecidas;
+- `mkdocs build --strict`: sem links quebrados.
+
+**Não verificado localmente:** o teste via PgBouncer (`-m pgbouncer` com `DATABASE_URL` no PgBouncer), o `docker compose` e os workflows do GitHub Actions. Na máquina de desenvolvimento não há Docker, e o PgBouncer não roda nativamente no Windows. A primeira execução do CI é o portão do critério de saída R-A03.
+
+Resultado do C1A.2 em 2026-12-18 (Windows, Node 26 local; o CI usa Node 24):
+
+- frontend:
+  - Prettier, ESLint sem avisos e TypeScript estrito: sem pendências;
+  - **122 testes** passando, incluindo axe em todas as stories, com cobertura de **93,5%** das linhas;
+  - `next build`, `storybook build`, `pnpm audit` e tipos da API sincronizados: sem pendências;
+  - teste de fumaça com `next start`: CSP com nonce em 100% dos scripts, redirecionamento para o login, 404 por host e área, 403 em CSRF e 502 padronizado;
+- Terraform 1.17.3:
+  - `fmt`, `validate` (bootstrap, dev, staging) e **5 testes de plano** passando;
+  - checkov com **602 verificações aprovadas e 0 falhas**; as exceções estão justificadas.
+
+**Não verificado no C1A.2:**
+
+- `docker build` das imagens e o serviço `web` no Compose (não há Docker na máquina);
+- `terraform plan` e `apply` contra a AWS (não há conta nem credenciais);
+- os workflows `frontend`, `infra` e `security` no GitHub.
+
+Resultado do C1B.1 em 2026-12-18 (Windows, Python 3.12, PostgreSQL 16 local):
+
+- backend:
+  - pytest: **114 testes** passando, cobertura de **89%**;
+  - ruff, formatação, mypy estrito (113 arquivos), import-linter (3 contratos), `check`, `makemigrations --check` e dicionário de dados: sem pendências;
+  - OpenAPI (`spectacular --validate --fail-on-warn`) com 51 operações; tipos do frontend regenerados e `typecheck` sem erros;
+- Terraform: `fmt`, `validate` e 5 testes de plano passando;
+- `mkdocs build --strict`: sem links quebrados.
+
+**Não verificado no C1B.1:** envio real de e-mail (SES; localmente, locmem e Mailpit), `docker compose` com o Mailpit, o teste via PgBouncer e os workflows no GitHub.
+
+Resultado do C1B.2 em 2026-12-18:
+
+- frontend:
+  - Vitest: **235 testes** passando; cobertura de 91,4% das instruções, 81,8% dos ramos, 92,7% das funções e 93,6% das linhas;
+  - Prettier, ESLint sem avisos e `typecheck`: sem pendências;
+  - `next build`: 30 rotas mais o proxy; `build-storybook` concluído; axe em todas as stories;
+- backend:
+  - **123 testes** passando, cobertura de **89%**;
+  - ruff, mypy, import-linter, `makemigrations --check` e dicionário de dados: sem pendências;
+  - OpenAPI validada e idêntica a `docs/api/openapi.yaml`;
+- Terraform: `fmt`, `validate` e 5 testes de plano passando.
+
+**Não verificado no C1B.2:** fluxo completo no navegador contra a API real (com `docker compose`), leitor de tela e contraste em navegador (DT-15), e o comportamento do `X-Forwarded-For` na AWS.
+
+## Débitos técnicos
+
+| ID | Débito | Quando resolver |
+|---|---|---|
+| ~~DT-01~~ | Trilha de auditoria da plataforma no schema `public` | **Resolvido no C1B.1** (ADR-0024) |
+| DT-02 | Papel de banco sem `TRUNCATE` em `audit_entry` e papel separado para expurgo | Etapa 8 (Terraform/RDS) |
+| DT-03 | Métricas, tracing e captura de erros (RNF-OBS-02/03), no backend e no frontend. Proposta no ADR-0026; o log `http_request` é a medida provisória | Ciclo próprio antes da Etapa 8, após aprovar o ADR-0026 |
+| ~~DT-04~~ | Rate limiting (RNF-SEG-06) | **Resolvido no C1B.1** (throttles `auth` e `auth_sensitive`; WAF no ALB) |
+| DT-05 | Alerta para linhas na partição padrão da auditoria e para eventos `failed` no outbox | Etapa 8 (observabilidade) |
+| DT-06 | Material for MkDocs entra em fim de vida em 2027-05-05; o sucessor indicado pelo mantenedor é o Zensical | Avaliar até 2027-04 |
+| ~~DT-07~~ | Login, refresh, MFA e seleção de instituição no BFF | **Resolvido no C1B.2** (ADR-0025) |
+| DT-08 | Domínio próprio do tenant no frontend (consulta à API de domínios) | C1B ou C1C |
+| ~~DT-09~~ | Backend resolver o tenant por `X-Tenant` conferido com a claim `tid` | **Resolvido no C1B.1** (`TenantResolutionMiddleware`, `TENANT_HEADER_HOSTS`) |
+| DT-10 | Marca e nome da instituição carregados do tenant (HU-PLT-004) | C1C |
+| DT-11 | Redis com AUTH/RBAC (hoje: TLS e security group) | Etapa 8 |
+| DT-12 | Rotação automática da senha do banco (Lambda do Secrets Manager) | Etapa 8 |
+| DT-13 | Replicação de backups e arquivos entre regiões, logs de acesso do S3 e CloudTrail data events (RNF-DIS-03) | Etapa 8 |
+| DT-14 | Pipeline de deploy (build e push no ECR, tarefa de migração, atualização dos serviços) | Etapa 8, ou C1B se staging for necessário antes |
+| DT-15 | Acessibilidade em navegador real (contraste, Storybook test-runner) e testes E2E | Etapa 8 |
+| ~~DT-16~~ | Permissões da navegação alinhadas ao catálogo do app `access` | **Resolvido no C1B.2** (`lib/navigation.ts`, `lib/server/session.ts`) |
+| DT-17 | Rejeitar senhas vazadas (Have I Been Pwned com k-anonimato), se aprovado | A VALIDAR; Etapa 8 |
+| DT-18 | E-mail transacional em produção (SES: domínio verificado, DKIM, saída do sandbox) | Etapa 8 |
+| DT-19 | T-053: lista de acessos de suporte vigentes para o suporte da plataforma (falta endpoint) | C1C ou ciclo da plataforma |
+| DT-20 | Renovação concorrente do mesmo refresh em tarefas diferentes do `web` (ADR-0025): medir e, se preciso, lock no Redis | Após as métricas (DT-03) |
+
+## A VALIDAR (infraestrutura)
+
+- Domínio `alvorvia.com.br` registrado e zona no Route 53 (IDs em `envs/*/terraform.tfvars`).
+- Organização de contas AWS: o ADR-0021 recomenda uma por ambiente.
+- Repositório GitHub definitivo (`owner/repo`) para o OIDC.
+- Orçamento de infraestrutura. Estimativa: US$ 300 a 450/mês em dev e US$ 800 a 1.200/mês em staging ([terraform.md §6](docs/infraestrutura/terraform.md#6-custos-estimados)).
+
+## A VALIDAR (C1B.1)
+
+- Validade do convite: 7 dias.
+- Acesso do suporte: duração máxima de 72 h e escopo somente leitura.
+- Prazo de retenção após cancelamento do tenant (RN-LGPD-005).
+- Verificação de senhas vazadas (DT-17).
+- Planos e preços (não semeados).
+- Dependências entre módulos.
+- Tag da imagem `axllent/mailpit:v1.29` (não conferida sem Docker).
+
+## A VALIDAR (C1B.2)
+
+- ECS Service Connect e `X-Forwarded-For` (`TRUSTED_PROXY_COUNT` da `api`: 1 ou 2).
+- Limite absoluto de sessão. Hoje, a sessão acaba após 12 h de inatividade e o refresh rotativo não tem teto.
+- ADR-0026: envio de erros ao Sentry (DPO), SLOs e orçamento de observabilidade. Também a disponibilidade do Managed Prometheus e do Managed Grafana em sa-east-1.
+
+## Próximos passos
+
+1. Aprovação do C1B.2 e dos ADRs 0025 e 0026; respostas aos itens A VALIDAR.
+2. C1C — Núcleo e cadastros (`institution`, `people`, `documents`, CEP), começando pela Parte A (plano).
+3. Publicar o repositório no GitHub e rodar o CI pela primeira vez: portão R-A03 (PgBouncer), builds de imagem e workflows.

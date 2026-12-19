@@ -1,0 +1,2565 @@
+openapi: 3.0.3
+info:
+  title: ALVORVIA API
+  version: 0.1.0
+  description: API da plataforma ALVORVIA Gestão Educacional.
+paths:
+  /api/v1/access/me/:
+    get:
+      operationId: access_me
+      description: Permissões, perfis e módulos do usuário na instituição (alimenta
+        menus do frontend).
+      tags:
+      - access
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+  /api/v1/access/permissions/:
+    get:
+      operationId: access_permissions_list
+      tags:
+      - access
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Permission'
+          description: ''
+  /api/v1/access/roles/:
+    get:
+      operationId: access_roles_list
+      tags:
+      - access
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Role'
+          description: ''
+    post:
+      operationId: access_roles_create
+      tags:
+      - access
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoleWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoleWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+          description: ''
+  /api/v1/access/roles/{role_id}/:
+    get:
+      operationId: access_roles_retrieve
+      parameters:
+      - in: path
+        name: role_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - access
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+          description: ''
+    put:
+      operationId: access_roles_update
+      parameters:
+      - in: path
+        name: role_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - access
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoleWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoleWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+          description: ''
+    delete:
+      operationId: access_roles_destroy
+      parameters:
+      - in: path
+        name: role_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - access
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/access/support-grants/:
+    get:
+      operationId: access_support_grants_list
+      tags:
+      - access
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SupportGrant'
+          description: ''
+    post:
+      operationId: access_support_grants_create
+      tags:
+      - access
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportGrantCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupportGrantCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupportGrantCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportGrant'
+          description: ''
+  /api/v1/access/support-grants/{grant_id}/revoke/:
+    post:
+      operationId: access_support_grants_revoke
+      parameters:
+      - in: path
+        name: grant_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - access
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/access/users/:
+    get:
+      operationId: access_users_list
+      tags:
+      - access
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Member'
+          description: ''
+    post:
+      operationId: access_users_invite
+      tags:
+      - access
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Invite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Invite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Invite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+          description: ''
+  /api/v1/access/users/{user_id}/:
+    get:
+      operationId: access_users_retrieve
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - access
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+          description: ''
+  /api/v1/access/users/{user_id}/resend-invitation/:
+    post:
+      operationId: access_users_resend_invitation
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - access
+      security:
+      - jwtAuth: []
+      responses:
+        '202':
+          description: No response body
+  /api/v1/access/users/{user_id}/roles/:
+    post:
+      operationId: access_users_assign_role
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - access
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleGrant'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoleGrant'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoleGrant'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+          description: ''
+  /api/v1/access/users/{user_id}/roles/{assignment_id}/:
+    delete:
+      operationId: access_users_revoke_role
+      parameters:
+      - in: path
+        name: assignment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - access
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/access/users/{user_id}/status/:
+    post:
+      operationId: access_users_set_status
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - access
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberStatus'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MemberStatus'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MemberStatus'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/audit/entries/:
+    get:
+      operationId: audit_entries_list
+      parameters:
+      - in: query
+        name: action
+        schema:
+          type: string
+          enum:
+          - create
+          - delete
+          - export
+          - login
+          - login_failed
+          - logout
+          - mfa
+          - password_change
+          - permission_change
+          - permission_denied
+          - update
+          - view_sensitive
+      - in: query
+        name: actor_id
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        required: false
+        in: query
+        description: O valor do cursor de paginação.
+        schema:
+          type: string
+      - in: query
+        name: entity_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: entity_type
+        schema:
+          type: string
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date-time
+        description: 'Início (padrão: 30 dias atrás)'
+      - in: query
+        name: outcome
+        schema:
+          type: string
+          enum:
+          - denied
+          - failure
+          - success
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a serem retornados por página.
+        schema:
+          type: integer
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date-time
+        description: 'Fim (padrão: agora). Período máximo: 366 dias'
+      tags:
+      - audit
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditEntryList'
+          description: ''
+  /api/v1/audit/entries/export/:
+    get:
+      operationId: audit_entries_export_retrieve
+      parameters:
+      - in: query
+        name: action
+        schema:
+          type: string
+          enum:
+          - create
+          - delete
+          - export
+          - login
+          - login_failed
+          - logout
+          - mfa
+          - password_change
+          - permission_change
+          - permission_denied
+          - update
+          - view_sensitive
+      - in: query
+        name: actor_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: entity_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: entity_type
+        schema:
+          type: string
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date-time
+        description: 'Início (padrão: 30 dias atrás)'
+      - in: query
+        name: outcome
+        schema:
+          type: string
+          enum:
+          - denied
+          - failure
+          - success
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date-time
+        description: 'Fim (padrão: agora). Período máximo: 366 dias'
+      tags:
+      - audit
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/auth/invitations/accept/:
+    post:
+      operationId: auth_invitation_accept
+      description: Base dos endpoints sem autenticação prévia.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvitationAccept'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InvitationAccept'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InvitationAccept'
+        required: true
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/login/:
+    post:
+      operationId: auth_login
+      description: Base dos endpoints sem autenticação prévia.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResult'
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: auth_logout
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/logout-all/:
+    post:
+      operationId: auth_logout_all
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/mfa/confirm/:
+    post:
+      operationId: auth_mfa_confirm
+      description: 'Inicia a ativação do TOTP: com ``preauth_token`` (MFA obrigatório
+        no login) ou autenticado.'
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MfaConfirm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MfaConfirm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MfaConfirm'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResult'
+          description: ''
+  /api/v1/auth/mfa/setup/:
+    post:
+      operationId: auth_mfa_setup
+      description: 'Inicia a ativação do TOTP: com ``preauth_token`` (MFA obrigatório
+        no login) ou autenticado.'
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OptionalPreauth'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OptionalPreauth'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OptionalPreauth'
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MfaSetupResult'
+          description: ''
+  /api/v1/auth/mfa/verify/:
+    post:
+      operationId: auth_mfa_verify
+      description: Base dos endpoints sem autenticação prévia.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MfaVerify'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MfaVerify'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MfaVerify'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResult'
+          description: ''
+  /api/v1/auth/password/change/:
+    post:
+      operationId: auth_password_change
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/password/forgot/:
+    post:
+      operationId: auth_password_forgot
+      description: Base dos endpoints sem autenticação prévia.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordForgot'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordForgot'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordForgot'
+        required: true
+      security:
+      - {}
+      responses:
+        '202':
+          description: Sempre aceito
+  /api/v1/auth/password/reset/:
+    post:
+      operationId: auth_password_reset
+      description: Base dos endpoints sem autenticação prévia.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordReset'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordReset'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordReset'
+        required: true
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/refresh/:
+    post:
+      operationId: auth_refresh
+      description: Base dos endpoints sem autenticação prévia.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+          description: ''
+  /api/v1/auth/select-tenant/:
+    post:
+      operationId: auth_select_tenant
+      description: Base dos endpoints sem autenticação prévia.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SelectContext'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SelectContext'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SelectContext'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResult'
+          description: ''
+  /api/v1/auth/session/:
+    get:
+      operationId: auth_session
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
+  /api/v1/platform/audit/entries/:
+    get:
+      operationId: platform_audit_entries_list
+      parameters:
+      - in: query
+        name: action
+        schema:
+          type: string
+          enum:
+          - create
+          - delete
+          - export
+          - login
+          - login_failed
+          - logout
+          - mfa
+          - password_change
+          - permission_change
+          - permission_denied
+          - update
+          - view_sensitive
+      - in: query
+        name: actor_id
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        required: false
+        in: query
+        description: O valor do cursor de paginação.
+        schema:
+          type: string
+      - in: query
+        name: entity_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: entity_type
+        schema:
+          type: string
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date-time
+        description: 'Início (padrão: 30 dias atrás)'
+      - in: query
+        name: outcome
+        schema:
+          type: string
+          enum:
+          - denied
+          - failure
+          - success
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a serem retornados por página.
+        schema:
+          type: integer
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date-time
+        description: 'Fim (padrão: agora). Período máximo: 366 dias'
+      tags:
+      - audit
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditEntryList'
+          description: ''
+  /api/v1/platform/audit/entries/export/:
+    get:
+      operationId: platform_audit_entries_export_retrieve
+      parameters:
+      - in: query
+        name: action
+        schema:
+          type: string
+          enum:
+          - create
+          - delete
+          - export
+          - login
+          - login_failed
+          - logout
+          - mfa
+          - password_change
+          - permission_change
+          - permission_denied
+          - update
+          - view_sensitive
+      - in: query
+        name: actor_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: entity_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: entity_type
+        schema:
+          type: string
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date-time
+        description: 'Início (padrão: 30 dias atrás)'
+      - in: query
+        name: outcome
+        schema:
+          type: string
+          enum:
+          - denied
+          - failure
+          - success
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date-time
+        description: 'Fim (padrão: agora). Período máximo: 366 dias'
+      tags:
+      - audit
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/platform/me/:
+    get:
+      operationId: platform_me
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformMe'
+          description: ''
+  /api/v1/platform/modules/:
+    get:
+      operationId: platform_modules_list
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Module'
+          description: ''
+  /api/v1/platform/plans/:
+    get:
+      operationId: platform_plans_list
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Plan'
+          description: ''
+    post:
+      operationId: platform_plans_create
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Plan'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Plan'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Plan'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+          description: ''
+  /api/v1/platform/plans/{plan_id}/:
+    get:
+      operationId: platform_plans_retrieve
+      parameters:
+      - in: path
+        name: plan_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+          description: ''
+    patch:
+      operationId: platform_plans_partial_update
+      parameters:
+      - in: path
+        name: plan_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPlan'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPlan'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPlan'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+          description: ''
+  /api/v1/platform/plans/{plan_id}/modules/:
+    put:
+      operationId: platform_plans_set_modules
+      parameters:
+      - in: path
+        name: plan_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanModules'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PlanModules'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlanModules'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+          description: ''
+  /api/v1/platform/tenants/:
+    get:
+      operationId: platform_tenants_list
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTenantList'
+          description: ''
+    post:
+      operationId: platform_tenants_create
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TenantCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TenantCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TenantCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+          description: ''
+  /api/v1/platform/tenants/{tenant_id}/:
+    get:
+      operationId: platform_tenants_retrieve
+      parameters:
+      - in: path
+        name: tenant_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+          description: ''
+  /api/v1/platform/tenants/{tenant_id}/invoices/:
+    get:
+      operationId: platform_invoices_list
+      parameters:
+      - in: path
+        name: tenant_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedInvoiceList'
+          description: ''
+    post:
+      operationId: platform_invoices_create
+      parameters:
+      - in: path
+        name: tenant_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Invoice'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Invoice'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Invoice'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
+  /api/v1/platform/tenants/{tenant_id}/invoices/{invoice_id}/status/:
+    post:
+      operationId: platform_invoices_set_status
+      parameters:
+      - in: path
+        name: invoice_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: tenant_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceStatus'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InvoiceStatus'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InvoiceStatus'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
+  /api/v1/platform/tenants/{tenant_id}/modules/:
+    get:
+      operationId: platform_tenant_modules
+      parameters:
+      - in: path
+        name: tenant_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TenantModules'
+          description: ''
+  /api/v1/platform/tenants/{tenant_id}/modules/{module_code}/:
+    put:
+      operationId: platform_tenant_module_set
+      parameters:
+      - in: path
+        name: module_code
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: tenant_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TenantModuleWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TenantModuleWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TenantModuleWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/platform/tenants/{tenant_id}/retry-provisioning/:
+    post:
+      operationId: platform_tenants_retry
+      parameters:
+      - in: path
+        name: tenant_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TenantRetry'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TenantRetry'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TenantRetry'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+          description: ''
+  /api/v1/platform/tenants/{tenant_id}/status/:
+    post:
+      operationId: platform_tenants_set_status
+      parameters:
+      - in: path
+        name: tenant_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TenantStatus'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TenantStatus'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TenantStatus'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+          description: ''
+components:
+  schemas:
+    ActionEnum:
+      enum:
+      - create
+      - update
+      - delete
+      - view_sensitive
+      - export
+      - login
+      - login_failed
+      - logout
+      - mfa
+      - password_change
+      - permission_denied
+      - permission_change
+      type: string
+      description: |-
+        * `create` - Criação
+        * `update` - Alteração
+        * `delete` - Exclusão
+        * `view_sensitive` - Consulta a dado sensível
+        * `export` - Exportação
+        * `login` - Login
+        * `login_failed` - Falha de login
+        * `logout` - Logout
+        * `mfa` - Evento de MFA
+        * `password_change` - Troca de senha
+        * `permission_denied` - Acesso negado
+        * `permission_change` - Alteração de permissões
+    ActorTypeEnum:
+      enum:
+      - user
+      - system
+      - support
+      - anonymous
+      type: string
+      description: |-
+        * `user` - Usuário
+        * `system` - Sistema
+        * `support` - Suporte da plataforma
+        * `anonymous` - Anônimo
+    Assignment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        role:
+          type: string
+        role_name:
+          type: string
+        unit_id:
+          type: string
+          format: uuid
+          nullable: true
+        valid_from:
+          type: string
+          format: date
+          nullable: true
+        valid_until:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - id
+      - role
+      - role_name
+    AuditEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        occurred_at:
+          type: string
+          format: date-time
+        actor_id:
+          type: string
+          format: uuid
+          nullable: true
+        actor_type:
+          $ref: '#/components/schemas/ActorTypeEnum'
+        active_role:
+          type: string
+          maxLength: 60
+        action:
+          $ref: '#/components/schemas/ActionEnum'
+        outcome:
+          $ref: '#/components/schemas/OutcomeEnum'
+        entity_type:
+          type: string
+          maxLength: 120
+        entity_id:
+          type: string
+          format: uuid
+          nullable: true
+        unit_id:
+          type: string
+          format: uuid
+          nullable: true
+        changes:
+          nullable: true
+        fields_viewed:
+          type: array
+          items:
+            type: string
+            maxLength: 80
+          nullable: true
+        reason:
+          type: string
+        ip_address:
+          type: string
+          nullable: true
+        user_agent:
+          type: string
+          maxLength: 300
+        request_id:
+          type: string
+          maxLength: 64
+        correlation_id:
+          type: string
+          maxLength: 64
+      required:
+      - action
+      - actor_type
+      - id
+      - occurred_at
+    ContextOption:
+      type: object
+      properties:
+        target:
+          type: string
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        tenant:
+          allOf:
+          - $ref: '#/components/schemas/TenantRef'
+          nullable: true
+      required:
+      - target
+      - tenant
+      - type
+    InvitationAccept:
+      type: object
+      properties:
+        token:
+          type: string
+          maxLength: 2000
+        password:
+          type: string
+          maxLength: 256
+        display_name:
+          type: string
+          maxLength: 120
+      required:
+      - password
+      - token
+    Invite:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        display_name:
+          type: string
+          maxLength: 120
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoleGrant'
+      required:
+      - display_name
+      - email
+      - roles
+    Invoice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        tenant:
+          type: string
+          format: uuid
+          readOnly: true
+        reference_month:
+          type: string
+          format: date
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        active_students_snapshot:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        due_date:
+          type: string
+          format: date
+        status:
+          allOf:
+          - $ref: '#/components/schemas/InvoiceStatusEnum'
+          readOnly: true
+        paid_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        notes:
+          type: string
+          maxLength: 300
+      required:
+      - active_students_snapshot
+      - amount
+      - due_date
+      - id
+      - paid_at
+      - reference_month
+      - status
+      - tenant
+    InvoiceStatus:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/InvoiceStatusStatusEnum'
+      required:
+      - status
+    InvoiceStatusEnum:
+      enum:
+      - open
+      - paid
+      - cancelled
+      type: string
+      description: |-
+        * `open` - Em aberto
+        * `paid` - Paga
+        * `cancelled` - Cancelada
+    InvoiceStatusStatusEnum:
+      enum:
+      - paid
+      - cancelled
+      type: string
+      description: |-
+        * `paid` - paid
+        * `cancelled` - cancelled
+    Login:
+      type: object
+      properties:
+        login:
+          type: string
+          description: E-mail ou CPF
+          maxLength: 254
+        password:
+          type: string
+          maxLength: 256
+      required:
+      - login
+      - password
+    LoginResult:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/LoginResultStatusEnum'
+        access:
+          type: string
+        refresh:
+          type: string
+        access_expires_in:
+          type: integer
+        session:
+          $ref: '#/components/schemas/Session'
+        preauth_token:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContextOption'
+        recovery_codes:
+          type: array
+          items:
+            type: string
+      required:
+      - status
+    LoginResultStatusEnum:
+      enum:
+      - authenticated
+      - mfa_required
+      - select_tenant
+      - mfa_setup_required
+      type: string
+      description: |-
+        * `authenticated` - authenticated
+        * `mfa_required` - mfa_required
+        * `select_tenant` - select_tenant
+        * `mfa_setup_required` - mfa_setup_required
+    Me:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        tenant:
+          $ref: '#/components/schemas/MeTenant'
+        roles:
+          type: array
+          items:
+            type: string
+        permissions:
+          type: array
+          items:
+            type: string
+        modules:
+          type: array
+          items:
+            type: string
+        unit_scopes:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+              format: uuid
+            nullable: true
+        context:
+          $ref: '#/components/schemas/MeContextEnum'
+      required:
+      - context
+      - display_name
+      - modules
+      - permissions
+      - roles
+      - tenant
+      - unit_scopes
+      - user_id
+    MeContextEnum:
+      enum:
+      - tenant
+      - support
+      type: string
+      description: |-
+        * `tenant` - tenant
+        * `support` - support
+    MeTenant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        display_name:
+          type: string
+        status:
+          type: string
+      required:
+      - display_name
+      - id
+      - slug
+      - status
+    Member:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        display_name:
+          type: string
+        status:
+          type: string
+        has_mfa:
+          type: boolean
+        invited_at:
+          type: string
+          format: date-time
+          nullable: true
+        activated_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_access_at:
+          type: string
+          format: date-time
+          nullable: true
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Assignment'
+      required:
+      - activated_at
+      - display_name
+      - email
+      - has_mfa
+      - invited_at
+      - last_access_at
+      - roles
+      - status
+      - user_id
+    MemberStatus:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/MemberStatusStatusEnum'
+      required:
+      - status
+    MemberStatusStatusEnum:
+      enum:
+      - active
+      - suspended
+      - revoked
+      type: string
+      description: |-
+        * `active` - active
+        * `suspended` - suspended
+        * `revoked` - revoked
+    MfaConfirm:
+      type: object
+      properties:
+        preauth_token:
+          type: string
+          maxLength: 2000
+        code:
+          type: string
+          pattern: ^[0-9]{6}$
+      required:
+      - code
+    MfaSetupResult:
+      type: object
+      properties:
+        secret:
+          type: string
+        otpauth_uri:
+          type: string
+        qr_svg:
+          type: string
+      required:
+      - otpauth_uri
+      - qr_svg
+      - secret
+    MfaVerify:
+      type: object
+      properties:
+        preauth_token:
+          type: string
+          maxLength: 2000
+        code:
+          type: string
+          description: Código TOTP (6 dígitos) ou de recuperação
+          maxLength: 20
+      required:
+      - code
+      - preauth_token
+    Module:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 40
+        name:
+          type: string
+          maxLength: 80
+        description:
+          type: string
+        is_core:
+          type: boolean
+        depends_on:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - code
+      - depends_on
+      - name
+    OptionalPreauth:
+      type: object
+      properties:
+        preauth_token:
+          type: string
+          maxLength: 2000
+    OutcomeEnum:
+      enum:
+      - success
+      - denied
+      - failure
+      type: string
+      description: |-
+        * `success` - Sucesso
+        * `denied` - Negado
+        * `failure` - Falha
+    PaginatedAuditEntryList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEntry'
+    PaginatedInvoiceList:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Invoice'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    PaginatedTenantList:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tenant'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    PasswordChange:
+      type: object
+      properties:
+        current_password:
+          type: string
+          maxLength: 256
+        new_password:
+          type: string
+          maxLength: 256
+      required:
+      - current_password
+      - new_password
+    PasswordForgot:
+      type: object
+      properties:
+        login:
+          type: string
+          maxLength: 254
+      required:
+      - login
+    PasswordReset:
+      type: object
+      properties:
+        uid:
+          type: string
+          maxLength: 100
+        token:
+          type: string
+          maxLength: 200
+        new_password:
+          type: string
+          maxLength: 256
+      required:
+      - new_password
+      - token
+      - uid
+    PatchedPlan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 40
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 80
+        max_active_students:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        max_storage_gb:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        max_staff_users:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        monthly_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        is_active:
+          type: boolean
+        modules:
+          type: array
+          items:
+            type: string
+          readOnly: true
+    Permission:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 120
+        module:
+          type: string
+          maxLength: 40
+        description:
+          type: string
+          maxLength: 200
+        is_sensitive:
+          type: boolean
+      required:
+      - code
+      - description
+      - module
+    Plan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 40
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 80
+        max_active_students:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        max_storage_gb:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        max_staff_users:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        monthly_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        is_active:
+          type: boolean
+        modules:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - code
+      - id
+      - max_active_students
+      - modules
+      - monthly_price
+      - name
+    PlanModules:
+      type: object
+      properties:
+        modules:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+      required:
+      - modules
+    PlatformMe:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        permissions:
+          type: array
+          items:
+            type: string
+      required:
+      - display_name
+      - permissions
+      - roles
+      - user_id
+    Refresh:
+      type: object
+      properties:
+        refresh:
+          type: string
+          maxLength: 2000
+      required:
+      - refresh
+    Role:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 60
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 80
+        description:
+          type: string
+        is_system:
+          type: boolean
+        requires_mfa:
+          type: boolean
+        permissions:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - code
+      - id
+      - name
+      - permissions
+    RoleGrant:
+      type: object
+      properties:
+        role:
+          type: string
+          maxLength: 60
+          pattern: ^[-a-zA-Z0-9_]+$
+        unit_id:
+          type: string
+          format: uuid
+          nullable: true
+        valid_from:
+          type: string
+          format: date
+          nullable: true
+        valid_until:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - role
+    RoleWrite:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 60
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 80
+        description:
+          type: string
+          default: ''
+        requires_mfa:
+          type: boolean
+          default: false
+        permissions:
+          type: array
+          items:
+            type: string
+            maxLength: 120
+      required:
+      - code
+      - name
+      - permissions
+    SelectContext:
+      type: object
+      properties:
+        preauth_token:
+          type: string
+          maxLength: 2000
+        target:
+          type: string
+          description: '''platform'' ou ''tenant:<uuid>'', conforme as opções recebidas'
+          pattern: ^(platform|tenant:[0-9a-f-]{36})$
+      required:
+      - preauth_token
+      - target
+    Session:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/SessionUser'
+        tenant:
+          allOf:
+          - $ref: '#/components/schemas/TenantRef'
+          nullable: true
+        amr:
+          type: array
+          items:
+            type: string
+        context:
+          $ref: '#/components/schemas/SessionContextEnum'
+      required:
+      - amr
+      - context
+      - tenant
+      - user
+    SessionContextEnum:
+      enum:
+      - tenant
+      - support
+      - platform
+      type: string
+      description: |-
+        * `tenant` - tenant
+        * `support` - support
+        * `platform` - platform
+    SessionUser:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        email:
+          type: string
+          format: email
+        has_mfa:
+          type: boolean
+      required:
+      - display_name
+      - email
+      - has_mfa
+      - id
+    SupportGrant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        support_user_id:
+          type: string
+          format: uuid
+        support_user_name:
+          type: string
+        granted_by:
+          type: string
+          format: uuid
+        ticket_reference:
+          type: string
+        starts_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+        revoked_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - expires_at
+      - granted_by
+      - id
+      - revoked_at
+      - starts_at
+      - support_user_id
+      - support_user_name
+      - ticket_reference
+    SupportGrantCreate:
+      type: object
+      properties:
+        support_email:
+          type: string
+          format: email
+        ticket_reference:
+          type: string
+          maxLength: 60
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - expires_at
+      - support_email
+      - ticket_reference
+    Tenant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        slug:
+          type: string
+          pattern: ^[a-z][a-z0-9]{2,39}$
+          maxLength: 40
+        schema_name:
+          type: string
+          maxLength: 63
+        display_name:
+          type: string
+          maxLength: 120
+        legal_name:
+          type: string
+          maxLength: 200
+        cnpj:
+          type: string
+          maxLength: 14
+        status:
+          $ref: '#/components/schemas/TenantStatusEnum'
+        plan:
+          type: string
+          readOnly: true
+        student_limit_override:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        contact_email:
+          type: string
+          format: email
+          maxLength: 254
+        activated_at:
+          type: string
+          format: date-time
+          nullable: true
+        suspended_at:
+          type: string
+          format: date-time
+          nullable: true
+        cancelled_at:
+          type: string
+          format: date-time
+          nullable: true
+        data_retention_until:
+          type: string
+          format: date
+          nullable: true
+        domains:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - cnpj
+      - contact_email
+      - created_at
+      - display_name
+      - domains
+      - id
+      - legal_name
+      - plan
+      - schema_name
+      - slug
+    TenantCreate:
+      type: object
+      properties:
+        slug:
+          type: string
+          pattern: ^[a-z][a-z0-9]{2,39}$
+        display_name:
+          type: string
+          maxLength: 120
+        legal_name:
+          type: string
+          maxLength: 200
+        cnpj:
+          type: string
+          maxLength: 20
+        plan:
+          type: string
+          maxLength: 40
+          pattern: ^[-a-zA-Z0-9_]+$
+        contact_email:
+          type: string
+          format: email
+        admin_email:
+          type: string
+          format: email
+        admin_name:
+          type: string
+          maxLength: 120
+      required:
+      - admin_email
+      - admin_name
+      - cnpj
+      - contact_email
+      - display_name
+      - legal_name
+      - plan
+      - slug
+    TenantModule:
+      type: object
+      properties:
+        module:
+          type: string
+          readOnly: true
+        enabled:
+          type: boolean
+        reason:
+          type: string
+          maxLength: 200
+      required:
+      - enabled
+      - module
+    TenantModuleWrite:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          nullable: true
+          description: Nulo remove a exceção (segue o plano)
+        reason:
+          type: string
+          default: ''
+          maxLength: 200
+      required:
+      - enabled
+    TenantModules:
+      type: object
+      properties:
+        effective:
+          type: array
+          items:
+            type: string
+        overrides:
+          type: array
+          items:
+            $ref: '#/components/schemas/TenantModule'
+      required:
+      - effective
+      - overrides
+    TenantRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        display_name:
+          type: string
+      required:
+      - display_name
+      - id
+      - slug
+    TenantRetry:
+      type: object
+      properties:
+        admin_email:
+          type: string
+          format: email
+        admin_name:
+          type: string
+          maxLength: 120
+      required:
+      - admin_email
+      - admin_name
+    TenantStatus:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/TenantStatusStatusEnum'
+        reason:
+          type: string
+          maxLength: 500
+        data_retention_until:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - reason
+      - status
+    TenantStatusEnum:
+      enum:
+      - provisioning
+      - failed
+      - onboarding
+      - active
+      - suspended
+      - cancelled
+      type: string
+      description: |-
+        * `provisioning` - Em provisionamento
+        * `failed` - Falha no provisionamento
+        * `onboarding` - Em implantação
+        * `active` - Ativo
+        * `suspended` - Suspenso
+        * `cancelled` - Cancelado
+    TenantStatusStatusEnum:
+      enum:
+      - active
+      - suspended
+      - cancelled
+      type: string
+      description: |-
+        * `active` - active
+        * `suspended` - suspended
+        * `cancelled` - cancelled
+    TokenPair:
+      type: object
+      properties:
+        access:
+          type: string
+        refresh:
+          type: string
+        access_expires_in:
+          type: integer
+        session:
+          $ref: '#/components/schemas/Session'
+      required:
+      - access
+      - access_expires_in
+      - refresh
+      - session
+    TypeEnum:
+      enum:
+      - tenant
+      - platform
+      type: string
+      description: |-
+        * `tenant` - tenant
+        * `platform` - platform
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token (15 min) emitido por /api/v1/auth/; claims ctx/tid/amr
+        (ADR-0023).

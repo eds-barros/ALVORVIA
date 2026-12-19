@@ -1,0 +1,2 @@
+bucket     = "alvorvia-tfstate-<ID_DA_CONTA>-staging"
+kms_key_id = "arn:aws:kms:sa-east-1:<ID_DA_CONTA>:alias/alvorvia-staging-tfstate"

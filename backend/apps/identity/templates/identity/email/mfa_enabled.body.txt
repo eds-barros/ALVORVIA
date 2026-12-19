@@ -1,0 +1,9 @@
+{% autoescape off %}Olá, {{ name }}.
+
+A verificação em duas etapas (aplicativo autenticador) foi ativada na sua conta em {{ when }}.
+Guarde os códigos de recuperação em local seguro.
+
+Se não foi você, entre em contato com o administrador da sua instituição.
+
+Equipe ALVORVIA
+{% endautoescape %}

@@ -1,0 +1,9 @@
+{% autoescape off %}Olá, {{ name }}.
+
+Detectamos várias tentativas de acesso malsucedidas à sua conta. Por segurança, o login foi
+bloqueado por {{ minutes }} minutos.
+
+Se não foi você, recomendamos redefinir a senha pela opção "Esqueci minha senha".
+
+Equipe ALVORVIA
+{% endautoescape %}

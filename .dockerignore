@@ -1,0 +1,13 @@
+**/.venv
+**/.tools-venv
+**/.pgdata
+**/__pycache__
+**/.mypy_cache
+**/.ruff_cache
+**/.pytest_cache
+**/node_modules
+**/.next
+.git
+.env
+site
+docs

@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+coverage/
+storybook-static/
+next-env.d.ts
+*.tsbuildinfo
+.env*.local
+debug-storybook.log

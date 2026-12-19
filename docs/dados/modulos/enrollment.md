@@ -1,0 +1,78 @@
+# Módulo `enrollment` — Captação e matrícula
+
+Schema: **tenant**. Nível de detalhe: ER (código na Parte B do ciclo do módulo). Requisitos: RF-MAT-004 a 012, RN-MAT-001 a 008, RN-CAD-004.
+
+## ER
+
+```mermaid
+erDiagram
+    PRE_ENROLLMENT ||--o| ENROLLMENT : "converte em"
+    ENROLLMENT ||--o{ SECTION_ENROLLMENT : ""
+    ENROLLMENT ||--o{ ENROLLMENT_MOVEMENT : histórico
+    ENROLLMENT ||--o{ ENROLLMENT_DOCUMENT_CHECK : ""
+    DOCUMENT_REQUIREMENT ||--o{ ENROLLMENT_DOCUMENT_CHECK : ""
+    ENROLLMENT ||--o{ CONTRACT : ""
+
+    PRE_ENROLLMENT { uuid id PK
+        uuid unit_id FK
+        uuid academic_period_id
+        uuid student_id "nulo se novo"
+        jsonb applicant_data
+        string status
+        string protocol UK }
+    ENROLLMENT { uuid id PK
+        uuid student_id
+        uuid unit_id FK
+        uuid academic_period_id
+        uuid program_id
+        uuid curriculum_id
+        uuid level_id
+        uuid class_group_id "escola"
+        uuid financial_guardian_id
+        uuid payment_plan_id
+        string kind
+        string status
+        timestamptz confirmed_at }
+    SECTION_ENROLLMENT { uuid id PK
+        uuid enrollment_id FK
+        uuid section_id
+        string status
+        date start_date
+        date end_date }
+    ENROLLMENT_MOVEMENT { uuid id PK
+        uuid enrollment_id FK
+        string kind
+        date effective_date
+        text reason
+        jsonb details }
+    CONTRACT { uuid id PK
+        uuid enrollment_id FK
+        uuid template_id
+        uuid document_id
+        string provider
+        string external_id
+        string status
+        timestamptz signed_at }
+```
+
+## Entidades
+
+| Entidade | Finalidade | Constraints e índices principais |
+|---|---|---|
+| `PreEnrollment` | Pré-matrícula online com dados do candidato e documentos (RF-MAT-004) | `protocol` único; status `draft`, `submitted`, `under_review`, `approved`, `rejected`, `converted` |
+| `Enrollment` | Vínculo do aluno com período, unidade e nível/curso | Única ativa por aluno + nível + programa + período (RN-MAT-008), parcial em `status in (pending, active, locked)`; índices `(unit, academic_period_id, status)`, `(student_id)`; `class_group_id` obrigatório quando nível básico (validado no service) |
+| `SectionEnrollment` | Aluno em turma-disciplina; base do diário e das notas | Única por (`enrollment`, `section_id`) ativa; índice `(section_id, status)` |
+| `EnrollmentMovement` | Transferência, trancamento, cancelamento, reingresso (RF-MAT-009/010) | Imutável; publica eventos (RN-MAT-005) |
+| `DocumentRequirement` | Documentos exigidos por nível/programa | Configuração |
+| `EnrollmentDocumentCheck` | Conferência de documento para a matrícula | Status `pending`, `verified`, `waived` (dispensa exige justificativa — RN-MAT-006) |
+| `Contract` | Contrato gerado e enviado para assinatura (RF-MAT-006) | `(provider, external_id)` único; status `draft`, `sent`, `signed`, `refused`, `expired` |
+
+## Justificativas
+
+- `financial_guardian_id` (`people.Person`) fica **na matrícula**, não no aluno: o responsável financeiro pode mudar entre anos (RN-CAD-004).
+- `payment_plan_id` registra o plano vigente na data da matrícula (RN-FIN-001); o Financeiro gera parcelas a partir do evento `EnrollmentConfirmed`.
+- Vagas (RN-MAT-001) são verificadas com `SELECT ... FOR UPDATE` na turma (`curriculum.interfaces.lock_class_group_capacity`), contando matrículas ativas.
+- Contrato assinado em papel (contingência do provedor, ADR-0018) usa `provider = "manual"`, `external_id` igual ao `id` do contrato e o PDF digitalizado em `document_id`; a transição para `signed` exige o anexo e é auditada.
+- Bolsas e descontos concedidos na matrícula (RF-MAT-011) são registrados no Financeiro (`DiscountGrant`), referenciando `enrollment_id`.
+- Rematrícula é uma nova `Enrollment` (`kind=re_enrollment`) no período seguinte, preservando o histórico.
+- Leads/CRM e processo seletivo ficam em apps próprios no R2 (`crm`, `admissions`).
