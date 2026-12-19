@@ -20,6 +20,11 @@ pytestmark = pytest.mark.postgres
 LOGIN = "/api/v1/auth/login/"
 
 
+# Senhas fictícias de teste; o gitleaks as confunde com segredos (falso positivo marcado na linha).
+NEW_PASSWORD = "Senha-Nova-Forte-1"  # gitleaks:allow (senha fictícia de teste)
+OTHER_PASSWORD = "Outra-Senha-Forte-77"  # gitleaks:allow (senha fictícia de teste)
+
+
 def _login(api: Any, host: str, login: str, password: str = DEFAULT_PASSWORD) -> Any:
     return api.post(LOGIN, {"login": login, "password": password}, format="json", HTTP_HOST=host)
 
@@ -287,13 +292,13 @@ def test_password_reset_flow(tenants: list[Any], make_member: Any, api: Any) -> 
     match = re.search(r"uid=([^&\s]+)&token=([^\s]+)", mail.outbox[0].body)
     assert match is not None and f"{alpha.slug}.alvorvia" in mail.outbox[0].body
     uid, token = match.groups()
-    payload = {"uid": uid, "token": token, "new_password": "Outra-Senha-Forte-77"}
+    payload = {"uid": uid, "token": token, "new_password": OTHER_PASSWORD}
     assert api.post("/api/v1/auth/password/reset/", payload, format="json", HTTP_HOST=host).status_code == 204
     reused = api.post("/api/v1/auth/password/reset/", payload, format="json", HTTP_HOST=host)
     assert reused.status_code == 422 and reused.json()["code"] == "token_invalid"
     # Sessões anteriores foram encerradas (RN-IAM-004) e a nova senha funciona.
     assert _bearer(api, "/api/v1/auth/session/", host, tokens["access"]).status_code == 401
-    assert _login(api, host, user.email, "Outra-Senha-Forte-77").status_code == 200
+    assert _login(api, host, user.email, OTHER_PASSWORD).status_code == 200
 
 
 def test_password_reset_expired_token_is_distinguished(tenants: list[Any], make_member: Any) -> None:
@@ -307,7 +312,7 @@ def test_password_reset_expired_token_is_distinguished(tenants: list[Any], make_
     user = make_member(alpha)
     token = reset_tokens.make_token(user)
     with override_settings(PASSWORD_RESET_TIMEOUT=-1), pytest.raises(DomainError) as exc:
-        reset_password(urlsafe_base64_encode(force_bytes(user.pk)), token, "Outra-Senha-Forte-77")
+        reset_password(urlsafe_base64_encode(force_bytes(user.pk)), token, OTHER_PASSWORD)
     assert exc.value.code == "token_expired"
 
 
@@ -339,7 +344,7 @@ def test_invitation_acceptance_activates_membership(tenants: list[Any], api: Any
     token = re.search(r"token=([^\s]+)", mail.outbox[0].body).group(1)  # type: ignore[union-attr]
     response = api.post(
         "/api/v1/auth/invitations/accept/",
-        {"token": token, "password": "Senha-Nova-Forte-1"},
+        {"token": token, "password": NEW_PASSWORD},
         format="json",
         HTTP_HOST=tenant_host(alpha),
     )

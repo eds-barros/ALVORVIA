@@ -1,0 +1,4 @@
+# Falsos positivos do gitleaks em commits já publicados (não se reescreve histórico público).
+# Senhas fictícias de teste na mesma linha que a palavra "token"; corrigidas no commit seguinte.
+ae1bd8452363373d2049cc2426070bdc7968137a:backend/apps/identity/tests/test_auth_flow.py:generic-api-key:310
+ae1bd8452363373d2049cc2426070bdc7968137a:backend/apps/identity/tests/test_auth_flow.py:generic-api-key:342

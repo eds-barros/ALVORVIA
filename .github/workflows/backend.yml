@@ -80,6 +80,8 @@ jobs:
           POSTGRES_DB: alvorvia
         options: >-
           --health-cmd "pg_isready -U alvorvia" --health-interval 5s --health-retries 10
+        # Acesso direto só para limpar o banco de teste entre as execuções (ver drop_test_db).
+        ports: ["5432:5432"]
       pgbouncer:
         image: edoburu/pgbouncer:v1.26.2-p0
         env:
@@ -95,16 +97,25 @@ jobs:
     env:
       DATABASE_URL: postgres://alvorvia:alvorvia@localhost:6432/alvorvia
       DATABASE_POOL_MODE: transaction
+      PGPASSWORD: alvorvia
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
       - run: uv sync --frozen --extra dev
+      # O PgBouncer mantém conexões de servidor abertas no pool, então o Django não consegue
+      # apagar o banco de teste no fim da execução e a seguinte falharia ao recriá-lo.
+      # Entre execuções, o banco é apagado direto no PostgreSQL, encerrando essas conexões.
       - name: Isolamento entre tenants via PgBouncer (repetido 5 vezes)
         run: |
+          drop_test_db() {
+            psql -h localhost -p 5432 -U alvorvia -d alvorvia -v ON_ERROR_STOP=1               -c "DROP DATABASE IF EXISTS test_alvorvia WITH (FORCE)"
+          }
           for i in 1 2 3 4 5; do
+            drop_test_db
             uv run pytest -m "pgbouncer" -p no:cacheprovider -q || exit 1
           done
+          drop_test_db
       - name: Suíte de multi-tenancy completa via PgBouncer
         run: uv run pytest apps/core/tests/test_tenancy.py apps/core/tests/test_outbox.py -q
