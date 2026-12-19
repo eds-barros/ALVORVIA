@@ -115,3 +115,72 @@ output "bucket_name" {
 output "bucket_arn" {
   value = aws_s3_bucket.this.arn
 }
+
+# Antimalware (ADR-0029): o GuardDuty Malware Protection for S3 verifica cada objeto novo e
+# grava a etiqueta GuardDutyMalwareScanStatus, que a API lê antes de liberar o download.
+variable "malware_protection" {
+  description = "Ativa o GuardDuty Malware Protection for S3 no bucket."
+  type        = bool
+  default     = true
+}
+
+data "aws_iam_policy_document" "guardduty_assume" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["malware-protection-plan.guardduty.amazonaws.com"]
+    }
+  }
+}
+
+data "aws_iam_policy_document" "guardduty_scan" {
+  statement {
+    sid       = "ReadAndTag"
+    actions   = ["s3:GetObject", "s3:GetObjectVersion", "s3:GetObjectTagging", "s3:GetObjectVersionTagging", "s3:PutObjectTagging", "s3:PutObjectVersionTagging"]
+    resources = ["${aws_s3_bucket.this.arn}/*"]
+  }
+  statement {
+    sid       = "Bucket"
+    actions   = ["s3:ListBucket", "s3:GetBucketNotification", "s3:PutBucketNotification"]
+    resources = [aws_s3_bucket.this.arn]
+  }
+  statement {
+    sid       = "EventBridge"
+    actions   = ["events:PutRule", "events:DeleteRule", "events:PutTargets", "events:RemoveTargets", "events:DescribeRule"]
+    resources = ["arn:aws:events:*:*:rule/DO-NOT-DELETE-AmazonGuardDutyMalwareProtectionS3*"]
+  }
+  statement {
+    sid       = "Kms"
+    actions   = ["kms:Decrypt", "kms:GenerateDataKey"]
+    resources = [var.kms_key_arn]
+  }
+}
+
+resource "aws_iam_role" "guardduty" {
+  count              = var.malware_protection ? 1 : 0
+  name_prefix        = "gd-malware-"
+  assume_role_policy = data.aws_iam_policy_document.guardduty_assume.json
+}
+
+resource "aws_iam_role_policy" "guardduty" {
+  count  = var.malware_protection ? 1 : 0
+  role   = aws_iam_role.guardduty[0].id
+  policy = data.aws_iam_policy_document.guardduty_scan.json
+}
+
+resource "aws_guardduty_malware_protection_plan" "this" {
+  count = var.malware_protection ? 1 : 0
+  role  = aws_iam_role.guardduty[0].arn
+  protected_resource {
+    s3_bucket {
+      bucket_name = aws_s3_bucket.this.id
+    }
+  }
+  actions {
+    tagging {
+      status = "ENABLED"
+    }
+  }
+  depends_on = [aws_iam_role_policy.guardduty]
+}

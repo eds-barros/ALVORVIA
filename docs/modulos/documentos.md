@@ -5,7 +5,7 @@ Apps `apps.documents` e `apps.people`, no schema do tenant, e telas em `/app/pes
 - Requisitos: RF-CAD-011; telas de RF-CAD-001 a 010.
 - Histórias: HU-CAD-006 e as telas de HU-CAD-001 a 005.
 - Modelo de dados: [dados/modulos/documents.md](../dados/modulos/documents.md) e [dados/modulos/people.md](../dados/modulos/people.md).
-- Decisão: [ADR-0029](../adr/0029-upload-pelo-backend-e-download-pre-assinado.md) (proposto).
+- Decisão: [ADR-0029](../adr/0029-upload-pelo-backend-e-download-pre-assinado.md) (aceito).
 
 ## 1. O que foi entregue
 
@@ -43,6 +43,7 @@ stateDiagram-v2
 
 ## 4. Pendências e riscos
 
-- Bucket, chave KMS e GuardDuty fora do Terraform.
+- Terraform (`modules/storage`): bucket com SSE-KMS e plano do GuardDuty Malware Protection for S3. A API recebe `DOCUMENTS_BUCKET`, `DOCUMENTS_REGION` e `DOCUMENTS_KMS_KEY_ID` e pode ler as etiquetas dos objetos.
+- Ainda não aplicado em conta AWS: o primeiro `apply` em dev confirma o plano do GuardDuty.
 - `DocumentTemplate` (modelos para PDF) adiado para o ciclo que emite documentos.
 - A VALIDAR: limite de 8 MB; prazo de guarda dos documentos mantidos (AV-09); antimalware de produção (GuardDuty).

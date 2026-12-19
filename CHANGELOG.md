@@ -4,6 +4,15 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Corrigido — fechamento do C1C (2026-12-19)
+
+- Terraform: a API recebia `FILES_BUCKET`, mas o backend exige `DOCUMENTS_BUCKET`. Agora recebe `DOCUMENTS_BUCKET`, `DOCUMENTS_REGION` e `DOCUMENTS_KMS_KEY_ID`, e o papel da tarefa pode ler as etiquetas dos objetos (`s3:GetObjectTagging`).
+
+### Adicionado — fechamento do C1C
+
+- Plano do GuardDuty Malware Protection for S3 no módulo `storage`, com papel IAM próprio (ADR-0029).
+- ADR-0029 aceito; C1C.3 aprovado.
+
 ### Adicionado — ciclo C1C.3 (2026-12-19)
 
 - App `documents`: versões imutáveis com SHA-256, tipo pelos bytes (PDF, JPEG, PNG, WebP), limite de 8 MB, S3 com SSE-KMS ou disco local, verificação pelo GuardDuty e download por URL pré-assinada de 300 s (RF-CAD-011).

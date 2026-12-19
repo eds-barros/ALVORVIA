@@ -50,7 +50,7 @@ flowchart LR
 | Borda | WAF (IP reputation, Common, KnownBadInputs, SQLi, limite por IP), ALB, ACM curinga, Route 53 | HTTP só redireciona; `drop_invalid_header_fields`; logs do ALB (S3) e do WAF (CloudWatch), com `authorization` e `cookie` redigidos |
 | Aplicação | ECS Fargate: `web`, `api`, `worker`, `beat`, `pgbouncer`, `migrate` | Sem IP público; raiz somente leitura (exceto PgBouncer); segredos injetados pelo ECS; logs cifrados; *circuit breaker* com rollback |
 | Dados | RDS PostgreSQL 16, ElastiCache Redis 7 | Sem rota para a internet; entrada só dos security groups autorizados; KMS; `rds.force_ssl`; PITR |
-| Arquivos | S3 por ambiente | Bloqueio de acesso público, SSE-KMS, versionamento, somente TLS, CORS restrito ao domínio |
+| Arquivos | S3 por ambiente, GuardDuty Malware Protection for S3 | Bloqueio de acesso público, SSE-KMS, versionamento, somente TLS, CORS restrito ao domínio; verificação antimalware com etiqueta lida pela API antes do download (ADR-0029) |
 | Chaves | KMS `data`, `secrets` e `logs` | Rotação anual automática |
 
 ### Proxies confiáveis e IP do cliente (C1B.2)

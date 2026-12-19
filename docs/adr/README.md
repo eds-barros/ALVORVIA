@@ -34,7 +34,7 @@ Ciclo de vida: **Proposto** → **Aceito** → (**Substituído por ADR-XXXX** | 
 | [0026](0026-observabilidade-metricas-tracing-erros.md) | Instrumentar com OpenTelemetry, coletar pelo ADOT na AWS e capturar erros no Sentry, condicionado à validação de LGPD | Aceito | 2026-12-18 |
 | [0027](0027-nao-sobreposicao-de-periodos-no-service.md) | Garantir a não sobreposição de períodos letivos no service, com bloqueio da unidade, em vez de restrição de exclusão no banco | Aceito | 2026-12-19 |
 | [0028](0028-escopo-do-cadastro-unico-de-pessoas.md) | Cadastro único de pessoa visível em todo o tenant; escopo por unidade só nos papéis com unidade (aluno, funcionário) | Aceito | 2026-12-19 |
-| [0029](0029-upload-pelo-backend-e-download-pre-assinado.md) | Enviar documentos pelo backend, baixar por URL pré-assinada e liberar só após a verificação antimalware | Proposto | 2026-12-19 |
+| [0029](0029-upload-pelo-backend-e-download-pre-assinado.md) | Enviar documentos pelo backend, baixar por URL pré-assinada e liberar só após a verificação antimalware | Aceito | 2026-12-19 |
 
 ## ADRs previstos
 

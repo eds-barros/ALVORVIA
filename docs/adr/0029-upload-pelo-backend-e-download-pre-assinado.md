@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito (2026-12-19) |
 | Data | 2026-12-19 |
 | Decisores | Arquitetura |
 | Requisitos relacionados | RF-CAD-011, HU-CAD-006, RN-LGPD-003; ADR-0012, ADR-0025 |
@@ -51,4 +51,4 @@ sequenceDiagram
 
 - A API trafega o arquivo. Com 8 MB por envio, o custo é aceitável; o limite é A VALIDAR.
 - Este ADR complementa o ADR-0012 no upload. O download continua como lá.
-- O bucket, a chave KMS e o GuardDuty ainda não estão no Terraform: risco registrado no CONTEXTO.
+- O bucket e a chave KMS já existiam no módulo `storage`. O plano do GuardDuty Malware Protection for S3 entrou no mesmo módulo, com papel IAM próprio e etiquetagem ativa.

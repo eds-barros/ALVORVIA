@@ -2,14 +2,14 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-19 · C1C.3 em revisão
+**Última atualização:** 2026-12-19 · C1C concluído; C2 em planejamento
 
 ## Etapas
 
 | Etapa | Situação |
 |---|---|
 | 1 Descoberta · 2 Requisitos · 3 Arquitetura · 4 Dados · 5 Roadmap · 6 Protótipos | Aprovadas (ADRs 0001–0020 aceitos) |
-| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1 e C1C.2 aprovados (ADRs 0021 a 0028 aceitos); C1C.3 em revisão (ADR-0029 proposto) |
+| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1 e C1C.2 e C1C.3 aprovados (ADRs 0021 a 0029 aceitos); C2 em planejamento |
 | 8 Qualidade e implantação | Não iniciada |
 
 ## Ciclo C1A dividido em duas entregas
@@ -36,12 +36,21 @@ O roadmap previa as duas partes em 3 sprints. A divisão não muda o prazo do C1
 |---|---|---|
 | **C1C.1** | `institution` (backend e telas): unidades, períodos letivos e etapas, calendário acadêmico com cálculo de dias letivos e alerta de mínimo, parâmetros tipados por instituição ou unidade com histórico, numeração de RA; vínculo dos escopos de perfil (`RoleAssignment.unit_id`) às unidades | **Aprovado** ([nucleo.md](docs/modulos/nucleo.md)) |
 | **C1C.2** | `people` (backend): pessoa única, contatos, endereços com consulta de CEP (`AddressLookup`), duplicidade, aluno com RA, responsáveis e vínculos (RN-CAD-002 a 005), saúde e necessidades especiais cifradas com leitura auditada, contatos de emergência, autorizados a buscar, professor, funcionário, anonimização | **Aprovado** ([pessoas.md](docs/modulos/pessoas.md)) |
-| **C1C.3** | `documents` (upload S3 com URL pré-assinada, versões, validade, fotos) e telas de pessoas (aluno, responsáveis, saúde restrita, professores, funcionários, documentos) | **Em revisão** ([documentos.md](docs/modulos/documentos.md)) |
+| **C1C.3** | `documents` (upload S3 com URL pré-assinada, versões, validade, fotos) e telas de pessoas (aluno, responsáveis, saúde restrita, professores, funcionários, documentos) | **Aprovado** ([documentos.md](docs/modulos/documentos.md)) |
 
 Proposta de escopo, **a confirmar** com o Product Owner:
 
 - RF-CAD-013 (estrutura acadêmica da escola) e RF-CAD-015 (salas) ficam no C2, no app `curriculum`, onde o modelo de dados e o ADR-0014 já os colocam. O roadmap os lista no C1C.
 - RF-CAD-016 (anonimização): no C1C.2 entra o serviço de anonimização da pessoa, bloqueado enquanto houver vínculo acadêmico ou financeiro (RN-CAD-007). O fluxo de solicitação do titular fica no C7 (`privacy`). Os prazos de guarda dependem do AV-09.
+
+## Ciclo C2 — proposta de divisão (a confirmar)
+
+| Entrega | Escopo | Requisitos |
+|---|---|---|
+| **C2.1** | `curriculum` (backend e telas): cursos (`Program`) por unidade, matrizes versionadas com níveis e componentes, catálogo de disciplinas, pré-requisitos, salas (`Room`) | RF-CAD-013, RF-CAD-014, RF-CAD-015; ADR-0014 |
+| **C2.2** | Turmas (`ClassGroup`), turma-disciplina (`Section`) geradas a partir da matriz, atribuição docente (`TeachingAssignment`) e escopo ABAC do professor (RN-ACA-006); telas | RN-MAT-001 (capacidade), RN-ACA-006; R-A09 |
+
+Isso confirma a proposta do C1C: RF-CAD-013 e RF-CAD-015 entram no C2.1, no app `curriculum`.
 
 ## Decisões tomadas na implementação (não exigiram ADR novo)
 
@@ -176,7 +185,7 @@ Resultado do C1B.2 em 2026-12-18:
 - ADR-0029: upload pela API e antimalware pelo GuardDuty Malware Protection for S3.
 - Limite de 8 MB por arquivo e tipos aceitos (PDF, JPEG, PNG, WebP).
 - Prazo de guarda dos documentos mantidos após a anonimização (AV-09).
-- Risco: bucket, chave KMS e GuardDuty ainda fora do Terraform.
+- GuardDuty Malware Protection for S3 no Terraform, ainda não aplicado em conta AWS.
 
 ## A VALIDAR (C1C.2)
 
@@ -203,5 +212,5 @@ Resultado do C1B.2 em 2026-12-18:
 ## Próximos passos
 
 1. Respostas aos itens A VALIDAR pendentes.
-2. Revisão do C1C.3 e do ADR-0029; em seguida, recursos de S3, KMS e GuardDuty no Terraform e o próximo ciclo do roadmap.
+2. Confirmar a divisão do C2 (seção "Ciclo C2 — proposta") e iniciar o C2.1.
 3. Publicar o repositório no GitHub e rodar o CI pela primeira vez: portão R-A03 (PgBouncer), builds de imagem e workflows.

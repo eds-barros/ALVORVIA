@@ -28,7 +28,9 @@ locals {
     DJANGO_SECURE_SSL_REDIRECT = "false" # TLS termina no ALB, que já redireciona HTTP → HTTPS
     DATABASE_POOL_MODE         = "transaction"
     REDIS_URL                  = "rediss://${module.cache.primary_endpoint}:6379/0?ssl_cert_reqs=required"
-    FILES_BUCKET               = module.storage.bucket_name
+    DOCUMENTS_BUCKET           = module.storage.bucket_name
+    DOCUMENTS_REGION           = data.aws_region.current.region
+    DOCUMENTS_KMS_KEY_ID       = module.kms.key_arns["data"]
     LOG_LEVEL                  = "INFO"
     # Resolução de tenant (DT-09): o BFF chama http://api:8000 com X-Tenant.
     TENANT_HEADER_HOSTS = "api"
@@ -175,7 +177,7 @@ module "pgbouncer" {
 data "aws_iam_policy_document" "backend_task" {
   statement {
     sid       = "FilesBucket"
-    actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+    actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:GetObjectTagging"]
     resources = ["${module.storage.bucket_arn}/*"]
   }
   statement {
