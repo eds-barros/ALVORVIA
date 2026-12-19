@@ -19,9 +19,19 @@ from django.db.models import Model, Q
 from django.utils import timezone
 
 from apps.audit.interfaces import AuditAction, compute_changes, record
+from apps.core.data_classification import DataClass
 from apps.core.events import DomainEvent, publish
 from apps.core.exceptions import ConflictError, DomainError, NotFoundError
 from apps.core.validators import is_valid_cpf, normalize_cpf
+from apps.documents.interfaces import (
+    Download,
+    UploadedFile,
+    add_version,
+    create_document,
+    delete_document,
+    document_owned_by,
+    download_url,
+)
 from apps.institution.interfaces import next_registration_number, unit_exists
 from apps.people.models import (
     Address,
@@ -32,6 +42,7 @@ from apps.people.models import (
     PedagogicalAccommodation,
     Person,
     PersonContact,
+    PersonDocument,
     SpecialNeed,
     Staff,
     Student,
@@ -441,6 +452,8 @@ def _clean_link(student: Student, guardian: Person, data: LinkInput) -> None:
             raise _invalid(
                 "restriction_document_id", "Anexe o documento da decisão.", code="restriction_requires_document"
             )
+    if data.access_restricted:
+        check_person_document(data.restriction_document_id, "restriction_document_id")
     if data.valid_from and data.valid_until and data.valid_until < data.valid_from:
         raise _invalid("valid_until", "O fim do vínculo deve ser posterior ao início.")
 
@@ -551,6 +564,7 @@ NEED_FIELDS = ("category", "diagnosis_description", "cid_code", "has_medical_rep
 @transaction.atomic
 def add_special_need(person_id: uuid.UUID, data: SpecialNeedInput) -> SpecialNeed:
     person = _get_person(person_id)
+    check_person_document(data.report_document_id, "report_document_id")
     need = SpecialNeed.objects.create(person=person, **vars_of(data))
     _audit(AuditAction.CREATE, need, None, _snapshot(need, NEED_FIELDS))
     return need
@@ -561,6 +575,7 @@ def update_special_need(need_id: uuid.UUID, data: SpecialNeedInput) -> SpecialNe
     need: SpecialNeed | None = SpecialNeed.objects.filter(id=need_id).first()
     if need is None:
         raise NotFoundError("Registro não encontrado.")
+    check_person_document(data.report_document_id, "report_document_id")
     before = _snapshot(need, NEED_FIELDS)
     for name, value in vars_of(data).items():
         setattr(need, name, value)
@@ -808,6 +823,7 @@ def update_staff(staff_id: uuid.UUID, data: StaffInput) -> Staff:
 # ------------------------------------------------------------------ anonimização (RF-CAD-016, RN-CAD-007)
 
 ACTIVE_STUDENT = (Student.Status.PROSPECT, Student.Status.ACTIVE)
+ANONYMIZED_DOCUMENT_KINDS = ("medical_report", "proof_of_address", "vaccination_card", "other")
 
 
 def anonymization_blockers(person: Person) -> list[str]:
@@ -857,6 +873,12 @@ def anonymize_person(person_id: uuid.UUID, *, reason: str) -> Person:
         setattr(person, name, "")
     person.sex = Person.Sex.NOT_INFORMED
     person.race_color = Person.RaceColor.NOT_DECLARED
+    if person.photo_document_id:
+        delete_document(person.photo_document_id, actor_id=None)
+    # Laudos e comprovantes saem; documentos de identificação e histórico ficam para a guarda (AV-09).
+    for item in person.documents.filter(kind__in=ANONYMIZED_DOCUMENT_KINDS):
+        delete_document(item.document_id, actor_id=None)
+        item.delete()
     person.photo_document_id = None
     person.user = None
     person.anonymized_at = timezone.now()
@@ -899,3 +921,140 @@ def publish_majority_reached(today: date | None = None) -> int:
             publish(StudentReachedMajority(aggregate_id=student.id, unit_id=student.unit_id))
             count += 1
     return count
+
+
+# ------------------------------------------------------------------ documentos e foto (RF-CAD-011, HU-CAD-006)
+
+PERSON_OWNER = "people.Person"
+SENSITIVE_KINDS = frozenset({PersonDocument.Kind.MEDICAL_REPORT})
+RESTRICTED_KINDS = frozenset({PersonDocument.Kind.COURT_ORDER, PersonDocument.Kind.RG, PersonDocument.Kind.CPF})
+DOC_FIELDS = ("kind", "number", "issued_on", "expires_on", "status", "rejection_reason")
+
+
+@dataclass(frozen=True, slots=True)
+class PersonDocumentInput:
+    kind: str
+    number: str = ""
+    issued_on: date | None = None
+    expires_on: date | None = None
+
+
+def _doc_class(kind: str) -> str:
+    if kind in SENSITIVE_KINDS:
+        return DataClass.SENSITIVE
+    if kind in RESTRICTED_KINDS:
+        return DataClass.RESTRICTED
+    return DataClass.PERSONAL
+
+
+def _clean_doc(data: PersonDocumentInput) -> None:
+    today = timezone.localdate()
+    if data.issued_on and data.issued_on > today:
+        raise _invalid("issued_on", "A emissão não pode ser futura.")
+    if data.issued_on and data.expires_on and data.expires_on < data.issued_on:
+        raise _invalid("expires_on", "A validade deve ser posterior à emissão.")
+
+
+@transaction.atomic
+def add_person_document(person_id: uuid.UUID, data: PersonDocumentInput, upload: UploadedFile) -> PersonDocument:
+    person = _get_person(person_id)
+    _clean_doc(data)
+    label = PersonDocument.Kind(data.kind).label
+    document = create_document(
+        owner_type=PERSON_OWNER, owner_id=person.id, category="person_document", title=label,
+        upload=upload, data_class=_doc_class(data.kind),
+    )  # fmt: skip
+    item = PersonDocument.objects.create(
+        person=person, kind=data.kind, number=data.number.strip(), document_id=document.id,
+        issued_on=data.issued_on, expires_on=data.expires_on,
+    )  # fmt: skip
+    _audit(AuditAction.CREATE, item, None, _snapshot(item, DOC_FIELDS))
+    return item
+
+
+def get_person_document(item_id: uuid.UUID) -> PersonDocument:
+    item: PersonDocument | None = (
+        PersonDocument.objects.select_related("person").filter(id=item_id, person__anonymized_at__isnull=True).first()
+    )
+    if item is None:
+        raise NotFoundError("Documento não encontrado.", code="document_not_found")
+    return item
+
+
+@transaction.atomic
+def new_document_version(item_id: uuid.UUID, upload: UploadedFile) -> PersonDocument:
+    """Nova versão do arquivo: volta para conferência; as anteriores ficam no histórico."""
+    item = get_person_document(item_id)
+    before = _snapshot(item, DOC_FIELDS)
+    add_version(item.document_id, upload)
+    item.status = PersonDocument.Status.PENDING
+    item.verified_by = None
+    item.verified_at = None
+    item.rejection_reason = ""
+    item.save()
+    _audit(AuditAction.UPDATE, item, before, _snapshot(item, DOC_FIELDS))
+    return item
+
+
+@transaction.atomic
+def review_document(item_id: uuid.UUID, *, approve: bool, reason: str, actor_id: uuid.UUID) -> PersonDocument:
+    item = get_person_document(item_id)
+    if not approve and len(reason.strip()) < MIN_REASON:
+        raise _invalid("reason", "Informe o motivo da rejeição.")
+    before = _snapshot(item, DOC_FIELDS)
+    item.status = PersonDocument.Status.VERIFIED if approve else PersonDocument.Status.REJECTED
+    item.rejection_reason = "" if approve else reason.strip()[:300]
+    item.verified_by = actor_id
+    item.verified_at = timezone.now()
+    item.save()
+    _audit(AuditAction.UPDATE, item, before, _snapshot(item, DOC_FIELDS))
+    return item
+
+
+@transaction.atomic
+def remove_person_document(item_id: uuid.UUID, *, actor_id: uuid.UUID) -> None:
+    item = get_person_document(item_id)
+    in_use = GuardianshipLink.objects.filter(restriction_document_id=item.document_id).exists() or (
+        SpecialNeed.objects.filter(report_document_id=item.document_id).exists()
+    )
+    if in_use:
+        raise ConflictError("O documento comprova uma restrição ou um laudo.", code="document_in_use")
+    _audit(AuditAction.DELETE, item, _snapshot(item, DOC_FIELDS), None)
+    delete_document(item.document_id, actor_id=actor_id)
+    item.delete()
+
+
+def person_document_download(item_id: uuid.UUID, *, version_id: uuid.UUID | None, reason: str) -> Download:
+    item = get_person_document(item_id)
+    return download_url(item.document_id, version_id=version_id, reason=reason)
+
+
+@transaction.atomic
+def set_photo(person_id: uuid.UUID, upload: UploadedFile) -> Person:
+    """Foto da pessoa (somente imagem); cada troca vira nova versão do mesmo documento."""
+    person = _get_person(person_id, lock=True)
+    if person.photo_document_id and document_owned_by(person.photo_document_id, PERSON_OWNER, person.id):
+        add_version(person.photo_document_id, upload, images_only=True)
+    else:
+        document = create_document(
+            owner_type=PERSON_OWNER, owner_id=person.id, category="photo", title="Foto",
+            upload=upload, images_only=True,
+        )  # fmt: skip
+        person.photo_document_id = document.id
+        person.save(update_fields=["photo_document_id", "updated_at"])
+    record(AuditAction.UPDATE, entity_type=Person._meta.label, entity_id=person.id,
+           changes={"photo_document_id": {"from": None, "to": str(person.photo_document_id)}})  # fmt: skip
+    return person
+
+
+def photo_download(person_id: uuid.UUID) -> Download:
+    person = _get_person(person_id)
+    if not person.photo_document_id:
+        raise NotFoundError("A pessoa não tem foto.", code="photo_not_found")
+    return download_url(person.photo_document_id)
+
+
+def check_person_document(document_id: uuid.UUID | None, field_name: str) -> None:
+    """Documento referenciado (restrição, laudo) precisa existir no cadastro de documentos de pessoas."""
+    if document_id is not None and not PersonDocument.objects.filter(document_id=document_id).exists():
+        raise _invalid(field_name, "Anexe o documento antes, na aba Documentos.", code="document_not_found")

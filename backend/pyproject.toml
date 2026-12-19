@@ -22,6 +22,7 @@ dependencies = [
     "djangorestframework-simplejwt>=5.5.1,<5.6",  # JWT access/refresh com blacklist (ADR-0023)
     "pyotp>=2.9,<3",                          # TOTP RFC 6238 (RF-IAM-002)
     "segno>=1.6,<2",                          # QR code em SVG para ativação do TOTP
+    "boto3>=1.35,<2",                         # S3 com URL pré-assinada (ADR-0012)
 ]
 
 [project.optional-dependencies]
@@ -78,7 +79,7 @@ warn_unreachable = true
 exclude = ["/migrations/", "/tests/"]
 
 [[tool.mypy.overrides]]
-module = ["django_tenants.*", "tenant_schemas_celery.*", "environ.*", "uuid6.*", "factory.*", "drf_spectacular.*"]
+module = ["django_tenants.*", "tenant_schemas_celery.*", "environ.*", "uuid6.*", "factory.*", "drf_spectacular.*", "boto3.*", "botocore.*"]
 ignore_missing_imports = true
 
 [tool.django-stubs]
@@ -108,7 +109,7 @@ root_package = "apps"
 name = "core não depende de nenhum módulo de negócio"
 type = "forbidden"
 source_modules = ["apps.core"]
-forbidden_modules = ["apps.platform", "apps.identity", "apps.audit", "apps.access", "apps.institution", "apps.people"]
+forbidden_modules = ["apps.platform", "apps.identity", "apps.audit", "apps.access", "apps.institution", "apps.people", "apps.documents"]
 
 [[tool.importlinter.contracts]]
 # Regra 3 (estrutura-apps §4). ``audit`` é compartilhado (public e tenants, DT-01) e pode ser usado.
@@ -116,13 +117,13 @@ forbidden_modules = ["apps.platform", "apps.identity", "apps.audit", "apps.acces
 name = "Apps do schema public não dependem de apps de tenant"
 type = "forbidden"
 source_modules = ["apps.platform", "apps.identity"]
-forbidden_modules = ["apps.access", "apps.institution", "apps.people"]
+forbidden_modules = ["apps.access", "apps.institution", "apps.people", "apps.documents"]
 ignored_imports = ["apps.*.tests.** -> apps.access.**"]
 
 [[tool.importlinter.contracts]]
 name = "Módulos só acessam interfaces e eventos de outros módulos"
 type = "independence"
-modules = ["apps.platform", "apps.identity", "apps.audit", "apps.access", "apps.institution", "apps.people"]
+modules = ["apps.platform", "apps.identity", "apps.audit", "apps.access", "apps.institution", "apps.people", "apps.documents"]
 ignored_imports = [
     "apps.** -> apps.*.interfaces",
     "apps.** -> apps.*.events.definitions",

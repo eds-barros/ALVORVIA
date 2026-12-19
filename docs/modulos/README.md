@@ -10,7 +10,8 @@ Documentação técnica dos módulos entregues na Etapa 7 (Parte G de cada ciclo
 | Plataforma (`platform`: resolução de tenant, provisionamento, módulos, Console) | C1B.1 | Aprovado | [plataforma.md](plataforma.md) |
 | Frontend de autenticação, acesso, auditoria e Console (BFF de sessão, navegação por permissão) | C1B.2 | Aprovado | [frontend-acesso.md](frontend-acesso.md) |
 | Núcleo da instituição (`institution`: unidades, períodos, calendário, parâmetros, RA) e telas | C1C.1 | Aprovado | [nucleo.md](nucleo.md) |
-| Cadastro de pessoas (`people`: pessoa única, aluno com RA, responsáveis, saúde cifrada, professor, funcionário, anonimização) — backend | C1C.2 | Em revisão | [pessoas.md](pessoas.md) |
+| Cadastro de pessoas (`people`: pessoa única, aluno com RA, responsáveis, saúde cifrada, professor, funcionário, anonimização) — backend | C1C.2 | Aprovado | [pessoas.md](pessoas.md) |
+| Documentos (`documents`: versões, validade, foto, antimalware) e telas de pessoas | C1C.3 | Em revisão | [documentos.md](documentos.md) |
 
 \* No C1A.1, somente os models necessários à fundação; o restante entrou no C1B.1.
 

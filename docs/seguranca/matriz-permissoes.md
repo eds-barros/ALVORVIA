@@ -8,7 +8,7 @@ Legenda: ● concedida · — não concedida · **S** permissão sensível, que 
 
 ## 1. Perfis da instituição (tenant)
 
-Situação em C1C.2. As permissões dos módulos acadêmicos, financeiros e demais entram nos ciclos seguintes.
+Situação em C1C.3. Os documentos de pessoas não têm permissão própria: o laudo médico segue `people.health.*`, os demais seguem `people.identity.view` e `people.person.manage`. As permissões dos módulos acadêmicos, financeiros e demais entram nos ciclos seguintes.
 
 | Permissão | S | Admin | Direção | Secretaria | Financeiro | Professor | Orientação | Aluno | Responsável | Funcionário | Suporte¹ |
 |---|---|---|---|---|---|---|---|---|---|---|---|

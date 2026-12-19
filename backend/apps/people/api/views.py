@@ -23,7 +23,8 @@ from rest_framework.views import APIView
 
 from apps.access.interfaces import HasPermission, can_access_unit, request_access, scope_queryset
 from apps.core.api.request import actor_id
-from apps.core.exceptions import NotFoundError, PermissionDeniedError
+from apps.core.exceptions import DomainError, NotFoundError, PermissionDeniedError
+from apps.documents.interfaces import UploadedFile, current_versions, versions_of
 from apps.people import selectors, services
 from apps.people.address_lookup import lookup_address
 from apps.people.api import serializers as s
@@ -32,6 +33,7 @@ from apps.people.models import (
     GuardianshipLink,
     PedagogicalAccommodation,
     Person,
+    PersonDocument,
     SpecialNeed,
     Staff,
     Student,
@@ -584,3 +586,160 @@ class StaffDetailView(PeopleView):
         _require_unit(request, MANAGE, data["unit_id"])
         staff = services.update_staff(staff_id, services.StaffInput(**data))
         return Response(s.StaffSerializer(Staff.objects.select_related("person").get(id=staff.id)).data)
+
+
+# ------------------------------------------------------------------ documentos e foto (HU-CAD-006)
+
+
+def _upload(file: Any) -> UploadedFile:
+    return UploadedFile(filename=str(getattr(file, "name", "arquivo")), data=file.read())
+
+
+def _can_see_document(request: Request, kind: str) -> bool:
+    if kind == PersonDocument.Kind.MEDICAL_REPORT:
+        return _has(request, HEALTH_VIEW)
+    return _has(request, IDENTITY)
+
+
+def _can_upload_document(request: Request, kind: str) -> bool:
+    if kind == PersonDocument.Kind.MEDICAL_REPORT:
+        return _has(request, HEALTH_MANAGE)
+    return _has(request, MANAGE)
+
+
+def _documents_payload(items: list[PersonDocument]) -> list[dict[str, Any]]:
+    versions = current_versions([item.document_id for item in items])
+    return list(s.PersonDocumentSerializer(items, many=True, context={"versions": versions}).data)
+
+
+def _visible_document(request: Request, item_id: uuid.UUID) -> PersonDocument:
+    item = services.get_person_document(item_id)
+    if not _can_see_document(request, item.kind):
+        raise NotFoundError("Documento não encontrado.", code="document_not_found")
+    return item
+
+
+class PersonDocumentsView(PeopleView):
+    """Documentos de identificação: perfis com ``people.identity.view``; laudos: ``people.health.view``."""
+
+    permission_map = {"GET": VIEW, "POST": VIEW}
+
+    @extend_schema(
+        tags=TAG, responses={200: s.PersonDocumentSerializer(many=True)}, operation_id="people_documents_list"
+    )
+    def get(self, request: Request, person_id: uuid.UUID) -> Response:
+        _person(person_id)
+        items = [
+            item
+            for item in PersonDocument.objects.filter(person_id=person_id).order_by("kind", "-created_at")
+            if _can_see_document(request, item.kind)
+        ]
+        return Response(_documents_payload(items))
+
+    @extend_schema(
+        tags=TAG,
+        request={"multipart/form-data": s.PersonDocumentUploadSerializer},
+        responses={201: s.PersonDocumentSerializer},
+        operation_id="people_documents_create",
+    )
+    def post(self, request: Request, person_id: uuid.UUID) -> Response:
+        data = _valid(s.PersonDocumentUploadSerializer, request)
+        if not _can_upload_document(request, data["kind"]):
+            raise PermissionDeniedError("Você não pode anexar este tipo de documento.", code="permission_denied")
+        upload = _upload(data.pop("file"))
+        item = services.add_person_document(person_id, services.PersonDocumentInput(**data), upload)
+        return Response(_documents_payload([item])[0], status=status.HTTP_201_CREATED)
+
+
+class PersonDocumentDetailView(PeopleView):
+    required_permission = VIEW
+
+    @extend_schema(tags=TAG, responses={204: None}, operation_id="people_documents_delete")
+    def delete(self, request: Request, item_id: uuid.UUID) -> Response:
+        item = _visible_document(request, item_id)
+        if not _can_upload_document(request, item.kind):
+            raise PermissionDeniedError("Você não pode excluir este documento.", code="permission_denied")
+        services.remove_person_document(item_id, actor_id=actor_id(request))
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PersonDocumentVersionsView(PeopleView):
+    required_permission = VIEW
+
+    @extend_schema(
+        tags=TAG, responses={200: s.DocumentVersionSerializer(many=True)}, operation_id="people_document_versions"
+    )
+    def get(self, request: Request, item_id: uuid.UUID) -> Response:
+        item = _visible_document(request, item_id)
+        return Response(s.DocumentVersionSerializer(versions_of(item.document_id), many=True).data)
+
+    @extend_schema(
+        tags=TAG,
+        request={"multipart/form-data": s.FileUploadSerializer},
+        responses={201: s.PersonDocumentSerializer},
+        operation_id="people_document_versions_create",
+    )
+    def post(self, request: Request, item_id: uuid.UUID) -> Response:
+        item = _visible_document(request, item_id)
+        if not _can_upload_document(request, item.kind):
+            raise PermissionDeniedError("Você não pode enviar nova versão.", code="permission_denied")
+        upload = _upload(_valid(s.FileUploadSerializer, request)["file"])
+        item = services.new_document_version(item_id, upload)
+        return Response(_documents_payload([item])[0], status=status.HTTP_201_CREATED)
+
+
+class PersonDocumentReviewView(PeopleView):
+    required_permission = MANAGE
+
+    @extend_schema(
+        tags=TAG, request=s.DocumentReviewSerializer, responses={200: s.PersonDocumentSerializer},
+        operation_id="people_documents_review",
+    )  # fmt: skip
+    def post(self, request: Request, item_id: uuid.UUID) -> Response:
+        _visible_document(request, item_id)
+        data = _valid(s.DocumentReviewSerializer, request)
+        item = services.review_document(
+            item_id, approve=data["approve"], reason=data["reason"], actor_id=actor_id(request)
+        )
+        return Response(_documents_payload([item])[0])
+
+
+class PersonDocumentDownloadView(PeopleView):
+    """URL temporária (POST para levar a justificativa no corpo; laudos exigem justificativa)."""
+
+    required_permission = VIEW
+
+    @extend_schema(
+        tags=TAG, request=s.DownloadRequestSerializer, responses={200: s.DownloadSerializer},
+        operation_id="people_documents_download",
+    )  # fmt: skip
+    def post(self, request: Request, item_id: uuid.UUID) -> Response:
+        item = _visible_document(request, item_id)
+        data = _valid(s.DownloadRequestSerializer, request)
+        reason_required = item.kind == PersonDocument.Kind.MEDICAL_REPORT and not _has(request, HEALTH_MANAGE)
+        if reason_required and len(data["reason"].strip()) < selectors.MIN_HEALTH_REASON:
+            raise DomainError(
+                "Informe a justificativa para abrir o laudo.",
+                code="health_reason_required",
+                errors={"reason": ["Mínimo de 10 caracteres."]},
+            )
+        download = services.person_document_download(item_id, version_id=data["version_id"], reason=data["reason"])
+        return Response(s.DownloadSerializer(download).data)
+
+
+class PersonPhotoView(PeopleView):
+    permission_map = {"GET": VIEW, "PUT": MANAGE}
+
+    @extend_schema(tags=TAG, responses={200: s.DownloadSerializer}, operation_id="people_photo_retrieve")
+    def get(self, request: Request, person_id: uuid.UUID) -> Response:
+        return Response(s.DownloadSerializer(services.photo_download(person_id)).data)
+
+    @extend_schema(
+        tags=TAG,
+        request={"multipart/form-data": s.FileUploadSerializer},
+        responses={200: s.PersonDetailSerializer},
+        operation_id="people_photo_update",
+    )
+    def put(self, request: Request, person_id: uuid.UUID) -> Response:
+        services.set_photo(person_id, _upload(_valid(s.FileUploadSerializer, request)["file"]))
+        return _person_detail(request, person_id)

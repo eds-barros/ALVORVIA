@@ -446,6 +446,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/documents/files/{token}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description O token (≤ 5 min) só é emitido depois da autorização do módulo dono. */
+        get: operations["documents_local_file"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/institution/events/": {
         parameters: {
             query?: never;
@@ -735,6 +752,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/people/{person_id}/documents/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Documentos de identificação: perfis com ``people.identity.view``; laudos: ``people.health.view``. */
+        get: operations["people_documents_list"];
+        put?: never;
+        /** @description Documentos de identificação: perfis com ``people.identity.view``; laudos: ``people.health.view``. */
+        post: operations["people_documents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/people/{person_id}/emergency-contacts/": {
         parameters: {
             query?: never;
@@ -778,6 +813,22 @@ export interface paths {
         put?: never;
         /** @description Consulta auditada (POST para levar a justificativa no corpo, fora de URLs e logs). */
         post: operations["people_health_read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{person_id}/photo/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["people_photo_retrieve"];
+        put: operations["people_photo_update"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -891,6 +942,71 @@ export interface paths {
         get: operations["people_address_lookup"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/documents/{item_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["people_documents_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/documents/{item_id}/download/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description URL temporária (POST para levar a justificativa no corpo; laudos exigem justificativa). */
+        post: operations["people_documents_download"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/documents/{item_id}/review/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["people_documents_review"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/documents/{item_id}/versions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["people_document_versions"];
+        put?: never;
+        post: operations["people_document_versions_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1552,6 +1668,33 @@ export interface components {
             type: components["schemas"]["TypeEnum"];
             tenant: components["schemas"]["TenantRef"] | null;
         };
+        DocumentReview: {
+            approve: boolean;
+            /** @default  */
+            reason: string;
+        };
+        DocumentVersion: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            original_filename: string;
+            content_type: string;
+            size_bytes: number;
+            scan_status: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        Download: {
+            url: string;
+            expires_in: number;
+            filename: string;
+        };
+        DownloadRequest: {
+            /** Format: uuid */
+            version_id?: string | null;
+            /** @default  */
+            reason: string;
+        };
         /**
          * @description * `basic` - Educação básica
          *     * `higher` - Educação superior
@@ -1607,6 +1750,10 @@ export interface components {
             end_date: string;
             /** @default true */
             is_public: boolean;
+        };
+        FileUpload: {
+            /** Format: uri */
+            file: string;
         };
         GradingPeriod: {
             /** Format: uuid */
@@ -2105,15 +2252,65 @@ export interface components {
             contacts: components["schemas"]["Contact"][];
             addresses: components["schemas"]["Address"][];
             emergency_contacts: components["schemas"]["EmergencyContact"][];
-            readonly student: {
-                [key: string]: unknown;
-            } | null;
+            readonly student: components["schemas"]["StudentSummary"] | null;
             readonly teacher_id: string | null;
             readonly staff_id: string | null;
+            readonly has_photo: boolean;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
             readonly updated_at: string;
+        };
+        PersonDocument: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: components["schemas"]["PersonDocumentKindEnum"];
+            number: string;
+            /** Format: date */
+            issued_on: string | null;
+            /** Format: date */
+            expires_on: string | null;
+            readonly is_expired: boolean;
+            status: components["schemas"]["PersonDocumentStatusEnum"];
+            rejection_reason: string;
+            /** Format: date-time */
+            verified_at: string | null;
+            /** Format: uuid */
+            document_id: string;
+            readonly current_version: components["schemas"]["DocumentVersion"] | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `rg` - RG
+         *     * `cpf` - CPF
+         *     * `birth_certificate` - Certidão de nascimento
+         *     * `proof_of_address` - Comprovante de residência
+         *     * `school_transcript` - Histórico escolar
+         *     * `vaccination_card` - Carteira de vacinação
+         *     * `medical_report` - Laudo médico
+         *     * `court_order` - Decisão judicial
+         *     * `other` - Outro
+         * @enum {string}
+         */
+        PersonDocumentKindEnum: "rg" | "cpf" | "birth_certificate" | "proof_of_address" | "school_transcript" | "vaccination_card" | "medical_report" | "court_order" | "other";
+        /**
+         * @description * `pending` - Pendente de conferência
+         *     * `verified` - Conferido
+         *     * `rejected` - Rejeitado
+         * @enum {string}
+         */
+        PersonDocumentStatusEnum: "pending" | "verified" | "rejected";
+        PersonDocumentUpload: {
+            kind: components["schemas"]["PersonDocumentKindEnum"];
+            /** @default  */
+            number: string;
+            /** Format: date */
+            issued_on?: string | null;
+            /** Format: date */
+            expires_on?: string | null;
+            /** Format: uri */
+            file: string;
         };
         PersonList: {
             /** Format: uuid */
@@ -3432,6 +3629,27 @@ export interface operations {
             };
         };
     };
+    documents_local_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
     institution_events_list: {
         parameters: {
             query?: {
@@ -4105,6 +4323,52 @@ export interface operations {
             };
         };
     };
+    people_documents_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDocument"][];
+                };
+            };
+        };
+    };
+    people_documents_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PersonDocumentUpload"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDocument"];
+                };
+            };
+        };
+    };
     people_emergency_contacts_update: {
         parameters: {
             query?: never;
@@ -4182,6 +4446,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    people_photo_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Download"];
+                };
+            };
+        };
+    };
+    people_photo_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["FileUpload"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDetail"];
                 };
             };
         };
@@ -4367,6 +4677,126 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    people_documents_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    people_documents_download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DownloadRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DownloadRequest"];
+                "multipart/form-data": components["schemas"]["DownloadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Download"];
+                };
+            };
+        };
+    };
+    people_documents_review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentReview"];
+                "application/x-www-form-urlencoded": components["schemas"]["DocumentReview"];
+                "multipart/form-data": components["schemas"]["DocumentReview"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDocument"];
+                };
+            };
+        };
+    };
+    people_document_versions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentVersion"][];
+                };
+            };
+        };
+    };
+    people_document_versions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["FileUpload"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDocument"];
+                };
             };
         };
     };

@@ -2,14 +2,14 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-19 · C1C.2 entregue para revisão
+**Última atualização:** 2026-12-19 · C1C.3 em revisão
 
 ## Etapas
 
 | Etapa | Situação |
 |---|---|
 | 1 Descoberta · 2 Requisitos · 3 Arquitetura · 4 Dados · 5 Roadmap · 6 Protótipos | Aprovadas (ADRs 0001–0020 aceitos) |
-| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2 e C1C.1 aprovados (ADRs 0021 a 0027 aceitos); C1C.2 em revisão (ADR-0028 proposto) |
+| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1 e C1C.2 aprovados (ADRs 0021 a 0028 aceitos); C1C.3 em revisão (ADR-0029 proposto) |
 | 8 Qualidade e implantação | Não iniciada |
 
 ## Ciclo C1A dividido em duas entregas
@@ -35,8 +35,8 @@ O roadmap previa as duas partes em 3 sprints. A divisão não muda o prazo do C1
 | Entrega | Escopo | Situação |
 |---|---|---|
 | **C1C.1** | `institution` (backend e telas): unidades, períodos letivos e etapas, calendário acadêmico com cálculo de dias letivos e alerta de mínimo, parâmetros tipados por instituição ou unidade com histórico, numeração de RA; vínculo dos escopos de perfil (`RoleAssignment.unit_id`) às unidades | **Aprovado** ([nucleo.md](docs/modulos/nucleo.md)) |
-| **C1C.2** | `people` (backend): pessoa única, contatos, endereços com consulta de CEP (`AddressLookup`), duplicidade, aluno com RA, responsáveis e vínculos (RN-CAD-002 a 005), saúde e necessidades especiais cifradas com leitura auditada, contatos de emergência, autorizados a buscar, professor, funcionário, anonimização | **Em revisão** ([pessoas.md](docs/modulos/pessoas.md)) |
-| **C1C.3** | `documents` (upload S3 com URL pré-assinada, versões, validade, fotos) e telas de pessoas (aluno, responsáveis, saúde restrita, professores, funcionários, documentos) | Não iniciado |
+| **C1C.2** | `people` (backend): pessoa única, contatos, endereços com consulta de CEP (`AddressLookup`), duplicidade, aluno com RA, responsáveis e vínculos (RN-CAD-002 a 005), saúde e necessidades especiais cifradas com leitura auditada, contatos de emergência, autorizados a buscar, professor, funcionário, anonimização | **Aprovado** ([pessoas.md](docs/modulos/pessoas.md)) |
+| **C1C.3** | `documents` (upload S3 com URL pré-assinada, versões, validade, fotos) e telas de pessoas (aluno, responsáveis, saúde restrita, professores, funcionários, documentos) | **Em revisão** ([documentos.md](docs/modulos/documentos.md)) |
 
 Proposta de escopo, **a confirmar** com o Product Owner:
 
@@ -171,6 +171,13 @@ Resultado do C1B.2 em 2026-12-18:
 - Dependências entre módulos.
 - Tag da imagem `axllent/mailpit:v1.29` (não conferida sem Docker).
 
+## A VALIDAR (C1C.3)
+
+- ADR-0029: upload pela API e antimalware pelo GuardDuty Malware Protection for S3.
+- Limite de 8 MB por arquivo e tipos aceitos (PDF, JPEG, PNG, WebP).
+- Prazo de guarda dos documentos mantidos após a anonimização (AV-09).
+- Risco: bucket, chave KMS e GuardDuty ainda fora do Terraform.
+
 ## A VALIDAR (C1C.2)
 
 - Emancipação na regra de menoridade (RN-CAD-002): hoje, menos de 18 anos é menor, sem exceção.
@@ -196,5 +203,5 @@ Resultado do C1B.2 em 2026-12-18:
 ## Próximos passos
 
 1. Respostas aos itens A VALIDAR pendentes.
-2. Revisão do C1C.2; em seguida, C1C.3 (`documents` e telas de pessoas).
+2. Revisão do C1C.3 e do ADR-0029; em seguida, recursos de S3, KMS e GuardDuty no Terraform e o próximo ciclo do roadmap.
 3. Publicar o repositório no GitHub e rodar o CI pela primeira vez: portão R-A03 (PgBouncer), builds de imagem e workflows.

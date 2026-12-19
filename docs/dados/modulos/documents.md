@@ -39,6 +39,12 @@ erDiagram
 - `scan_status` (`pending`, `clean`, `infected`): o arquivo só é liberado para download quando `clean`.
 - `DocumentTemplate` (HTML + Jinja/Django template) para PDF via WeasyPrint (contratos, boletins, declarações); versionado para reproduzir documentos emitidos.
 
+## Desvios no C1C.3
+
+- `DocumentTemplate` não foi criado: entra com a emissão de documentos.
+- O documento da pessoa (tipo, número, validade, conferência) fica em `people.PersonDocument`, que guarda `document_id`.
+- O upload passa pela API ([ADR-0029](../../adr/0029-upload-pelo-backend-e-download-pre-assinado.md)).
+
 ## Código
 
 ```python

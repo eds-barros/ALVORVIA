@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.people.models import (
@@ -18,6 +19,7 @@ from apps.people.models import (
     PedagogicalAccommodation,
     Person,
     PersonContact,
+    PersonDocument,
     SpecialNeed,
     Staff,
     Student,
@@ -109,6 +111,7 @@ class PersonDetailSerializer(serializers.ModelSerializer):  # type: ignore[type-
     teacher_id = serializers.SerializerMethodField()
     staff_id = serializers.SerializerMethodField()
     is_minor = serializers.BooleanField()
+    has_photo = serializers.SerializerMethodField()
 
     class Meta:
         model = Person
@@ -116,9 +119,12 @@ class PersonDetailSerializer(serializers.ModelSerializer):  # type: ignore[type-
             "id", "full_name", "social_name", "display_name", "birth_date", "is_minor", "sex", "race_color",
             "nationality", "birth_city_ibge", "birth_state", "cpf", "rg_number", "rg_issuer", "rg_state",
             "mother_name", "father_name", "email", "roles", "contacts", "addresses", "emergency_contacts",
-            "student", "teacher_id", "staff_id", "created_at", "updated_at",
+            "student", "teacher_id", "staff_id", "has_photo", "created_at", "updated_at",
         ]  # fmt: skip
-        extra_kwargs = _all_required(fields, ("display_name", "is_minor"))
+        extra_kwargs = _all_required(fields, ("display_name", "is_minor", "has_photo"))
+
+    def get_has_photo(self, obj: Person) -> bool:
+        return obj.photo_document_id is not None
 
     def get_cpf(self, obj: Person) -> str | None:
         return obj.cpf if self.context.get("show_identity") else mask_document(obj.cpf)
@@ -133,6 +139,7 @@ class PersonDetailSerializer(serializers.ModelSerializer):  # type: ignore[type-
         role = getattr(obj, name, None)
         return role if role is not None and role.deleted_at is None else None
 
+    @extend_schema_field(StudentSummarySerializer(allow_null=True))
     def get_student(self, obj: Person) -> dict[str, Any] | None:
         student = self._role(obj, "student")
         return StudentSummarySerializer(student).data if student else None
@@ -427,3 +434,67 @@ class StaffWriteSerializer(serializers.Serializer):  # type: ignore[type-arg]
 
 class AnonymizeSerializer(serializers.Serializer):  # type: ignore[type-arg]
     reason = serializers.CharField(max_length=500)
+
+
+# ------------------------------------------------------------------ documentos e foto
+
+
+class DocumentVersionSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    id = serializers.UUIDField()
+    version = serializers.IntegerField()
+    original_filename = serializers.CharField()
+    content_type = serializers.CharField()
+    size_bytes = serializers.IntegerField()
+    scan_status = serializers.CharField()
+    created_at = serializers.DateTimeField()
+
+
+class PersonDocumentSerializer(serializers.ModelSerializer):  # type: ignore[type-arg]
+    current_version = serializers.SerializerMethodField()
+    is_expired = serializers.SerializerMethodField()
+
+    class Meta:
+        model = PersonDocument
+        fields = [
+            "id", "kind", "number", "issued_on", "expires_on", "is_expired", "status", "rejection_reason",
+            "verified_at", "document_id", "current_version", "created_at",
+        ]  # fmt: skip
+        extra_kwargs = _all_required(fields, ("current_version", "is_expired"))
+
+    @extend_schema_field(DocumentVersionSerializer(allow_null=True))
+    def get_current_version(self, obj: PersonDocument) -> dict[str, Any] | None:
+        version = self.context.get("versions", {}).get(obj.document_id)
+        return DocumentVersionSerializer(version).data if version is not None else None
+
+    def get_is_expired(self, obj: PersonDocument) -> bool:
+        from django.utils import timezone
+
+        return obj.expires_on is not None and obj.expires_on < timezone.localdate()
+
+
+class PersonDocumentUploadSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    kind = serializers.ChoiceField(choices=PersonDocument.Kind.choices)
+    number = _text(40)
+    issued_on = serializers.DateField(required=False, allow_null=True, default=None)
+    expires_on = serializers.DateField(required=False, allow_null=True, default=None)
+    file = serializers.FileField()
+
+
+class FileUploadSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    file = serializers.FileField()
+
+
+class DocumentReviewSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    approve = serializers.BooleanField()
+    reason = _text(300)
+
+
+class DownloadRequestSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    version_id = serializers.UUIDField(required=False, allow_null=True, default=None)
+    reason = _text(500)
+
+
+class DownloadSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    url = serializers.CharField()
+    expires_in = serializers.IntegerField()
+    filename = serializers.CharField()

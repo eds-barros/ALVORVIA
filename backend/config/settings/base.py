@@ -49,6 +49,7 @@ TENANT_APPS = [
     "apps.access",
     "apps.institution",
     "apps.people",
+    "apps.documents",
 ]
 
 INSTALLED_APPS = SHARED_APPS + [app for app in TENANT_APPS if app not in SHARED_APPS]
@@ -167,6 +168,16 @@ CELERY_TASK_ROUTES = {
 ADDRESS_LOOKUP_PROVIDER = env.str("ADDRESS_LOOKUP_PROVIDER", default="viacep")
 ADDRESS_LOOKUP_TIMEOUT_SECONDS = env.float("ADDRESS_LOOKUP_TIMEOUT_SECONDS", default=3.0)
 
+# Documentos (ADR-0012): "s3" em produção; "local" em desenvolvimento e testes.
+DOCUMENTS_STORAGE = env.str("DOCUMENTS_STORAGE", default="local")
+DOCUMENTS_BUCKET = env.str("DOCUMENTS_BUCKET", default="")
+DOCUMENTS_REGION = env.str("DOCUMENTS_REGION", default="sa-east-1")
+DOCUMENTS_KMS_KEY_ID = env.str("DOCUMENTS_KMS_KEY_ID", default="")
+DOCUMENTS_LOCAL_ROOT = env.str("DOCUMENTS_LOCAL_ROOT", default=str(BASE_DIR / ".media"))
+# Abaixo do limite de 10 MB do BFF (frontend/src/lib/bff/upstream.ts), com folga para o multipart.
+DOCUMENTS_MAX_BYTES = env.int("DOCUMENTS_MAX_BYTES", default=8 * 1024 * 1024)
+DOCUMENTS_SCAN_INLINE = env.bool("DOCUMENTS_SCAN_INLINE", default=False)
+
 CELERY_BEAT_SCHEDULE = {
     "people-majority-review": {
         "task": "apps.people.tasks.majority_review_all_tenants",
@@ -223,6 +234,7 @@ SPECTACULAR_SETTINGS = {
         "AddressKindEnum": "apps.people.models.Address.Kind",
         "StudentStatusEnum": "apps.people.models.Student.Status",
         "TeacherDegreeEnum": "apps.people.models.Teacher.Degree",
+        "PersonDocumentKindEnum": "apps.people.models.PersonDocument.Kind",
     },
 }
 

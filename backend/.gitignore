@@ -1,0 +1,4 @@
+
+# Arquivos de documentos no armazenamento local (DOCUMENTS_STORAGE=local)
+.media/
+.test-media/

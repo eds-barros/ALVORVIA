@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito (2026-12-19) |
 | Data | 2026-12-19 |
 | Decisores | Arquitetura |
 | Requisitos relacionados | RF-CAD-001, RF-CAD-002, RN-CAD-001, RN-CAD-008; ADR-0006, ADR-0007 |

@@ -815,6 +815,29 @@ paths:
               schema:
                 $ref: '#/components/schemas/Session'
           description: ''
+  /api/v1/documents/files/{token}/:
+    get:
+      operationId: documents_local_file
+      description: O token (≤ 5 min) só é emitido depois da autorização do módulo
+        dono.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - documents
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/institution/events/:
     get:
       operationId: institution_events_list
@@ -1566,6 +1589,59 @@ paths:
               schema:
                 $ref: '#/components/schemas/PersonDetail'
           description: ''
+  /api/v1/people/{person_id}/documents/:
+    get:
+      operationId: people_documents_list
+      description: 'Documentos de identificação: perfis com ``people.identity.view``;
+        laudos: ``people.health.view``.'
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PersonDocument'
+          description: ''
+    post:
+      operationId: people_documents_create
+      description: 'Documentos de identificação: perfis com ``people.identity.view``;
+        laudos: ``people.health.view``.'
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PersonDocumentUpload'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonDocument'
+          description: ''
   /api/v1/people/{person_id}/emergency-contacts/:
     put:
       operationId: people_emergency_contacts_update
@@ -1664,6 +1740,53 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Health'
+          description: ''
+  /api/v1/people/{person_id}/photo/:
+    get:
+      operationId: people_photo_retrieve
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Download'
+          description: ''
+    put:
+      operationId: people_photo_update
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FileUpload'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonDetail'
           description: ''
   /api/v1/people/{person_id}/special-needs/:
     post:
@@ -1877,6 +2000,139 @@ paths:
           description: ''
         '404':
           description: No response body
+  /api/v1/people/documents/{item_id}/:
+    delete:
+      operationId: people_documents_delete
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/people/documents/{item_id}/download/:
+    post:
+      operationId: people_documents_download
+      description: URL temporária (POST para levar a justificativa no corpo; laudos
+        exigem justificativa).
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DownloadRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DownloadRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DownloadRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Download'
+          description: ''
+  /api/v1/people/documents/{item_id}/review/:
+    post:
+      operationId: people_documents_review
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentReview'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DocumentReview'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DocumentReview'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonDocument'
+          description: ''
+  /api/v1/people/documents/{item_id}/versions/:
+    get:
+      operationId: people_document_versions
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DocumentVersion'
+          description: ''
+    post:
+      operationId: people_document_versions_create
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FileUpload'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonDocument'
+          description: ''
   /api/v1/people/duplicates/:
     get:
       operationId: people_duplicates
@@ -3431,6 +3687,68 @@ components:
       - target
       - tenant
       - type
+    DocumentReview:
+      type: object
+      properties:
+        approve:
+          type: boolean
+        reason:
+          type: string
+          default: ''
+          maxLength: 300
+      required:
+      - approve
+    DocumentVersion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        version:
+          type: integer
+        original_filename:
+          type: string
+        content_type:
+          type: string
+        size_bytes:
+          type: integer
+        scan_status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - content_type
+      - created_at
+      - id
+      - original_filename
+      - scan_status
+      - size_bytes
+      - version
+    Download:
+      type: object
+      properties:
+        url:
+          type: string
+        expires_in:
+          type: integer
+        filename:
+          type: string
+      required:
+      - expires_in
+      - filename
+      - url
+    DownloadRequest:
+      type: object
+      properties:
+        version_id:
+          type: string
+          format: uuid
+          nullable: true
+        reason:
+          type: string
+          default: ''
+          maxLength: 500
     EducationLevelEnum:
       enum:
       - basic
@@ -3569,6 +3887,14 @@ components:
       - start_date
       - title
       - unit_id
+    FileUpload:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+      required:
+      - file
     GradingPeriod:
       type: object
       properties:
@@ -4763,8 +5089,8 @@ components:
           items:
             $ref: '#/components/schemas/EmergencyContact'
         student:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/StudentSummary'
           nullable: true
           readOnly: true
         teacher_id:
@@ -4774,6 +5100,9 @@ components:
         staff_id:
           type: string
           nullable: true
+          readOnly: true
+        has_photo:
+          type: boolean
           readOnly: true
         created_at:
           type: string
@@ -4796,6 +5125,7 @@ components:
       - emergency_contacts
       - father_name
       - full_name
+      - has_photo
       - id
       - is_minor
       - mother_name
@@ -4811,6 +5141,118 @@ components:
       - student
       - teacher_id
       - updated_at
+    PersonDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/PersonDocumentKindEnum'
+        number:
+          type: string
+          maxLength: 40
+        issued_on:
+          type: string
+          format: date
+          nullable: true
+        expires_on:
+          type: string
+          format: date
+          nullable: true
+        is_expired:
+          type: boolean
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/PersonDocumentStatusEnum'
+        rejection_reason:
+          type: string
+          maxLength: 300
+        verified_at:
+          type: string
+          format: date-time
+          nullable: true
+        document_id:
+          type: string
+          format: uuid
+        current_version:
+          allOf:
+          - $ref: '#/components/schemas/DocumentVersion'
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - current_version
+      - document_id
+      - expires_on
+      - id
+      - is_expired
+      - issued_on
+      - kind
+      - number
+      - rejection_reason
+      - status
+      - verified_at
+    PersonDocumentKindEnum:
+      enum:
+      - rg
+      - cpf
+      - birth_certificate
+      - proof_of_address
+      - school_transcript
+      - vaccination_card
+      - medical_report
+      - court_order
+      - other
+      type: string
+      description: |-
+        * `rg` - RG
+        * `cpf` - CPF
+        * `birth_certificate` - Certidão de nascimento
+        * `proof_of_address` - Comprovante de residência
+        * `school_transcript` - Histórico escolar
+        * `vaccination_card` - Carteira de vacinação
+        * `medical_report` - Laudo médico
+        * `court_order` - Decisão judicial
+        * `other` - Outro
+    PersonDocumentStatusEnum:
+      enum:
+      - pending
+      - verified
+      - rejected
+      type: string
+      description: |-
+        * `pending` - Pendente de conferência
+        * `verified` - Conferido
+        * `rejected` - Rejeitado
+    PersonDocumentUpload:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/PersonDocumentKindEnum'
+        number:
+          type: string
+          default: ''
+          maxLength: 40
+        issued_on:
+          type: string
+          format: date
+          nullable: true
+        expires_on:
+          type: string
+          format: date
+          nullable: true
+        file:
+          type: string
+          format: uri
+      required:
+      - file
+      - kind
     PersonList:
       type: object
       properties:

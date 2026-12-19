@@ -7,7 +7,8 @@
 | [access](access.md) | `access_permission`, `access_role`, `access_role_assignment`, `access_role_permission`, `access_user_access_state` |
 | [audit](audit.md) | `audit_entry` |
 | [core](core.md) | `core_inbox_record`, `core_integration_config`, `core_outbox_event` |
+| [documents](documents.md) | `documents_document`, `documents_document_version` |
 | [identity](identity.md) | `identity_recovery_code`, `identity_tenant_membership`, `identity_totp_device`, `identity_user` |
 | [institution](institution.md) | `institution_academic_period`, `institution_calendar_event`, `institution_grading_period`, `institution_parameter_value`, `institution_registration_sequence`, `institution_unit` |
-| [people](people.md) | `people_address`, `people_authorized_pickup`, `people_emergency_contact`, `people_guardianship_link`, `people_health_record`, `people_pedagogical_accommodation`, `people_person`, `people_person_contact`, `people_special_need`, `people_staff`, `people_student`, `people_teacher`, `people_teacher_qualification` |
+| [people](people.md) | `people_address`, `people_authorized_pickup`, `people_emergency_contact`, `people_guardianship_link`, `people_health_record`, `people_pedagogical_accommodation`, `people_person`, `people_person_contact`, `people_person_document`, `people_special_need`, `people_staff`, `people_student`, `people_teacher`, `people_teacher_qualification` |
 | [platform](platform.md) | `platform_domain`, `platform_module`, `platform_plan`, `platform_plan_module`, `platform_subscription_invoice`, `platform_support_access_grant`, `platform_tenant`, `platform_tenant_module` |

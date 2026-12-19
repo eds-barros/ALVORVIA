@@ -4,7 +4,7 @@ Desvios do documento de dados (registrados em ``docs/dados/modulos/people.md``):
 
 - o índice trigram de ``full_name`` é criado na migração só quando a extensão ``pg_trgm`` existe;
   sem ela (ambiente local), a busca usa ``ILIKE`` sem índice;
-- ``PersonDocument`` entra no C1C.3, com o módulo ``documents``.
+- ``PersonDocument`` guarda só a referência ao arquivo; o arquivo e as versões ficam em ``documents``.
 """
 
 from __future__ import annotations
@@ -448,3 +448,45 @@ class AuthorizedPickup(BaseModel):
     class Meta:
         db_table = "people_authorized_pickup"
         db_table_comment = "Autorizados a buscar o aluno"
+
+
+class PersonDocument(BaseModel):
+    """Documento digitalizado da pessoa, com conferência pela secretaria (RF-CAD-011, HU-CAD-006)."""
+
+    class Kind(models.TextChoices):
+        RG = "rg", "RG"
+        CPF = "cpf", "CPF"
+        BIRTH_CERTIFICATE = "birth_certificate", "Certidão de nascimento"
+        PROOF_OF_ADDRESS = "proof_of_address", "Comprovante de residência"
+        SCHOOL_TRANSCRIPT = "school_transcript", "Histórico escolar"
+        VACCINATION_CARD = "vaccination_card", "Carteira de vacinação"
+        MEDICAL_REPORT = "medical_report", "Laudo médico"
+        COURT_ORDER = "court_order", "Decisão judicial"
+        OTHER = "other", "Outro"
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pendente de conferência"
+        VERIFIED = "verified", "Conferido"
+        REJECTED = "rejected", "Rejeitado"
+
+    person = models.ForeignKey(Person, on_delete=models.CASCADE, related_name="documents", db_comment="Pessoa")
+    kind = models.CharField(max_length=20, choices=Kind.choices, db_comment="Tipo de documento")
+    number = models.CharField(max_length=40, blank=True, db_comment="Número do documento")
+    document_id = models.UUIDField(db_comment="documents.Document (arquivo versionado)")
+    issued_on = models.DateField(null=True, blank=True, db_comment="Data de emissão")
+    expires_on = models.DateField(null=True, blank=True, db_comment="Validade")
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING, db_comment="Conferência")
+    verified_by = models.UUIDField(null=True, blank=True, db_comment="identity.User que conferiu")
+    verified_at = models.DateTimeField(null=True, blank=True, db_comment="Data da conferência")
+    rejection_reason = models.CharField(max_length=300, blank=True, db_comment="Motivo da rejeição")
+
+    PERSONAL_DATA: ClassVar[dict[str, D]] = {
+        "person": D.PERSONAL, "kind": D.PERSONAL, "number": D.RESTRICTED, "document_id": D.PERSONAL,
+        "issued_on": D.PERSONAL, "expires_on": D.PERSONAL, "status": D.NON_PERSONAL,
+        "verified_by": D.NON_PERSONAL, "verified_at": D.NON_PERSONAL, "rejection_reason": D.PERSONAL,
+    }  # fmt: skip
+
+    class Meta:
+        db_table = "people_person_document"
+        db_table_comment = "Documentos digitalizados das pessoas"
+        indexes = [models.Index(fields=["person", "kind"], name="person_document_kind_idx")]

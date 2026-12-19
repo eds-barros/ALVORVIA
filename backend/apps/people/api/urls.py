@@ -42,5 +42,11 @@ urlpatterns = [
     path("<uuid:person_id>/health/", views.PersonHealthView.as_view(), name="person-health"),
     path("<uuid:person_id>/health/read/", views.PersonHealthReadView.as_view(), name="person-health-read"),
     path("<uuid:person_id>/special-needs/", views.PersonSpecialNeedsView.as_view(), name="person-special-needs"),
+    path("<uuid:person_id>/documents/", views.PersonDocumentsView.as_view(), name="person-documents"),
+    path("<uuid:person_id>/photo/", views.PersonPhotoView.as_view(), name="person-photo"),
+    path("documents/<uuid:item_id>/", views.PersonDocumentDetailView.as_view(), name="document-detail"),
+    path("documents/<uuid:item_id>/versions/", views.PersonDocumentVersionsView.as_view(), name="document-versions"),
+    path("documents/<uuid:item_id>/review/", views.PersonDocumentReviewView.as_view(), name="document-review"),
+    path("documents/<uuid:item_id>/download/", views.PersonDocumentDownloadView.as_view(), name="document-download"),
     path("<uuid:person_id>/anonymize/", views.PersonAnonymizeView.as_view(), name="person-anonymize"),
 ]

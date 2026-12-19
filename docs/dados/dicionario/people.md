@@ -196,6 +196,32 @@ Contatos das pessoas
 
 - Restrição `contact_one_primary_per_kind` (UniqueConstraint): person, kind — condição: `(AND: ('is_primary', True))`
 
+## `people_person_document` — PersonDocument
+
+Documentos digitalizados das pessoas
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `person` | `person_id` | FK → people.Person | não | não | — | Pessoal | não | Pessoa |
+| `kind` | `kind` | CharField(20) | não | não | — | Pessoal | não | Tipo de documento |
+| `number` | `number` | CharField(40) | não | não | — | Pessoal restrito | não | Número do documento |
+| `document_id` | `document_id` | UUIDField | não | não | — | Pessoal | não | documents.Document (arquivo versionado) |
+| `issued_on` | `issued_on` | DateField | sim | não | — | Pessoal | não | Data de emissão |
+| `expires_on` | `expires_on` | DateField | sim | não | — | Pessoal | não | Validade |
+| `status` | `status` | CharField(10) | não | não | `PersonDocument.Status.PENDING` | Não pessoal | não | Conferência |
+| `verified_by` | `verified_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que conferiu |
+| `verified_at` | `verified_at` | DateTimeField | sim | não | — | Não pessoal | não | Data da conferência |
+| `rejection_reason` | `rejection_reason` | CharField(300) | não | não | — | Pessoal | não | Motivo da rejeição |
+
+**Restrições e índices**
+
+- Índice `person_document_kind_idx`: person, kind
+
 ## `people_special_need` — SpecialNeed
 
 Necessidades especiais (dado sensível)

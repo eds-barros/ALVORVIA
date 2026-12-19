@@ -7,6 +7,7 @@ from datetime import date
 from typing import Any
 
 import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.utils import timezone
 from django_tenants.utils import schema_context
@@ -56,6 +57,10 @@ def _member(tenant: Any, make_member: Any, role: str, unit: Unit | None = None) 
     with schema_context(tenant.schema_name):
         assign_role(user_id=user.id, role_code=role, unit_id=unit.id if unit else None, actor_id=None)
     return user
+
+
+def _pdf(name: str = "doc.pdf", body: bytes = b"%PDF-1.7\n1 0 obj\n") -> SimpleUploadedFile:
+    return SimpleUploadedFile(name, body, content_type="application/pdf")
 
 
 def _years_ago(years: int) -> str:
@@ -203,6 +208,17 @@ def test_restriction_requires_document_and_self_link_rules(tenants: list[Any], s
     assert response.json()["code"] == "restriction_requires_document"
     response = api.post(
         url, {**restricted, "restriction_document_id": str(uuid.uuid4())}, format="json", HTTP_HOST=secretary
+    )
+    assert response.json()["code"] == "document_not_found"
+    court = api.post(
+        f"{BASE}/{student['person']['id']}/documents/",
+        {"kind": "court_order", "file": _pdf()},
+        format="multipart",
+        HTTP_HOST=secretary,
+    )
+    assert court.status_code == 201, court.json()
+    response = api.post(
+        url, {**restricted, "restriction_document_id": court.json()["document_id"]}, format="json", HTTP_HOST=secretary
     )
     assert response.status_code == 201 and response.json()["access_restricted"]
 

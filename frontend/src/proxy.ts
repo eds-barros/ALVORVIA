@@ -28,7 +28,10 @@ function withSecurityHeaders(response: NextResponse, csp: string, requestId: str
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const config = getServerConfig();
   const nonce = generateNonce();
-  const csp = buildCsp(nonce, { dev: process.env.NODE_ENV === "development" });
+  const csp = buildCsp(nonce, {
+    dev: process.env.NODE_ENV === "development",
+    filesOrigin: process.env.DOCUMENTS_FILES_ORIGIN,
+  });
   const requestId = ensureRequestId(request.headers.get("x-request-id"));
   const { pathname, search } = request.nextUrl;
 

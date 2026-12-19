@@ -4,6 +4,17 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C1C.3 (2026-12-19)
+
+- App `documents`: versões imutáveis com SHA-256, tipo pelos bytes (PDF, JPEG, PNG, WebP), limite de 8 MB, S3 com SSE-KMS ou disco local, verificação pelo GuardDuty e download por URL pré-assinada de 300 s (RF-CAD-011).
+- Documentos da pessoa com validade, conferência e novas versões; foto; laudo médico restrito à saúde (HU-CAD-006).
+- Telas de pessoas: lista e busca, cadastro com duplicidade, ficha com contatos, aluno e responsáveis, saúde restrita, professor, funcionário e documentos.
+- ADR-0029 (proposto); `docs/modulos/documentos.md`.
+
+### Alterado — ciclo C1C.3
+
+- ADR-0028 aceito; C1C.2 aprovado.
+
 ### Adicionado — ciclo C1C.2 (2026-12-19)
 
 - App `people` (schema do tenant), com API em `/api/v1/people/`:

@@ -28,3 +28,7 @@ if env.bool("ALVORVIA_LOCAL_INMEMORY", default=False):
     CELERY_TASK_ALWAYS_EAGER = True
     CELERY_TASK_EAGER_PROPAGATES = True
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+# Documentos no disco local, liberados na hora (sem antimalware nem Celery no ambiente local).
+DOCUMENTS_STORAGE = "local"
+DOCUMENTS_SCAN_INLINE = True

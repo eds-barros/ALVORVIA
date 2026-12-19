@@ -5,7 +5,7 @@
  * permissão exigida (ADR-0007), ambos lidos de `GET /api/v1/access/me` (ou
  * `/platform/me` no Console). O menu só esconde: a API continua negando por conta própria.
  *
- * Os códigos seguem `<modulo>.<recurso>.<acao>`. Os itens de `access`, `audit`, `institution` e `platform`
+ * Os códigos seguem `<modulo>.<recurso>.<acao>`. Os itens de `access`, `audit`, `institution`, `people` e `platform`
  * usam o catálogo real (docs/seguranca/matriz-permissoes.md). Os dos módulos ainda não
  * implementados são **previstos** e serão conferidos no ciclo de cada módulo.
  */
@@ -78,7 +78,7 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     label: "Pessoas",
     href: "/app/pessoas",
     icon: "users",
-    permission: "people.student.view",
+    permission: "people.person.view",
   },
   {
     id: "enrollment",
