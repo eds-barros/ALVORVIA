@@ -54,6 +54,8 @@ erDiagram
         bool is_active }
 ```
 
+> **Implementação (C1C.2):** os desvios deste modelo estão em [modulos/pessoas.md §4](../../modulos/pessoas.md#4-desvios-do-modelo-de-dados): índice trigram condicional, campos de saúde cifrados, `PersonDocument` no C1C.3 e zona com opções.
+
 ## Justificativas
 
 - **Cadastro único de pessoa** com papéis 1:1 (`Student`, `Teacher`, `Staff`) e vínculo `GuardianshipLink` para responsáveis (RN-CAD-008): uma mãe professora é uma só `Person`. Responsável não tem tabela própria; é a `Person` do lado `guardian` do vínculo.

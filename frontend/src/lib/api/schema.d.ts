@@ -655,6 +655,457 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/people/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["people_list"];
+        put?: never;
+        post: operations["people_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{person_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["people_retrieve"];
+        put: operations["people_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{person_id}/addresses/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["people_addresses_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{person_id}/anonymize/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["people_anonymize"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{person_id}/contacts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["people_contacts_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{person_id}/emergency-contacts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["people_emergency_contacts_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{person_id}/health/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["people_health_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{person_id}/health/read/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Consulta auditada (POST para levar a justificativa no corpo, fora de URLs e logs). */
+        post: operations["people_health_read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{person_id}/special-needs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["people_special_needs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{person_id}/staff/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["people_staff_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{person_id}/student/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["people_student_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{person_id}/teacher/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["people_teacher_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{person_id}/wards/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Alunos sob responsabilidade da pessoa, no escopo de unidades do ator (HU-CAD-003). */
+        get: operations["people_wards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/accommodations/{item_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["people_accommodations_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/address-lookup/{postal_code}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["people_address_lookup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/duplicates/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Prévia de possível duplicidade antes de salvar (RN-CAD-001). */
+        get: operations["people_duplicates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/guardianships/{link_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["people_guardianships_update"];
+        post?: never;
+        delete: operations["people_guardianships_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/pickups/{item_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["people_pickups_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/special-needs/{need_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["people_special_needs_update"];
+        post?: never;
+        delete: operations["people_special_needs_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/staff/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["people_staff_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/staff/{staff_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["people_staff_retrieve"];
+        put: operations["people_staff_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/students/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["people_students_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/students/{student_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["people_students_retrieve"];
+        put: operations["people_students_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/students/{student_id}/accommodations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["people_accommodations_list"];
+        put?: never;
+        post: operations["people_accommodations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/students/{student_id}/guardians/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["people_guardians_list"];
+        put?: never;
+        post: operations["people_guardians_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/students/{student_id}/pickups/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["people_pickups_list"];
+        put?: never;
+        post: operations["people_pickups_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/teachers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["people_teachers_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/teachers/{teacher_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["people_teachers_retrieve"];
+        put: operations["people_teachers_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/audit/entries/": {
         parameters: {
             query?: never;
@@ -913,6 +1364,20 @@ export interface components {
          * @enum {string}
          */
         AcademicPeriodStatusEnum: "planned" | "in_progress" | "closed";
+        Accommodation: {
+            /** Format: uuid */
+            readonly id: string;
+            description: string;
+            applies_to: components["schemas"]["AppliesToEnum"];
+            is_active: boolean;
+        };
+        AccommodationWrite: {
+            description: string;
+            /** @default both */
+            applies_to: components["schemas"]["AppliesToEnum"];
+            /** @default true */
+            is_active: boolean;
+        };
         /**
          * @description * `create` - Criação
          *     * `update` - Alteração
@@ -937,6 +1402,67 @@ export interface components {
          * @enum {string}
          */
         ActorTypeEnum: "user" | "system" | "support" | "anonymous";
+        Address: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: components["schemas"]["AddressKindEnum"];
+            postal_code: string;
+            street: string;
+            number: string;
+            complement: string;
+            district: string;
+            city_ibge_code: string;
+            city_name: string;
+            state: string;
+            zone: components["schemas"]["ZoneEnum"] | components["schemas"]["BlankEnum"];
+            is_primary: boolean;
+        };
+        /**
+         * @description * `residential` - Residencial
+         *     * `commercial` - Comercial
+         *     * `billing` - Cobrança
+         * @enum {string}
+         */
+        AddressKindEnum: "residential" | "commercial" | "billing";
+        AddressLookup: {
+            postal_code: string;
+            street: string;
+            district: string;
+            city_name: string;
+            city_ibge_code: string;
+            state: string;
+        };
+        AddressWrite: {
+            /** @default residential */
+            kind: components["schemas"]["AddressKindEnum"];
+            postal_code: string;
+            street: string;
+            number: string;
+            /** @default  */
+            complement: string;
+            district: string;
+            /** @default  */
+            city_ibge_code: string;
+            city_name: string;
+            state: string;
+            /** @default  */
+            zone: components["schemas"]["ZoneEnum"] | components["schemas"]["BlankEnum"];
+            /** @default false */
+            is_primary: boolean;
+        };
+        AddressesWrite: {
+            addresses: components["schemas"]["AddressWrite"][];
+        };
+        Anonymize: {
+            reason: string;
+        };
+        /**
+         * @description * `assessment` - Avaliações
+         *     * `classroom` - Sala de aula
+         *     * `both` - Ambos
+         * @enum {string}
+         */
+        AppliesToEnum: "assessment" | "classroom" | "both";
         Assignment: {
             /** Format: uuid */
             readonly id: string;
@@ -973,6 +1499,8 @@ export interface components {
             request_id?: string;
             correlation_id?: string;
         };
+        /** @enum {unknown} */
+        BlankEnum: "";
         /**
          * @description * `holiday` - Feriado
          *     * `recess` - Recesso
@@ -983,6 +1511,42 @@ export interface components {
          * @enum {string}
          */
         CalendarEventKindEnum: "holiday" | "recess" | "non_school_day" | "extra_school_day" | "event" | "deadline";
+        /**
+         * @description * `physical` - Deficiência física
+         *     * `visual` - Deficiência visual
+         *     * `hearing` - Deficiência auditiva
+         *     * `intellectual` - Deficiência intelectual
+         *     * `multiple` - Deficiência múltipla
+         *     * `autism` - Transtorno do espectro autista
+         *     * `gifted` - Altas habilidades/superdotação
+         *     * `other` - Outra
+         * @enum {string}
+         */
+        CategoryEnum: "physical" | "visual" | "hearing" | "intellectual" | "multiple" | "autism" | "gifted" | "other";
+        Contact: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: components["schemas"]["ContactKindEnum"];
+            value: string;
+            is_primary: boolean;
+        };
+        /**
+         * @description * `mobile` - Celular
+         *     * `phone` - Telefone fixo
+         *     * `email` - E-mail
+         *     * `whatsapp` - WhatsApp
+         * @enum {string}
+         */
+        ContactKindEnum: "mobile" | "phone" | "email" | "whatsapp";
+        ContactWrite: {
+            kind: components["schemas"]["ContactKindEnum"];
+            value: string;
+            /** @default false */
+            is_primary: boolean;
+        };
+        ContactsWrite: {
+            contacts: components["schemas"]["ContactWrite"][];
+        };
         ContextOption: {
             target: string;
             type: components["schemas"]["TypeEnum"];
@@ -994,6 +1558,22 @@ export interface components {
          * @enum {string}
          */
         EducationLevelEnum: "basic" | "higher";
+        EmergencyContact: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            relationship: string;
+            phone: string;
+            priority: number;
+        };
+        EmergencyContactWrite: {
+            name: string;
+            relationship: string;
+            phone: string;
+        };
+        EmergencyContactsWrite: {
+            contacts: components["schemas"]["EmergencyContactWrite"][];
+        };
         Event: {
             /** Format: uuid */
             readonly id: string;
@@ -1062,6 +1642,61 @@ export interface components {
             /** @default open */
             status: components["schemas"]["GradingPeriodStatusEnum"];
         };
+        Guardianship: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            student_id: string;
+            guardian: components["schemas"]["PersonRef"];
+            relationship: components["schemas"]["RelationshipEnum"];
+            is_legal_guardian: boolean;
+            is_pedagogical: boolean;
+            is_financial: boolean;
+            lives_with_student: boolean;
+            access_restricted: boolean;
+            restriction_reason: string;
+            /** Format: uuid */
+            restriction_document_id: string | null;
+            /** Format: date */
+            valid_from: string | null;
+            /** Format: date */
+            valid_until: string | null;
+        };
+        Health: {
+            record: components["schemas"]["HealthRecord"] | null;
+            special_needs: components["schemas"]["SpecialNeed"][];
+        };
+        HealthRead: {
+            /** @default  */
+            reason: string;
+        };
+        HealthRecord: {
+            blood_type: string;
+            allergies: string;
+            continuous_medications: string;
+            dietary_restrictions: string;
+            health_plan_name: string;
+            health_plan_number: string;
+            clinical_notes: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        HealthWrite: {
+            /** @default  */
+            blood_type: string;
+            /** @default  */
+            allergies: string;
+            /** @default  */
+            continuous_medications: string;
+            /** @default  */
+            dietary_restrictions: string;
+            /** @default  */
+            health_plan_name: string;
+            /** @default  */
+            health_plan_number: string;
+            /** @default  */
+            clinical_notes: string;
+        };
         InvitationAccept: {
             token: string;
             password: string;
@@ -1106,6 +1741,50 @@ export interface components {
          * @enum {string}
          */
         InvoiceStatusStatusEnum: "paid" | "cancelled";
+        LinkCreate: {
+            relationship: components["schemas"]["RelationshipEnum"];
+            /** @default false */
+            is_legal_guardian: boolean;
+            /** @default true */
+            is_pedagogical: boolean;
+            /** @default false */
+            is_financial: boolean;
+            /** @default false */
+            lives_with_student: boolean;
+            /** @default false */
+            access_restricted: boolean;
+            /** @default  */
+            restriction_reason: string;
+            /** Format: uuid */
+            restriction_document_id?: string | null;
+            /** Format: date */
+            valid_from?: string | null;
+            /** Format: date */
+            valid_until?: string | null;
+            /** Format: uuid */
+            guardian_id: string;
+        };
+        LinkWrite: {
+            relationship: components["schemas"]["RelationshipEnum"];
+            /** @default false */
+            is_legal_guardian: boolean;
+            /** @default true */
+            is_pedagogical: boolean;
+            /** @default false */
+            is_financial: boolean;
+            /** @default false */
+            lives_with_student: boolean;
+            /** @default false */
+            access_restricted: boolean;
+            /** @default  */
+            restriction_reason: string;
+            /** Format: uuid */
+            restriction_document_id?: string | null;
+            /** Format: date */
+            valid_from?: string | null;
+            /** Format: date */
+            valid_until?: string | null;
+        };
         Login: {
             /** @description E-mail ou CPF */
             login: string;
@@ -1369,6 +2048,142 @@ export interface components {
             description: string;
             is_sensitive?: boolean;
         };
+        PersonCreate: {
+            full_name: string;
+            /** @default  */
+            social_name: string;
+            /** Format: date */
+            birth_date?: string | null;
+            /** @default not_informed */
+            sex: components["schemas"]["SexEnum"];
+            /** @default not_declared */
+            race_color: components["schemas"]["RaceColorEnum"];
+            /** @default BR */
+            nationality: string;
+            /** @default  */
+            birth_city_ibge: string;
+            /** @default  */
+            birth_state: string;
+            cpf?: string | null;
+            /** @default  */
+            rg_number: string;
+            /** @default  */
+            rg_issuer: string;
+            /** @default  */
+            rg_state: string;
+            /** @default  */
+            mother_name: string;
+            /** @default  */
+            father_name: string;
+            /** @default  */
+            email: string;
+            /** @default false */
+            confirm_duplicate: boolean;
+        };
+        PersonDetail: {
+            /** Format: uuid */
+            readonly id: string;
+            full_name: string;
+            social_name: string;
+            display_name: string;
+            /** Format: date */
+            birth_date: string | null;
+            is_minor: boolean;
+            sex: components["schemas"]["SexEnum"];
+            race_color: components["schemas"]["RaceColorEnum"];
+            nationality: string;
+            birth_city_ibge: string;
+            birth_state: string;
+            readonly cpf: string | null;
+            readonly rg_number: string;
+            rg_issuer: string;
+            rg_state: string;
+            mother_name: string;
+            father_name: string;
+            email: string;
+            readonly roles: string[];
+            contacts: components["schemas"]["Contact"][];
+            addresses: components["schemas"]["Address"][];
+            emergency_contacts: components["schemas"]["EmergencyContact"][];
+            readonly student: {
+                [key: string]: unknown;
+            } | null;
+            readonly teacher_id: string | null;
+            readonly staff_id: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        PersonList: {
+            /** Format: uuid */
+            readonly id: string;
+            full_name: string;
+            social_name: string;
+            display_name: string;
+            /** Format: date */
+            birth_date: string | null;
+            readonly cpf: string | null;
+            readonly roles: string[];
+            readonly registration_number: string | null;
+        };
+        PersonRef: {
+            /** Format: uuid */
+            readonly id: string;
+            display_name: string;
+            /** Format: date */
+            birth_date: string | null;
+        };
+        PersonWrite: {
+            full_name: string;
+            /** @default  */
+            social_name: string;
+            /** Format: date */
+            birth_date?: string | null;
+            /** @default not_informed */
+            sex: components["schemas"]["SexEnum"];
+            /** @default not_declared */
+            race_color: components["schemas"]["RaceColorEnum"];
+            /** @default BR */
+            nationality: string;
+            /** @default  */
+            birth_city_ibge: string;
+            /** @default  */
+            birth_state: string;
+            cpf?: string | null;
+            /** @default  */
+            rg_number: string;
+            /** @default  */
+            rg_issuer: string;
+            /** @default  */
+            rg_state: string;
+            /** @default  */
+            mother_name: string;
+            /** @default  */
+            father_name: string;
+            /** @default  */
+            email: string;
+        };
+        Pickup: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            document_number: string;
+            relationship: string;
+            /** Format: date */
+            valid_until: string | null;
+            /** Format: uuid */
+            photo_document_id: string | null;
+        };
+        PickupWrite: {
+            name: string;
+            document_number: string;
+            relationship: string;
+            /** Format: date */
+            valid_until?: string | null;
+            /** Format: uuid */
+            photo_document_id?: string | null;
+        };
         Plan: {
             /** Format: uuid */
             readonly id: string;
@@ -1392,9 +2207,52 @@ export interface components {
             roles: string[];
             permissions: string[];
         };
+        Qualification: {
+            /** Format: uuid */
+            readonly id: string;
+            degree: components["schemas"]["TeacherDegreeEnum"];
+            course_name: string;
+            institution_name: string;
+            completion_year: number | null;
+        };
+        QualificationWrite: {
+            degree: components["schemas"]["TeacherDegreeEnum"];
+            course_name: string;
+            institution_name: string;
+            completion_year?: number | null;
+        };
+        /**
+         * @description * `white` - Branca
+         *     * `black` - Preta
+         *     * `brown` - Parda
+         *     * `yellow` - Amarela
+         *     * `indigenous` - Indígena
+         *     * `not_declared` - Não declarada
+         * @enum {string}
+         */
+        RaceColorEnum: "white" | "black" | "brown" | "yellow" | "indigenous" | "not_declared";
         Refresh: {
             refresh: string;
         };
+        /**
+         * @description * `hourly` - Horista
+         *     * `part_time` - Tempo parcial
+         *     * `full_time` - Tempo integral
+         * @enum {string}
+         */
+        RegimeEnum: "hourly" | "part_time" | "full_time";
+        /**
+         * @description * `mother` - Mãe
+         *     * `father` - Pai
+         *     * `legal_guardian` - Tutor(a) legal
+         *     * `grandparent` - Avó/Avô
+         *     * `sibling` - Irmã(o)
+         *     * `stepparent` - Madrasta/Padrasto
+         *     * `self` - O próprio aluno
+         *     * `other` - Outro
+         * @enum {string}
+         */
+        RelationshipEnum: "mother" | "father" | "legal_guardian" | "grandparent" | "sibling" | "stepparent" | "self" | "other";
         Role: {
             /** Format: uuid */
             readonly id: string;
@@ -1462,6 +2320,102 @@ export interface components {
             email: string;
             has_mfa: boolean;
         };
+        /**
+         * @description * `female` - Feminino
+         *     * `male` - Masculino
+         *     * `not_informed` - Não informado
+         * @enum {string}
+         */
+        SexEnum: "female" | "male" | "not_informed";
+        SpecialNeed: {
+            /** Format: uuid */
+            readonly id: string;
+            category: components["schemas"]["CategoryEnum"];
+            diagnosis_description: string;
+            cid_code: string;
+            has_medical_report: boolean;
+            /** Format: uuid */
+            report_document_id: string | null;
+        };
+        SpecialNeedWrite: {
+            category: components["schemas"]["CategoryEnum"];
+            /** @default  */
+            diagnosis_description: string;
+            /** @default  */
+            cid_code: string;
+            /** @default false */
+            has_medical_report: boolean;
+            /** Format: uuid */
+            report_document_id?: string | null;
+        };
+        Staff: {
+            /** Format: uuid */
+            readonly id: string;
+            person: components["schemas"]["PersonRef"];
+            /** Format: uuid */
+            unit_id: string;
+            job_title: string;
+            department: string;
+            /** Format: date */
+            hired_on: string | null;
+            is_active: boolean;
+        };
+        StaffWrite: {
+            /** Format: uuid */
+            unit_id: string;
+            job_title: string;
+            /** @default  */
+            department: string;
+            /** Format: date */
+            hired_on?: string | null;
+            /** @default true */
+            is_active: boolean;
+        };
+        Student: {
+            /** Format: uuid */
+            readonly id: string;
+            person: components["schemas"]["PersonRef"];
+            registration_number: string;
+            /** Format: uuid */
+            unit_id: string;
+            status: components["schemas"]["StudentStatusEnum"];
+            is_complete: boolean;
+            pending: string[];
+            previous_school: string;
+            inep_student_code: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description * `prospect` - Candidato
+         *     * `active` - Ativo
+         *     * `inactive` - Inativo
+         *     * `graduated` - Concluinte
+         *     * `transferred` - Transferido
+         * @enum {string}
+         */
+        StudentStatusEnum: "prospect" | "active" | "inactive" | "graduated" | "transferred";
+        StudentSummary: {
+            /** Format: uuid */
+            readonly id: string;
+            registration_number: string;
+            /** Format: uuid */
+            unit_id: string;
+            status: components["schemas"]["StudentStatusEnum"];
+            is_complete: boolean;
+        };
+        StudentWrite: {
+            /** Format: uuid */
+            unit_id: string;
+            /** @default prospect */
+            status: components["schemas"]["StudentStatusEnum"];
+            /** @default  */
+            previous_school: string;
+            /** @default  */
+            inep_student_code: string;
+        };
         SupportGrant: {
             /** Format: uuid */
             id: string;
@@ -1484,6 +2438,42 @@ export interface components {
             ticket_reference: string;
             /** Format: date-time */
             expires_at: string;
+        };
+        Teacher: {
+            /** Format: uuid */
+            readonly id: string;
+            person: components["schemas"]["PersonRef"];
+            highest_degree: components["schemas"]["TeacherDegreeEnum"];
+            regime: components["schemas"]["RegimeEnum"];
+            /** Format: decimal */
+            contracted_weekly_hours: string | null;
+            /** Format: uri */
+            lattes_url: string;
+            is_active: boolean;
+            qualifications: components["schemas"]["Qualification"][];
+        };
+        /**
+         * @description * `high_school` - Ensino médio / magistério
+         *     * `bachelor` - Graduação
+         *     * `specialist` - Especialização
+         *     * `master` - Mestrado
+         *     * `doctorate` - Doutorado
+         * @enum {string}
+         */
+        TeacherDegreeEnum: "high_school" | "bachelor" | "specialist" | "master" | "doctorate";
+        TeacherWrite: {
+            highest_degree: components["schemas"]["TeacherDegreeEnum"];
+            regime: components["schemas"]["RegimeEnum"];
+            /** Format: decimal */
+            contracted_weekly_hours?: string | null;
+            /**
+             * Format: uri
+             * @default
+             */
+            lattes_url: string;
+            /** @default true */
+            is_active: boolean;
+            qualifications?: components["schemas"]["QualificationWrite"][];
         };
         Tenant: {
             /** Format: uuid */
@@ -1674,6 +2664,23 @@ export interface components {
             /** @default true */
             is_active: boolean;
         };
+        /** @description Aluno sob responsabilidade de uma pessoa (HU-CAD-003). */
+        Ward: {
+            /** Format: uuid */
+            readonly id: string;
+            student: components["schemas"]["StudentSummary"];
+            student_name: string;
+            relationship: components["schemas"]["RelationshipEnum"];
+            is_legal_guardian: boolean;
+            is_financial: boolean;
+            access_restricted: boolean;
+        };
+        /**
+         * @description * `urban` - Urbana
+         *     * `rural` - Rural
+         * @enum {string}
+         */
+        ZoneEnum: "urban" | "rural";
     };
     responses: never;
     parameters: never;
@@ -2919,6 +3926,931 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UnitOption"][];
+                };
+            };
+        };
+    };
+    people_list: {
+        parameters: {
+            query?: {
+                q?: string;
+                role?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonList"][];
+                };
+            };
+        };
+    };
+    people_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonCreate"];
+                "application/x-www-form-urlencoded": components["schemas"]["PersonCreate"];
+                "multipart/form-data": components["schemas"]["PersonCreate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDetail"];
+                };
+            };
+        };
+    };
+    people_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDetail"];
+                };
+            };
+        };
+    };
+    people_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["PersonWrite"];
+                "multipart/form-data": components["schemas"]["PersonWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDetail"];
+                };
+            };
+        };
+    };
+    people_addresses_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressesWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["AddressesWrite"];
+                "multipart/form-data": components["schemas"]["AddressesWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDetail"];
+                };
+            };
+        };
+    };
+    people_anonymize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Anonymize"];
+                "application/x-www-form-urlencoded": components["schemas"]["Anonymize"];
+                "multipart/form-data": components["schemas"]["Anonymize"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    people_contacts_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactsWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["ContactsWrite"];
+                "multipart/form-data": components["schemas"]["ContactsWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDetail"];
+                };
+            };
+        };
+    };
+    people_emergency_contacts_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmergencyContactsWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["EmergencyContactsWrite"];
+                "multipart/form-data": components["schemas"]["EmergencyContactsWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDetail"];
+                };
+            };
+        };
+    };
+    people_health_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["HealthWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["HealthWrite"];
+                "multipart/form-data": components["schemas"]["HealthWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthRecord"];
+                };
+            };
+        };
+    };
+    people_health_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["HealthRead"];
+                "application/x-www-form-urlencoded": components["schemas"]["HealthRead"];
+                "multipart/form-data": components["schemas"]["HealthRead"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    people_special_needs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpecialNeedWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["SpecialNeedWrite"];
+                "multipart/form-data": components["schemas"]["SpecialNeedWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpecialNeed"];
+                };
+            };
+        };
+    };
+    people_staff_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["StaffWrite"];
+                "multipart/form-data": components["schemas"]["StaffWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Staff"];
+                };
+            };
+        };
+    };
+    people_student_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["StudentWrite"];
+                "multipart/form-data": components["schemas"]["StudentWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Student"];
+                };
+            };
+        };
+    };
+    people_teacher_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeacherWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["TeacherWrite"];
+                "multipart/form-data": components["schemas"]["TeacherWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Teacher"];
+                };
+            };
+        };
+    };
+    people_wards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ward"][];
+                };
+            };
+        };
+    };
+    people_accommodations_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccommodationWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["AccommodationWrite"];
+                "multipart/form-data": components["schemas"]["AccommodationWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accommodation"];
+                };
+            };
+        };
+    };
+    people_address_lookup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postal_code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddressLookup"];
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    people_duplicates: {
+        parameters: {
+            query: {
+                birth_date: string;
+                full_name: string;
+                mother_name?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonRef"][];
+                };
+            };
+        };
+    };
+    people_guardianships_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["LinkWrite"];
+                "multipart/form-data": components["schemas"]["LinkWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Guardianship"];
+                };
+            };
+        };
+    };
+    people_guardianships_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    people_pickups_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    people_special_needs_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                need_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpecialNeedWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["SpecialNeedWrite"];
+                "multipart/form-data": components["schemas"]["SpecialNeedWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpecialNeed"];
+                };
+            };
+        };
+    };
+    people_special_needs_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                need_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    people_staff_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Staff"][];
+                };
+            };
+        };
+    };
+    people_staff_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                staff_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Staff"];
+                };
+            };
+        };
+    };
+    people_staff_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                staff_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["StaffWrite"];
+                "multipart/form-data": components["schemas"]["StaffWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Staff"];
+                };
+            };
+        };
+    };
+    people_students_list: {
+        parameters: {
+            query?: {
+                status?: string;
+                unit_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Student"][];
+                };
+            };
+        };
+    };
+    people_students_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Student"];
+                };
+            };
+        };
+    };
+    people_students_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["StudentWrite"];
+                "multipart/form-data": components["schemas"]["StudentWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Student"];
+                };
+            };
+        };
+    };
+    people_accommodations_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accommodation"][];
+                };
+            };
+        };
+    };
+    people_accommodations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccommodationWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["AccommodationWrite"];
+                "multipart/form-data": components["schemas"]["AccommodationWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accommodation"];
+                };
+            };
+        };
+    };
+    people_guardians_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Guardianship"][];
+                };
+            };
+        };
+    };
+    people_guardians_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkCreate"];
+                "application/x-www-form-urlencoded": components["schemas"]["LinkCreate"];
+                "multipart/form-data": components["schemas"]["LinkCreate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Guardianship"];
+                };
+            };
+        };
+    };
+    people_pickups_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pickup"][];
+                };
+            };
+        };
+    };
+    people_pickups_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PickupWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["PickupWrite"];
+                "multipart/form-data": components["schemas"]["PickupWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pickup"];
+                };
+            };
+        };
+    };
+    people_teachers_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Teacher"][];
+                };
+            };
+        };
+    };
+    people_teachers_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                teacher_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Teacher"];
+                };
+            };
+        };
+    };
+    people_teachers_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                teacher_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeacherWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["TeacherWrite"];
+                "multipart/form-data": components["schemas"]["TeacherWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Teacher"];
                 };
             };
         };

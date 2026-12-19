@@ -32,7 +32,8 @@ Ciclo de vida: **Proposto** → **Aceito** → (**Substituído por ADR-XXXX** | 
 | [0024](0024-portas-entre-apps-public-e-tenant.md) | Consultar o schema do tenant a partir de apps do public por portas registradas no core, e tornar a auditoria compartilhada | Aceito | 2026-12-18 |
 | [0025](0025-sessao-no-bff-renovacao-e-ip-do-cliente.md) | Renovar a sessão no servidor Next.js com chamada única por refresh e calcular o IP do cliente por número de proxies confiáveis | Aceito | 2026-12-18 |
 | [0026](0026-observabilidade-metricas-tracing-erros.md) | Instrumentar com OpenTelemetry, coletar pelo ADOT na AWS e capturar erros no Sentry, condicionado à validação de LGPD | Aceito | 2026-12-18 |
-| [0027](0027-nao-sobreposicao-de-periodos-no-service.md) | Garantir a não sobreposição de períodos letivos no service, com bloqueio da unidade, em vez de restrição de exclusão no banco | Proposto | 2026-12-19 |
+| [0027](0027-nao-sobreposicao-de-periodos-no-service.md) | Garantir a não sobreposição de períodos letivos no service, com bloqueio da unidade, em vez de restrição de exclusão no banco | Aceito | 2026-12-19 |
+| [0028](0028-escopo-do-cadastro-unico-de-pessoas.md) | Cadastro único de pessoa visível em todo o tenant; escopo por unidade só nos papéis com unidade (aluno, funcionário) | Proposto | 2026-12-19 |
 
 ## ADRs previstos
 

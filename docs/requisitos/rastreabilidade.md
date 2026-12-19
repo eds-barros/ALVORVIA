@@ -25,14 +25,14 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-NUC-004 | Parâmetros da instituição | RF-NUC-006 | `apps/institution/parameters.py::REGISTRY`; `apps/institution/selectors.py::resolve_parameter`; `apps/institution/services.py::set_parameter`, `::clear_parameter`; tela `/app/parametros` | `apps/institution/tests/test_institution_api.py::test_parameter_precedence_via_api`, `::test_director_cannot_change_parameters`; `test_institution_unit.py::test_precedence_unit_then_institution_then_default` | Implementada |
 | HU-AUD-001 | Trilha de alterações | RF-AUD-001, RF-AUD-004, RF-AUD-005, RN-AUD-003, RN-AUD-004 | `apps/audit/services.py::record`, `::compute_changes`; `apps/audit/api/views.py` (consulta e CSV) | `test_audit_db.py`, `test_audit_unit.py`, `test_audit_api.py` | Implementada (tela `/app/auditoria` no C1B.2) |
 | HU-AUD-002 | Registro de consulta a dados sensíveis | RF-AUD-002, RN-CAD-006 | Base: `apps/audit/services.py::record` (`VIEW_SENSITIVE`, `fields_viewed`); uso pelos módulos a partir do C1C | `apps/audit/tests/test_audit_db.py::test_record_uses_context_and_lands_in_monthly_partition` | Em desenvolvimento |
-| HU-CAD-001 | Cadastrar aluno | RF-CAD-001, RF-CAD-002, RF-CAD-003, RN-CAD-001 | _pendente_ | _pendente_ | Especificada |
-| HU-CAD-002 | Responsável legal obrigatório para menor | RF-CAD-004, RF-CAD-005, RN-CAD-002, RN-CAD-003 | _pendente_ | _pendente_ | Especificada |
-| HU-CAD-003 | Vínculos familiares e responsável financeiro | RF-CAD-004, RN-CAD-004, RN-CAD-005, RN-CAD-008 | _pendente_ | _pendente_ | Especificada |
-| HU-CAD-004 | Dados de saúde e necessidades especiais | RF-CAD-006, RF-CAD-007, RN-CAD-006 | _pendente_ | _pendente_ | Especificada |
-| HU-CAD-005 | Professores e funcionários | RF-CAD-009, RF-CAD-010, RN-CAD-008 | _pendente_ | _pendente_ | Especificada |
+| HU-CAD-001 | Cadastrar aluno | RF-CAD-001, RF-CAD-002, RF-CAD-003, RN-CAD-001 | `apps/people/services.py::create_person`, `::possible_duplicates`, `::set_contacts`, `::set_addresses`, `::create_student`; `apps/people/address_lookup.py` | `apps/people/tests/test_people_api.py::test_cpf_duplicate_proposes_existing_person`, `::test_invalid_cpf`, `::test_possible_duplicate_without_cpf_requires_confirmation`, `::test_contacts_addresses_and_cep_lookup` | Implementada (backend; telas no C1C.3) |
+| HU-CAD-002 | Responsável legal obrigatório para menor | RF-CAD-004, RF-CAD-005, RN-CAD-002, RN-CAD-003 | `apps/people/services.py::completeness_issues`, `::update_student`, `::publish_majority_reached`; `apps/people/tasks.py` | `apps/people/tests/test_people_api.py::test_minor_student_requires_legal_guardian`, `::test_adult_student_is_complete_without_guardian`; `test_people_unit.py::test_majority_routine_publishes_event` | Implementada (backend; consumidor do evento no módulo de comunicação; emancipação A VALIDAR) |
+| HU-CAD-003 | Vínculos familiares e responsável financeiro | RF-CAD-004, RN-CAD-004, RN-CAD-005, RN-CAD-008 | `apps/people/services.py::link_guardian`, `::update_link`, `::remove_link`; `/people/{id}/wards/` | `apps/people/tests/test_people_api.py::test_same_guardian_for_siblings`, `::test_restriction_requires_document_and_self_link_rules` | Implementada (backend; bloqueio no portal com o portal) |
+| HU-CAD-004 | Dados de saúde e necessidades especiais | RF-CAD-006, RF-CAD-007, RN-CAD-006 | `apps/people/services.py::set_health_record`, `::add_special_need`, `::add_accommodation`; `apps/people/selectors.py::read_health` | `apps/people/tests/test_people_api.py::test_health_is_audited_and_teacher_sees_only_accommodations`, `::test_director_needs_reason_to_read_health` | Implementada (backend) |
+| HU-CAD-005 | Professores e funcionários | RF-CAD-009, RF-CAD-010, RN-CAD-008 | `apps/people/services.py::create_teacher`, `::create_staff` | `apps/people/tests/test_people_api.py::test_guardian_becomes_teacher_and_staff` | Implementada (backend; perfis de acesso do usuário vinculados no C1C.3) |
 | HU-CAD-006 | Documentos digitalizados | RF-CAD-011 | _pendente_ | _pendente_ | Especificada |
 | HU-CAD-007 | Estrutura acadêmica da escola | RF-CAD-013, RF-CAD-015 | _pendente_ | _pendente_ | Especificada |
-| HU-CAD-008 | Anonimização a pedido do titular | RF-CAD-016, RN-CAD-007, RN-LGPD-004 | _pendente_ | _pendente_ | Especificada |
+| HU-CAD-008 | Anonimização a pedido do titular | RF-CAD-016, RN-CAD-007, RN-LGPD-004 | `apps/people/services.py::anonymize_person`, `::anonymization_blockers` | `apps/people/tests/test_people_api.py::test_anonymization_blocked_by_active_link_then_applied`, `::test_secretary_cannot_anonymize` | Implementada (serviço; fluxo do titular no C7; AV-09) |
 | HU-MAT-001 | Pré-matrícula online | RF-MAT-004 | _pendente_ | _pendente_ | Especificada |
 | HU-MAT-002 | Efetivar matrícula | RF-MAT-005, RF-MAT-012, RN-MAT-001, RN-MAT-006, RN-MAT-008 | _pendente_ | _pendente_ | Especificada |
 | HU-MAT-003 | Contrato com assinatura eletrônica | RF-MAT-006 | _pendente_ | _pendente_ | Especificada |
@@ -149,3 +149,14 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | RF-IAM-007 (ABAC por unidade) nos recursos do núcleo | `apps/institution/api/views.py` (`scope_queryset`, `_require_unit`; fora do escopo responde 404) | `apps/institution/tests/test_institution_api.py::test_unit_scope_restricts_periods` |
 | Isolamento entre tenants | Schemas separados (ADR-0002) | `apps/institution/tests/test_institution_api.py::test_tenant_isolation` |
 
+
+## 9. Cadastro de pessoas (ciclo C1C.2)
+
+| Requisito | Implementação | Testes |
+|---|---|---|
+| RF-CAD-008 (autorizados a buscar) | `apps/people/services.py::add_pickup`, `::delete_pickup` | `apps/people/tests/test_people_api.py::test_emergency_contacts_and_pickups` |
+| RF-CAD-006 (contatos de emergência) | `apps/people/services.py::set_emergency_contacts` | `apps/people/tests/test_people_api.py::test_emergency_contacts_and_pickups` |
+| RN-CAD-006 / RF-AUD-002 (leitura auditada de saúde) | `apps/people/selectors.py::read_health` (`view_sensitive`) | `apps/people/tests/test_people_api.py::test_director_needs_reason_to_read_health` |
+| RF-IAM-007 (ABAC por unidade) em aluno e funcionário; ADR-0028 | `apps/people/api/views.py` (`scope_queryset`, `_require_unit`) | `apps/people/tests/test_people_api.py::test_student_unit_scope` |
+| Máscara de CPF e RG sem `people.identity.view` | `apps/people/api/serializers.py`; `apps/people/selectors.py::mask_document` | `apps/people/tests/test_people_api.py::test_search_by_name_cpf_and_identity_mask` |
+| Isolamento entre tenants | Schemas separados (ADR-0002) | `apps/people/tests/test_people_api.py::test_tenant_isolation` |

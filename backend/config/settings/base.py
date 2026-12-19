@@ -48,6 +48,7 @@ TENANT_APPS = [
     "apps.audit",
     "apps.access",
     "apps.institution",
+    "apps.people",
 ]
 
 INSTALLED_APPS = SHARED_APPS + [app for app in TENANT_APPS if app not in SHARED_APPS]
@@ -162,7 +163,15 @@ CELERY_TASK_ROUTES = {
     "apps.platform.tasks.*": {"queue": "default"},
     "apps.identity.tasks.*": {"queue": "default"},
 }
+# Consulta de CEP (porta AddressLookup em apps.people.address_lookup): "viacep" ou "fake".
+ADDRESS_LOOKUP_PROVIDER = env.str("ADDRESS_LOOKUP_PROVIDER", default="viacep")
+ADDRESS_LOOKUP_TIMEOUT_SECONDS = env.float("ADDRESS_LOOKUP_TIMEOUT_SECONDS", default=3.0)
+
 CELERY_BEAT_SCHEDULE = {
+    "people-majority-review": {
+        "task": "apps.people.tasks.majority_review_all_tenants",
+        "schedule": 24 * 60 * 60.0,
+    },
     "dispatch-outbox-all-tenants": {
         "task": "apps.core.tasks.dispatch_outbox_all_tenants",
         "schedule": env.float("OUTBOX_SWEEP_SECONDS", default=30.0),
@@ -210,6 +219,10 @@ SPECTACULAR_SETTINGS = {
         "AcademicPeriodStatusEnum": "apps.institution.models.AcademicPeriod.Status",
         "CalendarEventKindEnum": "apps.institution.models.CalendarEvent.Kind",
         "GradingPeriodStatusEnum": "apps.institution.models.GradingPeriod.Status",
+        "ContactKindEnum": "apps.people.models.PersonContact.Kind",
+        "AddressKindEnum": "apps.people.models.Address.Kind",
+        "StudentStatusEnum": "apps.people.models.Student.Status",
+        "TeacherDegreeEnum": "apps.people.models.Teacher.Degree",
     },
 }
 

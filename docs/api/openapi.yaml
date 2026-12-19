@@ -1368,6 +1368,1045 @@ paths:
                 items:
                   $ref: '#/components/schemas/UnitOption'
           description: ''
+  /api/v1/people/:
+    get:
+      operationId: people_list
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: role
+        schema:
+          type: string
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PersonList'
+          description: ''
+    post:
+      operationId: people_create
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PersonCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PersonCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PersonCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonDetail'
+          description: ''
+  /api/v1/people/{person_id}/:
+    get:
+      operationId: people_retrieve
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonDetail'
+          description: ''
+    put:
+      operationId: people_update
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PersonWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PersonWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PersonWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonDetail'
+          description: ''
+  /api/v1/people/{person_id}/addresses/:
+    put:
+      operationId: people_addresses_update
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressesWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AddressesWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AddressesWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonDetail'
+          description: ''
+  /api/v1/people/{person_id}/anonymize/:
+    post:
+      operationId: people_anonymize
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Anonymize'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Anonymize'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Anonymize'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/people/{person_id}/contacts/:
+    put:
+      operationId: people_contacts_update
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactsWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ContactsWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ContactsWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonDetail'
+          description: ''
+  /api/v1/people/{person_id}/emergency-contacts/:
+    put:
+      operationId: people_emergency_contacts_update
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmergencyContactsWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmergencyContactsWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmergencyContactsWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonDetail'
+          description: ''
+  /api/v1/people/{person_id}/health/:
+    put:
+      operationId: people_health_update
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HealthWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HealthWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HealthWrite'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthRecord'
+          description: ''
+  /api/v1/people/{person_id}/health/read/:
+    post:
+      operationId: people_health_read
+      description: Consulta auditada (POST para levar a justificativa no corpo, fora
+        de URLs e logs).
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HealthRead'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HealthRead'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HealthRead'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+  /api/v1/people/{person_id}/special-needs/:
+    post:
+      operationId: people_special_needs_create
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SpecialNeedWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SpecialNeedWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SpecialNeedWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpecialNeed'
+          description: ''
+  /api/v1/people/{person_id}/staff/:
+    post:
+      operationId: people_staff_create
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StaffWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StaffWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Staff'
+          description: ''
+  /api/v1/people/{person_id}/student/:
+    post:
+      operationId: people_student_create
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StudentWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StudentWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+          description: ''
+  /api/v1/people/{person_id}/teacher/:
+    post:
+      operationId: people_teacher_create
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeacherWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TeacherWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TeacherWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Teacher'
+          description: ''
+  /api/v1/people/{person_id}/wards/:
+    get:
+      operationId: people_wards
+      description: Alunos sob responsabilidade da pessoa, no escopo de unidades do
+        ator (HU-CAD-003).
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ward'
+          description: ''
+  /api/v1/people/accommodations/{item_id}/:
+    put:
+      operationId: people_accommodations_update
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccommodationWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AccommodationWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AccommodationWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accommodation'
+          description: ''
+  /api/v1/people/address-lookup/{postal_code}/:
+    get:
+      operationId: people_address_lookup
+      parameters:
+      - in: path
+        name: postal_code
+        schema:
+          type: string
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddressLookup'
+          description: ''
+        '404':
+          description: No response body
+  /api/v1/people/duplicates/:
+    get:
+      operationId: people_duplicates
+      description: Prévia de possível duplicidade antes de salvar (RN-CAD-001).
+      parameters:
+      - in: query
+        name: birth_date
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: query
+        name: full_name
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: mother_name
+        schema:
+          type: string
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PersonRef'
+          description: ''
+  /api/v1/people/guardianships/{link_id}/:
+    put:
+      operationId: people_guardianships_update
+      parameters:
+      - in: path
+        name: link_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinkWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinkWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Guardianship'
+          description: ''
+    delete:
+      operationId: people_guardianships_delete
+      parameters:
+      - in: path
+        name: link_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/people/pickups/{item_id}/:
+    delete:
+      operationId: people_pickups_delete
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/people/special-needs/{need_id}/:
+    put:
+      operationId: people_special_needs_update
+      parameters:
+      - in: path
+        name: need_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SpecialNeedWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SpecialNeedWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SpecialNeedWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpecialNeed'
+          description: ''
+    delete:
+      operationId: people_special_needs_delete
+      parameters:
+      - in: path
+        name: need_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/people/staff/:
+    get:
+      operationId: people_staff_list
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Staff'
+          description: ''
+  /api/v1/people/staff/{staff_id}/:
+    get:
+      operationId: people_staff_retrieve
+      parameters:
+      - in: path
+        name: staff_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Staff'
+          description: ''
+    put:
+      operationId: people_staff_update
+      parameters:
+      - in: path
+        name: staff_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StaffWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StaffWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Staff'
+          description: ''
+  /api/v1/people/students/:
+    get:
+      operationId: people_students_list
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+      - in: query
+        name: unit_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Student'
+          description: ''
+  /api/v1/people/students/{student_id}/:
+    get:
+      operationId: people_students_retrieve
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+          description: ''
+    put:
+      operationId: people_students_update
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StudentWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StudentWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+          description: ''
+  /api/v1/people/students/{student_id}/accommodations/:
+    get:
+      operationId: people_accommodations_list
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Accommodation'
+          description: ''
+    post:
+      operationId: people_accommodations_create
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccommodationWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AccommodationWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AccommodationWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accommodation'
+          description: ''
+  /api/v1/people/students/{student_id}/guardians/:
+    get:
+      operationId: people_guardians_list
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Guardianship'
+          description: ''
+    post:
+      operationId: people_guardians_create
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinkCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinkCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Guardianship'
+          description: ''
+  /api/v1/people/students/{student_id}/pickups/:
+    get:
+      operationId: people_pickups_list
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pickup'
+          description: ''
+    post:
+      operationId: people_pickups_create
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PickupWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PickupWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PickupWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pickup'
+          description: ''
+  /api/v1/people/teachers/:
+    get:
+      operationId: people_teachers_list
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Teacher'
+          description: ''
+  /api/v1/people/teachers/{teacher_id}/:
+    get:
+      operationId: people_teachers_retrieve
+      parameters:
+      - in: path
+        name: teacher_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Teacher'
+          description: ''
+    put:
+      operationId: people_teachers_update
+      parameters:
+      - in: path
+        name: teacher_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeacherWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TeacherWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TeacherWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Teacher'
+          description: ''
   /api/v1/platform/audit/entries/:
     get:
       operationId: platform_audit_entries_list
@@ -1964,6 +3003,39 @@ components:
         * `planned` - Planejado
         * `in_progress` - Em andamento
         * `closed` - Encerrado
+    Accommodation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        description:
+          type: string
+        applies_to:
+          $ref: '#/components/schemas/AppliesToEnum'
+        is_active:
+          type: boolean
+      required:
+      - applies_to
+      - description
+      - id
+      - is_active
+    AccommodationWrite:
+      type: object
+      properties:
+        description:
+          type: string
+          maxLength: 2000
+        applies_to:
+          allOf:
+          - $ref: '#/components/schemas/AppliesToEnum'
+          default: both
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - description
     ActionEnum:
       enum:
       - create
@@ -2004,6 +3076,165 @@ components:
         * `system` - Sistema
         * `support` - Suporte da plataforma
         * `anonymous` - Anônimo
+    Address:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/AddressKindEnum'
+        postal_code:
+          type: string
+          maxLength: 8
+        street:
+          type: string
+          maxLength: 150
+        number:
+          type: string
+          maxLength: 20
+        complement:
+          type: string
+          maxLength: 80
+        district:
+          type: string
+          maxLength: 80
+        city_ibge_code:
+          type: string
+          maxLength: 7
+        city_name:
+          type: string
+          maxLength: 80
+        state:
+          type: string
+          maxLength: 2
+        zone:
+          oneOf:
+          - $ref: '#/components/schemas/ZoneEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        is_primary:
+          type: boolean
+      required:
+      - city_ibge_code
+      - city_name
+      - complement
+      - district
+      - id
+      - is_primary
+      - kind
+      - number
+      - postal_code
+      - state
+      - street
+      - zone
+    AddressKindEnum:
+      enum:
+      - residential
+      - commercial
+      - billing
+      type: string
+      description: |-
+        * `residential` - Residencial
+        * `commercial` - Comercial
+        * `billing` - Cobrança
+    AddressLookup:
+      type: object
+      properties:
+        postal_code:
+          type: string
+        street:
+          type: string
+        district:
+          type: string
+        city_name:
+          type: string
+        city_ibge_code:
+          type: string
+        state:
+          type: string
+      required:
+      - city_ibge_code
+      - city_name
+      - district
+      - postal_code
+      - state
+      - street
+    AddressWrite:
+      type: object
+      properties:
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/AddressKindEnum'
+          default: residential
+        postal_code:
+          type: string
+          maxLength: 9
+        street:
+          type: string
+          maxLength: 150
+        number:
+          type: string
+          maxLength: 20
+        complement:
+          type: string
+          default: ''
+          maxLength: 80
+        district:
+          type: string
+          maxLength: 80
+        city_ibge_code:
+          type: string
+          default: ''
+          maxLength: 7
+        city_name:
+          type: string
+          maxLength: 80
+        state:
+          type: string
+          maxLength: 2
+        zone:
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/ZoneEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        is_primary:
+          type: boolean
+          default: false
+      required:
+      - city_name
+      - district
+      - number
+      - postal_code
+      - state
+      - street
+    AddressesWrite:
+      type: object
+      properties:
+        addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/AddressWrite'
+      required:
+      - addresses
+    Anonymize:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+      required:
+      - reason
+    AppliesToEnum:
+      enum:
+      - assessment
+      - classroom
+      - both
+      type: string
+      description: |-
+        * `assessment` - Avaliações
+        * `classroom` - Sala de aula
+        * `both` - Ambos
     Assignment:
       type: object
       properties:
@@ -2092,6 +3323,9 @@ components:
       - actor_type
       - id
       - occurred_at
+    BlankEnum:
+      enum:
+      - ''
     CalendarEventKindEnum:
       enum:
       - holiday
@@ -2108,6 +3342,80 @@ components:
         * `extra_school_day` - Dia letivo extra
         * `event` - Evento
         * `deadline` - Prazo
+    CategoryEnum:
+      enum:
+      - physical
+      - visual
+      - hearing
+      - intellectual
+      - multiple
+      - autism
+      - gifted
+      - other
+      type: string
+      description: |-
+        * `physical` - Deficiência física
+        * `visual` - Deficiência visual
+        * `hearing` - Deficiência auditiva
+        * `intellectual` - Deficiência intelectual
+        * `multiple` - Deficiência múltipla
+        * `autism` - Transtorno do espectro autista
+        * `gifted` - Altas habilidades/superdotação
+        * `other` - Outra
+    Contact:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/ContactKindEnum'
+        value:
+          type: string
+          maxLength: 254
+        is_primary:
+          type: boolean
+      required:
+      - id
+      - is_primary
+      - kind
+      - value
+    ContactKindEnum:
+      enum:
+      - mobile
+      - phone
+      - email
+      - whatsapp
+      type: string
+      description: |-
+        * `mobile` - Celular
+        * `phone` - Telefone fixo
+        * `email` - E-mail
+        * `whatsapp` - WhatsApp
+    ContactWrite:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/ContactKindEnum'
+        value:
+          type: string
+          maxLength: 254
+        is_primary:
+          type: boolean
+          default: false
+      required:
+      - kind
+      - value
+    ContactsWrite:
+      type: object
+      properties:
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContactWrite'
+      required:
+      - contacts
     ContextOption:
       type: object
       properties:
@@ -2131,6 +3439,57 @@ components:
       description: |-
         * `basic` - Educação básica
         * `higher` - Educação superior
+    EmergencyContact:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        relationship:
+          type: string
+          maxLength: 60
+        phone:
+          type: string
+          maxLength: 20
+        priority:
+          type: integer
+          maximum: 32767
+          minimum: 0
+      required:
+      - id
+      - name
+      - phone
+      - priority
+      - relationship
+    EmergencyContactWrite:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 150
+        relationship:
+          type: string
+          maxLength: 60
+        phone:
+          type: string
+          maxLength: 20
+      required:
+      - name
+      - phone
+      - relationship
+    EmergencyContactsWrite:
+      type: object
+      properties:
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/EmergencyContactWrite'
+      required:
+      - contacts
     Event:
       type: object
       properties:
@@ -2286,6 +3645,143 @@ components:
       - name
       - sequence
       - start_date
+    Guardianship:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        student_id:
+          type: string
+          format: uuid
+        guardian:
+          $ref: '#/components/schemas/PersonRef'
+        relationship:
+          $ref: '#/components/schemas/RelationshipEnum'
+        is_legal_guardian:
+          type: boolean
+        is_pedagogical:
+          type: boolean
+        is_financial:
+          type: boolean
+        lives_with_student:
+          type: boolean
+        access_restricted:
+          type: boolean
+        restriction_reason:
+          type: string
+        restriction_document_id:
+          type: string
+          format: uuid
+          nullable: true
+        valid_from:
+          type: string
+          format: date
+          nullable: true
+        valid_until:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - access_restricted
+      - guardian
+      - id
+      - is_financial
+      - is_legal_guardian
+      - is_pedagogical
+      - lives_with_student
+      - relationship
+      - restriction_document_id
+      - restriction_reason
+      - student_id
+      - valid_from
+      - valid_until
+    Health:
+      type: object
+      properties:
+        record:
+          allOf:
+          - $ref: '#/components/schemas/HealthRecord'
+          nullable: true
+        special_needs:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpecialNeed'
+      required:
+      - record
+      - special_needs
+    HealthRead:
+      type: object
+      properties:
+        reason:
+          type: string
+          default: ''
+          maxLength: 500
+    HealthRecord:
+      type: object
+      properties:
+        blood_type:
+          type: string
+          maxLength: 3
+        allergies:
+          type: string
+        continuous_medications:
+          type: string
+        dietary_restrictions:
+          type: string
+        health_plan_name:
+          type: string
+          maxLength: 100
+        health_plan_number:
+          type: string
+          maxLength: 40
+        clinical_notes:
+          type: string
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - allergies
+      - blood_type
+      - clinical_notes
+      - continuous_medications
+      - dietary_restrictions
+      - health_plan_name
+      - health_plan_number
+      - updated_at
+    HealthWrite:
+      type: object
+      properties:
+        blood_type:
+          type: string
+          default: ''
+          maxLength: 3
+        allergies:
+          type: string
+          default: ''
+          maxLength: 4000
+        continuous_medications:
+          type: string
+          default: ''
+          maxLength: 4000
+        dietary_restrictions:
+          type: string
+          default: ''
+          maxLength: 4000
+        health_plan_name:
+          type: string
+          default: ''
+          maxLength: 100
+        health_plan_number:
+          type: string
+          default: ''
+          maxLength: 40
+        clinical_notes:
+          type: string
+          default: ''
+          maxLength: 8000
     InvitationAccept:
       type: object
       properties:
@@ -2390,6 +3886,86 @@ components:
       description: |-
         * `paid` - paid
         * `cancelled` - cancelled
+    LinkCreate:
+      type: object
+      properties:
+        relationship:
+          $ref: '#/components/schemas/RelationshipEnum'
+        is_legal_guardian:
+          type: boolean
+          default: false
+        is_pedagogical:
+          type: boolean
+          default: true
+        is_financial:
+          type: boolean
+          default: false
+        lives_with_student:
+          type: boolean
+          default: false
+        access_restricted:
+          type: boolean
+          default: false
+        restriction_reason:
+          type: string
+          default: ''
+          maxLength: 2000
+        restriction_document_id:
+          type: string
+          format: uuid
+          nullable: true
+        valid_from:
+          type: string
+          format: date
+          nullable: true
+        valid_until:
+          type: string
+          format: date
+          nullable: true
+        guardian_id:
+          type: string
+          format: uuid
+      required:
+      - guardian_id
+      - relationship
+    LinkWrite:
+      type: object
+      properties:
+        relationship:
+          $ref: '#/components/schemas/RelationshipEnum'
+        is_legal_guardian:
+          type: boolean
+          default: false
+        is_pedagogical:
+          type: boolean
+          default: true
+        is_financial:
+          type: boolean
+          default: false
+        lives_with_student:
+          type: boolean
+          default: false
+        access_restricted:
+          type: boolean
+          default: false
+        restriction_reason:
+          type: string
+          default: ''
+          maxLength: 2000
+        restriction_document_id:
+          type: string
+          format: uuid
+          nullable: true
+        valid_from:
+          type: string
+          format: date
+          nullable: true
+        valid_until:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - relationship
     Login:
       type: object
       properties:
@@ -3046,6 +4622,372 @@ components:
       - code
       - description
       - module
+    PersonCreate:
+      type: object
+      properties:
+        full_name:
+          type: string
+          maxLength: 200
+        social_name:
+          type: string
+          default: ''
+          maxLength: 200
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+        sex:
+          allOf:
+          - $ref: '#/components/schemas/SexEnum'
+          default: not_informed
+        race_color:
+          allOf:
+          - $ref: '#/components/schemas/RaceColorEnum'
+          default: not_declared
+        nationality:
+          type: string
+          default: BR
+          maxLength: 2
+        birth_city_ibge:
+          type: string
+          default: ''
+          maxLength: 7
+        birth_state:
+          type: string
+          default: ''
+          maxLength: 2
+        cpf:
+          type: string
+          nullable: true
+          maxLength: 14
+        rg_number:
+          type: string
+          default: ''
+          maxLength: 20
+        rg_issuer:
+          type: string
+          default: ''
+          maxLength: 20
+        rg_state:
+          type: string
+          default: ''
+          maxLength: 2
+        mother_name:
+          type: string
+          default: ''
+          maxLength: 200
+        father_name:
+          type: string
+          default: ''
+          maxLength: 200
+        email:
+          type: string
+          default: ''
+          maxLength: 254
+        confirm_duplicate:
+          type: boolean
+          default: false
+      required:
+      - full_name
+    PersonDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          maxLength: 200
+        social_name:
+          type: string
+          maxLength: 200
+        display_name:
+          type: string
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+        is_minor:
+          type: boolean
+        sex:
+          $ref: '#/components/schemas/SexEnum'
+        race_color:
+          $ref: '#/components/schemas/RaceColorEnum'
+        nationality:
+          type: string
+          maxLength: 2
+        birth_city_ibge:
+          type: string
+          maxLength: 7
+        birth_state:
+          type: string
+          maxLength: 2
+        cpf:
+          type: string
+          nullable: true
+          readOnly: true
+        rg_number:
+          type: string
+          readOnly: true
+        rg_issuer:
+          type: string
+          maxLength: 20
+        rg_state:
+          type: string
+          maxLength: 2
+        mother_name:
+          type: string
+          maxLength: 200
+        father_name:
+          type: string
+          maxLength: 200
+        email:
+          type: string
+          maxLength: 254
+        roles:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Contact'
+        addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/Address'
+        emergency_contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/EmergencyContact'
+        student:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+        teacher_id:
+          type: string
+          nullable: true
+          readOnly: true
+        staff_id:
+          type: string
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - addresses
+      - birth_city_ibge
+      - birth_date
+      - birth_state
+      - contacts
+      - cpf
+      - created_at
+      - display_name
+      - email
+      - emergency_contacts
+      - father_name
+      - full_name
+      - id
+      - is_minor
+      - mother_name
+      - nationality
+      - race_color
+      - rg_issuer
+      - rg_number
+      - rg_state
+      - roles
+      - sex
+      - social_name
+      - staff_id
+      - student
+      - teacher_id
+      - updated_at
+    PersonList:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          maxLength: 200
+        social_name:
+          type: string
+          maxLength: 200
+        display_name:
+          type: string
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+        cpf:
+          type: string
+          nullable: true
+          readOnly: true
+        roles:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        registration_number:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - birth_date
+      - cpf
+      - display_name
+      - full_name
+      - id
+      - registration_number
+      - roles
+      - social_name
+    PersonRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        display_name:
+          type: string
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - birth_date
+      - display_name
+      - id
+    PersonWrite:
+      type: object
+      properties:
+        full_name:
+          type: string
+          maxLength: 200
+        social_name:
+          type: string
+          default: ''
+          maxLength: 200
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+        sex:
+          allOf:
+          - $ref: '#/components/schemas/SexEnum'
+          default: not_informed
+        race_color:
+          allOf:
+          - $ref: '#/components/schemas/RaceColorEnum'
+          default: not_declared
+        nationality:
+          type: string
+          default: BR
+          maxLength: 2
+        birth_city_ibge:
+          type: string
+          default: ''
+          maxLength: 7
+        birth_state:
+          type: string
+          default: ''
+          maxLength: 2
+        cpf:
+          type: string
+          nullable: true
+          maxLength: 14
+        rg_number:
+          type: string
+          default: ''
+          maxLength: 20
+        rg_issuer:
+          type: string
+          default: ''
+          maxLength: 20
+        rg_state:
+          type: string
+          default: ''
+          maxLength: 2
+        mother_name:
+          type: string
+          default: ''
+          maxLength: 200
+        father_name:
+          type: string
+          default: ''
+          maxLength: 200
+        email:
+          type: string
+          default: ''
+          maxLength: 254
+      required:
+      - full_name
+    Pickup:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        document_number:
+          type: string
+          maxLength: 30
+        relationship:
+          type: string
+          maxLength: 60
+        valid_until:
+          type: string
+          format: date
+          nullable: true
+        photo_document_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - document_number
+      - id
+      - name
+      - photo_document_id
+      - relationship
+      - valid_until
+    PickupWrite:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 150
+        document_number:
+          type: string
+          maxLength: 30
+        relationship:
+          type: string
+          maxLength: 60
+        valid_until:
+          type: string
+          format: date
+          nullable: true
+        photo_document_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - document_number
+      - name
+      - relationship
     Plan:
       type: object
       properties:
@@ -3122,6 +5064,66 @@ components:
       - permissions
       - roles
       - user_id
+    Qualification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        degree:
+          $ref: '#/components/schemas/TeacherDegreeEnum'
+        course_name:
+          type: string
+          maxLength: 150
+        institution_name:
+          type: string
+          maxLength: 150
+        completion_year:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+      required:
+      - completion_year
+      - course_name
+      - degree
+      - id
+      - institution_name
+    QualificationWrite:
+      type: object
+      properties:
+        degree:
+          $ref: '#/components/schemas/TeacherDegreeEnum'
+        course_name:
+          type: string
+          maxLength: 150
+        institution_name:
+          type: string
+          maxLength: 150
+        completion_year:
+          type: integer
+          nullable: true
+      required:
+      - course_name
+      - degree
+      - institution_name
+    RaceColorEnum:
+      enum:
+      - white
+      - black
+      - brown
+      - yellow
+      - indigenous
+      - not_declared
+      type: string
+      description: |-
+        * `white` - Branca
+        * `black` - Preta
+        * `brown` - Parda
+        * `yellow` - Amarela
+        * `indigenous` - Indígena
+        * `not_declared` - Não declarada
     Refresh:
       type: object
       properties:
@@ -3130,6 +5132,36 @@ components:
           maxLength: 2000
       required:
       - refresh
+    RegimeEnum:
+      enum:
+      - hourly
+      - part_time
+      - full_time
+      type: string
+      description: |-
+        * `hourly` - Horista
+        * `part_time` - Tempo parcial
+        * `full_time` - Tempo integral
+    RelationshipEnum:
+      enum:
+      - mother
+      - father
+      - legal_guardian
+      - grandparent
+      - sibling
+      - stepparent
+      - self
+      - other
+      type: string
+      description: |-
+        * `mother` - Mãe
+        * `father` - Pai
+        * `legal_guardian` - Tutor(a) legal
+        * `grandparent` - Avó/Avô
+        * `sibling` - Irmã(o)
+        * `stepparent` - Madrasta/Padrasto
+        * `self` - O próprio aluno
+        * `other` - Outro
     Role:
       type: object
       properties:
@@ -3303,6 +5335,225 @@ components:
       - email
       - has_mfa
       - id
+    SexEnum:
+      enum:
+      - female
+      - male
+      - not_informed
+      type: string
+      description: |-
+        * `female` - Feminino
+        * `male` - Masculino
+        * `not_informed` - Não informado
+    SpecialNeed:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        diagnosis_description:
+          type: string
+        cid_code:
+          type: string
+        has_medical_report:
+          type: boolean
+        report_document_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - category
+      - cid_code
+      - diagnosis_description
+      - has_medical_report
+      - id
+      - report_document_id
+    SpecialNeedWrite:
+      type: object
+      properties:
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        diagnosis_description:
+          type: string
+          default: ''
+          maxLength: 4000
+        cid_code:
+          type: string
+          default: ''
+          maxLength: 20
+        has_medical_report:
+          type: boolean
+          default: false
+        report_document_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - category
+    Staff:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        person:
+          $ref: '#/components/schemas/PersonRef'
+        unit_id:
+          type: string
+          format: uuid
+        job_title:
+          type: string
+          maxLength: 100
+        department:
+          type: string
+          maxLength: 100
+        hired_on:
+          type: string
+          format: date
+          nullable: true
+        is_active:
+          type: boolean
+      required:
+      - department
+      - hired_on
+      - id
+      - is_active
+      - job_title
+      - person
+      - unit_id
+    StaffWrite:
+      type: object
+      properties:
+        unit_id:
+          type: string
+          format: uuid
+        job_title:
+          type: string
+          maxLength: 100
+        department:
+          type: string
+          default: ''
+          maxLength: 100
+        hired_on:
+          type: string
+          format: date
+          nullable: true
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - job_title
+      - unit_id
+    Student:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        person:
+          $ref: '#/components/schemas/PersonRef'
+        registration_number:
+          type: string
+          maxLength: 30
+        unit_id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/StudentStatusEnum'
+        is_complete:
+          type: boolean
+        pending:
+          type: array
+          items:
+            type: string
+        previous_school:
+          type: string
+          maxLength: 200
+        inep_student_code:
+          type: string
+          maxLength: 12
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - inep_student_code
+      - is_complete
+      - pending
+      - person
+      - previous_school
+      - registration_number
+      - status
+      - unit_id
+      - updated_at
+    StudentStatusEnum:
+      enum:
+      - prospect
+      - active
+      - inactive
+      - graduated
+      - transferred
+      type: string
+      description: |-
+        * `prospect` - Candidato
+        * `active` - Ativo
+        * `inactive` - Inativo
+        * `graduated` - Concluinte
+        * `transferred` - Transferido
+    StudentSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        registration_number:
+          type: string
+          maxLength: 30
+        unit_id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/StudentStatusEnum'
+        is_complete:
+          type: boolean
+      required:
+      - id
+      - is_complete
+      - registration_number
+      - status
+      - unit_id
+    StudentWrite:
+      type: object
+      properties:
+        unit_id:
+          type: string
+          format: uuid
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StudentStatusEnum'
+          default: prospect
+        previous_school:
+          type: string
+          default: ''
+          maxLength: 200
+        inep_student_code:
+          type: string
+          default: ''
+          maxLength: 12
+      required:
+      - unit_id
     SupportGrant:
       type: object
       properties:
@@ -3354,6 +5605,83 @@ components:
       - expires_at
       - support_email
       - ticket_reference
+    Teacher:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        person:
+          $ref: '#/components/schemas/PersonRef'
+        highest_degree:
+          $ref: '#/components/schemas/TeacherDegreeEnum'
+        regime:
+          $ref: '#/components/schemas/RegimeEnum'
+        contracted_weekly_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        lattes_url:
+          type: string
+          format: uri
+          maxLength: 200
+        is_active:
+          type: boolean
+        qualifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/Qualification'
+      required:
+      - contracted_weekly_hours
+      - highest_degree
+      - id
+      - is_active
+      - lattes_url
+      - person
+      - qualifications
+      - regime
+    TeacherDegreeEnum:
+      enum:
+      - high_school
+      - bachelor
+      - specialist
+      - master
+      - doctorate
+      type: string
+      description: |-
+        * `high_school` - Ensino médio / magistério
+        * `bachelor` - Graduação
+        * `specialist` - Especialização
+        * `master` - Mestrado
+        * `doctorate` - Doutorado
+    TeacherWrite:
+      type: object
+      properties:
+        highest_degree:
+          $ref: '#/components/schemas/TeacherDegreeEnum'
+        regime:
+          $ref: '#/components/schemas/RegimeEnum'
+        contracted_weekly_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        lattes_url:
+          type: string
+          format: uri
+          default: ''
+        is_active:
+          type: boolean
+          default: true
+        qualifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/QualificationWrite'
+      required:
+      - highest_degree
+      - regime
     Tenant:
       type: object
       properties:
@@ -3816,6 +6144,42 @@ components:
       - code
       - kind
       - name
+    Ward:
+      type: object
+      description: Aluno sob responsabilidade de uma pessoa (HU-CAD-003).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        student:
+          $ref: '#/components/schemas/StudentSummary'
+        student_name:
+          type: string
+        relationship:
+          $ref: '#/components/schemas/RelationshipEnum'
+        is_legal_guardian:
+          type: boolean
+        is_financial:
+          type: boolean
+        access_restricted:
+          type: boolean
+      required:
+      - access_restricted
+      - id
+      - is_financial
+      - is_legal_guardian
+      - relationship
+      - student
+      - student_name
+    ZoneEnum:
+      enum:
+      - urban
+      - rural
+      type: string
+      description: |-
+        * `urban` - Urbana
+        * `rural` - Rural
   securitySchemes:
     jwtAuth:
       type: http

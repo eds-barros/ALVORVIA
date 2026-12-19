@@ -8,7 +8,7 @@ Legenda: ● concedida · — não concedida · **S** permissão sensível, que 
 
 ## 1. Perfis da instituição (tenant)
 
-Situação em C1C.1. As permissões dos módulos acadêmicos, financeiros e demais entram nos ciclos seguintes.
+Situação em C1C.2. As permissões dos módulos acadêmicos, financeiros e demais entram nos ciclos seguintes.
 
 | Permissão | S | Admin | Direção | Secretaria | Financeiro | Professor | Orientação | Aluno | Responsável | Funcionário | Suporte¹ |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -26,10 +26,19 @@ Situação em C1C.1. As permissões dos módulos acadêmicos, financeiros e dema
 | `institution.calendar.view` |  | ● | ● | ● | ● | ● | ● | ● | ● | — | — |
 | `institution.calendar.manage` |  | ● | ● | ● | — | — | — | — | — | — | — |
 | `institution.period.reopen` |  | ● | ● | — | — | — | — | — | — | — | — |
+| `people.person.view` |  | ● | ● | ● | ● | — | ● | — | — | — | — |
+| `people.person.manage` |  | ● | — | ● | — | — | — | — | — | — | — |
+| `people.identity.view` | S | ● | ● | ● | ● | — | — | — | — | — | — |
+| `people.health.view` | S | ● | ● | — | — | — | ● | — | — | — | — |
+| `people.health.manage` | S | — | — | — | — | — | ● | — | — | — | — |
+| `people.accommodation.view` |  | ● | ● | — | — | ● | ● | — | — | — | — |
+| `people.person.anonymize` | S | ● | — | — | — | — | — | — | — | — | — |
 
 ¹ O perfil **Suporte da plataforma** é oculto e só vale durante uma autorização temporária concedida pelo Administrador (HU-IAM-005). Mesmo com permissões de consulta, a sessão de suporte é **somente leitura**: o `HasPermission` recusa métodos de escrita (escopo a validar, marcado **A VALIDAR**).
 
 **Núcleo (`institution`):** derivado da matriz de [perfis.md §4](../requisitos/perfis.md): "Parametrização da instituição" (T/L/L) cobre unidades e parâmetros; "Calendário acadêmico" (T/E/E/L/L/L/L/L) cobre períodos, etapas e eventos. Quem não tem `institution.calendar.manage` vê só os eventos públicos. `institution.unit.view` libera a lista completa de unidades; os seletores de unidade usam `units/options/`, liberado por `institution.calendar.view`. A reabertura de período cabe à Direção (RN-NUC-004). O perfil Funcionário não aparece na matriz de perfis e não recebe permissões do núcleo (**A VALIDAR**).
+
+**Pessoas (`people`):** derivado de [perfis.md §4](../requisitos/perfis.md). "Cadastro de pessoas" e "Vínculos familiares" → `person.view`/`person.manage`; sem `identity.view`, CPF e RG saem mascarados. Saúde: Direção e Administrador leem com justificativa obrigatória (nota 2); a Orientação edita e lê; toda leitura gera `view_sensitive`. O Administrador não edita saúde (`admin=False`). O Professor vê só adaptações (nota 3); a visão "nome, foto e matrícula das suas turmas" (nota 1) entra no C2. Aluno e Responsável (P) entram com o portal. Anonimização: Administrador até existir o perfil de Encarregado (C7). Por serem sensíveis, `identity.view` e `health.view` exigem MFA de Direção, Secretaria, Financeiro e Orientação.
 
 **MFA obrigatório por perfil (RN-IAM-003):** Administrador, Secretaria, Financeiro, Orientação e Suporte.
 

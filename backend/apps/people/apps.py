@@ -1,0 +1,10 @@
+"""Configuração do app people."""
+
+from django.apps import AppConfig
+
+
+class PeopleConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "apps.people"
+    label = "people"
+    verbose_name = "Pessoas"

@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito (2026-12-19) |
 | Data | 2026-12-19 |
 | Decisores | Arquitetura |
 | Requisitos relacionados | RN-NUC-001, RF-NUC-002, HU-NUC-002; ADR-0002 |

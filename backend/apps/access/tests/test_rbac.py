@@ -48,7 +48,12 @@ def test_catalog_and_default_roles_are_seeded(tenants: list[Any], make_member: A
         assert {"admin", "secretary", "teacher", "support"} <= set(roles)
         assert roles["admin"].requires_mfa and roles["secretary"].requires_mfa and not roles["teacher"].requires_mfa
         assert roles["support"].is_hidden
-        assert set(roles["admin"].permissions.values_list("code", flat=True)) == codes
+        # O admin recebe tudo, exceto o que o catálogo marca com admin=False (ex.: editar saúde).
+        from apps.access.catalog import collect_permissions
+
+        not_admin = {p.code for p in collect_permissions().values() if not p.admin}
+        assert "people.health.manage" in not_admin
+        assert set(roles["admin"].permissions.values_list("code", flat=True)) == codes - not_admin
 
 
 def test_me_lists_permissions_and_modules(tenants: list[Any], admin: tuple[Any, str], api: Any) -> None:

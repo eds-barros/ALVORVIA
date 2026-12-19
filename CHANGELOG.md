@@ -4,6 +4,25 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C1C.2 (2026-12-19)
+
+- App `people` (schema do tenant), com API em `/api/v1/people/`:
+  - pessoa única com contatos, endereços e consulta de CEP pela porta `AddressLookup` (ViaCEP, com cache; a falha não bloqueia) (RF-CAD-001);
+  - duplicidade por CPF (409 com a pessoa existente) e alerta por nome, nascimento e mãe, com confirmação (RN-CAD-001);
+  - busca por nome, nome social, CPF ou RA; índice trigram criado só quando `pg_trgm` existe;
+  - aluno com RA pela máscara da unidade; cadastro incompleto e aluno não ativável sem responsável legal quando menor (RN-CAD-002, RN-CAD-003);
+  - vínculos de responsáveis com papéis legal, pedagógico e financeiro e restrição com documento (RN-CAD-004, RN-CAD-005);
+  - saúde e necessidades especiais cifradas, leitura auditada com justificativa para quem só lê; adaptações pedagógicas visíveis ao Professor (RN-CAD-006);
+  - contatos de emergência e autorizados a buscar; professor com formação e funcionário com lotação na mesma pessoa (RN-CAD-008);
+  - anonimização bloqueada por vínculo ativo (RN-CAD-007, RN-LGPD-004);
+  - rotina diária que publica `StudentReachedMajority`.
+- Permissões `people.*`; `people.identity.view` e `people.health.view` são sensíveis e exigem MFA.
+- ADR-0028 (proposto); `docs/modulos/pessoas.md`; seção 9 da rastreabilidade; dicionário de dados do `people`.
+
+### Alterado — ciclo C1C.2
+
+- ADR-0027 aceito.
+
 ### Adicionado — ciclo C1C.1 (2026-12-19)
 
 - App `institution` (schema do tenant), com API em `/api/v1/institution/`:
