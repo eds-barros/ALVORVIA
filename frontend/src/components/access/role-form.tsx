@@ -146,7 +146,7 @@ export function RoleForm({
           </p>
         ) : null}
         {groupPermissions(catalog).map(([module, items]) => (
-          <fieldset key={module} className="border-border rounded-md border p-4">
+          <fieldset key={module} className="border-border bg-surface rounded-md border p-4">
             <legend className="px-1 text-sm font-medium">{MODULE_NAMES[module] ?? module}</legend>
             <ul className="flex flex-col">
               {items.map((permission) => (

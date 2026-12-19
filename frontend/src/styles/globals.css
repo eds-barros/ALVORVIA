@@ -21,7 +21,7 @@
 
     --success: #15803d;
     --success-surface: #f0fdf4;
-    --warning: #a16207;
+    --warning: #975a07; /* 5,07:1 sobre a listra clara; #a16207 dava 4,49:1 */
     --warning-surface: #fefce8;
     --danger: #b91c1c;
     --danger-surface: #fef2f2;
@@ -34,8 +34,8 @@
     --link: #1d4ed8;
     /* Fundo sólido de ações destrutivas, com texto branco. */
     --danger-solid: #b91c1c;
-    /* Linhas pares de tabelas e listas (zebrado leve). */
-    --surface-stripe: #f8fafc;
+    /* Linhas pares de tabelas e listas (zebrado leve), sobre --surface nos dois temas. */
+    --surface-stripe: #f1f5f9;
 
     /* Menu lateral escuro nos dois temas (contrastes ≥ 4,5:1 conferidos). */
     --sidebar-bg: #0e182c;

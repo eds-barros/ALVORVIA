@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito |
 | Data | 2026-12-18 |
 | Decisores | Arquitetura, Segurança, Encarregado de dados (DPO) |
 | Requisitos relacionados | RNF-OBS-01, RNF-OBS-02, RNF-OBS-03, RNF-SEG-05, RNF-LGPD-*; ADR-0008, ADR-0021, ADR-0025 |

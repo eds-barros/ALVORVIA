@@ -33,7 +33,7 @@ A base do design system está no [ADR-0020](../adr/0020-design-system-base.md):
 | Raio e sombra | `--radius-sm/md/lg`, duas elevações | — |
 | Foco | `--focus-ring` com 2 px e contraste mínimo de 3:1 | Sempre visível na navegação por teclado |
 | Links e ação destrutiva | `--link`, `--danger-solid` | Links não usam a cor da marca, que pode ser clara demais sobre o fundo escuro |
-| Listas e tabelas | `--surface-stripe` | Zebrado leve nas linhas pares de toda tabela (`TBody`) e na lista de permissões |
+| Listas e tabelas | `--surface-stripe` (claro `#f1f5f9`, escuro `#172033`) | Zebrado leve nas linhas pares de toda tabela (`TBody`) e na lista de permissões, sempre sobre `--surface` para a listra aparecer nos dois temas. Toda mudança visual vale para os dois temas |
 | Menu lateral | `--sidebar-bg` (`#0e182c`), `--sidebar-text`, `--sidebar-label`, `--sidebar-hover`, `--sidebar-active` (`#1d65f1`, texto branco) | Escuro nos dois temas, inclusive na gaveta do celular |
 | Modo escuro | Mesmos tokens em `[data-theme=dark]` e em `prefers-color-scheme: dark` | Antecipado do R2 no C1B.2. Seletor no cabeçalho (Claro, Escuro, Automático); preferência no cookie `alv_theme`, lido pelo servidor para a página nascer no tema certo. Contrastes ≥ 4,5:1 conferidos por cálculo; falta conferir em navegador (DT-15) |
 

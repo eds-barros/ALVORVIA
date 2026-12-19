@@ -31,7 +31,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   - preferência guardada no cookie `alv_theme` e aplicada pelo servidor, sem piscar e sem script inline;
   - cores semânticas próprias para o tema escuro e toolbar "Tema" no Storybook.
 - Menu lateral escuro (`#0e182c`), com item ativo em `#1d65f1`.
-- Zebrado leve nas tabelas e na lista de permissões dos perfis.
+- Zebrado leve nas tabelas e na lista de permissões dos perfis, visível nos dois temas: tabelas e grupos de permissões sobre `--surface`, listra clara `#f1f5f9` e `--warning` claro ajustado para `#975a07` (contraste de 5,07:1 sobre a listra).
 - Links com a cor própria `--link` em vez da cor da marca, para manter o contraste nos dois temas.
 - Portas locais: frontend em **3010** (`pnpm dev` e Compose) e API em **8010** no host. Dentro do Compose e na AWS, a API continua em `api:8000`, e a imagem de produção do frontend em 3000.
 - Terraform: `TRUSTED_PROXY_COUNT` na `api` e no `web`; `ALVORVIA_PUBLIC_SCHEME` no `web`.

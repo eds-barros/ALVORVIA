@@ -2,14 +2,14 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-18 · ciclo C1B.2
+**Última atualização:** 2026-12-19 · C1B.2 aprovado; início do C1C
 
 ## Etapas
 
 | Etapa | Situação |
 |---|---|
 | 1 Descoberta · 2 Requisitos · 3 Arquitetura · 4 Dados · 5 Roadmap · 6 Protótipos | Aprovadas (ADRs 0001–0020 aceitos) |
-| 7 Implementação | Em andamento: C1A.1, C1A.2 e C1B.1 aprovados (ADRs 0021 a 0024 aceitos); C1B.2 entregue, aguardando aprovação (ADRs 0025 e 0026 propostos) |
+| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1 e C1B.2 aprovados (ADRs 0021 a 0026 aceitos); C1C em planejamento |
 | 8 Qualidade e implantação | Não iniciada |
 
 ## Ciclo C1A dividido em duas entregas
@@ -24,7 +24,7 @@ Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabal
 | Entrega | Escopo | Situação |
 |---|---|---|
 | **C1B.1** | Backend: resolução de tenant (domínio, `X-Tenant` em hosts internos, Console), login JWT com MFA TOTP, códigos de recuperação, bloqueio, rate limiting, recuperação e troca de senha, convites, vínculos, RBAC/ABAC (`access`), acesso temporário do suporte, provisionamento de tenants, módulos por plano, faturas manuais, API do Console e consulta/exportação da auditoria (tenant e plataforma) | **Aprovado** |
-| **C1B.2** | Frontend: login, MFA, recuperação de senha, aceite de convite e seleção de instituição no BFF (DT-07); telas de usuários, perfis, suporte e auditoria; telas do Console; navegação por permissão (DT-16); observabilidade (DT-03: log por requisição e ADR-0026 proposto) | **Entregue**, aguardando aprovação |
+| **C1B.2** | Frontend: login, MFA, recuperação de senha, aceite de convite e seleção de instituição no BFF (DT-07); telas de usuários, perfis, suporte e auditoria; telas do Console; navegação por permissão (DT-16); observabilidade (DT-03: log por requisição e ADR-0026) | **Aprovado** |
 
 Documentação: [identidade-e-acesso.md](docs/modulos/identidade-e-acesso.md), [plataforma.md](docs/modulos/plataforma.md) e [matriz de permissões](docs/seguranca/matriz-permissoes.md).
 
@@ -55,7 +55,7 @@ No C1B.1, as decisões com impacto arquitetural viraram ADRs propostos:
 
 As demais decisões estão em [identidade-e-acesso.md §5](docs/modulos/identidade-e-acesso.md#5-decisoes-de-implementacao-deste-ciclo) e [plataforma.md §4](docs/modulos/plataforma.md#4-decisoes-de-implementacao-deste-ciclo).
 
-No C1B.2, as decisões com impacto arquitetural viraram ADRs propostos:
+No C1B.2, as decisões com impacto arquitetural viraram ADRs (aceitos em 2026-12-19):
 
 - **ADR-0025:** renovação da sessão no servidor Next.js (proxy e BFF), com uma única chamada de refresh por processo; cookies `__Host-alv_at/rt/pa`; rota `/api/auth/[action]`; sessão de instituição nunca no host do Console; IP do cliente contado a partir do fim do `X-Forwarded-For` (`TRUSTED_PROXY_COUNT`). Corrige uma falha anterior: o IP podia ser forjado.
 - **ADR-0026:** observabilidade com OpenTelemetry, coletor ADOT, X-Ray, Managed Prometheus e Grafana. Erros no Sentry, condicionado ao DPO. Implementação antes da Etapa 8; até lá, vale o log `http_request` por requisição.
@@ -166,6 +166,6 @@ Resultado do C1B.2 em 2026-12-18:
 
 ## Próximos passos
 
-1. Aprovação do C1B.2 e dos ADRs 0025 e 0026; respostas aos itens A VALIDAR.
+1. Respostas aos itens A VALIDAR pendentes.
 2. C1C — Núcleo e cadastros (`institution`, `people`, `documents`, CEP), começando pela Parte A (plano).
 3. Publicar o repositório no GitHub e rodar o CI pela primeira vez: portão R-A03 (PgBouncer), builds de imagem e workflows.

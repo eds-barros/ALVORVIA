@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito |
 | Data | 2026-12-18 |
 | Decisores | Arquitetura, Segurança |
 | Requisitos relacionados | RF-IAM-001 a 004, RF-IAM-008, RN-IAM-002, RN-IAM-004, RF-AUD-003, RNF-SEG-03, RNF-SEG-04; ADR-0011, ADR-0022, ADR-0023 |

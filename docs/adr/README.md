@@ -30,8 +30,8 @@ Ciclo de vida: **Proposto** → **Aceito** → (**Substituído por ADR-XXXX** | 
 | [0022](0022-frontend-nextjs16-seguranca-e-testes.md) | Implementar o frontend em Next.js 16 com proxy de segurança, CSP com nonce e testes de acessibilidade sobre as stories | Aceito | 2026-12-18 |
 | [0023](0023-fluxo-de-autenticacao-e-tokens.md) | Autenticar em etapas com tokens assinados e emitir JWT vinculado ao contexto (tenant, suporte ou plataforma) | Aceito | 2026-12-18 |
 | [0024](0024-portas-entre-apps-public-e-tenant.md) | Consultar o schema do tenant a partir de apps do public por portas registradas no core, e tornar a auditoria compartilhada | Aceito | 2026-12-18 |
-| [0025](0025-sessao-no-bff-renovacao-e-ip-do-cliente.md) | Renovar a sessão no servidor Next.js com chamada única por refresh e calcular o IP do cliente por número de proxies confiáveis | Proposto | 2026-12-18 |
-| [0026](0026-observabilidade-metricas-tracing-erros.md) | Instrumentar com OpenTelemetry, coletar pelo ADOT na AWS e capturar erros no Sentry, condicionado à validação de LGPD | Proposto | 2026-12-18 |
+| [0025](0025-sessao-no-bff-renovacao-e-ip-do-cliente.md) | Renovar a sessão no servidor Next.js com chamada única por refresh e calcular o IP do cliente por número de proxies confiáveis | Aceito | 2026-12-18 |
+| [0026](0026-observabilidade-metricas-tracing-erros.md) | Instrumentar com OpenTelemetry, coletar pelo ADOT na AWS e capturar erros no Sentry, condicionado à validação de LGPD | Aceito | 2026-12-18 |
 
 ## ADRs previstos
 
