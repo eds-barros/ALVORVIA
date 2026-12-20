@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito |
 | Data | 2026-12-20 |
 | Decisores | Arquitetura; Product Owner (público e permissões **A VALIDAR**) |
 | Requisitos relacionados | RF-COM-001, RF-COM-002, RF-COM-003, RF-PLT-004, ADR-0005, ADR-0009 |
@@ -57,7 +57,7 @@ sequenceDiagram
 **Ações decorrentes**
 
 - Domínio verificado no SES (DKIM e SPF) e saída do sandbox antes do piloto.
-- Push (Web Push com VAPID) no C3.2, com a mesma preferência por canal.
+- Push (Web Push com VAPID) no C3.2, com a mesma preferência por canal: entregue com `PushDelivery` na mesma tarefa ([portal.md](../modulos/portal.md#5-notificacoes-push-rf-com-002)).
 - Alunos e responsáveis no público quando houver matrícula (C4) e portal (C3.2).
 
 ## Referências

@@ -266,7 +266,7 @@ describe("inbox", () => {
         ]}
       />,
     );
-    expect(screen.getByText(/Disponível quando o aplicativo/)).toBeInTheDocument();
+    expect(screen.getByText(/notificações foram ativadas/)).toBeInTheDocument();
     await userEvent.click(screen.getByLabelText(/Comunicados por e-mail/));
     expect(calls[0]).toMatchObject({
       url: "/api/bff/communication/preferences",

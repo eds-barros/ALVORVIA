@@ -50,7 +50,7 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-FIN-003 | Baixa automática | RF-FIN-005, RN-FIN-006 | _pendente_ | _pendente_ | Especificada |
 | HU-FIN-004 | Encargos e descontos | RF-FIN-003, RF-FIN-006, RN-FIN-004, RN-FIN-005 | _pendente_ | _pendente_ | Especificada |
 | HU-FIN-005 | Régua de cobrança | RF-FIN-008, RN-FIN-009 | _pendente_ | _pendente_ | Especificada |
-| HU-POR-001 | Visão de vários filhos | RF-POR-001 | _pendente_ | _pendente_ | Especificada |
+| HU-POR-001 | Visão de vários filhos | RF-POR-001 | `apps/portal` (§12) | `apps/portal/tests/test_portal_api.py` | Implementada (C3.2) |
 | HU-POR-002 | Financeiro no portal | RF-POR-003 | _pendente_ | _pendente_ | Especificada |
 | HU-POR-003 | Atualizar dados cadastrais | RF-POR-006 | _pendente_ | _pendente_ | Especificada |
 | HU-POR-004 | Direitos do titular | RF-POR-011, RN-LGPD-007 | _pendente_ | _pendente_ | Especificada |
@@ -192,3 +192,15 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | RF-COM-003 (preferências) | `services.py::preferences`, `::set_preference`, `::disabled_users` | `::test_email_preference_is_respected` |
 | RF-IAM-006/007 (RBAC e ABAC por unidade) | `apps/communication/api/views.py` (`_scoped`, `_require_targets`) | `::test_unit_scope_and_validation` |
 | RF-PLT-004 (módulo contratado) | `ModuleEnabled` com `required_module = "communication"` | `::test_module_must_be_enabled` |
+
+## 12. Portal PWA e Web Push (ciclo C3.2)
+
+| Requisito | Implementação | Testes |
+|---|---|---|
+| RF-POR-001 / HU-POR-001 (somente filhos vinculados; 404 para outro aluno) | `apps/people/interfaces.py::portal_students`; `apps/portal/api/views.py` | `apps/portal/tests/test_portal_api.py::test_guardian_sees_only_linked_children`, `::test_adult_student_sees_self` |
+| RN-CAD-005 (acesso restrito) | `portal_students` exclui `access_restricted` e vínculos fora da vigência | `::test_guardian_sees_only_linked_children` |
+| RF-POR-001 (seletor de instituição) | `identity.active_tenant_ids`, `platform.primary_domains`; `InstitutionSwitcher` | `::test_guardian_sees_only_linked_children`; `frontend/.../portal.test.tsx` |
+| RF-POR-004 (avisos no portal) | `/portal/avisos` (caixa de entrada da comunicação) | `frontend/src/components/__tests__/portal.test.tsx` |
+| RF-COM-002 (push) | `apps/communication/webpush.py`, `services._queue_push`, `tasks.send_push_batch`, `public/sw.js` | `apps/communication/tests/test_webpush.py`; `test_communication_api.py::test_push_subscription_and_delivery`, `::test_push_failures_retry_and_respect_preference` |
+| RNF-USA-02 / ADR-0019 (PWA, cache só do shell) | `src/app/manifest.ts`, `public/sw.js`, `components/portal/pwa.tsx` | `portal.test.tsx` (`pwa`) |
+| RF-PLT-004 (módulo `portal`) | `PortalView.required_module`; `requireModule` no layout | `test_portal_api.py::test_portal_module_required` |

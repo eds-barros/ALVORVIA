@@ -52,6 +52,7 @@ TENANT_APPS = [
     "apps.documents",
     "apps.curriculum",
     "apps.communication",
+    "apps.portal",
 ]
 
 INSTALLED_APPS = SHARED_APPS + [app for app in TENANT_APPS if app not in SHARED_APPS]
@@ -320,6 +321,11 @@ EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=False)
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="ALVORVIA <nao-responda@alvorvia.com.br>")
+
+# Web Push (RF-COM-002, ADR-0019): chave privada VAPID P-256 em base64url; vazia = push desligado.
+# Gerar com ``manage.py generate_vapid_keys``. Segredo: em produção, vem do Secrets Manager.
+VAPID_PRIVATE_KEY = env.str("VAPID_PRIVATE_KEY", default="")
+VAPID_SUBJECT = env.str("VAPID_SUBJECT", default="mailto:nao-responda@alvorvia.com.br")
 
 # ------------------------------------------------------------------ auditoria
 AUDIT_PARTITION_MONTHS_AHEAD = env.int("AUDIT_PARTITION_MONTHS_AHEAD", default=3)

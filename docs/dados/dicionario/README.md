@@ -6,7 +6,7 @@
 |---|---|
 | [access](access.md) | `access_permission`, `access_role`, `access_role_assignment`, `access_role_permission`, `access_user_access_state` |
 | [audit](audit.md) | `audit_entry` |
-| [communication](communication.md) | `communication_announcement`, `communication_announcement_recipient`, `communication_email_delivery`, `communication_message_template`, `communication_notification_preference` |
+| [communication](communication.md) | `communication_announcement`, `communication_announcement_recipient`, `communication_email_delivery`, `communication_message_template`, `communication_notification_preference`, `communication_push_delivery`, `communication_push_subscription` |
 | [core](core.md) | `core_inbox_record`, `core_integration_config`, `core_outbox_event` |
 | [curriculum](curriculum.md) | `curriculum_class_group`, `curriculum_component_requisite`, `curriculum_curriculum`, `curriculum_curriculum_component`, `curriculum_curriculum_level`, `curriculum_program`, `curriculum_program_unit`, `curriculum_room`, `curriculum_section`, `curriculum_subject`, `curriculum_teaching_assignment` |
 | [documents](documents.md) | `documents_document`, `documents_document_version` |

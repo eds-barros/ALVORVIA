@@ -18,6 +18,7 @@ locals {
     "field-encryption-keys", # FIELD_ENCRYPTION_KEYS (ADR-0013)
     "pii-hmac-key",          # PII_HMAC_KEY
     "jwt-signing-key",       # JWT_SIGNING_KEY (ADR-0023)
+    "vapid-private-key",     # VAPID_PRIVATE_KEY (Web Push, ADR-0019)
     "database-app",          # JSON {username, password, url} do usuário da aplicação
   ]
 
@@ -46,10 +47,11 @@ locals {
     FIELD_ENCRYPTION_KEYS = module.secrets.secret_arns["field-encryption-keys"]
     PII_HMAC_KEY          = module.secrets.secret_arns["pii-hmac-key"]
     JWT_SIGNING_KEY       = module.secrets.secret_arns["jwt-signing-key"]
+    VAPID_PRIVATE_KEY     = module.secrets.secret_arns["vapid-private-key"]
     DATABASE_URL          = "${module.secrets.secret_arns["database-app"]}:url::"
   }
 
-  backend_secret_arns = [for k in ["django-secret-key", "field-encryption-keys", "pii-hmac-key", "jwt-signing-key", "database-app"] : module.secrets.secret_arns[k]]
+  backend_secret_arns = [for k in ["django-secret-key", "field-encryption-keys", "pii-hmac-key", "jwt-signing-key", "vapid-private-key", "database-app"] : module.secrets.secret_arns[k]]
 }
 
 module "kms" {

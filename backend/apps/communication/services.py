@@ -30,6 +30,8 @@ from apps.communication.models import (
     EmailDelivery,
     MessageTemplate,
     NotificationPreference,
+    PushDelivery,
+    PushSubscription,
 )
 from apps.core.exceptions import DomainError, NotFoundError
 from apps.curriculum.interfaces import class_group_teacher_ids, class_group_units
@@ -206,13 +208,39 @@ def publish_announcement(announcement_id: uuid.UUID, *, actor_id: uuid.UUID) -> 
         before,
         _snapshot(announcement, ("status", "published_at", "recipients_total")),
     )
-    if announcement.send_email:
-        queued = _queue_emails(announcement, tenant_id, audience)
-        if queued:
-            from apps.communication.tasks import send_pending_emails
+    queued = _queue_emails(announcement, tenant_id, audience) if announcement.send_email else 0
+    queued += _queue_push(announcement, audience)
+    if queued:
+        from apps.communication.tasks import send_pending_emails
 
-            transaction.on_commit(send_pending_emails.delay)
+        transaction.on_commit(send_pending_emails.delay)
     return announcement
+
+
+PUSH_BODY_LIMIT = 140
+
+
+def _queue_push(announcement: Announcement, audience: set[uuid.UUID]) -> int:
+    """Push para quem tem navegador inscrito e não desligou o canal (RF-COM-002, C3.2)."""
+    subscribed = set(PushSubscription.objects.filter(user_id__in=audience).values_list("user_id", flat=True))
+    targets = subscribed - disabled_users(Category.ANNOUNCEMENT, Channel.PUSH, subscribed)
+    body = " ".join(announcement.body.split())
+    if len(body) > PUSH_BODY_LIMIT:
+        body = body[: PUSH_BODY_LIMIT - 1].rstrip() + "…"
+    rows = [
+        PushDelivery(
+            user_id=user_id,
+            category=Category.ANNOUNCEMENT,
+            source_type=Announcement._meta.label,
+            source_id=announcement.id,
+            title=announcement.title[:120],
+            body=body,
+            url="/portal/avisos",
+        )
+        for user_id in sorted(targets)
+    ]
+    PushDelivery.objects.bulk_create(rows)
+    return len(rows)
 
 
 def _queue_emails(announcement: Announcement, tenant_id: uuid.UUID, audience: set[uuid.UUID]) -> int:
@@ -401,3 +429,26 @@ def update_template(template_id: uuid.UUID, data: TemplateInput, *, actor_id: uu
     template.save()
     _audit(AuditAction.UPDATE, template, before, _snapshot(template, _TEMPLATE_FIELDS))
     return template
+
+
+# ------------------------------------------------------------------ assinaturas de push
+
+
+@transaction.atomic
+def subscribe_push(user_id: uuid.UUID, endpoint: str, p256dh: str, auth: str, user_agent: str = "") -> None:
+    """Registra (ou transfere para o usuário) a assinatura do navegador."""
+    from apps.communication.webpush import endpoint_allowed, keys_valid
+
+    if not endpoint_allowed(endpoint):
+        raise _invalid("endpoint", "Serviço de push não suportado.", "push_endpoint_not_allowed")
+    if not keys_valid(p256dh, auth):
+        raise _invalid("keys", "Chaves da assinatura inválidas.", "push_keys_invalid")
+    PushSubscription.objects.update_or_create(
+        endpoint=endpoint,
+        defaults={"user_id": user_id, "p256dh": p256dh, "auth": auth, "user_agent": user_agent[:200]},
+    )
+
+
+def unsubscribe_push(user_id: uuid.UUID, endpoint: str) -> None:
+    """Remove a assinatura do navegador (só as do próprio usuário)."""
+    PushSubscription.objects.filter(user_id=user_id, endpoint=endpoint).delete()

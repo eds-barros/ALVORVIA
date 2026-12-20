@@ -348,3 +348,116 @@ def test_module_must_be_enabled(api: Any, tenants: list[Any], cast: Cast) -> Non
     blocked = api.get(f"{BASE}/inbox/", HTTP_HOST=host)
     assert blocked.status_code == 403
     assert blocked.json()["code"] == "module_not_enabled"
+
+
+def test_push_subscription_and_delivery(
+    api: Any, tenants: list[Any], cast: Cast, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from django.test import override_settings
+
+    from apps.communication.models import PushDelivery, PushSubscription
+    from apps.communication.tasks import send_push_batch
+    from apps.communication.tests.test_webpush import PRIVATE, _browser
+    from apps.communication.webpush import PushGoneError
+
+    _, p256dh, _, auth = _browser()
+    endpoint = "https://fcm.googleapis.com/fcm/send/abc"
+    host = _session(api, tenants[0], cast.teacher_in_group)
+    assert api.get(f"{BASE}/push/config/", HTTP_HOST=host).json() == {"enabled": False, "public_key": ""}
+    bad = _post(
+        api,
+        host,
+        "/push/subscriptions/",
+        {"endpoint": "https://evil.example.com/x", "keys": {"p256dh": p256dh, "auth": auth}},
+    )
+    assert bad.json()["code"] == "push_endpoint_not_allowed"
+    weak = _post(api, host, "/push/subscriptions/", {"endpoint": endpoint, "keys": {"p256dh": "x", "auth": auth}})
+    assert weak.json()["code"] == "push_keys_invalid"
+    ok = _post(api, host, "/push/subscriptions/", {"endpoint": endpoint, "keys": {"p256dh": p256dh, "auth": auth}})
+    assert ok.status_code == 204
+
+    host = _session(api, tenants[0], cast.director)
+    draft = _draft(api, host, class_group_ids=[str(world.group_id)], send_email=False, body="x " * 100)
+    sent: list[tuple[str, bytes]] = []
+
+    class FakeProvider:
+        def send(self, endpoint: str, p256dh: str, auth: str, payload: bytes) -> None:
+            sent.append((endpoint, payload))
+
+    with override_settings(VAPID_PRIVATE_KEY=PRIVATE):
+        monkeypatch.setattr("apps.communication.tasks.push_provider", lambda: FakeProvider())
+        _post(api, host, f"/announcements/{draft['id']}/publish/")
+    assert len(sent) == 1
+    assert sent[0][0] == endpoint
+    assert b'"url": "/portal/avisos"' in sent[0][1]
+
+    with schema_context(tenants[0].schema_name):
+        row = PushDelivery.objects.get()
+        assert (row.status, len(row.body)) == ("sent", 140)
+
+        # Serviço responde 410: a assinatura some e a entrega é descartada.
+        PushDelivery.objects.filter(id=row.id).update(status="pending")
+
+        class GoneProvider:
+            def send(self, *args: Any) -> None:
+                raise PushGoneError("410")
+
+        monkeypatch.setattr("apps.communication.tasks.push_provider", lambda: GoneProvider())
+        with transaction.atomic():
+            assert send_push_batch() == 0
+        assert PushSubscription.objects.count() == 0
+        assert PushDelivery.objects.get().status == "skipped"
+
+        # Push desligado (sem chaves): descarta.
+        PushDelivery.objects.update(status="pending")
+        monkeypatch.setattr("apps.communication.tasks.push_provider", lambda: None)
+        with transaction.atomic():
+            send_push_batch()
+        assert PushDelivery.objects.get().last_error == "Push desligado."
+
+    host = _session(api, tenants[0], cast.teacher_in_group)
+    gone = api.delete(f"{BASE}/push/subscriptions/", {"endpoint": endpoint}, format="json", HTTP_HOST=host)
+    assert gone.status_code == 204
+
+
+def test_push_failures_retry_and_respect_preference(
+    tenants: list[Any], cast: Cast, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from apps.communication.models import PushDelivery, PushSubscription
+    from apps.communication.tasks import send_push_batch
+    from apps.communication.tests.test_webpush import _browser
+
+    _, p256dh, _, auth = _browser()
+    with schema_context(tenants[0].schema_name):
+        for user, suffix in ((cast.teacher_in_group, "a"), (cast.teacher_other, "b")):
+            comm.subscribe_push(user.id, f"https://fcm.googleapis.com/fcm/send/{suffix}", p256dh, auth)
+        comm.set_preference(cast.teacher_other.id, "announcement", "push", enabled=False)
+        announcement = comm.create_announcement(
+            comm.AnnouncementInput(
+                title="T", body="B", unit_ids=[world.unit_id], role_codes=["teacher"], send_email=False
+            ),
+            actor_id=ACTOR,
+        )
+        monkeypatch.setattr("apps.communication.services.transaction.on_commit", lambda fn: None)
+        comm.publish_announcement(announcement.id, actor_id=ACTOR)
+        assert list(PushDelivery.objects.values_list("user_id", flat=True)) == [cast.teacher_in_group.id]
+
+        class Boom:
+            def send(self, *args: Any) -> None:
+                raise OSError("rede")
+
+        monkeypatch.setattr("apps.communication.tasks.push_provider", lambda: Boom())
+        with transaction.atomic():
+            send_push_batch()
+        row = PushDelivery.objects.get()
+        assert (row.status, row.attempts, row.last_error) == ("pending", 1, "OSError")
+        PushDelivery.objects.update(attempts=4)
+        with transaction.atomic():
+            send_push_batch()
+        assert PushDelivery.objects.get().status == "failed"
+        # Sem navegador inscrito: descartado.
+        PushSubscription.objects.all().delete()
+        PushDelivery.objects.update(status="pending", attempts=0)
+        with transaction.atomic():
+            send_push_batch()
+        assert PushDelivery.objects.get().last_error == "Sem navegador inscrito."

@@ -4,6 +4,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C3.2 (2026-12-20)
+
+- App `portal` (schema do tenant), exige o módulo `portal`: `GET /api/v1/portal/context/` (alunos acompanhados e instituições) e `GET /api/v1/portal/students/{id}/` (HU-POR-001).
+- Shell PWA: manifest, service worker com cache só do app shell, página offline e faixa sem conexão (ADR-0019).
+- Telas `/portal`, `/portal/avisos` e `/portal/mais`, com seletor de aluno e de instituição.
+- Web Push (RFC 8291/8292): `PushSubscription`, fila `PushDelivery`, `push/config/` e `push/subscriptions/`; comando `generate_vapid_keys`; segredo `vapid-private-key` no Terraform (RF-COM-002).
+- Interfaces `people.portal_students`, `identity.active_tenant_ids`, `platform.primary_domains`.
+
+### Alterado — ciclo C3.2
+
+- Usuário com perfis só de aluno ou responsável é redirecionado de `/app` para `/portal`.
+
 ### Adicionado — ciclo C3.1 (2026-12-20)
 
 - App `communication` (schema do tenant), API em `/api/v1/communication/`, exige o módulo `communication`:

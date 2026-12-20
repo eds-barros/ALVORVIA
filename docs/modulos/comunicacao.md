@@ -32,7 +32,7 @@ Só membros **ativos** do tenant recebem. Alunos e responsáveis entram quando h
 
 - **Modelo de mensagem.** A publicação usa o modelo `announcement.published`, semeado na migração `0002` e editável em `/app/comunicacao/modelos`. As variáveis são `${name}`, `${title}` e `${body}`. Sem modelo ativo, vale o texto padrão.
 - **Preferências.** Ficam por usuário, categoria e canal, e a ausência de registro equivale a ativo. Quem desliga o e-mail continua vendo o comunicado em `/app/comunicados`.
-- **Canal push.** A preferência já pode ser registrada, mas a entrega só começa no C3.2.
+- **Canal push (C3.2).** O navegador inscrito recebe a notificação na publicação. Detalhes em [portal.md §5](portal.md#5-notificacoes-push-rf-com-002).
 - **Envio.** Detalhes no ADR-0030:
   - `EmailDelivery` em fila;
   - tarefa `send_pending_emails` após o commit, mais a varredura `send_pending_emails_all_tenants` (60 s);
@@ -50,6 +50,7 @@ Só membros **ativos** do tenant recebem. Alunos e responsáveis entram quando h
 | `audience-preview/`, `audience-options/` | POST, GET | `announcement.manage` |
 | `inbox/`, `inbox/summary/`, `inbox/{id}/read/`, `inbox/{id}/acknowledge/` | GET, POST | próprio usuário |
 | `preferences/` | GET, PUT | próprio usuário |
+| `push/config/`, `push/subscriptions/` | GET, POST, DELETE | próprio usuário (C3.2) |
 | `templates/`, `templates/{id}/` | GET, POST, PUT | `template.manage` |
 
 Todas exigem o módulo `communication` contratado (`module_not_enabled`, 403). Escopo por unidade: ver [matriz de permissões](../seguranca/matriz-permissoes.md).
@@ -66,6 +67,8 @@ Erros de domínio (422):
 | `duplicate_code` | Código de modelo já usado |
 | `code_immutable` | Alterar o código de um modelo |
 | `template_syntax` | Variável mal formada no modelo |
+| `push_endpoint_not_allowed` | Endpoint de push fora dos serviços conhecidos |
+| `push_keys_invalid` | Chaves da assinatura com tamanho inválido |
 
 ## 5. Telas
 
@@ -90,5 +93,5 @@ Erros de domínio (422):
 |---|---|---|
 | `Announcement.audience` (jsonb) | `unit_ids`, `role_codes`, `class_group_ids` (arrays) | Filtro e índice por unidade no escopo ABAC |
 | `NotificationTemplate` versionado | `MessageTemplate` com código estável, sem versões | O envio grava o texto já renderizado em `EmailDelivery` |
-| `Notification` (todos os canais) | `EmailDelivery` | Push no C3.2, com `PushSubscription` |
+| `Notification` (todos os canais) | `EmailDelivery` e `PushDelivery` (C3.2) | Uma fila por canal; o push guarda só título, resumo e caminho |
 | `AnnouncementRecipient.student_id` | Ausente | Depende de matrícula e portal |

@@ -287,3 +287,11 @@ export const CONSOLE_NAV: readonly NavItem[] = [
     permission: "platform.audit.view",
   },
 ];
+
+/** Perfis atendidos só pelo portal (aluno e responsável). */
+export const PORTAL_ROLES: ReadonlySet<string> = new Set(["student", "guardian"]);
+
+/** Usuário sem nenhum perfil de backoffice: o login e o `/app` levam ao portal. */
+export function isPortalOnly(roles: readonly string[]): boolean {
+  return roles.length > 0 && roles.every((role) => PORTAL_ROLES.has(role));
+}

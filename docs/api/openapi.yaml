@@ -1149,6 +1149,51 @@ paths:
                 items:
                   $ref: '#/components/schemas/Preference'
           description: ''
+  /api/v1/communication/push/config/:
+    get:
+      operationId: communication_push_config
+      tags:
+      - communication
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PushConfig'
+          description: ''
+  /api/v1/communication/push/subscriptions/:
+    post:
+      operationId: communication_push_subscribe
+      tags:
+      - communication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushSubscription'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PushSubscription'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PushSubscription'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+    delete:
+      operationId: communication_push_unsubscribe
+      tags:
+      - communication
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/communication/templates/:
     get:
       operationId: communication_templates_list
@@ -4895,6 +4940,41 @@ paths:
               schema:
                 $ref: '#/components/schemas/Tenant'
           description: ''
+  /api/v1/portal/context/:
+    get:
+      operationId: portal_context
+      tags:
+      - portal
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalContext'
+          description: ''
+  /api/v1/portal/students/{student_id}/:
+    get:
+      operationId: portal_student
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - portal
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalStudent'
+          description: ''
 components:
   schemas:
     AcademicPeriodKindEnum:
@@ -8048,6 +8128,62 @@ components:
       - permissions
       - roles
       - user_id
+    PortalContext:
+      type: object
+      properties:
+        display_name:
+          type: string
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/PortalStudent'
+        institutions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PortalInstitution'
+      required:
+      - display_name
+      - institutions
+      - students
+    PortalInstitution:
+      type: object
+      properties:
+        name:
+          type: string
+        domain:
+          type: string
+        current:
+          type: boolean
+      required:
+      - current
+      - domain
+      - name
+    PortalStudent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        registration_number:
+          type: string
+        unit_name:
+          type: string
+        status:
+          type: string
+        relationship:
+          type: string
+        is_financial:
+          type: boolean
+      required:
+      - id
+      - is_financial
+      - name
+      - registration_number
+      - relationship
+      - status
+      - unit_name
     Preference:
       type: object
       properties:
@@ -8179,6 +8315,40 @@ components:
       - code
       - education_level
       - name
+    PushConfig:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        public_key:
+          type: string
+      required:
+      - enabled
+      - public_key
+    PushKeys:
+      type: object
+      properties:
+        p256dh:
+          type: string
+          maxLength: 200
+        auth:
+          type: string
+          maxLength: 60
+      required:
+      - auth
+      - p256dh
+    PushSubscription:
+      type: object
+      properties:
+        endpoint:
+          type: string
+          format: uri
+          maxLength: 1000
+        keys:
+          $ref: '#/components/schemas/PushKeys'
+      required:
+      - endpoint
+      - keys
     Qualification:
       type: object
       properties:

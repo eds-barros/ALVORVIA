@@ -99,6 +99,15 @@ def active_member_contacts(tenant_id: uuid.UUID, user_ids: list[uuid.UUID]) -> d
     return {uid: Contact(uid, email, name) for uid, email, name in rows}
 
 
+def active_tenant_ids(user_id: uuid.UUID) -> list[uuid.UUID]:
+    """Tenants em que o usuário tem vínculo ativo (seletor de instituição do portal)."""
+    return list(
+        TenantMembership.objects.filter(user_id=user_id, status=TenantMembership.Status.ACTIVE).values_list(
+            "tenant_id", flat=True
+        )
+    )
+
+
 __all__ = [
     "CTX_PLATFORM",
     "CTX_SUPPORT",
@@ -108,6 +117,7 @@ __all__ = [
     "MembershipStatus",
     "SessionClaims",
     "active_member_contacts",
+    "active_tenant_ids",
     "find_platform_staff",
     "get_member",
     "invite_user",

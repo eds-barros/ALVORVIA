@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { components } from "@/lib/api/schema";
+import { inboxStatus } from "@/lib/communication";
 import { formatDateTime } from "@/lib/format";
 import { getTenantAccess, loadOrRedirect, requireModule } from "@/lib/server/session";
 
@@ -14,14 +15,6 @@ export const metadata: Metadata = { title: "Meus comunicados" };
 
 type InboxItem = components["schemas"]["InboxItem"];
 type Preference = components["schemas"]["Preference"];
-
-function itemStatus(item: InboxItem) {
-  if (item.requires_ack && !item.acknowledged_at)
-    return { label: "Confirmação pendente", tone: "warning" as const };
-  if (!item.read_at) return { label: "Não lido", tone: "info" as const };
-  if (item.acknowledged_at) return { label: "Confirmado", tone: "success" as const };
-  return { label: "Lido", tone: "neutral" as const };
-}
 
 /** Caixa de entrada de comunicados do usuário e preferências de notificação (RF-COM-001/003). */
 export default async function InboxPage() {
@@ -48,7 +41,7 @@ export default async function InboxPage() {
         ) : (
           <ul className="flex flex-col gap-4" aria-label="Comunicados">
             {items.map((item) => {
-              const status = itemStatus(item);
+              const status = inboxStatus(item);
               return (
                 <li key={item.id}>
                   <Card>

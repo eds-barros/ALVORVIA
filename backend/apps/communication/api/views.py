@@ -27,6 +27,7 @@ from apps.access.interfaces import HasPermission, ModuleEnabled, can_access_unit
 from apps.communication import services
 from apps.communication.api import serializers as s
 from apps.communication.models import Announcement, AnnouncementRecipient, MessageTemplate
+from apps.communication.webpush import vapid_keys
 from apps.core.api.request import actor_id, tenant_of
 from apps.core.exceptions import NotFoundError, PermissionDeniedError
 from apps.curriculum.interfaces import open_class_groups
@@ -300,6 +301,46 @@ class PreferencesView(OwnView):
         user = actor_id(request)
         services.set_preference(user, data["category"], data["channel"], enabled=data["enabled"])
         return Response(s.PreferenceSerializer(services.preferences(user), many=True).data)
+
+
+# ------------------------------------------------------------------ push (C3.2)
+
+
+class PushConfigView(OwnView):
+    @extend_schema(tags=TAG, responses={200: s.PushConfigSerializer}, operation_id="communication_push_config")
+    def get(self, request: Request) -> Response:
+        keys = vapid_keys()
+        return Response({"enabled": keys is not None, "public_key": keys.public_key if keys else ""})
+
+
+class PushSubscriptionView(OwnView):
+    @extend_schema(
+        tags=TAG,
+        request=s.PushSubscriptionSerializer,
+        responses=NO_CONTENT,
+        operation_id="communication_push_subscribe",
+    )
+    def post(self, request: Request) -> Response:
+        data = _valid(s.PushSubscriptionSerializer, request)
+        services.subscribe_push(
+            actor_id(request),
+            data["endpoint"],
+            data["keys"]["p256dh"],
+            data["keys"]["auth"],
+            request.headers.get("User-Agent", ""),
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @extend_schema(
+        tags=TAG,
+        request=s.PushUnsubscribeSerializer,
+        responses=NO_CONTENT,
+        operation_id="communication_push_unsubscribe",
+    )
+    def delete(self, request: Request) -> Response:
+        data = _valid(s.PushUnsubscribeSerializer, request)
+        services.unsubscribe_push(actor_id(request), data["endpoint"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 # ------------------------------------------------------------------ modelos de mensagem

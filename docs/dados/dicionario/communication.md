@@ -112,3 +112,53 @@ Preferências de notificação por usuário, categoria e canal
 **Restrições e índices**
 
 - Restrição `notification_preference_uniq` (UniqueConstraint): user_id, category, channel
+
+## `communication_push_delivery` — PushDelivery
+
+Fila e histórico de notificações push
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `user_id` | `user_id` | UUIDField | não | não | — | Pessoal | não | identity.User destinatário |
+| `category` | `category` | CharField(30) | não | não | — | Pessoal | não | — |
+| `source_type` | `source_type` | CharField(60) | não | não | — | Pessoal | não | — |
+| `source_id` | `source_id` | UUIDField | não | não | — | Pessoal | não | — |
+| `title` | `title` | CharField(120) | não | não | — | Pessoal | não | — |
+| `body` | `body` | CharField(240) | não | não | — | Pessoal | não | Resumo curto, sem dados sensíveis |
+| `url` | `url` | CharField(200) | não | não | — | Pessoal | não | Caminho aberto ao tocar a notificação |
+| `status` | `status` | CharField(10) | não | não | `PushDelivery.Status.PENDING` | Pessoal | não | — |
+| `attempts` | `attempts` | PositiveSmallIntegerField | não | não | `0` | Pessoal | não | — |
+| `sent_at` | `sent_at` | DateTimeField | sim | não | — | Pessoal | não | — |
+| `last_error` | `last_error` | CharField(500) | não | não | — | Pessoal | não | — |
+
+**Restrições e índices**
+
+- Restrição `push_delivery_uniq` (UniqueConstraint): source_type, source_id, user_id
+- Índice `push_delivery_pending_idx`: created_at — parcial: `(AND: ('status', 'pending'))`
+
+## `communication_push_subscription` — PushSubscription
+
+Assinaturas Web Push dos navegadores
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `user_id` | `user_id` | UUIDField | não | não | — | Pessoal | não | identity.User |
+| `endpoint` | `endpoint` | CharField(1000) | não | sim | — | Pessoal | não | URL do serviço de push do navegador |
+| `p256dh` | `p256dh` | CharField(200) | não | não | — | Pessoal | não | Chave pública do navegador (base64url) |
+| `auth` | `auth` | CharField(60) | não | não | — | Pessoal restrito | não | Segredo de autenticação (base64url) |
+| `user_agent` | `user_agent` | CharField(200) | não | não | — | Pessoal | não | — |
+| `last_success_at` | `last_success_at` | DateTimeField | sim | não | — | Pessoal | não | — |
+
+**Restrições e índices**
+
+- Índice `push_subscription_user_idx`: user_id

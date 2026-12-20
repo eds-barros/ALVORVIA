@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import json
+from typing import Any
+
 import structlog
 from celery import shared_task
 from django.utils import timezone
 from django_tenants.utils import get_public_schema_name, get_tenant_model, schema_context
 
 from apps.communication.email import email_provider
-from apps.communication.models import EmailDelivery
+from apps.communication.models import EmailDelivery, PushDelivery, PushSubscription
 from apps.communication.services import current_tenant_id
+from apps.communication.webpush import PushGoneError, push_provider
 from apps.core.tasks import TenantAtomicTask
 from apps.identity.interfaces import active_member_contacts
 
@@ -56,10 +60,58 @@ def send_batch(limit: int = BATCH_SIZE) -> int:
     return sent
 
 
+def send_push_batch(limit: int = BATCH_SIZE) -> int:
+    """Envia um lote de notificações push pendentes a todos os navegadores de cada destinatário."""
+    rows = list(
+        PushDelivery.objects.select_for_update(skip_locked=True)
+        .filter(status=PushDelivery.Status.PENDING)
+        .order_by("created_at")[:limit]
+    )
+    if not rows:
+        return 0
+    provider = push_provider()
+    subscriptions: dict[Any, list[PushSubscription]] = {}
+    for sub in PushSubscription.objects.filter(user_id__in=[r.user_id for r in rows]):
+        subscriptions.setdefault(sub.user_id, []).append(sub)
+    sent = 0
+    for row in rows:
+        targets = subscriptions.get(row.user_id, [])
+        if provider is None or not targets:
+            row.status = PushDelivery.Status.SKIPPED
+            row.last_error = "Push desligado." if provider is None else "Sem navegador inscrito."
+            row.save(update_fields=["status", "last_error", "updated_at"])
+            continue
+        payload = json.dumps({"title": row.title, "body": row.body, "url": row.url}).encode()
+        delivered, failed = 0, False
+        for sub in targets:
+            try:
+                provider.send(sub.endpoint, sub.p256dh, sub.auth, payload)
+                sub.last_success_at = timezone.now()
+                sub.save(update_fields=["last_success_at", "updated_at"])
+                delivered += 1
+            except PushGoneError:
+                sub.delete()
+            except Exception as exc:  # falha de um navegador não pode travar o lote
+                failed = True
+                row.last_error = type(exc).__name__
+        if delivered:
+            row.status, row.sent_at = PushDelivery.Status.SENT, timezone.now()
+            sent += 1
+        elif failed:
+            row.attempts += 1
+            if row.attempts >= MAX_ATTEMPTS:
+                row.status = PushDelivery.Status.FAILED
+        else:
+            row.status, row.last_error = PushDelivery.Status.SKIPPED, "Assinaturas expiradas."
+        row.save(update_fields=["status", "attempts", "sent_at", "last_error", "updated_at"])
+    logger.info("communication.push_sent", sent=sent, batch=len(rows))
+    return sent
+
+
 @shared_task(base=TenantAtomicTask, name="apps.communication.tasks.send_pending_emails")
 def send_pending_emails() -> int:
-    """Envia um lote de e-mails pendentes do tenant corrente."""
-    return send_batch()
+    """Envia um lote de e-mails e de notificações push pendentes do tenant corrente."""
+    return send_batch() + send_push_batch()
 
 
 @shared_task(name="apps.communication.tasks.send_pending_emails_all_tenants")

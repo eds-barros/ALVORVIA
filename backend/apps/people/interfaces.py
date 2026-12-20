@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import uuid
+from dataclasses import dataclass
+from datetime import date
 from typing import Any
 
-from apps.people.models import Person, Student, Teacher
+from django.db.models import Q
+
+from apps.people.models import GuardianshipLink, Person, Student, Teacher
 from apps.people.services import StudentReachedMajority, is_minor
 
 
@@ -47,11 +51,61 @@ def teacher_user_ids(teacher_ids: Any) -> set[uuid.UUID]:
     return set(rows.values_list("person__user_id", flat=True))
 
 
+@dataclass(frozen=True, slots=True)
+class PortalStudent:
+    """Aluno acessível no portal: o próprio usuário ou aluno com vínculo de responsável vigente."""
+
+    student_id: uuid.UUID
+    name: str
+    registration_number: str
+    unit_id: uuid.UUID
+    status: str
+    relationship: str
+    is_financial: bool
+
+
+def portal_students(user_id: uuid.UUID, on: date) -> list[PortalStudent]:
+    """Alunos do usuário no portal (HU-POR-001): o próprio e os vinculados, sem acesso restrito (RN-CAD-005)."""
+    rows: dict[uuid.UUID, PortalStudent] = {}
+    own = Student.objects.filter(person__user_id=user_id, person__anonymized_at__isnull=True).select_related("person")
+    for st in own:
+        rows[st.id] = PortalStudent(
+            st.id, _display(st.person), st.registration_number, st.unit_id, st.status, "self", False
+        )
+    links = (
+        GuardianshipLink.objects.filter(
+            guardian__user_id=user_id,
+            access_restricted=False,
+            student__person__anonymized_at__isnull=True,
+        )
+        .filter(
+            Q(valid_from__isnull=True) | Q(valid_from__lte=on), Q(valid_until__isnull=True) | Q(valid_until__gte=on)
+        )
+        .select_related("student__person")
+    )
+    for link in links:
+        st = link.student
+        rows.setdefault(
+            st.id,
+            PortalStudent(
+                st.id, _display(st.person), st.registration_number, st.unit_id, st.status, link.relationship,
+                link.is_financial,
+            ),
+        )  # fmt: skip
+    return sorted(rows.values(), key=lambda r: r.name.casefold())
+
+
+def _display(person: Person) -> str:
+    return person.social_name or person.full_name
+
+
 __all__ = [
+    "PortalStudent",
     "StudentReachedMajority",
     "active_teachers",
     "is_minor",
     "person_exists",
+    "portal_students",
     "student_is_complete",
     "teacher_for_user",
     "teacher_is_active",

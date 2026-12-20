@@ -136,6 +136,7 @@ Executar após o primeiro `apply` de cada ambiente.
     | `alvorvia-<amb>/field-encryption-keys` | Chaves Fernet separadas por vírgula (ADR-0013) |
     | `alvorvia-<amb>/pii-hmac-key` | Texto aleatório com 48 ou mais bytes |
     | `alvorvia-<amb>/jwt-signing-key` | Texto aleatório com 48 ou mais bytes, diferente dos demais (ADR-0023) |
+    | `alvorvia-<amb>/vapid-private-key` | Saída de `manage.py generate_vapid_keys` (Web Push do portal, ADR-0019). Trocar a chave invalida as assinaturas dos navegadores |
     | `alvorvia-<amb>/database-app` | JSON `{"username", "password", "url": "postgres://alvorvia_app:…@pgbouncer:6432/alvorvia", "direct_url": "postgres://alvorvia_app:…@<endpoint-rds>:5432/alvorvia?sslmode=require"}` |
 
 4. **Primeira implantação.** Publique as imagens `api` e `web` com a tag do commit e aplique com `-var image_tag=<sha>`. Depois rode a tarefa `migrate` (`aws ecs run-task`) e atualize os serviços.

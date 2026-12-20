@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from apps.platform.models import Tenant
+from apps.platform.models import Domain, Tenant
 from apps.platform.selectors import active_support_grant, effective_module_codes
 from apps.platform.services.catalog import grant_support_access, revoke_support_access
 
@@ -43,6 +43,14 @@ def get_tenant(tenant_id: uuid.UUID) -> TenantInfo | None:
 def tenants_by_ids(ids: list[uuid.UUID]) -> list[TenantInfo]:
     """Tenants pelos identificadores, ordenados pelo nome de exibição."""
     return [_info(t) for t in Tenant.objects.filter(id__in=ids).order_by("display_name")]
+
+
+def primary_domains(ids: list[uuid.UUID]) -> dict[uuid.UUID, str]:
+    """Domínio principal de cada tenant ativo informado (links entre instituições)."""
+    rows = Domain.objects.filter(tenant_id__in=ids, is_primary=True, tenant__status=Tenant.Status.ACTIVE).values_list(
+        "tenant_id", "domain"
+    )
+    return dict(rows)
 
 
 def is_module_enabled(tenant: Tenant, module_code: str) -> bool:
@@ -131,6 +139,7 @@ __all__ = [
     "has_support_grant",
     "is_module_enabled",
     "list_support_grants",
+    "primary_domains",
     "revoke_support_grant",
     "tenant_info",
     "tenants_by_ids",

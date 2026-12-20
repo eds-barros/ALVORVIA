@@ -2,14 +2,14 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-20 · C3.1 em revisão
+**Última atualização:** 2026-12-20 · C3.2 em revisão
 
 ## Etapas
 
 | Etapa | Situação |
 |---|---|
 | 1 Descoberta · 2 Requisitos · 3 Arquitetura · 4 Dados · 5 Roadmap · 6 Protótipos | Aprovadas (ADRs 0001–0020 aceitos) |
-| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1 e C2.2 aprovados (ADRs 0021 a 0029 aceitos); C3.1 em revisão (ADR-0030 proposto) |
+| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2 e C3.1 aprovados (ADRs 0021 a 0030 aceitos); C3.2 em revisão |
 | 8 Qualidade e implantação | Não iniciada |
 
 ## Ciclo C1A dividido em duas entregas
@@ -54,7 +54,8 @@ Proposta de escopo, **a confirmar** com o Product Owner:
 
 | Entrega | Escopo | Requisitos |
 |---|---|---|
-| **C3.1** | App `communication`: comunicados segmentados por unidade, perfil e turma, confirmação de leitura, e-mail em fila (SES por SMTP), modelos de mensagem, preferências; telas | RF-COM-001, RF-COM-002 (e-mail), RF-COM-003; ADR-0030 — **Em revisão** ([comunicacao.md](docs/modulos/comunicacao.md)) |
+| **C3.1** | App `communication`: comunicados segmentados por unidade, perfil e turma, confirmação de leitura, e-mail em fila (SES por SMTP), modelos de mensagem, preferências; telas | RF-COM-001, RF-COM-002 (e-mail), RF-COM-003; ADR-0030 — **Aprovado** ([comunicacao.md](docs/modulos/comunicacao.md)) |
+| **C3.2** | App `portal`: shell PWA (manifest, service worker, offline), contexto com seletor de aluno e de instituição; Web Push (VAPID) | RF-POR-001, RF-POR-004, RF-COM-002 (push), RNF-USA-02; ADR-0019 — **Em revisão** ([portal.md](docs/modulos/portal.md)) |
 | **C3.2** | Shell PWA do portal: login, seletor de aluno e de instituição, comunicados, push web (VAPID) | RF-POR-001, RF-POR-004, RF-COM-002 (push) |
 | **C3.3** | App `imports`: CSV/Excel com staging, validação, prévia, relatório de rejeições, confirmação e origem legada | RF-IMP-001, RF-IMP-002, RF-IMP-004 |
 | **C3.4** | Spike de assinatura eletrônica (`SignatureProvider` falso e comparação de provedores) | ADR-0018 |
@@ -191,6 +192,14 @@ Resultado do C1B.2 em 2026-12-18:
 - Dependências entre módulos.
 - Tag da imagem `axllent/mailpit:v1.29` (não conferida sem Docker).
 
+## A VALIDAR (C3.2)
+
+- Usuário só aluno/responsável é levado do backoffice para o portal; quem tem os dois tipos de perfil escolhe.
+- Aluno maior vê só a si mesmo; responsável vê alunos com vínculo vigente e sem restrição de acesso (RN-CAD-005).
+- Texto da notificação push: título e 140 primeiros caracteres; avaliar com o DPO se o resumo deve sair da tela de bloqueio.
+- Serviços de push aceitos (FCM, Mozilla, Apple, WNS); chave VAPID por ambiente no Secrets Manager.
+- Troca de instituição exige novo login no outro host (sessão por tenant, ADR-0023).
+
 ## A VALIDAR (C3.1)
 
 - Permissões da comunicação: Direção e Secretaria publicam no escopo de unidade; Direção mantém modelos.
@@ -244,5 +253,5 @@ Resultado do C1B.2 em 2026-12-18:
 ## Próximos passos
 
 1. Respostas aos itens A VALIDAR pendentes.
-2. Revisão do C3.1; em seguida, C3.2 (shell PWA do portal).
+2. Revisão do C3.2; em seguida, C3.3 (importação).
 3. Publicar o repositório no GitHub e rodar o CI pela primeira vez: portão R-A03 (PgBouncer), builds de imagem e workflows.

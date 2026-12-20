@@ -187,3 +187,78 @@ class EmailDelivery(BaseModel):
 
     def __str__(self) -> str:
         return f"{self.source_type}:{self.user_id}"
+
+
+class PushSubscription(BaseModel):
+    """Assinatura Web Push de um navegador (RF-COM-002, ADR-0019). Removida quando o serviço responde 404/410."""
+
+    user_id = models.UUIDField(db_comment="identity.User")
+    endpoint = models.URLField(max_length=1000, unique=True, db_comment="URL do serviço de push do navegador")
+    p256dh = models.CharField(max_length=200, db_comment="Chave pública do navegador (base64url)")
+    auth = models.CharField(max_length=60, db_comment="Segredo de autenticação (base64url)")
+    user_agent = models.CharField(max_length=200, blank=True)
+    last_success_at = models.DateTimeField(null=True, blank=True)
+
+    PERSONAL_DATA: ClassVar[dict[str, DataClass]] = {
+        "user_id": DataClass.PERSONAL,
+        "endpoint": DataClass.PERSONAL,
+        "p256dh": DataClass.PERSONAL,
+        "auth": DataClass.RESTRICTED,
+        "user_agent": DataClass.PERSONAL,
+        "last_success_at": DataClass.PERSONAL,
+    }
+
+    class Meta:
+        db_table = "communication_push_subscription"
+        db_table_comment = "Assinaturas Web Push dos navegadores"
+        indexes = [models.Index(fields=["user_id"], name="push_subscription_user_idx")]
+
+    def __str__(self) -> str:
+        return f"{self.user_id}"
+
+
+class PushDelivery(BaseModel):
+    """Notificação push a enviar ou enviada a todos os navegadores do usuário."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pendente"
+        SENT = "sent", "Enviado"
+        FAILED = "failed", "Falhou"
+        SKIPPED = "skipped", "Descartado"
+
+    user_id = models.UUIDField(db_comment="identity.User destinatário")
+    category = models.CharField(max_length=30, choices=Category.choices)
+    source_type = models.CharField(max_length=60)
+    source_id = models.UUIDField()
+    title = models.CharField(max_length=120)
+    body = models.CharField(max_length=240, db_comment="Resumo curto, sem dados sensíveis")
+    url = models.CharField(max_length=200, db_comment="Caminho aberto ao tocar a notificação")
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    last_error = models.CharField(max_length=500, blank=True)
+
+    PERSONAL_DATA: ClassVar[dict[str, DataClass]] = {
+        "user_id": DataClass.PERSONAL,
+        "category": DataClass.PERSONAL,
+        "source_type": DataClass.PERSONAL,
+        "source_id": DataClass.PERSONAL,
+        "title": DataClass.PERSONAL,
+        "body": DataClass.PERSONAL,
+        "url": DataClass.PERSONAL,
+        "status": DataClass.PERSONAL,
+        "attempts": DataClass.PERSONAL,
+        "sent_at": DataClass.PERSONAL,
+        "last_error": DataClass.PERSONAL,
+    }
+
+    class Meta:
+        db_table = "communication_push_delivery"
+        db_table_comment = "Fila e histórico de notificações push"
+        constraints = [
+            models.UniqueConstraint(fields=["source_type", "source_id", "user_id"], name="push_delivery_uniq")
+        ]
+        indexes = [models.Index(fields=["created_at"], condition=Q(status="pending"), name="push_delivery_pending_idx")]
+
+    def __str__(self) -> str:
+        return f"{self.source_type}:{self.user_id}"

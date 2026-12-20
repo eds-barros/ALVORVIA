@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Sem conexão · ALVORVIA</title>
+        <style>
+            :root {
+                color-scheme: light dark;
+                font-family: system-ui, sans-serif;
+            }
+            body {
+                margin: 0;
+                min-height: 100dvh;
+                display: grid;
+                place-items: center;
+                padding: 1.5rem;
+                background: Canvas;
+                color: CanvasText;
+            }
+            main {
+                max-width: 28rem;
+                text-align: center;
+            }
+            h1 {
+                font-size: 1.25rem;
+            }
+            a {
+                color: #1d4ed8;
+            }
+            @media (prefers-color-scheme: dark) {
+                a {
+                    color: #93c5fd;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>Você está sem conexão</h1>
+            <p>
+                O portal precisa de internet para mostrar avisos e dados dos alunos. Nada é guardado
+                neste aparelho.
+            </p>
+            <p><a href="/portal">Tentar de novo</a></p>
+        </main>
+    </body>
+</html>

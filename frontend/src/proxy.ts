@@ -110,7 +110,7 @@ export const config = {
   matcher: [
     {
       source:
-        "/((?!api/|_next/static|_next/image|favicon.ico|icons/|.*\\.(?:png|svg|ico|webmanifest|txt)$).*)",
+        "/((?!api/|_next/static|_next/image|favicon.ico|icons/|sw\\.js$|offline\\.html$|.*\\.(?:png|svg|ico|webmanifest|txt)$).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

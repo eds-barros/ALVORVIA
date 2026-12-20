@@ -24,8 +24,23 @@ const CATEGORIES: Record<string, string> = { announcement: "Comunicados" };
 export const channelLabel = (value: string) => CHANNELS[value] ?? value;
 export const categoryLabel = (value: string) => CATEGORIES[value] ?? value;
 
-/** Push só é entregue a partir do C3.2 (portal PWA); a preferência já pode ser registrada. */
-export const PUSH_PENDING_HINT = "Disponível quando o aplicativo do portal for instalado.";
+/** O push exige ativar as notificações no aparelho (portal, em Avisos). */
+export const PUSH_PENDING_HINT = "Vale para os aparelhos em que as notificações foram ativadas.";
+
+interface InboxState {
+  requires_ack: boolean;
+  read_at: string | null;
+  acknowledged_at: string | null;
+}
+
+/** Situação do comunicado na caixa de entrada do destinatário. */
+export function inboxStatus(item: InboxState): StatusLabel {
+  if (item.requires_ack && !item.acknowledged_at)
+    return { label: "Confirmação pendente", tone: "warning" };
+  if (!item.read_at) return { label: "Não lido", tone: "info" };
+  if (item.acknowledged_at) return { label: "Confirmado", tone: "success" };
+  return { label: "Lido", tone: "neutral" };
+}
 
 interface Audience {
   unit_names: readonly string[];

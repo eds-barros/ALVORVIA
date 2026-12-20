@@ -17,6 +17,8 @@ urlpatterns = [
     path("inbox/<uuid:announcement_id>/read/", views.InboxReadView.as_view()),
     path("inbox/<uuid:announcement_id>/acknowledge/", views.InboxAcknowledgeView.as_view()),
     path("preferences/", views.PreferencesView.as_view()),
+    path("push/config/", views.PushConfigView.as_view()),
+    path("push/subscriptions/", views.PushSubscriptionView.as_view()),
     path("templates/", views.TemplateListView.as_view()),
     path("templates/<uuid:template_id>/", views.TemplateDetailView.as_view()),
 ]

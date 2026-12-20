@@ -121,3 +121,22 @@ class AudienceOptionsSerializer(serializers.Serializer):  # type: ignore[type-ar
     units = AudienceOptionSerializer(many=True)
     roles = AudienceOptionSerializer(many=True)
     class_groups = AudienceClassGroupSerializer(many=True)
+
+
+class PushConfigSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    enabled = serializers.BooleanField()
+    public_key = serializers.CharField(allow_blank=True)
+
+
+class PushKeysSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    p256dh = serializers.CharField(max_length=200)
+    auth = serializers.CharField(max_length=60)
+
+
+class PushSubscriptionSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    endpoint = serializers.URLField(max_length=1000)
+    keys = PushKeysSerializer()
+
+
+class PushUnsubscribeSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    endpoint = serializers.URLField(max_length=1000)
