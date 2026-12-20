@@ -32,6 +32,7 @@ export interface RoleValues {
 const MODULE_NAMES: Readonly<Record<string, string>> = {
   access: "Usuários e perfis",
   audit: "Auditoria",
+  communication: "Comunicação",
 };
 
 /** Agrupa o catálogo por módulo, na ordem do código. */

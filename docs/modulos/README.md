@@ -13,7 +13,8 @@ Documentação técnica dos módulos entregues na Etapa 7 (Parte G de cada ciclo
 | Cadastro de pessoas (`people`: pessoa única, aluno com RA, responsáveis, saúde cifrada, professor, funcionário, anonimização) — backend | C1C.2 | Aprovado | [pessoas.md](pessoas.md) |
 | Documentos (`documents`: versões, validade, foto, antimalware) e telas de pessoas | C1C.3 | Aprovado | [documentos.md](documentos.md) |
 | Estrutura acadêmica (`curriculum`: cursos, matrizes versionadas, disciplinas, requisitos, salas) e telas | C2.1 | Aprovado | [estrutura-academica.md](estrutura-academica.md) |
-| Turmas (`ClassGroup`), turma-disciplina (`Section`), ofertas do superior, alocação docente e escopo do professor; telas | C2.2 | Em revisão | [estrutura-academica.md](estrutura-academica.md#6-turmas-e-alocacao-docente-c22) |
+| Turmas (`ClassGroup`), turma-disciplina (`Section`), ofertas do superior, alocação docente e escopo do professor; telas | C2.2 | Aprovado | [estrutura-academica.md](estrutura-academica.md#6-turmas-e-alocacao-docente-c22) |
+| Comunicação (`communication`: comunicados segmentados, confirmação de leitura, e-mail, modelos, preferências) e telas | C3.1 | Em revisão | [comunicacao.md](comunicacao.md) |
 
 \* No C1A.1, somente os models necessários à fundação; o restante entrou no C1B.1.
 

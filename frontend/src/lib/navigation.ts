@@ -121,7 +121,14 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     href: "/app/comunicacao",
     icon: "megaphone",
     module: "communication",
-    permission: "communication.notice.view",
+    permission: "communication.announcement.view",
+  },
+  {
+    id: "inbox",
+    label: "Meus comunicados",
+    href: "/app/comunicados",
+    icon: "bell",
+    module: "communication",
   },
   {
     id: "units",

@@ -41,6 +41,12 @@ def teacher_for_user(user_id: uuid.UUID) -> uuid.UUID | None:
     return Teacher.objects.filter(person__user_id=user_id, is_active=True).values_list("id", flat=True).first()
 
 
+def teacher_user_ids(teacher_ids: Any) -> set[uuid.UUID]:
+    """Usuários vinculados aos professores ativos informados (Person.user)."""
+    rows = Teacher.objects.filter(id__in=list(teacher_ids), is_active=True, person__user_id__isnull=False)
+    return set(rows.values_list("person__user_id", flat=True))
+
+
 __all__ = [
     "StudentReachedMajority",
     "active_teachers",
@@ -50,4 +56,5 @@ __all__ = [
     "teacher_for_user",
     "teacher_is_active",
     "teacher_names",
+    "teacher_user_ids",
 ]

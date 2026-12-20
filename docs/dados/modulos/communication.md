@@ -2,6 +2,8 @@
 
 Schema: **tenant**. Nível de detalhe: ER. Requisitos: RF-COM-001 a 003.
 
+> **Implementado no C3.1** com desvios descritos em [modulos/comunicacao.md §7](../../modulos/comunicacao.md#7-desvios-do-modelo-de-dados): `MessageTemplate` e `EmailDelivery` no lugar de `NotificationTemplate` e `Notification`; público em arrays. Colunas reais no [dicionário](../dicionario/communication.md).
+
 ## ER
 
 ```mermaid

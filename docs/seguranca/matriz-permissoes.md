@@ -8,7 +8,7 @@ Legenda: ● concedida · — não concedida · **S** permissão sensível, que 
 
 ## 1. Perfis da instituição (tenant)
 
-Situação em C2.2. Os documentos de pessoas não têm permissão própria: o laudo médico segue `people.health.*`, os demais seguem `people.identity.view` e `people.person.manage`. As permissões dos módulos acadêmicos, financeiros e demais entram nos ciclos seguintes.
+Situação em C3.1. Os documentos de pessoas não têm permissão própria: o laudo médico segue `people.health.*`, os demais seguem `people.identity.view` e `people.person.manage`. As permissões dos módulos acadêmicos, financeiros e demais entram nos ciclos seguintes.
 
 | Permissão | S | Admin | Direção | Secretaria | Financeiro | Professor | Orientação | Aluno | Responsável | Funcionário | Suporte¹ |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -39,6 +39,9 @@ Situação em C2.2. Os documentos de pessoas não têm permissão própria: o la
 | `curriculum.room.manage` |  | ● | ● | ● | — | — | — | — | — | — | — |
 | `curriculum.class.view` |  | ● | ● | ● | — | —² | ● | — | — | — | — |
 | `curriculum.class.manage` |  | ● | ● | ● | — | — | — | — | — | — | — |
+| `communication.announcement.view` |  | ● | ● | ● | — | — | — | — | — | — | — |
+| `communication.announcement.manage` |  | ● | ● | ● | — | — | — | — | — | — | — |
+| `communication.template.manage` |  | ● | ● | — | — | — | — | — | — | — | — |
 
 ¹ O perfil **Suporte da plataforma** é oculto e só vale durante uma autorização temporária concedida pelo Administrador (HU-IAM-005). Mesmo com permissões de consulta, a sessão de suporte é **somente leitura**: o `HasPermission` recusa métodos de escrita (escopo a validar, marcado **A VALIDAR**).
 
@@ -67,6 +70,8 @@ São `Group` do Django no schema public e são atribuídos pelo superusuário. T
 | `platform.audit.view` | ● | — | — |
 
 O superusuário do Django (`is_superuser`) recebe todas as permissões da plataforma.
+
+**Comunicação (`communication`, C3.1):** Direção e Secretaria redigem, publicam e acompanham comunicados, no escopo de unidade da atribuição: um comunicado só é visível a quem tem a permissão em todas as unidades do público, e o público "todas as unidades" exige escopo global. A Direção mantém os modelos de mensagem. A caixa de entrada (`/inbox/`) e as preferências (`/preferences/`) não exigem permissão: valem para o próprio usuário. Tudo exige o módulo `communication` contratado. Distribuição **A VALIDAR**.
 
 **Turmas (`curriculum`, C2.2):** ² o Professor não recebe `curriculum.class.view`; vê apenas as turmas-disciplina em que tem alocação vigente, por `GET /api/v1/curriculum/my-sections/` (RN-ACA-006). Direção e Secretaria montam turmas e alocam professores; Orientação consulta. Distribuição **A VALIDAR**.
 

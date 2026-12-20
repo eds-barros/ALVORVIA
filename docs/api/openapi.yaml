@@ -815,6 +815,414 @@ paths:
               schema:
                 $ref: '#/components/schemas/Session'
           description: ''
+  /api/v1/communication/announcements/:
+    get:
+      operationId: communication_announcements_list
+      tags:
+      - communication
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Announcement'
+          description: ''
+    post:
+      operationId: communication_announcements_create
+      tags:
+      - communication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AnnouncementWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AnnouncementWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Announcement'
+          description: ''
+  /api/v1/communication/announcements/{announcement_id}/:
+    get:
+      operationId: communication_announcements_retrieve
+      parameters:
+      - in: path
+        name: announcement_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - communication
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Announcement'
+          description: ''
+    put:
+      operationId: communication_announcements_update
+      parameters:
+      - in: path
+        name: announcement_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - communication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AnnouncementWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AnnouncementWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Announcement'
+          description: ''
+    delete:
+      operationId: communication_announcements_destroy
+      parameters:
+      - in: path
+        name: announcement_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - communication
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/communication/announcements/{announcement_id}/archive/:
+    post:
+      operationId: communication_announcements_archive
+      parameters:
+      - in: path
+        name: announcement_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - communication
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Announcement'
+          description: ''
+  /api/v1/communication/announcements/{announcement_id}/publish/:
+    post:
+      operationId: communication_announcements_publish
+      parameters:
+      - in: path
+        name: announcement_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - communication
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Announcement'
+          description: ''
+  /api/v1/communication/announcements/{announcement_id}/recipients/:
+    get:
+      operationId: communication_announcements_recipients
+      description: Acompanhamento de leitura e confirmação por destinatário.
+      parameters:
+      - in: path
+        name: announcement_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - communication
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RecipientStatus'
+          description: ''
+  /api/v1/communication/audience-options/:
+    get:
+      operationId: communication_audience_options
+      description: Unidades, perfis e turmas que o usuário pode usar no público de
+        um comunicado.
+      tags:
+      - communication
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AudienceOptions'
+          description: ''
+  /api/v1/communication/audience-preview/:
+    post:
+      operationId: communication_audience_preview
+      description: Quantos destinatários o público escolhido alcança hoje.
+      tags:
+      - communication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AnnouncementWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AnnouncementWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AudiencePreview'
+          description: ''
+  /api/v1/communication/inbox/:
+    get:
+      operationId: communication_inbox
+      tags:
+      - communication
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/InboxItem'
+          description: ''
+  /api/v1/communication/inbox/{announcement_id}/acknowledge/:
+    post:
+      operationId: communication_inbox_acknowledge
+      parameters:
+      - in: path
+        name: announcement_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - communication
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InboxItem'
+          description: ''
+  /api/v1/communication/inbox/{announcement_id}/read/:
+    post:
+      operationId: communication_inbox_read
+      parameters:
+      - in: path
+        name: announcement_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - communication
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InboxItem'
+          description: ''
+  /api/v1/communication/inbox/summary/:
+    get:
+      operationId: communication_inbox_summary
+      tags:
+      - communication
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InboxSummary'
+          description: ''
+  /api/v1/communication/preferences/:
+    get:
+      operationId: communication_preferences_list
+      tags:
+      - communication
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Preference'
+          description: ''
+    put:
+      operationId: communication_preferences_update
+      tags:
+      - communication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Preference'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Preference'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Preference'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Preference'
+          description: ''
+  /api/v1/communication/templates/:
+    get:
+      operationId: communication_templates_list
+      tags:
+      - communication
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MessageTemplate'
+          description: ''
+    post:
+      operationId: communication_templates_create
+      tags:
+      - communication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageTemplateWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MessageTemplateWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MessageTemplateWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageTemplate'
+          description: ''
+  /api/v1/communication/templates/{template_id}/:
+    put:
+      operationId: communication_templates_update
+      parameters:
+      - in: path
+        name: template_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - communication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageTemplateWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MessageTemplateWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MessageTemplateWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageTemplate'
+          description: ''
   /api/v1/curriculum/assignments/{assignment_id}/:
     put:
       operationId: curriculum_assignments_update
@@ -4723,6 +5131,124 @@ components:
             $ref: '#/components/schemas/AddressWrite'
       required:
       - addresses
+    Announcement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        body:
+          type: string
+        status:
+          $ref: '#/components/schemas/AnnouncementStatusEnum'
+        unit_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        unit_names:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        role_codes:
+          type: array
+          items:
+            type: string
+        class_group_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        requires_ack:
+          type: boolean
+        send_email:
+          type: boolean
+        expires_on:
+          type: string
+          format: date
+          nullable: true
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        recipients_total:
+          type: integer
+        read_total:
+          type: integer
+          readOnly: true
+        ack_total:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - ack_total
+      - body
+      - class_group_ids
+      - created_at
+      - expires_on
+      - id
+      - published_at
+      - read_total
+      - recipients_total
+      - requires_ack
+      - role_codes
+      - send_email
+      - status
+      - title
+      - unit_ids
+      - unit_names
+    AnnouncementStatusEnum:
+      enum:
+      - draft
+      - published
+      - archived
+      type: string
+      description: |-
+        * `draft` - Rascunho
+        * `published` - Publicado
+        * `archived` - Arquivado
+    AnnouncementWrite:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 160
+        body:
+          type: string
+          maxLength: 20000
+        unit_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        role_codes:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+        class_group_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        requires_ack:
+          type: boolean
+          default: false
+        send_email:
+          type: boolean
+          default: true
+        expires_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - body
+      - title
     Anonymize:
       type: object
       properties:
@@ -4780,6 +5306,57 @@ components:
       - id
       - role
       - role_name
+    AudienceClassGroup:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        unit_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+      - unit_id
+    AudienceOption:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+      required:
+      - id
+      - name
+    AudienceOptions:
+      type: object
+      properties:
+        units:
+          type: array
+          items:
+            $ref: '#/components/schemas/AudienceOption'
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/AudienceOption'
+        class_groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/AudienceClassGroup'
+      required:
+      - class_groups
+      - roles
+      - units
+    AudiencePreview:
+      type: object
+      properties:
+        recipients:
+          type: integer
+      required:
+      - recipients
     AuditEntry:
       type: object
       properties:
@@ -5863,6 +6440,47 @@ components:
           type: string
           default: ''
           maxLength: 8000
+    InboxItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        body:
+          type: string
+        published_at:
+          type: string
+          format: date-time
+        requires_ack:
+          type: boolean
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+        acknowledged_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - acknowledged_at
+      - body
+      - id
+      - published_at
+      - read_at
+      - requires_ack
+      - title
+    InboxSummary:
+      type: object
+      properties:
+        unread:
+          type: integer
+        pending_ack:
+          type: integer
+      required:
+      - pending_ack
+      - unread
     InvitationAccept:
       type: object
       properties:
@@ -6259,6 +6877,59 @@ components:
         * `active` - active
         * `suspended` - suspended
         * `revoked` - revoked
+    MessageTemplate:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        channel:
+          $ref: '#/components/schemas/NotificationChannelEnum'
+        subject:
+          type: string
+        body:
+          type: string
+        is_active:
+          type: boolean
+      required:
+      - body
+      - channel
+      - code
+      - id
+      - is_active
+      - name
+      - subject
+    MessageTemplateWrite:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 60
+          pattern: ^[a-z0-9][a-z0-9._-]*$
+        name:
+          type: string
+          maxLength: 120
+        channel:
+          $ref: '#/components/schemas/NotificationChannelEnum'
+        subject:
+          type: string
+          default: ''
+          maxLength: 200
+        body:
+          type: string
+          maxLength: 20000
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - body
+      - channel
+      - code
+      - name
     MfaConfirm:
       type: object
       properties:
@@ -6318,6 +6989,19 @@ components:
       - code
       - depends_on
       - name
+    NotificationCategoryEnum:
+      enum:
+      - announcement
+      type: string
+      description: '* `announcement` - Comunicados'
+    NotificationChannelEnum:
+      enum:
+      - email
+      - push
+      type: string
+      description: |-
+        * `email` - E-mail
+        * `push` - Push
     OfferOptions:
       type: object
       properties:
@@ -7364,6 +8048,19 @@ components:
       - permissions
       - roles
       - user_id
+    Preference:
+      type: object
+      properties:
+        category:
+          $ref: '#/components/schemas/NotificationCategoryEnum'
+        channel:
+          $ref: '#/components/schemas/NotificationChannelEnum'
+        enabled:
+          type: boolean
+      required:
+      - category
+      - channel
+      - enabled
     Program:
       type: object
       properties:
@@ -7542,6 +8239,28 @@ components:
         * `yellow` - Amarela
         * `indigenous` - Indígena
         * `not_declared` - Não declarada
+    RecipientStatus:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+          readOnly: true
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+        acknowledged_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - acknowledged_at
+      - display_name
+      - read_at
+      - user_id
     Refresh:
       type: object
       properties:

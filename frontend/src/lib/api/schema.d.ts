@@ -446,6 +446,233 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/communication/announcements/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["communication_announcements_list"];
+        put?: never;
+        post: operations["communication_announcements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/communication/announcements/{announcement_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["communication_announcements_retrieve"];
+        put: operations["communication_announcements_update"];
+        post?: never;
+        delete: operations["communication_announcements_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/communication/announcements/{announcement_id}/archive/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["communication_announcements_archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/communication/announcements/{announcement_id}/publish/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["communication_announcements_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/communication/announcements/{announcement_id}/recipients/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Acompanhamento de leitura e confirmação por destinatário. */
+        get: operations["communication_announcements_recipients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/communication/audience-options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Unidades, perfis e turmas que o usuário pode usar no público de um comunicado. */
+        get: operations["communication_audience_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/communication/audience-preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Quantos destinatários o público escolhido alcança hoje. */
+        post: operations["communication_audience_preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/communication/inbox/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["communication_inbox"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/communication/inbox/{announcement_id}/acknowledge/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["communication_inbox_acknowledge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/communication/inbox/{announcement_id}/read/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["communication_inbox_read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/communication/inbox/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["communication_inbox_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/communication/preferences/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["communication_preferences_list"];
+        put: operations["communication_preferences_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/communication/templates/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["communication_templates_list"];
+        put?: never;
+        post: operations["communication_templates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/communication/templates/{template_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["communication_templates_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/curriculum/assignments/{assignment_id}/": {
         parameters: {
             query?: never;
@@ -2022,6 +2249,48 @@ export interface components {
         AddressesWrite: {
             addresses: components["schemas"]["AddressWrite"][];
         };
+        Announcement: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            body: string;
+            status: components["schemas"]["AnnouncementStatusEnum"];
+            unit_ids: string[];
+            readonly unit_names: string[];
+            role_codes: string[];
+            class_group_ids: string[];
+            requires_ack: boolean;
+            send_email: boolean;
+            /** Format: date */
+            expires_on: string | null;
+            /** Format: date-time */
+            published_at: string | null;
+            recipients_total: number;
+            readonly read_total: number;
+            readonly ack_total: number;
+            /** Format: date-time */
+            created_at: string;
+        };
+        /**
+         * @description * `draft` - Rascunho
+         *     * `published` - Publicado
+         *     * `archived` - Arquivado
+         * @enum {string}
+         */
+        AnnouncementStatusEnum: "draft" | "published" | "archived";
+        AnnouncementWrite: {
+            title: string;
+            body: string;
+            unit_ids?: string[];
+            role_codes?: string[];
+            class_group_ids?: string[];
+            /** @default false */
+            requires_ack: boolean;
+            /** @default true */
+            send_email: boolean;
+            /** Format: date */
+            expires_on?: string | null;
+        };
         Anonymize: {
             reason: string;
         };
@@ -2051,6 +2320,25 @@ export interface components {
             valid_from?: string | null;
             /** Format: date */
             valid_until?: string | null;
+        };
+        AudienceClassGroup: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            unit_id: string;
+            name: string;
+        };
+        AudienceOption: {
+            id: string;
+            name: string;
+        };
+        AudienceOptions: {
+            units: components["schemas"]["AudienceOption"][];
+            roles: components["schemas"]["AudienceOption"][];
+            class_groups: components["schemas"]["AudienceClassGroup"][];
+        };
+        AudiencePreview: {
+            recipients: number;
         };
         AuditEntry: {
             /** Format: uuid */
@@ -2500,6 +2788,23 @@ export interface components {
             /** @default  */
             clinical_notes: string;
         };
+        InboxItem: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            body: string;
+            /** Format: date-time */
+            published_at: string;
+            requires_ack: boolean;
+            /** Format: date-time */
+            read_at: string | null;
+            /** Format: date-time */
+            acknowledged_at: string | null;
+        };
+        InboxSummary: {
+            unread: number;
+            pending_ack: number;
+        };
         InvitationAccept: {
             token: string;
             password: string;
@@ -2675,6 +2980,26 @@ export interface components {
          * @enum {string}
          */
         MemberStatusStatusEnum: "active" | "suspended" | "revoked";
+        MessageTemplate: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            channel: components["schemas"]["NotificationChannelEnum"];
+            subject: string;
+            body: string;
+            is_active: boolean;
+        };
+        MessageTemplateWrite: {
+            code: string;
+            name: string;
+            channel: components["schemas"]["NotificationChannelEnum"];
+            /** @default  */
+            subject: string;
+            body: string;
+            /** @default true */
+            is_active: boolean;
+        };
         MfaConfirm: {
             preauth_token?: string;
             code: string;
@@ -2696,6 +3021,17 @@ export interface components {
             is_core?: boolean;
             readonly depends_on: string[];
         };
+        /**
+         * @description * `announcement` - Comunicados
+         * @enum {string}
+         */
+        NotificationCategoryEnum: "announcement";
+        /**
+         * @description * `email` - E-mail
+         *     * `push` - Push
+         * @enum {string}
+         */
+        NotificationChannelEnum: "email" | "push";
         OfferOptions: {
             periods: components["schemas"]["PeriodOption"][];
             levels: components["schemas"]["Option"][];
@@ -3095,6 +3431,11 @@ export interface components {
             roles: string[];
             permissions: string[];
         };
+        Preference: {
+            category: components["schemas"]["NotificationCategoryEnum"];
+            channel: components["schemas"]["NotificationChannelEnum"];
+            enabled: boolean;
+        };
         Program: {
             /** Format: uuid */
             readonly id: string;
@@ -3162,6 +3503,15 @@ export interface components {
          * @enum {string}
          */
         RaceColorEnum: "white" | "black" | "brown" | "yellow" | "indigenous" | "not_declared";
+        RecipientStatus: {
+            /** Format: uuid */
+            user_id: string;
+            readonly display_name: string;
+            /** Format: date-time */
+            read_at: string | null;
+            /** Format: date-time */
+            acknowledged_at: string | null;
+        };
         Refresh: {
             refresh: string;
         };
@@ -4554,6 +4904,420 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Session"];
+                };
+            };
+        };
+    };
+    communication_announcements_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Announcement"][];
+                };
+            };
+        };
+    };
+    communication_announcements_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnouncementWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["AnnouncementWrite"];
+                "multipart/form-data": components["schemas"]["AnnouncementWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Announcement"];
+                };
+            };
+        };
+    };
+    communication_announcements_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Announcement"];
+                };
+            };
+        };
+    };
+    communication_announcements_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnouncementWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["AnnouncementWrite"];
+                "multipart/form-data": components["schemas"]["AnnouncementWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Announcement"];
+                };
+            };
+        };
+    };
+    communication_announcements_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    communication_announcements_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Announcement"];
+                };
+            };
+        };
+    };
+    communication_announcements_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Announcement"];
+                };
+            };
+        };
+    };
+    communication_announcements_recipients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipientStatus"][];
+                };
+            };
+        };
+    };
+    communication_audience_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudienceOptions"];
+                };
+            };
+        };
+    };
+    communication_audience_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnouncementWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["AnnouncementWrite"];
+                "multipart/form-data": components["schemas"]["AnnouncementWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudiencePreview"];
+                };
+            };
+        };
+    };
+    communication_inbox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxItem"][];
+                };
+            };
+        };
+    };
+    communication_inbox_acknowledge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxItem"];
+                };
+            };
+        };
+    };
+    communication_inbox_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxItem"];
+                };
+            };
+        };
+    };
+    communication_inbox_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxSummary"];
+                };
+            };
+        };
+    };
+    communication_preferences_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preference"][];
+                };
+            };
+        };
+    };
+    communication_preferences_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Preference"];
+                "application/x-www-form-urlencoded": components["schemas"]["Preference"];
+                "multipart/form-data": components["schemas"]["Preference"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preference"][];
+                };
+            };
+        };
+    };
+    communication_templates_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageTemplate"][];
+                };
+            };
+        };
+    };
+    communication_templates_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageTemplateWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["MessageTemplateWrite"];
+                "multipart/form-data": components["schemas"]["MessageTemplateWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageTemplate"];
+                };
+            };
+        };
+    };
+    communication_templates_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageTemplateWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["MessageTemplateWrite"];
+                "multipart/form-data": components["schemas"]["MessageTemplateWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageTemplate"];
                 };
             };
         };

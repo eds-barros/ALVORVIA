@@ -4,6 +4,22 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C3.1 (2026-12-20)
+
+- App `communication` (schema do tenant), API em `/api/v1/communication/`, exige o módulo `communication`:
+  - comunicados com público por unidades, perfis e turmas, resolvido e gravado na publicação (RF-COM-001, ADR-0030);
+  - confirmação de leitura, caixa de entrada do usuário e acompanhamento por destinatário;
+  - e-mail na publicação por fila `EmailDelivery`, com reenvio periódico e provedor pelo `EMAIL_BACKEND` (SES por SMTP) (RF-COM-002);
+  - modelos de mensagem com variáveis `${nome}`; modelo `announcement.published` semeado;
+  - preferências de notificação por categoria e canal (RF-COM-003).
+- Permissões `communication.announcement.view`, `communication.announcement.manage` e `communication.template.manage`.
+- Telas `/app/comunicacao`, `/app/comunicacao/{id}`, `/app/comunicacao/modelos` e `/app/comunicados`.
+- Interfaces `access.users_with_roles`, `visible_roles`; `identity.active_member_contacts`; `curriculum.class_group_units`, `class_group_teacher_ids`, `open_class_groups`; `people.teacher_user_ids`; `institution.active_units`.
+
+### Alterado — ciclo C3.1
+
+- Item "Comunicação" do menu usa `communication.announcement.view`; novo item "Meus comunicados".
+
 ### Adicionado — ciclo C2.2 (2026-12-20)
 
 - Turmas da educação básica (`ClassGroup`): criadas por série da matriz vigente, geram uma turma-disciplina por disciplina; situação planejada, aberta e encerrada (HU-CAD-007).

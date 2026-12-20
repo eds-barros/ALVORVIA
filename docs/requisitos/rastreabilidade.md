@@ -54,7 +54,7 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-POR-002 | Financeiro no portal | RF-POR-003 | _pendente_ | _pendente_ | Especificada |
 | HU-POR-003 | Atualizar dados cadastrais | RF-POR-006 | _pendente_ | _pendente_ | Especificada |
 | HU-POR-004 | Direitos do titular | RF-POR-011, RN-LGPD-007 | _pendente_ | _pendente_ | Especificada |
-| HU-COM-001 | Comunicado segmentado | RF-COM-001, RF-COM-002, RF-COM-003 | _pendente_ | _pendente_ | Especificada |
+| HU-COM-001 | Comunicado segmentado | RF-COM-001, RF-COM-002, RF-COM-003 | `apps/communication` (§11) | `apps/communication/tests/test_communication_api.py` | Implementada (C3.1; push no C3.2) |
 | HU-IMP-001 | Importar cadastros legados | RF-IMP-001, RF-IMP-002, RF-IMP-004 | _pendente_ | _pendente_ | Especificada |
 
 ## 2. Requisitos da R1 ainda sem história detalhada
@@ -182,3 +182,13 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | RN-ACA-006 (escopo do professor) | `apps/curriculum/class_services.py::assign_teacher`, `::teacher_sections`; `api/class_views.py::MySectionsView`; `interfaces.teacher_section_ids` | `apps/curriculum/tests/test_class_api.py::test_assignments_rules_and_teacher_scope` |
 | RF-IAM-006/007 (RBAC e ABAC por unidade) | `apps/curriculum/api/class_views.py` (`scope_queryset`, `_require_unit`) | `apps/curriculum/tests/test_class_api.py::test_unit_scope` |
 | Sala em uso não é excluída | `apps/curriculum/services.py::delete_room` → `class_services.room_in_use` | `apps/curriculum/tests/test_class_api.py::test_class_group_generates_sections_and_lifecycle` |
+
+## 11. Comunicação (ciclo C3.1)
+
+| Requisito | Implementação | Testes |
+|---|---|---|
+| RF-COM-001 (comunicado segmentado com confirmação de leitura) | `apps/communication/services.py::create_announcement`, `::resolve_audience`, `::publish_announcement`, `::mark_read`, `::acknowledge`, `::archive_announcement` | `apps/communication/tests/test_communication_api.py::test_publish_segments_by_role_and_unit_and_sends_email`, `::test_class_group_audience_reaches_only_allocated_teachers` |
+| RF-COM-002 (e-mail; push no C3.2) | `services._queue_emails` (modelo `announcement.published`), `tasks.py::send_batch`, `email.py::DjangoEmailProvider` (SES por SMTP) | `::test_templates_drive_the_email`, `::test_email_batch_skips_inactive_members_and_retries_failures` |
+| RF-COM-003 (preferências) | `services.py::preferences`, `::set_preference`, `::disabled_users` | `::test_email_preference_is_respected` |
+| RF-IAM-006/007 (RBAC e ABAC por unidade) | `apps/communication/api/views.py` (`_scoped`, `_require_targets`) | `::test_unit_scope_and_validation` |
+| RF-PLT-004 (módulo contratado) | `ModuleEnabled` com `required_module = "communication"` | `::test_module_must_be_enabled` |

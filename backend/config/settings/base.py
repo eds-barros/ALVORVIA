@@ -51,6 +51,7 @@ TENANT_APPS = [
     "apps.people",
     "apps.documents",
     "apps.curriculum",
+    "apps.communication",
 ]
 
 INSTALLED_APPS = SHARED_APPS + [app for app in TENANT_APPS if app not in SHARED_APPS]
@@ -188,6 +189,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.core.tasks.dispatch_outbox_all_tenants",
         "schedule": env.float("OUTBOX_SWEEP_SECONDS", default=30.0),
     },
+    "communication-send-pending-emails": {
+        "task": "apps.communication.tasks.send_pending_emails_all_tenants",
+        "schedule": env.float("EMAIL_SWEEP_SECONDS", default=60.0),
+    },
     "ensure-audit-partitions": {
         "task": "apps.audit.tasks.ensure_audit_partitions_all_tenants",
         "schedule": 6 * 60 * 60.0,
@@ -226,6 +231,10 @@ SPECTACULAR_SETTINGS = {
     "SCHEMA_PATH_PREFIX": r"/api/v[0-9]+",
     # Nomes estáveis para enums homônimos (evita sufixos de hash no cliente TypeScript).
     "ENUM_NAME_OVERRIDES": {
+        "AnnouncementStatusEnum": "apps.communication.models.Announcement.Status",
+        "EmailDeliveryStatusEnum": "apps.communication.models.EmailDelivery.Status",
+        "NotificationChannelEnum": "apps.communication.models.Channel",
+        "NotificationCategoryEnum": "apps.communication.models.Category",
         "ClassGroupStatusEnum": "apps.curriculum.models.ClassGroup.Status",
         "SectionStatusEnum": "apps.curriculum.models.Section.Status",
         "ShiftEnum": "apps.curriculum.models.Shift",
@@ -235,6 +244,7 @@ SPECTACULAR_SETTINGS = {
         "AcademicPeriodStatusEnum": "apps.institution.models.AcademicPeriod.Status",
         "CalendarEventKindEnum": "apps.institution.models.CalendarEvent.Kind",
         "GradingPeriodStatusEnum": "apps.institution.models.GradingPeriod.Status",
+        "CategoryEnum": "apps.people.models.SpecialNeed.Category",
         "ContactKindEnum": "apps.people.models.PersonContact.Kind",
         "AddressKindEnum": "apps.people.models.Address.Kind",
         "StudentStatusEnum": "apps.people.models.Student.Status",

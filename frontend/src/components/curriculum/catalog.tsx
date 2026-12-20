@@ -37,7 +37,7 @@ export function FormError({ error, title }: { error: BffError | null; title: str
   );
 }
 
-const TEXTAREA =
+export const TEXTAREA =
   "border-border bg-surface text-text focus-visible:ring-focus rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none";
 
 interface FormDialogProps {

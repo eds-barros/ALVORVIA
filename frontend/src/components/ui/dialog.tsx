@@ -67,6 +67,8 @@ export interface ConfirmDialogProps {
   cancelLabel?: string;
   destructive?: boolean;
   loading?: boolean;
+  /** Bloqueia a confirmação (ex.: pré-condição não atendida, explicada em `consequence`). */
+  confirmDisabled?: boolean;
   onConfirm: () => void;
 }
 
@@ -79,6 +81,7 @@ export function ConfirmDialog({
   cancelLabel = "Cancelar",
   destructive = false,
   loading = false,
+  confirmDisabled = false,
   onConfirm,
 }: ConfirmDialogProps) {
   return (
@@ -93,6 +96,7 @@ export function ConfirmDialog({
           <Button
             variant={destructive ? "danger" : "primary"}
             loading={loading}
+            disabled={confirmDisabled}
             onClick={onConfirm}
           >
             {confirmLabel}

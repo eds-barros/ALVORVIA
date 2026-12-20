@@ -49,6 +49,11 @@ export function requirePermission(
   if (!access.permissions.includes(permission)) redirect("/sem-permissao");
 }
 
+/** Interrompe a página com "módulo indisponível" quando o módulo não está contratado. */
+export function requireModule(access: { modules: readonly string[] }, module: string): void {
+  if (!access.modules.includes(module)) redirect("/modulo-indisponivel");
+}
+
 /** Carrega um recurso da API para a página; erros de sessão e permissão redirecionam. */
 export async function loadOrRedirect<T>(path: string): Promise<T> {
   const result = await serverApiGet<T>(path);

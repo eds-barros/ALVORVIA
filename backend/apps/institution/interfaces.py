@@ -67,9 +67,15 @@ def unit_offers(unit_id: uuid.UUID, education_level: str | None = None) -> bool:
     return qs.exists()
 
 
+def active_units() -> list[tuple[uuid.UUID, str]]:
+    """Unidades ativas (id, nome) em ordem alfabética, para seleção em outros módulos."""
+    return list(Unit.objects.filter(is_active=True).order_by("name").values_list("id", "name"))
+
+
 __all__ = [
     "EducationLevel",
     "PeriodInfo",
+    "active_units",
     "next_registration_number",
     "period_info",
     "period_names",

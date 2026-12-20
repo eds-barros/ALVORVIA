@@ -8,7 +8,7 @@ from apps.access.policies import (
     required_permission_for,
     scope_queryset,
 )
-from apps.access.selectors import EffectiveAccess
+from apps.access.selectors import EffectiveAccess, users_with_roles, visible_roles
 
 __all__ = [
     "EffectiveAccess",
@@ -18,4 +18,6 @@ __all__ = [
     "request_access",
     "required_permission_for",
     "scope_queryset",
+    "users_with_roles",
+    "visible_roles",
 ]

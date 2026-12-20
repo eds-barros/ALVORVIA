@@ -82,13 +82,32 @@ def user_display(user_ids: list[uuid.UUID]) -> dict[uuid.UUID, str]:
     return dict(User.objects.filter(id__in=user_ids).values_list("id", "display_name"))
 
 
+@dataclass(frozen=True, slots=True)
+class Contact:
+    """Destinatário de notificação: membro ativo do tenant."""
+
+    user_id: uuid.UUID
+    email: str
+    display_name: str
+
+
+def active_member_contacts(tenant_id: uuid.UUID, user_ids: list[uuid.UUID]) -> dict[uuid.UUID, Contact]:
+    """E-mail e nome dos usuários informados que são membros ativos do tenant."""
+    rows = TenantMembership.objects.filter(
+        tenant_id=tenant_id, user_id__in=user_ids, status=TenantMembership.Status.ACTIVE, user__is_active=True
+    ).values_list("user_id", "user__email", "user__display_name")
+    return {uid: Contact(uid, email, name) for uid, email, name in rows}
+
+
 __all__ = [
     "CTX_PLATFORM",
     "CTX_SUPPORT",
     "CTX_TENANT",
+    "Contact",
     "MemberInfo",
     "MembershipStatus",
     "SessionClaims",
+    "active_member_contacts",
     "find_platform_staff",
     "get_member",
     "invite_user",

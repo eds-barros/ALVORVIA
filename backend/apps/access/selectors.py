@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
+from datetime import date
 
 from django.core.cache import cache
 from django.db.models import Q, QuerySet
@@ -124,3 +125,24 @@ def _build(rows: list[tuple[uuid.UUID, str, bool, uuid.UUID | None]]) -> Effecti
         scopes={k: (None if v is None else frozenset(v)) for k, v in scopes.items()},
         requires_mfa=any(r[2] for r in rows),
     )
+
+
+def visible_roles() -> list[tuple[str, str]]:
+    """Perfis exibíveis (código, nome) em ordem alfabética."""
+    return list(Role.objects.filter(is_hidden=False).order_by("name").values_list("code", "name"))
+
+
+def users_with_roles(role_codes: list[str], unit_ids: list[uuid.UUID], on: date) -> set[uuid.UUID]:
+    """Usuários com atribuição vigente na data de algum dos perfis, nas unidades (público de comunicados).
+
+    ``role_codes`` vazio = qualquer perfil; ``unit_ids`` vazio = qualquer unidade. Atribuição sem
+    unidade (todas as unidades) alcança qualquer unidade pedida.
+    """
+    qs = RoleAssignment.objects.filter(
+        Q(valid_from__isnull=True) | Q(valid_from__lte=on), Q(valid_until__isnull=True) | Q(valid_until__gte=on)
+    ).exclude(role__code="support")
+    if role_codes:
+        qs = qs.filter(role__code__in=role_codes)
+    if unit_ids:
+        qs = qs.filter(Q(unit_id__isnull=True) | Q(unit_id__in=unit_ids))
+    return set(qs.values_list("user_id", flat=True))
