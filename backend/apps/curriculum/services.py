@@ -758,10 +758,14 @@ def update_room(room_id: uuid.UUID, data: RoomInput, *, actor_id: uuid.UUID) -> 
 
 @transaction.atomic
 def delete_room(room_id: uuid.UUID, *, actor_id: uuid.UUID) -> None:
-    """Exclusão lógica. No C2.2, a sala padrão de turma passa a bloquear a exclusão."""
+    """Exclusão lógica; recusada se a sala é padrão de turma ou sala de oferta não encerrada."""
     room: Room | None = Room.objects.filter(id=room_id).first()
     if room is None:
         raise NotFoundError("Sala não encontrada.", code="room_not_found")
+    from apps.curriculum.class_services import room_in_use
+
+    if room_in_use(room.id):
+        raise ConflictError("A sala está em uso por turma ou oferta não encerrada.", code="room_in_use")
     before = _snapshot(room, ROOM_FIELDS)
     room.soft_delete(actor_id)
     _audit(AuditAction.DELETE, room, before, None, unit_id=room.unit_id)

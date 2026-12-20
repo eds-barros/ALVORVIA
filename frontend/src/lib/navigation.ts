@@ -20,6 +20,8 @@ export type NavIcon =
   | "calendar"
   | "calendarRange"
   | "book"
+  | "school"
+  | "notebook"
   | "bell"
   | "more"
   | "building"
@@ -156,6 +158,20 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     href: "/app/disciplinas",
     icon: "book",
     permission: "curriculum.structure.view",
+  },
+  {
+    id: "class-groups",
+    label: "Turmas",
+    href: "/app/turmas",
+    icon: "school",
+    permission: "curriculum.class.view",
+  },
+  {
+    id: "offers",
+    label: "Ofertas",
+    href: "/app/ofertas",
+    icon: "notebook",
+    permission: "curriculum.class.view",
   },
   {
     id: "rooms",

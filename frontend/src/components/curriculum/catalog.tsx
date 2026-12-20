@@ -54,7 +54,7 @@ interface FormDialogProps {
 }
 
 /** Diálogo com formulário em duas colunas, usado pelos cadastros desta tela. */
-function FormDialog(props: FormDialogProps) {
+export function FormDialog(props: FormDialogProps) {
   const [open, setOpen] = useState(false);
   const err = (name: string) => optionalError(props.error?.fieldErrors[name]);
 

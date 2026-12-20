@@ -171,3 +171,14 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | Catálogo de disciplinas | `apps/curriculum/services.py::create_subject`, `::delete_subject` | `apps/curriculum/tests/test_curriculum_api.py::test_subject_crud_and_in_use` |
 | RF-IAM-006/007 (RBAC e ABAC) | `apps/curriculum/api/views.py` (`permission_map`, `scope_queryset`, `_require_unit`) | `apps/curriculum/tests/test_curriculum_api.py::test_teacher_reads_but_cannot_manage`, `::test_rooms_follow_unit_scope` |
 | Isolamento entre tenants | Schemas separados (ADR-0002) | `apps/curriculum/tests/test_curriculum_api.py::test_tenant_isolation` |
+
+### 10.1 Turmas e alocação docente (ciclo C2.2)
+
+| Requisito | Implementação | Testes |
+|---|---|---|
+| HU-CAD-007 (turmas a partir da matriz) | `apps/curriculum/class_services.py::create_class_group` (gera turma-disciplina por disciplina do nível), `::set_class_group_status`, `::delete_class_group` | `apps/curriculum/tests/test_class_api.py::test_class_group_generates_sections_and_lifecycle`, `::test_delete_planned_group_removes_sections` |
+| ADR-0014 (turma-disciplina; oferta direta no superior) | `apps/curriculum/class_services.py::create_section`, `::set_section_status` | `apps/curriculum/tests/test_class_api.py::test_higher_sections`, `::test_school_section_only_cancels` |
+| RN-MAT-001 (capacidade) | `Section.capacity`/`ClassGroup.capacity`; `class_services._room` (limite da sala, A VALIDAR). A verificação na matrícula entra no C4 | `apps/curriculum/tests/test_class_api.py::test_class_group_generates_sections_and_lifecycle` |
+| RN-ACA-006 (escopo do professor) | `apps/curriculum/class_services.py::assign_teacher`, `::teacher_sections`; `api/class_views.py::MySectionsView`; `interfaces.teacher_section_ids` | `apps/curriculum/tests/test_class_api.py::test_assignments_rules_and_teacher_scope` |
+| RF-IAM-006/007 (RBAC e ABAC por unidade) | `apps/curriculum/api/class_views.py` (`scope_queryset`, `_require_unit`) | `apps/curriculum/tests/test_class_api.py::test_unit_scope` |
+| Sala em uso não é excluída | `apps/curriculum/services.py::delete_room` → `class_services.room_in_use` | `apps/curriculum/tests/test_class_api.py::test_class_group_generates_sections_and_lifecycle` |

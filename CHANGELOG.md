@@ -4,6 +4,20 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C2.2 (2026-12-20)
+
+- Turmas da educação básica (`ClassGroup`): criadas por série da matriz vigente, geram uma turma-disciplina por disciplina; situação planejada, aberta e encerrada (HU-CAD-007).
+- Turma-disciplina (`Section`, ADR-0014); no superior, oferta direta por disciplina, com vagas e sala próprias.
+- Alocação docente (`TeachingAssignment`): titular, auxiliar ou substituto, com vigência dentro do período, sem sobreposição; `GET /api/v1/curriculum/my-sections/` para o professor (RN-ACA-006).
+- Capacidade de turma e oferta (RN-MAT-001), limitada à da sala (A VALIDAR).
+- `GET /api/v1/curriculum/offer-options/`; permissões `curriculum.class.view` e `curriculum.class.manage`.
+- Telas `/app/turmas`, `/app/turmas/{id}` e `/app/ofertas`.
+- Interfaces `institution.period_info`, `period_names`, `unit_periods` e `people.teacher_is_active`, `teacher_names`, `teacher_for_user`, `active_teachers`.
+
+### Alterado — ciclo C2.2
+
+- Sala usada por turma ou oferta não encerrada não pode ser excluída (`room_in_use`).
+
 ### Adicionado — ciclo C2.1 (2026-12-20)
 
 - App `curriculum` (schema do tenant), com API em `/api/v1/curriculum/`:

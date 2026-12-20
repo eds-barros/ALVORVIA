@@ -13,6 +13,8 @@ import {
   LifeBuoy,
   Megaphone,
   MoreHorizontal,
+  NotebookTabs,
+  School,
   Settings,
   ShieldCheck,
   UserCog,
@@ -43,6 +45,8 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   lifebuoy: LifeBuoy,
   history: History,
   door: DoorOpen,
+  school: School,
+  notebook: NotebookTabs,
 };
 
 export function NavIcon({ name, className }: { name: NavIconName; className?: string }) {

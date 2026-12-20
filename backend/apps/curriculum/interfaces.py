@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import uuid
+from datetime import date
 
-from apps.curriculum.models import Curriculum, Program
+from apps.curriculum.class_services import teacher_sections
+from apps.curriculum.models import Curriculum, Program, Section
 
 
 def program_offered_in(program_id: uuid.UUID, unit_id: uuid.UUID) -> bool:
@@ -21,4 +23,14 @@ def active_curricula(program_id: uuid.UUID) -> list[uuid.UUID]:
     )
 
 
-__all__ = ["active_curricula", "program_offered_in"]
+def teacher_section_ids(teacher_id: uuid.UUID, on: date) -> list[uuid.UUID]:
+    """Turmas-disciplina em que o professor tem alocação vigente na data (RN-ACA-006)."""
+    return list(teacher_sections(teacher_id, on).values_list("id", flat=True))
+
+
+def section_exists(section_id: uuid.UUID) -> bool:
+    """A turma-disciplina existe e não foi cancelada?"""
+    return Section.objects.filter(id=section_id).exclude(status=Section.Status.CANCELLED).exists()
+
+
+__all__ = ["active_curricula", "program_offered_in", "section_exists", "teacher_section_ids"]

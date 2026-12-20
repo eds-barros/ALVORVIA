@@ -1,9 +1,9 @@
-# Estrutura acadêmica (ciclo C2.1)
+# Estrutura acadêmica (ciclos C2.1 e C2.2)
 
 App `apps.curriculum`, no schema do tenant, e telas em `/app/cursos`, `/app/matrizes`, `/app/disciplinas` e `/app/salas`.
 
 - Requisitos: RF-CAD-013 (estrutura da escola), RF-CAD-014 (estrutura do superior), RF-CAD-015 (salas).
-- História: HU-CAD-007. As turmas da história entram no C2.2.
+- História: HU-CAD-007. Turmas e alocação docente: C2.2 (seção 6).
 - Modelo de dados: [dados/modulos/curriculum.md](../dados/modulos/curriculum.md).
 - Dicionário: [dados/dicionario/curriculum.md](../dados/dicionario/curriculum.md).
 - Decisão: [ADR-0014](../adr/0014-modelo-academico-unificado.md), modelo acadêmico unificado.
@@ -67,6 +67,75 @@ Perfis: Direção e Secretaria cadastram; Professor e Orientação consultam a e
 
 ## 5. Pendências e riscos
 
-- Turmas, turma-disciplina, atribuição docente e escopo do professor: C2.2.
-- No C2.2, a sala padrão de turma passa a bloquear a exclusão da sala.
+- Turmas, turma-disciplina, atribuição docente e escopo do professor: entregues no C2.2 (seção 6).
 - A VALIDAR: distribuição das permissões por perfil; carga horária mínima por etapa (AV-02), hoje sem validação na ativação.
+
+## 6. Turmas e alocação docente (C2.2)
+
+- Requisitos: HU-CAD-007, RN-MAT-001, RN-ACA-006; ADR-0014.
+- Código: `apps/curriculum/class_services.py`, `api/class_views.py`, `api/class_serializers.py`.
+
+### 6.1 Modelo
+
+```mermaid
+erDiagram
+    CurriculumLevel ||--o{ ClassGroup : "série da turma"
+    ClassGroup ||--o{ Section : "uma por disciplina do nível"
+    CurriculumComponent ||--o{ Section : "disciplina ofertada"
+    Room |o--o{ ClassGroup : "sala padrão"
+    Room |o--o{ Section : "sala da oferta (superior)"
+    Section ||--o{ TeachingAssignment : "professores"
+```
+
+- **Escola:** a turma (`ClassGroup`) nasce de uma série da matriz vigente ofertada na unidade e gera uma turma-disciplina por disciplina daquele nível (código `TURMA-DISCIPLINA`, ex.: `5A-MAT`). Vagas em branco na turma-disciplina seguem as da turma.
+- **Superior:** não há turma-base; cada oferta (`Section`) é criada para uma disciplina da matriz vigente, com código, vagas, turno e sala próprios.
+- O período letivo deve ser da unidade, do mesmo nível de ensino e não encerrado.
+
+### 6.2 Situação
+
+```mermaid
+stateDiagram-v2
+    [*] --> planned
+    planned --> open: abrir
+    open --> planned: voltar a planejada
+    open --> closed: encerrar
+    planned --> [*]: excluir (sem professores no superior)
+```
+
+- Na escola, as turmas-disciplina acompanham a turma; individualmente, só podem ser canceladas.
+- Turma encerrada fica somente para consulta. Turma planejada pode ser excluída (com suas turmas-disciplina).
+
+### 6.3 Alocação docente
+
+| Regra | Código de erro |
+|---|---|
+| Professor ativo | `teacher_inactive` |
+| Datas dentro do período letivo (sem início = início do período) | `assignment_outside_period` |
+| Mesmo professor sem sobreposição na turma-disciplina | `assignment_conflict` |
+| Um titular por intervalo (substituto cobre afastamentos) | `lead_overlap` |
+| Horas semanais entre 0 e 60 | `validation_error` |
+| Turma-disciplina encerrada ou cancelada não recebe alocação | `section_closed` |
+
+O professor vê só as turmas-disciplina em que tem alocação vigente na data (`GET /api/v1/curriculum/my-sections/`, RN-ACA-006). O vínculo usuário → professor é `Person.user`. Os módulos de diário e notas (C3) usarão `curriculum.interfaces.teacher_section_ids`.
+
+### 6.4 Capacidade (RN-MAT-001)
+
+Vagas da turma (1 a 200) e da oferta (1 a 1000). Com sala, as vagas não podem passar da capacidade da sala (`capacity_exceeds_room`, **A VALIDAR**). A contagem de matriculados contra as vagas entra com a matrícula (C4).
+
+### 6.5 Autorização
+
+`curriculum.class.view` (Direção, Secretaria, Orientação) e `curriculum.class.manage` (Direção, Secretaria), com escopo por unidade: fora do escopo, 404; criação em unidade fora do escopo, 403 `unit_out_of_scope`. A sala em uso por turma ou oferta não encerrada não pode ser excluída (`room_in_use`).
+
+### 6.6 Telas
+
+| Rota | Conteúdo |
+|---|---|
+| `/app/turmas` | Turmas por unidade e período; nova turma |
+| `/app/turmas/{id}` | Dados, situação, turmas-disciplina e professores; alocar, editar, cancelar |
+| `/app/ofertas` | Ofertas do superior por unidade e período; nova oferta, alocação, abrir e encerrar |
+
+### 6.7 Pendências
+
+- Tela do professor ("Minhas turmas") entra com o diário (C3); a API já existe.
+- Contagem de matriculados e lista de espera: C4.
+- A VALIDAR: limite de vagas pela sala; perfis; cotitularidade.

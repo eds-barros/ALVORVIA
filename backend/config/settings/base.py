@@ -226,6 +226,10 @@ SPECTACULAR_SETTINGS = {
     "SCHEMA_PATH_PREFIX": r"/api/v[0-9]+",
     # Nomes estáveis para enums homônimos (evita sufixos de hash no cliente TypeScript).
     "ENUM_NAME_OVERRIDES": {
+        "ClassGroupStatusEnum": "apps.curriculum.models.ClassGroup.Status",
+        "SectionStatusEnum": "apps.curriculum.models.Section.Status",
+        "ShiftEnum": "apps.curriculum.models.Shift",
+        "TeachingRoleEnum": "apps.curriculum.models.TeachingAssignment.Role",
         "UnitKindEnum": "apps.institution.models.Unit.Kind",
         "AcademicPeriodKindEnum": "apps.institution.models.AcademicPeriod.Kind",
         "AcademicPeriodStatusEnum": "apps.institution.models.AcademicPeriod.Status",

@@ -4,6 +4,33 @@
 
 Schema: **tenant** · App: `apps.curriculum`
 
+## `curriculum_class_group` — ClassGroup
+
+Turmas da educação básica
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `deleted_at` | `deleted_at` | DateTimeField | sim | não | — | Não pessoal | não | Data/hora da exclusão lógica |
+| `deleted_by` | `deleted_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que excluiu |
+| `unit` | `unit_id` | FK → institution.Unit | não | não | — | Não pessoal | não | Unidade |
+| `academic_period_id` | `academic_period_id` | UUIDField | não | não | — | Não pessoal | não | institution.AcademicPeriod |
+| `level` | `level_id` | FK → curriculum.CurriculumLevel | não | não | — | Não pessoal | não | Série ou ano da matriz |
+| `name` | `name` | CharField(40) | não | não | — | Não pessoal | não | Ex.: 5º A |
+| `shift` | `shift` | CharField(10) | não | não | — | Não pessoal | não | Turno |
+| `capacity` | `capacity` | PositiveSmallIntegerField | não | não | — | Não pessoal | não | Vagas (RN-MAT-001) |
+| `default_room` | `default_room_id` | FK → curriculum.Room | sim | não | — | Não pessoal | não | Sala padrão |
+| `status` | `status` | CharField(10) | não | não | `ClassGroup.Status.PLANNED` | Não pessoal | não | Situação |
+
+**Restrições e índices**
+
+- Restrição `class_group_name_uniq` (UniqueConstraint): unit, academic_period_id, name — condição: `(AND: ('deleted_at__isnull', True))`
+- Restrição `class_group_capacity_positive` (CheckConstraint):  — condição: `(AND: ('capacity__gt', 0))`
+
 ## `curriculum_component_requisite` — ComponentRequisite
 
 Pré-requisitos e correquisitos
@@ -169,6 +196,36 @@ Salas, laboratórios e espaços
 - Restrição `room_unit_code_uniq` (UniqueConstraint): unit, code — condição: `(AND: ('deleted_at__isnull', True))`
 - Restrição `room_capacity_positive` (CheckConstraint):  — condição: `(AND: ('capacity__gt', 0))`
 
+## `curriculum_section` — Section
+
+Turmas-disciplina (diário, frequência e notas)
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `deleted_at` | `deleted_at` | DateTimeField | sim | não | — | Não pessoal | não | Data/hora da exclusão lógica |
+| `deleted_by` | `deleted_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que excluiu |
+| `unit` | `unit_id` | FK → institution.Unit | não | não | — | Não pessoal | não | Unidade |
+| `academic_period_id` | `academic_period_id` | UUIDField | não | não | — | Não pessoal | não | institution.AcademicPeriod |
+| `component` | `component_id` | FK → curriculum.CurriculumComponent | não | não | — | Não pessoal | não | Disciplina da matriz |
+| `class_group` | `class_group_id` | FK → curriculum.ClassGroup | sim | não | — | Não pessoal | não | Turma (escola); nulo no superior |
+| `code` | `code` | CharField(30) | não | não | — | Não pessoal | não | Ex.: 5A-MAT ou ADM101-T01 |
+| `capacity` | `capacity` | PositiveSmallIntegerField | sim | não | — | Não pessoal | não | Vagas; nulo = as da turma |
+| `shift` | `shift` | CharField(10) | não | não | — | Não pessoal | não | Turno |
+| `room` | `room_id` | FK → curriculum.Room | sim | não | — | Não pessoal | não | Sala (superior) |
+| `status` | `status` | CharField(10) | não | não | `Section.Status.PLANNED` | Não pessoal | não | Situação |
+
+**Restrições e índices**
+
+- Restrição `section_period_code_uniq` (UniqueConstraint): academic_period_id, code — condição: `(AND: ('deleted_at__isnull', True))`
+- Restrição `section_group_component_uniq` (UniqueConstraint): class_group, component — condição: `(AND: ('class_group__isnull', False), ('deleted_at__isnull', True))`
+- Restrição `section_capacity_defined` (CheckConstraint):  — condição: `(OR: ('class_group__isnull', False), ('capacity__isnull', False))`
+- Índice `section_unit_period_idx`: unit, academic_period_id
+
 ## `curriculum_subject` — Subject
 
 Catálogo de disciplinas
@@ -191,3 +248,25 @@ Catálogo de disciplinas
 **Restrições e índices**
 
 - Restrição `subject_code_uniq` (UniqueConstraint): code — condição: `(AND: ('deleted_at__isnull', True))`
+
+## `curriculum_teaching_assignment` — TeachingAssignment
+
+Professores das turmas-disciplina
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `section` | `section_id` | FK → curriculum.Section | não | não | — | Não pessoal | não | Turma-disciplina |
+| `teacher_id` | `teacher_id` | UUIDField | não | não | — | Não pessoal | não | people.Teacher |
+| `role` | `role` | CharField(12) | não | não | `TeachingAssignment.Role.LEAD` | Não pessoal | não | Papel |
+| `valid_from` | `valid_from` | DateField | não | não | — | Não pessoal | não | Início da alocação |
+| `valid_until` | `valid_until` | DateField | sim | não | — | Não pessoal | não | Fim da alocação; nulo = em aberto |
+| `weekly_hours` | `weekly_hours` | DecimalField | sim | não | — | Não pessoal | não | Horas semanais |
+
+**Restrições e índices**
+
+- Restrição `teaching_assignment_interval` (CheckConstraint):  — condição: `(OR: ('valid_until__isnull', True), ('valid_until__gte', F(valid_from)))`

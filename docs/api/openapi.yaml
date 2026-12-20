@@ -815,6 +815,217 @@ paths:
               schema:
                 $ref: '#/components/schemas/Session'
           description: ''
+  /api/v1/curriculum/assignments/{assignment_id}/:
+    put:
+      operationId: curriculum_assignments_update
+      parameters:
+      - in: path
+        name: assignment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeachingAssignmentWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TeachingAssignmentWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TeachingAssignmentWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Section'
+          description: ''
+    delete:
+      operationId: curriculum_assignments_destroy
+      parameters:
+      - in: path
+        name: assignment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Section'
+          description: ''
+  /api/v1/curriculum/class-groups/:
+    get:
+      operationId: curriculum_class_groups_list
+      parameters:
+      - in: query
+        name: academic_period_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: status
+        schema:
+          type: string
+      - in: query
+        name: unit_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClassGroup'
+          description: ''
+    post:
+      operationId: curriculum_class_groups_create
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassGroupWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClassGroupWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClassGroupWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassGroupDetail'
+          description: ''
+  /api/v1/curriculum/class-groups/{group_id}/:
+    get:
+      operationId: curriculum_class_groups_retrieve
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassGroupDetail'
+          description: ''
+    put:
+      operationId: curriculum_class_groups_update
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassGroupUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClassGroupUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClassGroupUpdate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassGroupDetail'
+          description: ''
+    delete:
+      operationId: curriculum_class_groups_destroy
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/curriculum/class-groups/{group_id}/status/:
+    post:
+      operationId: curriculum_class_groups_status
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassGroupStatus'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClassGroupStatus'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClassGroupStatus'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassGroupDetail'
+          description: ''
   /api/v1/curriculum/components/{component_id}/:
     put:
       operationId: curriculum_components_update
@@ -1206,6 +1417,45 @@ paths:
               schema:
                 $ref: '#/components/schemas/CurriculumDetail'
           description: ''
+  /api/v1/curriculum/my-sections/:
+    get:
+      operationId: curriculum_my_sections
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Section'
+          description: ''
+  /api/v1/curriculum/offer-options/:
+    get:
+      operationId: curriculum_offer_options
+      description: 'Opções para turmas, ofertas e alocação na unidade: períodos, séries,
+        disciplinas, salas e professores.'
+      parameters:
+      - in: query
+        name: unit_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfferOptions'
+          description: ''
   /api/v1/curriculum/programs/:
     get:
       operationId: curriculum_programs_list
@@ -1493,6 +1743,207 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/curriculum/sections/:
+    get:
+      operationId: curriculum_sections_list
+      parameters:
+      - in: query
+        name: academic_period_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: class_group_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: standalone
+        schema:
+          type: boolean
+        description: Somente ofertas sem turma (superior)
+      - in: query
+        name: status
+        schema:
+          type: string
+      - in: query
+        name: unit_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Section'
+          description: ''
+    post:
+      operationId: curriculum_sections_create
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SectionWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SectionWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SectionWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Section'
+          description: ''
+  /api/v1/curriculum/sections/{section_id}/:
+    get:
+      operationId: curriculum_sections_retrieve
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Section'
+          description: ''
+    put:
+      operationId: curriculum_sections_update
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SectionUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SectionUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SectionUpdate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Section'
+          description: ''
+    delete:
+      operationId: curriculum_sections_destroy
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/curriculum/sections/{section_id}/assignments/:
+    post:
+      operationId: curriculum_assignments_create
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeachingAssignmentWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TeachingAssignmentWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TeachingAssignmentWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Section'
+          description: ''
+  /api/v1/curriculum/sections/{section_id}/status/:
+    post:
+      operationId: curriculum_sections_status
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SectionStatus'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SectionStatus'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SectionStatus'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Section'
+          description: ''
   /api/v1/curriculum/subjects/:
     get:
       operationId: curriculum_subjects_list
@@ -4429,6 +4880,185 @@ components:
         * `autism` - Transtorno do espectro autista
         * `gifted` - Altas habilidades/superdotação
         * `other` - Outra
+    ClassGroup:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        unit_id:
+          type: string
+          format: uuid
+        academic_period_id:
+          type: string
+          format: uuid
+        period_name:
+          type: string
+          readOnly: true
+        level_id:
+          type: string
+          format: uuid
+        level_name:
+          type: string
+        curriculum_id:
+          type: string
+          format: uuid
+        program_name:
+          type: string
+        name:
+          type: string
+        shift:
+          $ref: '#/components/schemas/ShiftEnum'
+        capacity:
+          type: integer
+        default_room_id:
+          type: string
+          format: uuid
+          nullable: true
+        status:
+          $ref: '#/components/schemas/ClassGroupStatusEnum'
+        sections_total:
+          type: integer
+      required:
+      - academic_period_id
+      - capacity
+      - curriculum_id
+      - default_room_id
+      - id
+      - level_id
+      - level_name
+      - name
+      - period_name
+      - program_name
+      - sections_total
+      - shift
+      - status
+      - unit_id
+    ClassGroupDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        unit_id:
+          type: string
+          format: uuid
+        academic_period_id:
+          type: string
+          format: uuid
+        period_name:
+          type: string
+          readOnly: true
+        level_id:
+          type: string
+          format: uuid
+        level_name:
+          type: string
+        curriculum_id:
+          type: string
+          format: uuid
+        program_name:
+          type: string
+        name:
+          type: string
+        shift:
+          $ref: '#/components/schemas/ShiftEnum'
+        capacity:
+          type: integer
+        default_room_id:
+          type: string
+          format: uuid
+          nullable: true
+        status:
+          $ref: '#/components/schemas/ClassGroupStatusEnum'
+        sections_total:
+          type: integer
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/Section'
+          readOnly: true
+      required:
+      - academic_period_id
+      - capacity
+      - curriculum_id
+      - default_room_id
+      - id
+      - level_id
+      - level_name
+      - name
+      - period_name
+      - program_name
+      - sections
+      - sections_total
+      - shift
+      - status
+      - unit_id
+    ClassGroupStatus:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/ClassGroupStatusEnum'
+      required:
+      - status
+    ClassGroupStatusEnum:
+      enum:
+      - planned
+      - open
+      - closed
+      type: string
+      description: |-
+        * `planned` - Planejada
+        * `open` - Aberta
+        * `closed` - Encerrada
+    ClassGroupUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 40
+        shift:
+          $ref: '#/components/schemas/ShiftEnum'
+        capacity:
+          type: integer
+        default_room_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - capacity
+      - name
+      - shift
+    ClassGroupWrite:
+      type: object
+      properties:
+        unit_id:
+          type: string
+          format: uuid
+        academic_period_id:
+          type: string
+          format: uuid
+        level_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 40
+        shift:
+          $ref: '#/components/schemas/ShiftEnum'
+        capacity:
+          type: integer
+        default_room_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - academic_period_id
+      - capacity
+      - level_id
+      - name
+      - shift
+      - unit_id
     Component:
       type: object
       properties:
@@ -5688,6 +6318,46 @@ components:
       - code
       - depends_on
       - name
+    OfferOptions:
+      type: object
+      properties:
+        periods:
+          type: array
+          items:
+            $ref: '#/components/schemas/PeriodOption'
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Option'
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/Option'
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/Option'
+        teachers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Option'
+      required:
+      - components
+      - levels
+      - periods
+      - rooms
+      - teachers
+    Option:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
     OptionalPreauth:
       type: object
       properties:
@@ -6032,6 +6702,31 @@ components:
       - unit_id
       - unit_name
       - year
+    PeriodOption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        education_level:
+          type: string
+        status:
+          type: string
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+      required:
+      - education_level
+      - end_date
+      - id
+      - name
+      - start_date
+      - status
     PeriodStatus:
       type: object
       properties:
@@ -7132,6 +7827,146 @@ components:
       - min_hours
       - min_school_days
       - school_days
+    Section:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        unit_id:
+          type: string
+          format: uuid
+        academic_period_id:
+          type: string
+          format: uuid
+        period_name:
+          type: string
+          readOnly: true
+        component_id:
+          type: string
+          format: uuid
+        subject_code:
+          type: string
+        subject_name:
+          type: string
+        class_group_id:
+          type: string
+          format: uuid
+          nullable: true
+        class_group_name:
+          type: string
+          nullable: true
+          readOnly: true
+        code:
+          type: string
+        capacity:
+          type: integer
+          nullable: true
+        effective_capacity:
+          type: integer
+          readOnly: true
+        shift:
+          $ref: '#/components/schemas/ShiftEnum'
+        room_id:
+          type: string
+          format: uuid
+          nullable: true
+        room_code:
+          type: string
+          nullable: true
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/SectionStatusEnum'
+        assignments:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeachingAssignment'
+          readOnly: true
+      required:
+      - academic_period_id
+      - assignments
+      - capacity
+      - class_group_id
+      - class_group_name
+      - code
+      - component_id
+      - effective_capacity
+      - id
+      - period_name
+      - room_code
+      - room_id
+      - shift
+      - status
+      - subject_code
+      - subject_name
+      - unit_id
+    SectionStatus:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/SectionStatusEnum'
+      required:
+      - status
+    SectionStatusEnum:
+      enum:
+      - planned
+      - open
+      - closed
+      - cancelled
+      type: string
+      description: |-
+        * `planned` - Planejada
+        * `open` - Aberta
+        * `closed` - Encerrada
+        * `cancelled` - Cancelada
+    SectionUpdate:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 30
+        shift:
+          $ref: '#/components/schemas/ShiftEnum'
+        capacity:
+          type: integer
+          nullable: true
+        room_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - code
+      - shift
+    SectionWrite:
+      type: object
+      properties:
+        unit_id:
+          type: string
+          format: uuid
+        academic_period_id:
+          type: string
+          format: uuid
+        component_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 30
+        capacity:
+          type: integer
+        shift:
+          $ref: '#/components/schemas/ShiftEnum'
+        room_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - academic_period_id
+      - capacity
+      - code
+      - component_id
+      - shift
+      - unit_id
     SelectContext:
       type: object
       properties:
@@ -7203,6 +8038,18 @@ components:
         * `female` - Feminino
         * `male` - Masculino
         * `not_informed` - Não informado
+    ShiftEnum:
+      enum:
+      - morning
+      - afternoon
+      - evening
+      - full_day
+      type: string
+      description: |-
+        * `morning` - Manhã
+        * `afternoon` - Tarde
+        * `evening` - Noite
+        * `full_day` - Integral
     SpecialNeed:
       type: object
       properties:
@@ -7629,6 +8476,79 @@ components:
       required:
       - highest_degree
       - regime
+    TeachingAssignment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        section_id:
+          type: string
+          format: uuid
+        teacher_id:
+          type: string
+          format: uuid
+        teacher_name:
+          type: string
+          readOnly: true
+        role:
+          $ref: '#/components/schemas/TeachingRoleEnum'
+        valid_from:
+          type: string
+          format: date
+        valid_until:
+          type: string
+          format: date
+          nullable: true
+        weekly_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+      required:
+      - id
+      - role
+      - section_id
+      - teacher_id
+      - teacher_name
+      - valid_from
+      - valid_until
+      - weekly_hours
+    TeachingAssignmentWrite:
+      type: object
+      properties:
+        teacher_id:
+          type: string
+          format: uuid
+        role:
+          allOf:
+          - $ref: '#/components/schemas/TeachingRoleEnum'
+          default: lead
+        valid_from:
+          type: string
+          format: date
+          nullable: true
+        valid_until:
+          type: string
+          format: date
+          nullable: true
+        weekly_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+      required:
+      - teacher_id
+    TeachingRoleEnum:
+      enum:
+      - lead
+      - assistant
+      - substitute
+      type: string
+      description: |-
+        * `lead` - Titular
+        * `assistant` - Auxiliar
+        * `substitute` - Substituto
     Tenant:
       type: object
       properties:

@@ -74,6 +74,13 @@ erDiagram
 - `TeachingAssignment.teacher_id` referencia `people.Teacher` por UUID (fronteira de módulo). É a base do escopo ABAC do professor (RN-ACA-006).
 - Grade de horários e detecção de conflitos (RN-ACA-011) ficam no app `scheduling` (R2), que referenciará `Section` e `Room`.
 
+## Desvios no C2.2
+
+- `Section.room` (FK opcional para `Room`): a oferta do superior não tem turma-base e precisa da própria sala. Na escola, vale a `default_room` da turma.
+- `ClassGroup.status` e `Section.status` (planejada, aberta, encerrada; a seção também pode ser cancelada). Na escola, a situação das turmas-disciplina acompanha a turma; individualmente, só o cancelamento.
+- Capacidade da turma ou oferta acima da capacidade da sala é bloqueada (`capacity_exceeds_room`): **A VALIDAR**.
+- `TeachingAssignment` sem `valid_from` assume o início do período; as datas ficam dentro do período letivo. Um titular por intervalo; o mesmo professor não se sobrepõe na mesma turma-disciplina.
+
 ## Desvios no C2.1
 
 - `Subject.is_active`: disciplina usada em matriz não é excluída, só desativada.

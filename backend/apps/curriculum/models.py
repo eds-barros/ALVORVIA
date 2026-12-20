@@ -255,3 +255,125 @@ class Room(SoftDeleteModel):
             ),
             models.CheckConstraint(condition=Q(capacity__gt=0), name="room_capacity_positive"),
         ]
+
+
+class Shift(models.TextChoices):
+    """Turno."""
+
+    MORNING = "morning", "Manhã"
+    AFTERNOON = "afternoon", "Tarde"
+    EVENING = "evening", "Noite"
+    FULL_DAY = "full_day", "Integral"
+
+
+class ClassGroup(SoftDeleteModel):
+    """Turma-base de um nível em um período (educação básica)."""
+
+    class Status(models.TextChoices):
+        PLANNED = "planned", "Planejada"
+        OPEN = "open", "Aberta"
+        CLOSED = "closed", "Encerrada"
+
+    unit = models.ForeignKey("institution.Unit", on_delete=models.PROTECT, related_name="+", db_comment="Unidade")
+    academic_period_id = models.UUIDField(db_index=True, db_comment="institution.AcademicPeriod")
+    level = models.ForeignKey(
+        CurriculumLevel, on_delete=models.PROTECT, related_name="class_groups", db_comment="Série ou ano da matriz"
+    )
+    name = models.CharField(max_length=40, db_comment="Ex.: 5º A")
+    shift = models.CharField(max_length=10, choices=Shift.choices, db_comment="Turno")
+    capacity = models.PositiveSmallIntegerField(db_comment="Vagas (RN-MAT-001)")
+    default_room = models.ForeignKey(
+        Room, on_delete=models.SET_NULL, null=True, blank=True, related_name="+", db_comment="Sala padrão"
+    )
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PLANNED, db_comment="Situação")
+
+    class Meta:
+        db_table = "curriculum_class_group"
+        db_table_comment = "Turmas da educação básica"
+        verbose_name = "turma"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["unit", "academic_period_id", "name"],
+                condition=Q(deleted_at__isnull=True),
+                name="class_group_name_uniq",
+            ),
+            models.CheckConstraint(condition=Q(capacity__gt=0), name="class_group_capacity_positive"),
+        ]
+
+
+class Section(SoftDeleteModel):
+    """Turma-disciplina: unidade de diário, frequência e notas (ADR-0014)."""
+
+    class Status(models.TextChoices):
+        PLANNED = "planned", "Planejada"
+        OPEN = "open", "Aberta"
+        CLOSED = "closed", "Encerrada"
+        CANCELLED = "cancelled", "Cancelada"
+
+    unit = models.ForeignKey("institution.Unit", on_delete=models.PROTECT, related_name="+", db_comment="Unidade")
+    academic_period_id = models.UUIDField(db_index=True, db_comment="institution.AcademicPeriod")
+    component = models.ForeignKey(
+        CurriculumComponent, on_delete=models.PROTECT, related_name="sections", db_comment="Disciplina da matriz"
+    )
+    class_group = models.ForeignKey(
+        ClassGroup, on_delete=models.PROTECT, null=True, blank=True, related_name="sections",
+        db_comment="Turma (escola); nulo no superior",
+    )  # fmt: skip
+    code = models.CharField(max_length=30, db_comment="Ex.: 5A-MAT ou ADM101-T01")
+    capacity = models.PositiveSmallIntegerField(null=True, blank=True, db_comment="Vagas; nulo = as da turma")
+    shift = models.CharField(max_length=10, choices=Shift.choices, db_comment="Turno")
+    room = models.ForeignKey(
+        Room, on_delete=models.SET_NULL, null=True, blank=True, related_name="+", db_comment="Sala (superior)"
+    )
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PLANNED, db_comment="Situação")
+
+    class Meta:
+        db_table = "curriculum_section"
+        db_table_comment = "Turmas-disciplina (diário, frequência e notas)"
+        verbose_name = "turma-disciplina"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["academic_period_id", "code"],
+                condition=Q(deleted_at__isnull=True),
+                name="section_period_code_uniq",
+            ),
+            models.UniqueConstraint(
+                fields=["class_group", "component"],
+                condition=Q(class_group__isnull=False, deleted_at__isnull=True),
+                name="section_group_component_uniq",
+            ),
+            models.CheckConstraint(
+                condition=Q(class_group__isnull=False) | Q(capacity__isnull=False), name="section_capacity_defined"
+            ),
+        ]
+        indexes = [models.Index(fields=["unit", "academic_period_id"], name="section_unit_period_idx")]
+
+
+class TeachingAssignment(BaseModel):
+    """Alocação de professor em uma turma-disciplina (base do escopo do professor, RN-ACA-006)."""
+
+    class Role(models.TextChoices):
+        LEAD = "lead", "Titular"
+        ASSISTANT = "assistant", "Auxiliar"
+        SUBSTITUTE = "substitute", "Substituto"
+
+    section = models.ForeignKey(
+        Section, on_delete=models.CASCADE, related_name="teaching_assignments", db_comment="Turma-disciplina"
+    )
+    teacher_id = models.UUIDField(db_index=True, db_comment="people.Teacher")
+    role = models.CharField(max_length=12, choices=Role.choices, default=Role.LEAD, db_comment="Papel")
+    valid_from = models.DateField(db_comment="Início da alocação")
+    valid_until = models.DateField(null=True, blank=True, db_comment="Fim da alocação; nulo = em aberto")
+    weekly_hours = models.DecimalField(
+        max_digits=5, decimal_places=2, null=True, blank=True, db_comment="Horas semanais"
+    )
+
+    class Meta:
+        db_table = "curriculum_teaching_assignment"
+        db_table_comment = "Professores das turmas-disciplina"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(valid_until__isnull=True) | Q(valid_until__gte=models.F("valid_from")),
+                name="teaching_assignment_interval",
+            ),
+        ]

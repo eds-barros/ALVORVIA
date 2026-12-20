@@ -18,6 +18,16 @@ PERMISSIONS = [
         "Cadastrar cursos, matrizes curriculares e disciplinas",
         roles=("director", "secretary"),
     ),
+    PermissionDef(
+        "curriculum.class.view",
+        "Consultar turmas, turmas-disciplina e professores alocados",
+        roles=("director", "secretary", "counselor"),
+    ),
+    PermissionDef(
+        "curriculum.class.manage",
+        "Cadastrar turmas e ofertas e alocar professores",
+        roles=("director", "secretary"),
+    ),
     PermissionDef("curriculum.room.view", "Consultar salas e espaços", roles=("director", "secretary", "teacher")),
     PermissionDef("curriculum.room.manage", "Cadastrar salas e espaços", roles=("director", "secretary")),
 ]

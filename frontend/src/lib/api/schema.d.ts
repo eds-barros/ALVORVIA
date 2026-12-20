@@ -446,6 +446,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/curriculum/assignments/{assignment_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["curriculum_assignments_update"];
+        post?: never;
+        delete: operations["curriculum_assignments_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/class-groups/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["curriculum_class_groups_list"];
+        put?: never;
+        post: operations["curriculum_class_groups_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/class-groups/{group_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["curriculum_class_groups_retrieve"];
+        put: operations["curriculum_class_groups_update"];
+        post?: never;
+        delete: operations["curriculum_class_groups_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/class-groups/{group_id}/status/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["curriculum_class_groups_status"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/curriculum/components/{component_id}/": {
         parameters: {
             query?: never;
@@ -609,6 +673,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/curriculum/my-sections/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["curriculum_my_sections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/offer-options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Opções para turmas, ofertas e alocação na unidade: períodos, séries, disciplinas, salas e professores. */
+        get: operations["curriculum_offer_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/curriculum/programs/": {
         parameters: {
             query?: never;
@@ -701,6 +798,70 @@ export interface paths {
         put: operations["curriculum_rooms_update"];
         post?: never;
         delete: operations["curriculum_rooms_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/sections/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["curriculum_sections_list"];
+        put?: never;
+        post: operations["curriculum_sections_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/sections/{section_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["curriculum_sections_retrieve"];
+        put: operations["curriculum_sections_update"];
+        post?: never;
+        delete: operations["curriculum_sections_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/sections/{section_id}/assignments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["curriculum_assignments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/sections/{section_id}/status/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["curriculum_sections_status"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1939,6 +2100,81 @@ export interface components {
          * @enum {string}
          */
         CategoryEnum: "physical" | "visual" | "hearing" | "intellectual" | "multiple" | "autism" | "gifted" | "other";
+        ClassGroup: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            unit_id: string;
+            /** Format: uuid */
+            academic_period_id: string;
+            readonly period_name: string;
+            /** Format: uuid */
+            level_id: string;
+            level_name: string;
+            /** Format: uuid */
+            curriculum_id: string;
+            program_name: string;
+            name: string;
+            shift: components["schemas"]["ShiftEnum"];
+            capacity: number;
+            /** Format: uuid */
+            default_room_id: string | null;
+            status: components["schemas"]["ClassGroupStatusEnum"];
+            sections_total: number;
+        };
+        ClassGroupDetail: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            unit_id: string;
+            /** Format: uuid */
+            academic_period_id: string;
+            readonly period_name: string;
+            /** Format: uuid */
+            level_id: string;
+            level_name: string;
+            /** Format: uuid */
+            curriculum_id: string;
+            program_name: string;
+            name: string;
+            shift: components["schemas"]["ShiftEnum"];
+            capacity: number;
+            /** Format: uuid */
+            default_room_id: string | null;
+            status: components["schemas"]["ClassGroupStatusEnum"];
+            sections_total: number;
+            readonly sections: components["schemas"]["Section"][];
+        };
+        ClassGroupStatus: {
+            status: components["schemas"]["ClassGroupStatusEnum"];
+        };
+        /**
+         * @description * `planned` - Planejada
+         *     * `open` - Aberta
+         *     * `closed` - Encerrada
+         * @enum {string}
+         */
+        ClassGroupStatusEnum: "planned" | "open" | "closed";
+        ClassGroupUpdate: {
+            name: string;
+            shift: components["schemas"]["ShiftEnum"];
+            capacity: number;
+            /** Format: uuid */
+            default_room_id?: string | null;
+        };
+        ClassGroupWrite: {
+            /** Format: uuid */
+            unit_id: string;
+            /** Format: uuid */
+            academic_period_id: string;
+            /** Format: uuid */
+            level_id: string;
+            name: string;
+            shift: components["schemas"]["ShiftEnum"];
+            capacity: number;
+            /** Format: uuid */
+            default_room_id?: string | null;
+        };
         Component: {
             /** Format: uuid */
             readonly id: string;
@@ -2460,6 +2696,18 @@ export interface components {
             is_core?: boolean;
             readonly depends_on: string[];
         };
+        OfferOptions: {
+            periods: components["schemas"]["PeriodOption"][];
+            levels: components["schemas"]["Option"][];
+            components: components["schemas"]["Option"][];
+            rooms: components["schemas"]["Option"][];
+            teachers: components["schemas"]["Option"][];
+        };
+        Option: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         OptionalPreauth: {
             preauth_token?: string;
         };
@@ -2591,6 +2839,17 @@ export interface components {
             status: components["schemas"]["AcademicPeriodStatusEnum"];
             school_weekdays: number[];
             grading_periods: components["schemas"]["GradingPeriod"][];
+        };
+        PeriodOption: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            education_level: string;
+            status: string;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
         };
         PeriodStatus: {
             status: components["schemas"]["AcademicPeriodStatusEnum"];
@@ -3025,6 +3284,62 @@ export interface components {
             deficit_hours: string;
             below_minimum: boolean;
         };
+        Section: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            unit_id: string;
+            /** Format: uuid */
+            academic_period_id: string;
+            readonly period_name: string;
+            /** Format: uuid */
+            component_id: string;
+            subject_code: string;
+            subject_name: string;
+            /** Format: uuid */
+            class_group_id: string | null;
+            readonly class_group_name: string | null;
+            code: string;
+            capacity: number | null;
+            readonly effective_capacity: number;
+            shift: components["schemas"]["ShiftEnum"];
+            /** Format: uuid */
+            room_id: string | null;
+            readonly room_code: string | null;
+            status: components["schemas"]["SectionStatusEnum"];
+            readonly assignments: components["schemas"]["TeachingAssignment"][];
+        };
+        SectionStatus: {
+            status: components["schemas"]["SectionStatusEnum"];
+        };
+        /**
+         * @description * `planned` - Planejada
+         *     * `open` - Aberta
+         *     * `closed` - Encerrada
+         *     * `cancelled` - Cancelada
+         * @enum {string}
+         */
+        SectionStatusEnum: "planned" | "open" | "closed" | "cancelled";
+        SectionUpdate: {
+            code: string;
+            shift: components["schemas"]["ShiftEnum"];
+            capacity?: number | null;
+            /** Format: uuid */
+            room_id?: string | null;
+        };
+        SectionWrite: {
+            /** Format: uuid */
+            unit_id: string;
+            /** Format: uuid */
+            academic_period_id: string;
+            /** Format: uuid */
+            component_id: string;
+            code: string;
+            capacity: number;
+            shift: components["schemas"]["ShiftEnum"];
+            /** Format: uuid */
+            room_id?: string | null;
+        };
         SelectContext: {
             preauth_token: string;
             /** @description 'platform' ou 'tenant:<uuid>', conforme as opções recebidas */
@@ -3058,6 +3373,14 @@ export interface components {
          * @enum {string}
          */
         SexEnum: "female" | "male" | "not_informed";
+        /**
+         * @description * `morning` - Manhã
+         *     * `afternoon` - Tarde
+         *     * `evening` - Noite
+         *     * `full_day` - Integral
+         * @enum {string}
+         */
+        ShiftEnum: "morning" | "afternoon" | "evening" | "full_day";
         SpecialNeed: {
             /** Format: uuid */
             readonly id: string;
@@ -3243,6 +3566,41 @@ export interface components {
             is_active: boolean;
             qualifications?: components["schemas"]["QualificationWrite"][];
         };
+        TeachingAssignment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            section_id: string;
+            /** Format: uuid */
+            teacher_id: string;
+            readonly teacher_name: string;
+            role: components["schemas"]["TeachingRoleEnum"];
+            /** Format: date */
+            valid_from: string;
+            /** Format: date */
+            valid_until: string | null;
+            /** Format: decimal */
+            weekly_hours: string | null;
+        };
+        TeachingAssignmentWrite: {
+            /** Format: uuid */
+            teacher_id: string;
+            /** @default lead */
+            role: components["schemas"]["TeachingRoleEnum"];
+            /** Format: date */
+            valid_from?: string | null;
+            /** Format: date */
+            valid_until?: string | null;
+            /** Format: decimal */
+            weekly_hours?: string | null;
+        };
+        /**
+         * @description * `lead` - Titular
+         *     * `assistant` - Auxiliar
+         *     * `substitute` - Substituto
+         * @enum {string}
+         */
+        TeachingRoleEnum: "lead" | "assistant" | "substitute";
         Tenant: {
             /** Format: uuid */
             readonly id: string;
@@ -4200,6 +4558,197 @@ export interface operations {
             };
         };
     };
+    curriculum_assignments_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeachingAssignmentWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["TeachingAssignmentWrite"];
+                "multipart/form-data": components["schemas"]["TeachingAssignmentWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Section"];
+                };
+            };
+        };
+    };
+    curriculum_assignments_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Section"];
+                };
+            };
+        };
+    };
+    curriculum_class_groups_list: {
+        parameters: {
+            query?: {
+                academic_period_id?: string;
+                status?: string;
+                unit_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassGroup"][];
+                };
+            };
+        };
+    };
+    curriculum_class_groups_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassGroupWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["ClassGroupWrite"];
+                "multipart/form-data": components["schemas"]["ClassGroupWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassGroupDetail"];
+                };
+            };
+        };
+    };
+    curriculum_class_groups_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassGroupDetail"];
+                };
+            };
+        };
+    };
+    curriculum_class_groups_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassGroupUpdate"];
+                "application/x-www-form-urlencoded": components["schemas"]["ClassGroupUpdate"];
+                "multipart/form-data": components["schemas"]["ClassGroupUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassGroupDetail"];
+                };
+            };
+        };
+    };
+    curriculum_class_groups_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    curriculum_class_groups_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassGroupStatus"];
+                "application/x-www-form-urlencoded": components["schemas"]["ClassGroupStatus"];
+                "multipart/form-data": components["schemas"]["ClassGroupStatus"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassGroupDetail"];
+                };
+            };
+        };
+    };
     curriculum_components_update: {
         parameters: {
             query?: never;
@@ -4555,6 +5104,46 @@ export interface operations {
             };
         };
     };
+    curriculum_my_sections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Section"][];
+                };
+            };
+        };
+    };
+    curriculum_offer_options: {
+        parameters: {
+            query: {
+                unit_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferOptions"];
+                };
+            };
+        };
+    };
     curriculum_programs_list: {
         parameters: {
             query?: {
@@ -4814,6 +5403,179 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    curriculum_sections_list: {
+        parameters: {
+            query?: {
+                academic_period_id?: string;
+                class_group_id?: string;
+                /** @description Somente ofertas sem turma (superior) */
+                standalone?: boolean;
+                status?: string;
+                unit_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Section"][];
+                };
+            };
+        };
+    };
+    curriculum_sections_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectionWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["SectionWrite"];
+                "multipart/form-data": components["schemas"]["SectionWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Section"];
+                };
+            };
+        };
+    };
+    curriculum_sections_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Section"];
+                };
+            };
+        };
+    };
+    curriculum_sections_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectionUpdate"];
+                "application/x-www-form-urlencoded": components["schemas"]["SectionUpdate"];
+                "multipart/form-data": components["schemas"]["SectionUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Section"];
+                };
+            };
+        };
+    };
+    curriculum_sections_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    curriculum_assignments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeachingAssignmentWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["TeachingAssignmentWrite"];
+                "multipart/form-data": components["schemas"]["TeachingAssignmentWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Section"];
+                };
+            };
+        };
+    };
+    curriculum_sections_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectionStatus"];
+                "application/x-www-form-urlencoded": components["schemas"]["SectionStatus"];
+                "multipart/form-data": components["schemas"]["SectionStatus"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Section"];
+                };
             };
         };
     };

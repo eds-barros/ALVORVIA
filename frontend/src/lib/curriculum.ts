@@ -127,3 +127,38 @@ export function optionalDecimal(raw: FormDataEntryValue | null): string | null {
     .replace(",", ".");
   return text === "" ? null : text;
 }
+
+// ------------------------------------------------------------------ turmas e ofertas (C2.2)
+
+export const SHIFTS = [
+  { value: "morning", label: "Manhã" },
+  { value: "afternoon", label: "Tarde" },
+  { value: "evening", label: "Noite" },
+  { value: "full_day", label: "Integral" },
+] as const;
+
+export const TEACHING_ROLES = [
+  { value: "lead", label: "Titular" },
+  { value: "assistant", label: "Auxiliar" },
+  { value: "substitute", label: "Substituto" },
+] as const;
+
+const OFFER_STATUS: Record<string, StatusLabel> = {
+  planned: { label: "Planejada", tone: "warning" },
+  open: { label: "Aberta", tone: "success" },
+  closed: { label: "Encerrada", tone: "neutral" },
+  cancelled: { label: "Cancelada", tone: "danger" },
+};
+
+export const shiftLabel = (value: string) => labelOf(SHIFTS, value);
+export const teachingRoleLabel = (value: string) => labelOf(TEACHING_ROLES, value);
+/** Situação de turma ou turma-disciplina. */
+export const offerStatus = (value: string): StatusLabel =>
+  OFFER_STATUS[value] ?? { label: value, tone: "neutral" };
+
+/** Data ISO ("2026-03-01") em dd/mm/aaaa; vazio → "em aberto". */
+export function formatDate(value: string | null | undefined): string {
+  if (!value) return "em aberto";
+  const [year, month, day] = value.split("-");
+  return `${day}/${month}/${year}`;
+}
