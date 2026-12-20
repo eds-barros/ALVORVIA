@@ -49,9 +49,8 @@ class CommunicationView(APIView):
     required_module = MODULE
 
 
+# Recursos do próprio usuário: exigem só o módulo contratado.
 class OwnView(APIView):
-    """Recursos do próprio usuário: exigem só o módulo contratado."""
-
     permission_classes = [IsAuthenticated, ModuleEnabled]
     required_module = MODULE
 
