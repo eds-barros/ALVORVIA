@@ -4,6 +4,7 @@ import {
   BookOpen,
   CalendarDays,
   CalendarRange,
+  DoorOpen,
   ClipboardList,
   GraduationCap,
   History,
@@ -41,6 +42,7 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   shield: ShieldCheck,
   lifebuoy: LifeBuoy,
   history: History,
+  door: DoorOpen,
 };
 
 export function NavIcon({ name, className }: { name: NavIconName; className?: string }) {

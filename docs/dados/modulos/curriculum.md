@@ -74,6 +74,12 @@ erDiagram
 - `TeachingAssignment.teacher_id` referencia `people.Teacher` por UUID (fronteira de módulo). É a base do escopo ABAC do professor (RN-ACA-006).
 - Grade de horários e detecção de conflitos (RN-ACA-011) ficam no app `scheduling` (R2), que referenciará `Section` e `Room`.
 
+## Desvios no C2.1
+
+- `Subject.is_active`: disciplina usada em matriz não é excluída, só desativada.
+- `Curriculum.activated_at` e as restrições `curriculum_lesson_duration_positive` e `room_capacity_positive`.
+- `Program.Modality`, `Room` e os demais models seguem o desenho abaixo. `ClassGroup`, `Section` e `TeachingAssignment` entram no C2.2.
+
 ## Código
 
 ```python

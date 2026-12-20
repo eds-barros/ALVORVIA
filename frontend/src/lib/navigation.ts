@@ -27,7 +27,8 @@ export type NavIcon =
   | "userCog"
   | "shield"
   | "lifebuoy"
-  | "history";
+  | "history"
+  | "door";
 
 export interface NavItem {
   id: string;
@@ -36,6 +37,8 @@ export interface NavItem {
   icon: NavIcon;
   module?: string;
   permission?: string;
+  /** Outras rotas que pertencem a esta seção (ex.: a matriz, aberta a partir do curso). */
+  aliases?: readonly string[];
 }
 
 export interface AccessContext {
@@ -64,9 +67,15 @@ export function visibleNavItems(items: readonly NavItem[], access: AccessContext
 /** Item ativo: o de prefixo mais longo que casa com o caminho atual. */
 export function activeNavItemId(items: readonly NavItem[], pathname: string): string | null {
   let best: NavItem | null = null;
+  let bestLength = 0;
   for (const item of items) {
-    const matches = pathname === item.href || pathname.startsWith(`${item.href}/`);
-    if (matches && (!best || item.href.length > best.href.length)) best = item;
+    for (const href of [item.href, ...(item.aliases ?? [])]) {
+      const matches = pathname === href || pathname.startsWith(`${href}/`);
+      if (matches && href.length > bestLength) {
+        best = item;
+        bestLength = href.length;
+      }
+    }
   }
   return best?.id ?? null;
 }
@@ -132,6 +141,28 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     href: "/app/calendario",
     icon: "calendar",
     permission: "institution.calendar.view",
+  },
+  {
+    id: "programs",
+    label: "Cursos e matrizes",
+    href: "/app/cursos",
+    aliases: ["/app/matrizes"],
+    icon: "layers",
+    permission: "curriculum.structure.view",
+  },
+  {
+    id: "subjects",
+    label: "Disciplinas",
+    href: "/app/disciplinas",
+    icon: "book",
+    permission: "curriculum.structure.view",
+  },
+  {
+    id: "rooms",
+    label: "Salas",
+    href: "/app/salas",
+    icon: "door",
+    permission: "curriculum.room.view",
   },
   {
     id: "parameters",

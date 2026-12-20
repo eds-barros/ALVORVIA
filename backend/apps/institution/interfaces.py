@@ -20,4 +20,18 @@ def unit_names(unit_ids: Any) -> dict[uuid.UUID, str]:
     return dict(Unit.all_objects.filter(id__in=list(unit_ids)).values_list("id", "name"))
 
 
-__all__ = ["EducationLevel", "next_registration_number", "resolve_parameter", "unit_exists", "unit_names"]
+def unit_offers(unit_id: uuid.UUID, education_level: str | None = None) -> bool:
+    """A unidade existe e oferta o nível de ensino (``basic``, ``higher`` ou qualquer um, se ``None``)?"""
+    qs = Unit.objects.filter(id=unit_id)
+    if education_level == EducationLevel.BASIC:
+        qs = qs.filter(offers_basic=True)
+    elif education_level == EducationLevel.HIGHER:
+        qs = qs.filter(offers_higher=True)
+    else:
+        qs = qs.filter(offers_basic=True) | qs.filter(offers_higher=True)
+    return qs.exists()
+
+
+__all__ = [
+    "EducationLevel", "next_registration_number", "resolve_parameter", "unit_exists", "unit_names", "unit_offers",
+]  # fmt: skip

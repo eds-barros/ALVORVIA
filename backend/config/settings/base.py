@@ -50,6 +50,7 @@ TENANT_APPS = [
     "apps.institution",
     "apps.people",
     "apps.documents",
+    "apps.curriculum",
 ]
 
 INSTALLED_APPS = SHARED_APPS + [app for app in TENANT_APPS if app not in SHARED_APPS]
@@ -235,6 +236,11 @@ SPECTACULAR_SETTINGS = {
         "StudentStatusEnum": "apps.people.models.Student.Status",
         "TeacherDegreeEnum": "apps.people.models.Teacher.Degree",
         "PersonDocumentKindEnum": "apps.people.models.PersonDocument.Kind",
+        "CurriculumStatusEnum": "apps.curriculum.models.Curriculum.Status",
+        "ComponentKindEnum": "apps.curriculum.models.CurriculumComponent.Kind",
+        "RequisiteKindEnum": "apps.curriculum.models.ComponentRequisite.Kind",
+        "RoomKindEnum": "apps.curriculum.models.Room.Kind",
+        "ProgramModalityEnum": "apps.curriculum.models.Program.Modality",
     },
 }
 

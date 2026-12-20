@@ -31,7 +31,7 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-CAD-004 | Dados de saúde e necessidades especiais | RF-CAD-006, RF-CAD-007, RN-CAD-006 | `apps/people/services.py::set_health_record`, `::add_special_need`, `::add_accommodation`; `apps/people/selectors.py::read_health` | `apps/people/tests/test_people_api.py::test_health_is_audited_and_teacher_sees_only_accommodations`, `::test_director_needs_reason_to_read_health` | Implementada (backend) |
 | HU-CAD-005 | Professores e funcionários | RF-CAD-009, RF-CAD-010, RN-CAD-008 | `apps/people/services.py::create_teacher`, `::create_staff` | `apps/people/tests/test_people_api.py::test_guardian_becomes_teacher_and_staff` | Implementada (backend; perfis de acesso do usuário vinculados no C1C.3) |
 | HU-CAD-006 | Documentos digitalizados | RF-CAD-011 | `apps/documents/services.py::create_document`, `::add_version`, `::download_url`; `apps/people/services.py::add_person_document`, `::review_document`, `::set_photo` | `apps/people/tests/test_people_documents.py` | Implementada (S3 e GuardDuty fora do Terraform) |
-| HU-CAD-007 | Estrutura acadêmica da escola | RF-CAD-013, RF-CAD-015 | _pendente_ | _pendente_ | Especificada |
+| HU-CAD-007 | Estrutura acadêmica da escola | RF-CAD-013, RF-CAD-015 | `apps/curriculum/services.py::create_program`, `::create_curriculum`, `::add_level`, `::add_component`, `::activate_curriculum`, `::create_room` | `apps/curriculum/tests/test_curriculum_api.py::test_curriculum_lifecycle_and_versions`, `::test_rooms_follow_unit_scope` | Implementada parcialmente (turmas no C2.2) |
 | HU-CAD-008 | Anonimização a pedido do titular | RF-CAD-016, RN-CAD-007, RN-LGPD-004 | `apps/people/services.py::anonymize_person`, `::anonymization_blockers` | `apps/people/tests/test_people_api.py::test_anonymization_blocked_by_active_link_then_applied`, `::test_secretary_cannot_anonymize` | Implementada (serviço; fluxo do titular no C7; AV-09) |
 | HU-MAT-001 | Pré-matrícula online | RF-MAT-004 | _pendente_ | _pendente_ | Especificada |
 | HU-MAT-002 | Efetivar matrícula | RF-MAT-005, RF-MAT-012, RN-MAT-001, RN-MAT-006, RN-MAT-008 | _pendente_ | _pendente_ | Especificada |
@@ -160,3 +160,14 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | RF-IAM-007 (ABAC por unidade) em aluno e funcionário; ADR-0028 | `apps/people/api/views.py` (`scope_queryset`, `_require_unit`) | `apps/people/tests/test_people_api.py::test_student_unit_scope` |
 | Máscara de CPF e RG sem `people.identity.view` | `apps/people/api/serializers.py`; `apps/people/selectors.py::mask_document` | `apps/people/tests/test_people_api.py::test_search_by_name_cpf_and_identity_mask` |
 | Isolamento entre tenants | Schemas separados (ADR-0002) | `apps/people/tests/test_people_api.py::test_tenant_isolation` |
+
+## 10. Estrutura acadêmica (ciclo C2.1)
+
+| Requisito | Implementação | Testes |
+|---|---|---|
+| RF-CAD-013 (curso, níveis, disciplinas da escola) | `apps/curriculum/services.py::create_program`, `::set_program_units`, `::add_level`, `::add_component` | `apps/curriculum/tests/test_curriculum_api.py::test_program_level_fields_and_code`, `::test_program_units_require_level_and_scope` |
+| RF-CAD-014 (matriz versionada, créditos, requisitos) | `apps/curriculum/services.py::new_version`, `::activate_curriculum`, `::add_requisite` | `apps/curriculum/tests/test_curriculum_api.py::test_curriculum_lifecycle_and_versions`, `::test_higher_requisites_and_cycles` |
+| RF-CAD-015 (salas e espaços) | `apps/curriculum/services.py::create_room`, `::update_room`, `::delete_room` | `apps/curriculum/tests/test_curriculum_api.py::test_rooms_follow_unit_scope`; `test_curriculum_unit.py::test_room_validation_and_interfaces` |
+| Catálogo de disciplinas | `apps/curriculum/services.py::create_subject`, `::delete_subject` | `apps/curriculum/tests/test_curriculum_api.py::test_subject_crud_and_in_use` |
+| RF-IAM-006/007 (RBAC e ABAC) | `apps/curriculum/api/views.py` (`permission_map`, `scope_queryset`, `_require_unit`) | `apps/curriculum/tests/test_curriculum_api.py::test_teacher_reads_but_cannot_manage`, `::test_rooms_follow_unit_scope` |
+| Isolamento entre tenants | Schemas separados (ADR-0002) | `apps/curriculum/tests/test_curriculum_api.py::test_tenant_isolation` |

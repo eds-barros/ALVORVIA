@@ -446,6 +446,298 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/curriculum/components/{component_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["curriculum_components_update"];
+        post?: never;
+        delete: operations["curriculum_components_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/components/{component_id}/requisites/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["curriculum_requisites_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/curricula/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["curriculum_curricula_list"];
+        put?: never;
+        post: operations["curriculum_curricula_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/curricula/{curriculum_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["curriculum_curricula_retrieve"];
+        put: operations["curriculum_curricula_update"];
+        post?: never;
+        delete: operations["curriculum_curricula_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/curricula/{curriculum_id}/activate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ativar, descontinuar ou criar nova versão. */
+        post: operations["curriculum_activate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/curricula/{curriculum_id}/components/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["curriculum_components_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/curricula/{curriculum_id}/levels/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["curriculum_levels_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/curricula/{curriculum_id}/new-version/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ativar, descontinuar ou criar nova versão. */
+        post: operations["curriculum_new_version"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/curricula/{curriculum_id}/retire/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ativar, descontinuar ou criar nova versão. */
+        post: operations["curriculum_retire"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/levels/{level_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["curriculum_levels_update"];
+        post?: never;
+        delete: operations["curriculum_levels_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/programs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["curriculum_programs_list"];
+        put?: never;
+        post: operations["curriculum_programs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/programs/{program_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["curriculum_programs_retrieve"];
+        put: operations["curriculum_programs_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/programs/{program_id}/units/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Unidades que ofertam o curso: cada unidade incluída ou retirada exige escopo de gestão. */
+        put: operations["curriculum_programs_units"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/requisites/{requisite_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["curriculum_requisites_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/rooms/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["curriculum_rooms_list"];
+        put?: never;
+        post: operations["curriculum_rooms_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/rooms/{room_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["curriculum_rooms_retrieve"];
+        put: operations["curriculum_rooms_update"];
+        post?: never;
+        delete: operations["curriculum_rooms_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/subjects/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["curriculum_subjects_list"];
+        put?: never;
+        post: operations["curriculum_subjects_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/subjects/{subject_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["curriculum_subjects_retrieve"];
+        put: operations["curriculum_subjects_update"];
+        post?: never;
+        delete: operations["curriculum_subjects_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/documents/files/{token}/": {
         parameters: {
             query?: never;
@@ -1579,6 +1871,14 @@ export interface components {
          * @enum {string}
          */
         AppliesToEnum: "assessment" | "classroom" | "both";
+        /**
+         * @description * `numeric` - Nota numérica
+         *     * `concept` - Conceito
+         *     * `descriptive` - Parecer descritivo
+         *     * `none` - Sem avaliação
+         * @enum {string}
+         */
+        AssessmentTypeEnum: "numeric" | "concept" | "descriptive" | "none";
         Assignment: {
             /** Format: uuid */
             readonly id: string;
@@ -1639,6 +1939,44 @@ export interface components {
          * @enum {string}
          */
         CategoryEnum: "physical" | "visual" | "hearing" | "intellectual" | "multiple" | "autism" | "gifted" | "other";
+        Component: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            level_id: string | null;
+            subject: components["schemas"]["SubjectRef"];
+            /** Format: decimal */
+            workload_hours: string;
+            /** Format: decimal */
+            credits: string | null;
+            kind: components["schemas"]["ComponentKindEnum"];
+            assessment_type: components["schemas"]["AssessmentTypeEnum"];
+            counts_for_attendance: boolean;
+            requisites: components["schemas"]["Requisite"][];
+        };
+        /**
+         * @description * `mandatory` - Obrigatória
+         *     * `elective` - Eletiva
+         *     * `optional` - Optativa
+         * @enum {string}
+         */
+        ComponentKindEnum: "mandatory" | "elective" | "optional";
+        ComponentWrite: {
+            /** Format: uuid */
+            subject_id: string;
+            /** Format: uuid */
+            level_id?: string | null;
+            /** Format: decimal */
+            workload_hours: string;
+            /** Format: decimal */
+            credits?: string | null;
+            /** @default mandatory */
+            kind: components["schemas"]["ComponentKindEnum"];
+            /** @default numeric */
+            assessment_type: components["schemas"]["AssessmentTypeEnum"];
+            /** @default true */
+            counts_for_attendance: boolean;
+        };
         Contact: {
             /** Format: uuid */
             readonly id: string;
@@ -1668,6 +2006,88 @@ export interface components {
             type: components["schemas"]["TypeEnum"];
             tenant: components["schemas"]["TenantRef"] | null;
         };
+        Curriculum: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            program_id: string;
+            code: string;
+            version: number;
+            status: components["schemas"]["CurriculumStatusEnum"];
+            valid_from_year: number;
+            /** Format: decimal */
+            total_hours: string | null;
+            min_credits_per_period: number | null;
+            max_credits_per_period: number | null;
+            lesson_duration_minutes: number;
+            /** Format: date-time */
+            activated_at: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        CurriculumCreate: {
+            code: string;
+            valid_from_year: number;
+            /** @default 50 */
+            lesson_duration_minutes: number;
+            min_credits_per_period?: number | null;
+            max_credits_per_period?: number | null;
+            /** Format: uuid */
+            program_id: string;
+        };
+        CurriculumDetail: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            program_id: string;
+            code: string;
+            version: number;
+            status: components["schemas"]["CurriculumStatusEnum"];
+            valid_from_year: number;
+            /** Format: decimal */
+            total_hours: string | null;
+            min_credits_per_period: number | null;
+            max_credits_per_period: number | null;
+            lesson_duration_minutes: number;
+            /** Format: date-time */
+            activated_at: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+            readonly program: components["schemas"]["SubjectRef"];
+            levels: components["schemas"]["Level"][];
+            components: components["schemas"]["Component"][];
+            readonly activation_issues: string[];
+        };
+        /**
+         * @description * `draft` - Rascunho
+         *     * `active` - Vigente
+         *     * `retired` - Descontinuada
+         * @enum {string}
+         */
+        CurriculumStatusEnum: "draft" | "active" | "retired";
+        CurriculumWrite: {
+            code: string;
+            valid_from_year: number;
+            /** @default 50 */
+            lesson_duration_minutes: number;
+            min_credits_per_period?: number | null;
+            max_credits_per_period?: number | null;
+        };
+        /**
+         * @description * `bachelor` - Bacharelado
+         *     * `licentiate` - Licenciatura
+         *     * `technologist` - Tecnólogo
+         *     * `specialization` - Especialização (lato sensu)
+         *     * `master` - Mestrado
+         *     * `doctorate` - Doutorado
+         *     * `extension` - Extensão
+         * @enum {string}
+         */
+        DegreeTypeEnum: "bachelor" | "licentiate" | "technologist" | "specialization" | "master" | "doctorate" | "extension";
         DocumentReview: {
             approve: boolean;
             /** @default  */
@@ -1888,6 +2308,18 @@ export interface components {
          * @enum {string}
          */
         InvoiceStatusStatusEnum: "paid" | "cancelled";
+        Level: {
+            /** Format: uuid */
+            readonly id: string;
+            sequence: number;
+            name: string;
+            reference_age: number | null;
+        };
+        LevelWrite: {
+            sequence: number;
+            name: string;
+            reference_age?: number | null;
+        };
         LinkCreate: {
             relationship: components["schemas"]["RelationshipEnum"];
             /** @default false */
@@ -2404,6 +2836,49 @@ export interface components {
             roles: string[];
             permissions: string[];
         };
+        Program: {
+            /** Format: uuid */
+            readonly id: string;
+            code: string;
+            name: string;
+            education_level: components["schemas"]["EducationLevelEnum"];
+            stage: components["schemas"]["StageEnum"] | components["schemas"]["BlankEnum"];
+            degree_type: components["schemas"]["DegreeTypeEnum"] | components["schemas"]["BlankEnum"];
+            modality: components["schemas"]["ProgramModalityEnum"];
+            emec_course_code: string;
+            is_active: boolean;
+            readonly unit_ids: string[];
+            readonly curricula_count: number;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description * `in_person` - Presencial
+         *     * `distance` - A distância
+         *     * `hybrid` - Híbrido
+         * @enum {string}
+         */
+        ProgramModalityEnum: "in_person" | "distance" | "hybrid";
+        ProgramUnits: {
+            unit_ids: string[];
+        };
+        ProgramWrite: {
+            code: string;
+            name: string;
+            education_level: components["schemas"]["EducationLevelEnum"];
+            /** @default  */
+            stage: components["schemas"]["StageEnum"] | components["schemas"]["BlankEnum"];
+            /** @default  */
+            degree_type: components["schemas"]["DegreeTypeEnum"] | components["schemas"]["BlankEnum"];
+            /** @default in_person */
+            modality: components["schemas"]["ProgramModalityEnum"];
+            /** @default  */
+            emec_course_code: string;
+            /** @default true */
+            is_active: boolean;
+        };
         Qualification: {
             /** Format: uuid */
             readonly id: string;
@@ -2450,6 +2925,25 @@ export interface components {
          * @enum {string}
          */
         RelationshipEnum: "mother" | "father" | "legal_guardian" | "grandparent" | "sibling" | "stepparent" | "self" | "other";
+        Requisite: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            required_id: string;
+            kind: components["schemas"]["RequisiteKindEnum"];
+        };
+        /**
+         * @description * `prerequisite` - Pré-requisito
+         *     * `corequisite` - Correquisito
+         * @enum {string}
+         */
+        RequisiteKindEnum: "prerequisite" | "corequisite";
+        RequisiteWrite: {
+            /** Format: uuid */
+            required_id: string;
+            /** @default prerequisite */
+            kind: components["schemas"]["RequisiteKindEnum"];
+        };
         Role: {
             /** Format: uuid */
             readonly id: string;
@@ -2477,6 +2971,46 @@ export interface components {
             /** @default false */
             requires_mfa: boolean;
             permissions: string[];
+        };
+        Room: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            unit_id: string;
+            code: string;
+            name: string;
+            kind: components["schemas"]["RoomKindEnum"];
+            capacity: number;
+            resources: string[];
+            is_accessible: boolean;
+            is_active: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description * `classroom` - Sala de aula
+         *     * `lab` - Laboratório
+         *     * `auditorium` - Auditório
+         *     * `sports` - Espaço esportivo
+         *     * `other` - Outro
+         * @enum {string}
+         */
+        RoomKindEnum: "classroom" | "lab" | "auditorium" | "sports" | "other";
+        RoomWrite: {
+            /** Format: uuid */
+            unit_id: string;
+            code: string;
+            name: string;
+            /** @default classroom */
+            kind: components["schemas"]["RoomKindEnum"];
+            capacity: number;
+            resources?: string[];
+            /** @default false */
+            is_accessible: boolean;
+            /** @default true */
+            is_active: boolean;
         };
         SchoolDays: {
             school_days: number;
@@ -2568,6 +3102,14 @@ export interface components {
             /** @default true */
             is_active: boolean;
         };
+        /**
+         * @description * `early_childhood` - Educação Infantil
+         *     * `elementary_early` - Ensino Fundamental — Anos Iniciais
+         *     * `elementary_late` - Ensino Fundamental — Anos Finais
+         *     * `high_school` - Ensino Médio
+         * @enum {string}
+         */
+        StageEnum: "early_childhood" | "elementary_early" | "elementary_late" | "high_school";
         Student: {
             /** Format: uuid */
             readonly id: string;
@@ -2612,6 +3154,35 @@ export interface components {
             previous_school: string;
             /** @default  */
             inep_student_code: string;
+        };
+        Subject: {
+            /** Format: uuid */
+            readonly id: string;
+            code: string;
+            name: string;
+            knowledge_area: string;
+            syllabus: string;
+            is_active: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        SubjectRef: {
+            /** Format: uuid */
+            readonly id: string;
+            code: string;
+            name: string;
+        };
+        SubjectWrite: {
+            code: string;
+            name: string;
+            /** @default  */
+            knowledge_area: string;
+            /** @default  */
+            syllabus: string;
+            /** @default true */
+            is_active: boolean;
         };
         SupportGrant: {
             /** Format: uuid */
@@ -3626,6 +4197,740 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Session"];
                 };
+            };
+        };
+    };
+    curriculum_components_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                component_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComponentWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComponentWrite"];
+                "multipart/form-data": components["schemas"]["ComponentWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumDetail"];
+                };
+            };
+        };
+    };
+    curriculum_components_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                component_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumDetail"];
+                };
+            };
+        };
+    };
+    curriculum_requisites_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                component_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequisiteWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["RequisiteWrite"];
+                "multipart/form-data": components["schemas"]["RequisiteWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumDetail"];
+                };
+            };
+        };
+    };
+    curriculum_curricula_list: {
+        parameters: {
+            query?: {
+                program_id?: string;
+                status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Curriculum"][];
+                };
+            };
+        };
+    };
+    curriculum_curricula_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CurriculumCreate"];
+                "application/x-www-form-urlencoded": components["schemas"]["CurriculumCreate"];
+                "multipart/form-data": components["schemas"]["CurriculumCreate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumDetail"];
+                };
+            };
+        };
+    };
+    curriculum_curricula_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                curriculum_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumDetail"];
+                };
+            };
+        };
+    };
+    curriculum_curricula_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                curriculum_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CurriculumWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["CurriculumWrite"];
+                "multipart/form-data": components["schemas"]["CurriculumWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumDetail"];
+                };
+            };
+        };
+    };
+    curriculum_curricula_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                curriculum_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    curriculum_activate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                curriculum_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumDetail"];
+                };
+            };
+        };
+    };
+    curriculum_components_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                curriculum_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComponentWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComponentWrite"];
+                "multipart/form-data": components["schemas"]["ComponentWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumDetail"];
+                };
+            };
+        };
+    };
+    curriculum_levels_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                curriculum_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LevelWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["LevelWrite"];
+                "multipart/form-data": components["schemas"]["LevelWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumDetail"];
+                };
+            };
+        };
+    };
+    curriculum_new_version: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                curriculum_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumDetail"];
+                };
+            };
+        };
+    };
+    curriculum_retire: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                curriculum_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumDetail"];
+                };
+            };
+        };
+    };
+    curriculum_levels_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                level_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LevelWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["LevelWrite"];
+                "multipart/form-data": components["schemas"]["LevelWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumDetail"];
+                };
+            };
+        };
+    };
+    curriculum_levels_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                level_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumDetail"];
+                };
+            };
+        };
+    };
+    curriculum_programs_list: {
+        parameters: {
+            query?: {
+                education_level?: string;
+                /** @description Código ou nome */
+                q?: string;
+                /** @description Cursos ofertados na unidade */
+                unit_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Program"][];
+                };
+            };
+        };
+    };
+    curriculum_programs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProgramWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProgramWrite"];
+                "multipart/form-data": components["schemas"]["ProgramWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Program"];
+                };
+            };
+        };
+    };
+    curriculum_programs_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Program"];
+                };
+            };
+        };
+    };
+    curriculum_programs_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProgramWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProgramWrite"];
+                "multipart/form-data": components["schemas"]["ProgramWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Program"];
+                };
+            };
+        };
+    };
+    curriculum_programs_units: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProgramUnits"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProgramUnits"];
+                "multipart/form-data": components["schemas"]["ProgramUnits"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Program"];
+                };
+            };
+        };
+    };
+    curriculum_requisites_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requisite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumDetail"];
+                };
+            };
+        };
+    };
+    curriculum_rooms_list: {
+        parameters: {
+            query?: {
+                /** @description Somente ativas */
+                active?: boolean;
+                unit_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Room"][];
+                };
+            };
+        };
+    };
+    curriculum_rooms_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["RoomWrite"];
+                "multipart/form-data": components["schemas"]["RoomWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Room"];
+                };
+            };
+        };
+    };
+    curriculum_rooms_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                room_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Room"];
+                };
+            };
+        };
+    };
+    curriculum_rooms_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                room_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["RoomWrite"];
+                "multipart/form-data": components["schemas"]["RoomWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Room"];
+                };
+            };
+        };
+    };
+    curriculum_rooms_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                room_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    curriculum_subjects_list: {
+        parameters: {
+            query?: {
+                /** @description Somente ativas */
+                active?: boolean;
+                /** @description Código, nome ou área */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Subject"][];
+                };
+            };
+        };
+    };
+    curriculum_subjects_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubjectWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["SubjectWrite"];
+                "multipart/form-data": components["schemas"]["SubjectWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Subject"];
+                };
+            };
+        };
+    };
+    curriculum_subjects_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Subject"];
+                };
+            };
+        };
+    };
+    curriculum_subjects_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubjectWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["SubjectWrite"];
+                "multipart/form-data": components["schemas"]["SubjectWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Subject"];
+                };
+            };
+        };
+    };
+    curriculum_subjects_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

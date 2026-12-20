@@ -12,6 +12,7 @@ Documentação técnica dos módulos entregues na Etapa 7 (Parte G de cada ciclo
 | Núcleo da instituição (`institution`: unidades, períodos, calendário, parâmetros, RA) e telas | C1C.1 | Aprovado | [nucleo.md](nucleo.md) |
 | Cadastro de pessoas (`people`: pessoa única, aluno com RA, responsáveis, saúde cifrada, professor, funcionário, anonimização) — backend | C1C.2 | Aprovado | [pessoas.md](pessoas.md) |
 | Documentos (`documents`: versões, validade, foto, antimalware) e telas de pessoas | C1C.3 | Aprovado | [documentos.md](documentos.md) |
+| Estrutura acadêmica (`curriculum`: cursos, matrizes versionadas, disciplinas, requisitos, salas) e telas | C2.1 | Em revisão | [estrutura-academica.md](estrutura-academica.md) |
 
 \* No C1A.1, somente os models necessários à fundação; o restante entrou no C1B.1.
 

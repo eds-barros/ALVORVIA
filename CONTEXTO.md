@@ -2,14 +2,14 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-19 · C1C concluído; C2 em planejamento
+**Última atualização:** 2026-12-19 · C2.1 em revisão
 
 ## Etapas
 
 | Etapa | Situação |
 |---|---|
 | 1 Descoberta · 2 Requisitos · 3 Arquitetura · 4 Dados · 5 Roadmap · 6 Protótipos | Aprovadas (ADRs 0001–0020 aceitos) |
-| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1 e C1C.2 e C1C.3 aprovados (ADRs 0021 a 0029 aceitos); C2 em planejamento |
+| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1 e C1C.2 e C1C.3 aprovados (ADRs 0021 a 0029 aceitos); C2.1 em revisão |
 | 8 Qualidade e implantação | Não iniciada |
 
 ## Ciclo C1A dividido em duas entregas
@@ -43,11 +43,11 @@ Proposta de escopo, **a confirmar** com o Product Owner:
 - RF-CAD-013 (estrutura acadêmica da escola) e RF-CAD-015 (salas) ficam no C2, no app `curriculum`, onde o modelo de dados e o ADR-0014 já os colocam. O roadmap os lista no C1C.
 - RF-CAD-016 (anonimização): no C1C.2 entra o serviço de anonimização da pessoa, bloqueado enquanto houver vínculo acadêmico ou financeiro (RN-CAD-007). O fluxo de solicitação do titular fica no C7 (`privacy`). Os prazos de guarda dependem do AV-09.
 
-## Ciclo C2 — proposta de divisão (a confirmar)
+## Ciclo C2 dividido em duas entregas (divisão aprovada em 2026-12-20)
 
 | Entrega | Escopo | Requisitos |
 |---|---|---|
-| **C2.1** | `curriculum` (backend e telas): cursos (`Program`) por unidade, matrizes versionadas com níveis e componentes, catálogo de disciplinas, pré-requisitos, salas (`Room`) | RF-CAD-013, RF-CAD-014, RF-CAD-015; ADR-0014 |
+| **C2.1** | `curriculum` (backend e telas): cursos (`Program`) por unidade, matrizes versionadas com níveis e componentes, catálogo de disciplinas, pré-requisitos, salas (`Room`) | RF-CAD-013, RF-CAD-014, RF-CAD-015; ADR-0014 — **Em revisão** ([estrutura-academica.md](docs/modulos/estrutura-academica.md)) |
 | **C2.2** | Turmas (`ClassGroup`), turma-disciplina (`Section`) geradas a partir da matriz, atribuição docente (`TeachingAssignment`) e escopo ABAC do professor (RN-ACA-006); telas | RN-MAT-001 (capacidade), RN-ACA-006; R-A09 |
 
 Isso confirma a proposta do C1C: RF-CAD-013 e RF-CAD-015 entram no C2.1, no app `curriculum`.
@@ -180,6 +180,12 @@ Resultado do C1B.2 em 2026-12-18:
 - Dependências entre módulos.
 - Tag da imagem `axllent/mailpit:v1.29` (não conferida sem Docker).
 
+## A VALIDAR (C2.1)
+
+- Permissões da estrutura acadêmica por perfil (a matriz de perfis não tem a linha): Direção e Secretaria cadastram; Professor e Orientação consultam.
+- Carga horária mínima por etapa na ativação da matriz (AV-02): hoje não é conferida.
+- Mais de uma versão vigente da matriz ao mesmo tempo (para turmas de anos de ingresso diferentes).
+
 ## A VALIDAR (C1C.3)
 
 - ADR-0029: upload pela API e antimalware pelo GuardDuty Malware Protection for S3.
@@ -212,5 +218,5 @@ Resultado do C1B.2 em 2026-12-18:
 ## Próximos passos
 
 1. Respostas aos itens A VALIDAR pendentes.
-2. Confirmar a divisão do C2 (seção "Ciclo C2 — proposta") e iniciar o C2.1.
+2. Revisão do C2.1; em seguida, C2.2 (turmas, turma-disciplina, atribuição docente).
 3. Publicar o repositório no GitHub e rodar o CI pela primeira vez: portão R-A03 (PgBouncer), builds de imagem e workflows.

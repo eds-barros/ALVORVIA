@@ -815,6 +815,805 @@ paths:
               schema:
                 $ref: '#/components/schemas/Session'
           description: ''
+  /api/v1/curriculum/components/{component_id}/:
+    put:
+      operationId: curriculum_components_update
+      parameters:
+      - in: path
+        name: component_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComponentWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ComponentWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComponentWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurriculumDetail'
+          description: ''
+    delete:
+      operationId: curriculum_components_destroy
+      parameters:
+      - in: path
+        name: component_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurriculumDetail'
+          description: ''
+  /api/v1/curriculum/components/{component_id}/requisites/:
+    post:
+      operationId: curriculum_requisites_create
+      parameters:
+      - in: path
+        name: component_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequisiteWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RequisiteWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RequisiteWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurriculumDetail'
+          description: ''
+  /api/v1/curriculum/curricula/:
+    get:
+      operationId: curriculum_curricula_list
+      parameters:
+      - in: query
+        name: program_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Curriculum'
+          description: ''
+    post:
+      operationId: curriculum_curricula_create
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CurriculumCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CurriculumCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurriculumDetail'
+          description: ''
+  /api/v1/curriculum/curricula/{curriculum_id}/:
+    get:
+      operationId: curriculum_curricula_retrieve
+      parameters:
+      - in: path
+        name: curriculum_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurriculumDetail'
+          description: ''
+    put:
+      operationId: curriculum_curricula_update
+      parameters:
+      - in: path
+        name: curriculum_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CurriculumWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CurriculumWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurriculumDetail'
+          description: ''
+    delete:
+      operationId: curriculum_curricula_destroy
+      parameters:
+      - in: path
+        name: curriculum_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/curriculum/curricula/{curriculum_id}/activate/:
+    post:
+      operationId: curriculum_activate
+      description: Ativar, descontinuar ou criar nova versão.
+      parameters:
+      - in: path
+        name: curriculum_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurriculumDetail'
+          description: ''
+  /api/v1/curriculum/curricula/{curriculum_id}/components/:
+    post:
+      operationId: curriculum_components_create
+      parameters:
+      - in: path
+        name: curriculum_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComponentWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ComponentWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComponentWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurriculumDetail'
+          description: ''
+  /api/v1/curriculum/curricula/{curriculum_id}/levels/:
+    post:
+      operationId: curriculum_levels_create
+      parameters:
+      - in: path
+        name: curriculum_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LevelWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LevelWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LevelWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurriculumDetail'
+          description: ''
+  /api/v1/curriculum/curricula/{curriculum_id}/new-version/:
+    post:
+      operationId: curriculum_new_version
+      description: Ativar, descontinuar ou criar nova versão.
+      parameters:
+      - in: path
+        name: curriculum_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurriculumDetail'
+          description: ''
+  /api/v1/curriculum/curricula/{curriculum_id}/retire/:
+    post:
+      operationId: curriculum_retire
+      description: Ativar, descontinuar ou criar nova versão.
+      parameters:
+      - in: path
+        name: curriculum_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurriculumDetail'
+          description: ''
+  /api/v1/curriculum/levels/{level_id}/:
+    put:
+      operationId: curriculum_levels_update
+      parameters:
+      - in: path
+        name: level_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LevelWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LevelWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LevelWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurriculumDetail'
+          description: ''
+    delete:
+      operationId: curriculum_levels_destroy
+      parameters:
+      - in: path
+        name: level_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurriculumDetail'
+          description: ''
+  /api/v1/curriculum/programs/:
+    get:
+      operationId: curriculum_programs_list
+      parameters:
+      - in: query
+        name: education_level
+        schema:
+          type: string
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Código ou nome
+      - in: query
+        name: unit_id
+        schema:
+          type: string
+          format: uuid
+        description: Cursos ofertados na unidade
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Program'
+          description: ''
+    post:
+      operationId: curriculum_programs_create
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProgramWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProgramWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProgramWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Program'
+          description: ''
+  /api/v1/curriculum/programs/{program_id}/:
+    get:
+      operationId: curriculum_programs_retrieve
+      parameters:
+      - in: path
+        name: program_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Program'
+          description: ''
+    put:
+      operationId: curriculum_programs_update
+      parameters:
+      - in: path
+        name: program_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProgramWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProgramWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProgramWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Program'
+          description: ''
+  /api/v1/curriculum/programs/{program_id}/units/:
+    put:
+      operationId: curriculum_programs_units
+      description: 'Unidades que ofertam o curso: cada unidade incluída ou retirada
+        exige escopo de gestão.'
+      parameters:
+      - in: path
+        name: program_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProgramUnits'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProgramUnits'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProgramUnits'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Program'
+          description: ''
+  /api/v1/curriculum/requisites/{requisite_id}/:
+    delete:
+      operationId: curriculum_requisites_destroy
+      parameters:
+      - in: path
+        name: requisite_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurriculumDetail'
+          description: ''
+  /api/v1/curriculum/rooms/:
+    get:
+      operationId: curriculum_rooms_list
+      parameters:
+      - in: query
+        name: active
+        schema:
+          type: boolean
+        description: Somente ativas
+      - in: query
+        name: unit_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Room'
+          description: ''
+    post:
+      operationId: curriculum_rooms_create
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoomWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoomWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+          description: ''
+  /api/v1/curriculum/rooms/{room_id}/:
+    get:
+      operationId: curriculum_rooms_retrieve
+      parameters:
+      - in: path
+        name: room_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+          description: ''
+    put:
+      operationId: curriculum_rooms_update
+      parameters:
+      - in: path
+        name: room_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoomWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoomWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+          description: ''
+    delete:
+      operationId: curriculum_rooms_destroy
+      parameters:
+      - in: path
+        name: room_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/curriculum/subjects/:
+    get:
+      operationId: curriculum_subjects_list
+      parameters:
+      - in: query
+        name: active
+        schema:
+          type: boolean
+        description: Somente ativas
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Código, nome ou área
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Subject'
+          description: ''
+    post:
+      operationId: curriculum_subjects_create
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubjectWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SubjectWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SubjectWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subject'
+          description: ''
+  /api/v1/curriculum/subjects/{subject_id}/:
+    get:
+      operationId: curriculum_subjects_retrieve
+      parameters:
+      - in: path
+        name: subject_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subject'
+          description: ''
+    put:
+      operationId: curriculum_subjects_update
+      parameters:
+      - in: path
+        name: subject_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubjectWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SubjectWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SubjectWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subject'
+          description: ''
+    delete:
+      operationId: curriculum_subjects_destroy
+      parameters:
+      - in: path
+        name: subject_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - curriculum
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/documents/files/{token}/:
     get:
       operationId: documents_local_file
@@ -3491,6 +4290,18 @@ components:
         * `assessment` - Avaliações
         * `classroom` - Sala de aula
         * `both` - Ambos
+    AssessmentTypeEnum:
+      enum:
+      - numeric
+      - concept
+      - descriptive
+      - none
+      type: string
+      description: |-
+        * `numeric` - Nota numérica
+        * `concept` - Conceito
+        * `descriptive` - Parecer descritivo
+        * `none` - Sem avaliação
     Assignment:
       type: object
       properties:
@@ -3618,6 +4429,91 @@ components:
         * `autism` - Transtorno do espectro autista
         * `gifted` - Altas habilidades/superdotação
         * `other` - Outra
+    Component:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        level_id:
+          type: string
+          format: uuid
+          nullable: true
+        subject:
+          $ref: '#/components/schemas/SubjectRef'
+        workload_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+        credits:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        kind:
+          $ref: '#/components/schemas/ComponentKindEnum'
+        assessment_type:
+          $ref: '#/components/schemas/AssessmentTypeEnum'
+        counts_for_attendance:
+          type: boolean
+        requisites:
+          type: array
+          items:
+            $ref: '#/components/schemas/Requisite'
+      required:
+      - assessment_type
+      - counts_for_attendance
+      - credits
+      - id
+      - kind
+      - level_id
+      - requisites
+      - subject
+      - workload_hours
+    ComponentKindEnum:
+      enum:
+      - mandatory
+      - elective
+      - optional
+      type: string
+      description: |-
+        * `mandatory` - Obrigatória
+        * `elective` - Eletiva
+        * `optional` - Optativa
+    ComponentWrite:
+      type: object
+      properties:
+        subject_id:
+          type: string
+          format: uuid
+        level_id:
+          type: string
+          format: uuid
+          nullable: true
+        workload_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+        credits:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/ComponentKindEnum'
+          default: mandatory
+        assessment_type:
+          allOf:
+          - $ref: '#/components/schemas/AssessmentTypeEnum'
+          default: numeric
+        counts_for_attendance:
+          type: boolean
+          default: true
+      required:
+      - subject_id
+      - workload_hours
     Contact:
       type: object
       properties:
@@ -3687,6 +4583,235 @@ components:
       - target
       - tenant
       - type
+    Curriculum:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        program_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 30
+        version:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        status:
+          $ref: '#/components/schemas/CurriculumStatusEnum'
+        valid_from_year:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        total_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+          nullable: true
+        min_credits_per_period:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        max_credits_per_period:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        lesson_duration_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        activated_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - activated_at
+      - code
+      - created_at
+      - id
+      - lesson_duration_minutes
+      - max_credits_per_period
+      - min_credits_per_period
+      - program_id
+      - status
+      - total_hours
+      - updated_at
+      - valid_from_year
+      - version
+    CurriculumCreate:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 30
+        valid_from_year:
+          type: integer
+        lesson_duration_minutes:
+          type: integer
+          default: 50
+        min_credits_per_period:
+          type: integer
+          nullable: true
+        max_credits_per_period:
+          type: integer
+          nullable: true
+        program_id:
+          type: string
+          format: uuid
+      required:
+      - code
+      - program_id
+      - valid_from_year
+    CurriculumDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        program_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 30
+        version:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        status:
+          $ref: '#/components/schemas/CurriculumStatusEnum'
+        valid_from_year:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        total_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+          nullable: true
+        min_credits_per_period:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        max_credits_per_period:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        lesson_duration_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        activated_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        program:
+          allOf:
+          - $ref: '#/components/schemas/SubjectRef'
+          readOnly: true
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Level'
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/Component'
+        activation_issues:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - activated_at
+      - activation_issues
+      - code
+      - components
+      - created_at
+      - id
+      - lesson_duration_minutes
+      - levels
+      - max_credits_per_period
+      - min_credits_per_period
+      - program
+      - program_id
+      - status
+      - total_hours
+      - updated_at
+      - valid_from_year
+      - version
+    CurriculumStatusEnum:
+      enum:
+      - draft
+      - active
+      - retired
+      type: string
+      description: |-
+        * `draft` - Rascunho
+        * `active` - Vigente
+        * `retired` - Descontinuada
+    CurriculumWrite:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 30
+        valid_from_year:
+          type: integer
+        lesson_duration_minutes:
+          type: integer
+          default: 50
+        min_credits_per_period:
+          type: integer
+          nullable: true
+        max_credits_per_period:
+          type: integer
+          nullable: true
+      required:
+      - code
+      - valid_from_year
+    DegreeTypeEnum:
+      enum:
+      - bachelor
+      - licentiate
+      - technologist
+      - specialization
+      - master
+      - doctorate
+      - extension
+      type: string
+      description: |-
+        * `bachelor` - Bacharelado
+        * `licentiate` - Licenciatura
+        * `technologist` - Tecnólogo
+        * `specialization` - Especialização (lato sensu)
+        * `master` - Mestrado
+        * `doctorate` - Doutorado
+        * `extension` - Extensão
     DocumentReview:
       type: object
       properties:
@@ -4212,6 +5337,44 @@ components:
       description: |-
         * `paid` - paid
         * `cancelled` - cancelled
+    Level:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        sequence:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        name:
+          type: string
+          maxLength: 60
+        reference_age:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+      required:
+      - id
+      - name
+      - reference_age
+      - sequence
+    LevelWrite:
+      type: object
+      properties:
+        sequence:
+          type: integer
+        name:
+          type: string
+          maxLength: 60
+        reference_age:
+          type: integer
+          nullable: true
+      required:
+      - name
+      - sequence
     LinkCreate:
       type: object
       properties:
@@ -5506,6 +6669,124 @@ components:
       - permissions
       - roles
       - user_id
+    Program:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 150
+        education_level:
+          $ref: '#/components/schemas/EducationLevelEnum'
+        stage:
+          oneOf:
+          - $ref: '#/components/schemas/StageEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        degree_type:
+          oneOf:
+          - $ref: '#/components/schemas/DegreeTypeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        modality:
+          $ref: '#/components/schemas/ProgramModalityEnum'
+        emec_course_code:
+          type: string
+          maxLength: 20
+        is_active:
+          type: boolean
+        unit_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          readOnly: true
+        curricula_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - code
+      - created_at
+      - curricula_count
+      - degree_type
+      - education_level
+      - emec_course_code
+      - id
+      - is_active
+      - modality
+      - name
+      - stage
+      - unit_ids
+      - updated_at
+    ProgramModalityEnum:
+      enum:
+      - in_person
+      - distance
+      - hybrid
+      type: string
+      description: |-
+        * `in_person` - Presencial
+        * `distance` - A distância
+        * `hybrid` - Híbrido
+    ProgramUnits:
+      type: object
+      properties:
+        unit_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 200
+      required:
+      - unit_ids
+    ProgramWrite:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 150
+        education_level:
+          $ref: '#/components/schemas/EducationLevelEnum'
+        stage:
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/StageEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        degree_type:
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/DegreeTypeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        modality:
+          allOf:
+          - $ref: '#/components/schemas/ProgramModalityEnum'
+          default: in_person
+        emec_course_code:
+          type: string
+          default: ''
+          maxLength: 20
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - code
+      - education_level
+      - name
     Qualification:
       type: object
       properties:
@@ -5604,6 +6885,42 @@ components:
         * `stepparent` - Madrasta/Padrasto
         * `self` - O próprio aluno
         * `other` - Outro
+    Requisite:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        required_id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/RequisiteKindEnum'
+      required:
+      - id
+      - kind
+      - required_id
+    RequisiteKindEnum:
+      enum:
+      - prerequisite
+      - corequisite
+      type: string
+      description: |-
+        * `prerequisite` - Pré-requisito
+        * `corequisite` - Correquisito
+    RequisiteWrite:
+      type: object
+      properties:
+        required_id:
+          type: string
+          format: uuid
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/RequisiteKindEnum'
+          default: prerequisite
+      required:
+      - required_id
     Role:
       type: object
       properties:
@@ -5680,6 +6997,105 @@ components:
       - code
       - name
       - permissions
+    Room:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        unit_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/RoomKindEnum'
+        capacity:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        resources:
+          type: array
+          items:
+            type: string
+        is_accessible:
+          type: boolean
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - capacity
+      - code
+      - created_at
+      - id
+      - is_accessible
+      - is_active
+      - kind
+      - name
+      - resources
+      - unit_id
+      - updated_at
+    RoomKindEnum:
+      enum:
+      - classroom
+      - lab
+      - auditorium
+      - sports
+      - other
+      type: string
+      description: |-
+        * `classroom` - Sala de aula
+        * `lab` - Laboratório
+        * `auditorium` - Auditório
+        * `sports` - Espaço esportivo
+        * `other` - Outro
+    RoomWrite:
+      type: object
+      properties:
+        unit_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 80
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/RoomKindEnum'
+          default: classroom
+        capacity:
+          type: integer
+        resources:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+          maxItems: 20
+        is_accessible:
+          type: boolean
+          default: false
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - capacity
+      - code
+      - name
+      - unit_id
     SchoolDays:
       type: object
       properties:
@@ -5890,6 +7306,18 @@ components:
       required:
       - job_title
       - unit_id
+    StageEnum:
+      enum:
+      - early_childhood
+      - elementary_early
+      - elementary_late
+      - high_school
+      type: string
+      description: |-
+        * `early_childhood` - Educação Infantil
+        * `elementary_early` - Ensino Fundamental — Anos Iniciais
+        * `elementary_late` - Ensino Fundamental — Anos Finais
+        * `high_school` - Ensino Médio
     Student:
       type: object
       properties:
@@ -5996,6 +7424,83 @@ components:
           maxLength: 12
       required:
       - unit_id
+    Subject:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 150
+        knowledge_area:
+          type: string
+          maxLength: 80
+        syllabus:
+          type: string
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - code
+      - created_at
+      - id
+      - is_active
+      - knowledge_area
+      - name
+      - syllabus
+      - updated_at
+    SubjectRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 150
+      required:
+      - code
+      - id
+      - name
+    SubjectWrite:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 150
+        knowledge_area:
+          type: string
+          default: ''
+          maxLength: 80
+        syllabus:
+          type: string
+          default: ''
+          maxLength: 20000
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - code
+      - name
     SupportGrant:
       type: object
       properties:

@@ -43,4 +43,9 @@ describe("activeNavItemId", () => {
     expect(activeNavItemId(BACKOFFICE_NAV, "/app/financeirox")).toBe("home");
     expect(activeNavItemId(BACKOFFICE_NAV, "/outra")).toBeNull();
   });
+
+  it("considera as rotas relacionadas da seção", () => {
+    expect(activeNavItemId(BACKOFFICE_NAV, "/app/matrizes/abc")).toBe("programs");
+    expect(activeNavItemId(BACKOFFICE_NAV, "/app/cursos/abc")).toBe("programs");
+  });
 });

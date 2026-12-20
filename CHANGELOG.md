@@ -4,6 +4,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C2.1 (2026-12-20)
+
+- App `curriculum` (schema do tenant), com API em `/api/v1/curriculum/`:
+  - cursos da educação básica (por etapa) e do superior (por grau), com as unidades que os ofertam (RF-CAD-013, RF-CAD-014);
+  - catálogo de disciplinas; disciplina em uso só pode ser desativada;
+  - matriz curricular versionada (rascunho, vigente, descontinuada), com níveis, disciplinas, créditos, forma de avaliação e cópia para nova versão (ADR-0014);
+  - pré-requisitos e correquisitos no superior, sem ciclos;
+  - salas e espaços por unidade, com capacidade e recursos (RF-CAD-015).
+- Permissões `curriculum.*` (distribuição por perfil A VALIDAR).
+- Telas `/app/cursos`, `/app/matrizes/{id}`, `/app/disciplinas` e `/app/salas`.
+- `institution.interfaces.unit_offers`; `docs/modulos/estrutura-academica.md`; seção 10 da rastreabilidade; dicionário do `curriculum`.
+
 ### Corrigido — fechamento do C1C (2026-12-19)
 
 - Terraform: a API recebia `FILES_BUCKET`, mas o backend exige `DOCUMENTS_BUCKET`. Agora recebe `DOCUMENTS_BUCKET`, `DOCUMENTS_REGION` e `DOCUMENTS_KMS_KEY_ID`, e o papel da tarefa pode ler as etiquetas dos objetos (`s3:GetObjectTagging`).

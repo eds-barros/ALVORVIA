@@ -8,7 +8,7 @@ Legenda: ● concedida · — não concedida · **S** permissão sensível, que 
 
 ## 1. Perfis da instituição (tenant)
 
-Situação em C1C.3. Os documentos de pessoas não têm permissão própria: o laudo médico segue `people.health.*`, os demais seguem `people.identity.view` e `people.person.manage`. As permissões dos módulos acadêmicos, financeiros e demais entram nos ciclos seguintes.
+Situação em C2.1. Os documentos de pessoas não têm permissão própria: o laudo médico segue `people.health.*`, os demais seguem `people.identity.view` e `people.person.manage`. As permissões dos módulos acadêmicos, financeiros e demais entram nos ciclos seguintes.
 
 | Permissão | S | Admin | Direção | Secretaria | Financeiro | Professor | Orientação | Aluno | Responsável | Funcionário | Suporte¹ |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -33,6 +33,10 @@ Situação em C1C.3. Os documentos de pessoas não têm permissão própria: o l
 | `people.health.manage` | S | — | — | — | — | — | ● | — | — | — | — |
 | `people.accommodation.view` |  | ● | ● | — | — | ● | ● | — | — | — | — |
 | `people.person.anonymize` | S | ● | — | — | — | — | — | — | — | — | — |
+| `curriculum.structure.view` |  | ● | ● | ● | — | ● | ● | — | — | — | — |
+| `curriculum.structure.manage` |  | ● | ● | ● | — | — | — | — | — | — | — |
+| `curriculum.room.view` |  | ● | ● | ● | — | ● | — | — | — | — | — |
+| `curriculum.room.manage` |  | ● | ● | ● | — | — | — | — | — | — | — |
 
 ¹ O perfil **Suporte da plataforma** é oculto e só vale durante uma autorização temporária concedida pelo Administrador (HU-IAM-005). Mesmo com permissões de consulta, a sessão de suporte é **somente leitura**: o `HasPermission` recusa métodos de escrita (escopo a validar, marcado **A VALIDAR**).
 
@@ -61,3 +65,5 @@ São `Group` do Django no schema public e são atribuídos pelo superusuário. T
 | `platform.audit.view` | ● | — | — |
 
 O superusuário do Django (`is_superuser`) recebe todas as permissões da plataforma.
+
+**Estrutura acadêmica (`curriculum`, C2.1):** a matriz de perfis não tem linha para cursos, matrizes, disciplinas e salas. Proposta **A VALIDAR**: Direção e Secretaria cadastram (HU-CAD-007 cita a Secretaria; a Direção, por ser gestão pedagógica); Professor e Orientação consultam a estrutura; Professor consulta as salas. Cursos, matrizes e disciplinas são catálogo do tenant; salas seguem o escopo por unidade.
