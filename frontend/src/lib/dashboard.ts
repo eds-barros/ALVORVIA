@@ -47,6 +47,8 @@ export interface DashboardInput {
   inbox?: { unread: number; pending_ack: number } | null;
   imports?: DashboardImportJob[] | null;
   events?: DashboardEvent[] | null;
+  /** Matrículas pendentes (vaga reservada, aguardando efetivação). */
+  pendingEnrollments?: { id: string }[] | null;
 }
 
 export interface ActionItem {
@@ -254,6 +256,22 @@ export function buildDashboard(input: DashboardInput): Dashboard {
         "aguardando confirmação",
       ),
       href: "/app/importacao",
+    });
+  }
+
+  if (input.pendingEnrollments && input.pendingEnrollments.length > 0) {
+    const total = input.pendingEnrollments.length;
+    actions.push({
+      key: "enrollments-pending",
+      tone: "warning",
+      title: plural(
+        total,
+        "matrícula pendente de efetivação",
+        "matrículas pendentes de efetivação",
+      ),
+      detail: "As vagas estão reservadas; confira os dados e efetive ou cancele.",
+      href: "/app/matriculas?status=pending",
+      cta: "Ver matrículas",
     });
   }
 

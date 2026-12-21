@@ -1175,6 +1175,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/enrollment/class-groups/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["enrollment_class_groups_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/enrollments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["enrollment_enrollments_list"];
+        put?: never;
+        post: operations["enrollment_enrollments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/enrollments/{enrollment_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["enrollment_enrollments_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/enrollments/{enrollment_id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["enrollment_enrollments_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/enrollments/{enrollment_id}/confirm/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["enrollment_enrollments_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/students/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["enrollment_students_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/students/{student_id}/guardians/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["enrollment_student_guardians"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/imports/jobs/": {
         parameters: {
             query?: never;
@@ -2552,6 +2664,9 @@ export interface components {
          * @enum {string}
          */
         CalendarEventKindEnum: "holiday" | "recess" | "non_school_day" | "extra_school_day" | "event" | "deadline";
+        Cancel: {
+            reason: string;
+        };
         /**
          * @description * `physical` - Deficiência física
          *     * `visual` - Deficiência visual
@@ -2608,6 +2723,18 @@ export interface components {
             status: components["schemas"]["ClassGroupStatusEnum"];
             sections_total: number;
             readonly sections: components["schemas"]["Section"][];
+        };
+        ClassGroupOccupancy: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            level_name: string;
+            program_name: string;
+            education_level: string;
+            status: string;
+            capacity: number;
+            taken: number;
+            available: number;
         };
         ClassGroupStatus: {
             status: components["schemas"]["ClassGroupStatusEnum"];
@@ -2837,6 +2964,67 @@ export interface components {
         EmergencyContactsWrite: {
             contacts: components["schemas"]["EmergencyContactWrite"][];
         };
+        Enrollment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            student_id: string;
+            student_name: string;
+            registration_number: string;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            /** Format: uuid */
+            academic_period_id: string;
+            period_name: string;
+            /** Format: uuid */
+            class_group_id: string | null;
+            class_group_name: string;
+            /** Format: uuid */
+            financial_guardian_id: string;
+            financial_guardian_name: string;
+            kind: components["schemas"]["EnrollmentKindEnum"];
+            status: components["schemas"]["EnrollmentStatusEnum"];
+            over_capacity: boolean;
+            over_capacity_reason: string;
+            notes: string;
+            sections_total: number;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            confirmed_at: string | null;
+            /** Format: date-time */
+            cancelled_at: string | null;
+            cancel_reason: string;
+        };
+        /**
+         * @description * `new` - Matrícula
+         *     * `re_enrollment` - Rematrícula
+         * @enum {string}
+         */
+        EnrollmentKindEnum: "new" | "re_enrollment";
+        /**
+         * @description * `pending` - Pendente
+         *     * `active` - Ativa
+         *     * `locked` - Trancada
+         *     * `cancelled` - Cancelada
+         *     * `transferred` - Transferida
+         *     * `completed` - Concluída
+         * @enum {string}
+         */
+        EnrollmentStatusEnum: "pending" | "active" | "locked" | "cancelled" | "transferred" | "completed";
+        EnrollmentWrite: {
+            /** Format: uuid */
+            student_id: string;
+            /** Format: uuid */
+            class_group_id: string;
+            /** Format: uuid */
+            financial_guardian_id: string;
+            /** @default  */
+            over_capacity_reason: string;
+            /** @default  */
+            notes: string;
+        };
         Event: {
             /** Format: uuid */
             readonly id: string;
@@ -2908,6 +3096,13 @@ export interface components {
             is_final_assessment: boolean;
             /** @default open */
             status: components["schemas"]["GradingPeriodStatusEnum"];
+        };
+        GuardianOption: {
+            /** Format: uuid */
+            person_id: string;
+            name: string;
+            relationship: string;
+            is_default: boolean;
         };
         Guardianship: {
             /** Format: uuid */
@@ -4085,6 +4280,16 @@ export interface components {
             readonly created_at: string;
             /** Format: date-time */
             readonly updated_at: string;
+        };
+        StudentOption: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            registration_number: string;
+            /** Format: uuid */
+            unit_id: string;
+            status: string;
+            is_complete: boolean;
         };
         /**
          * @description * `prospect` - Candidato
@@ -6824,6 +7029,193 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+        };
+    };
+    enrollment_class_groups_list: {
+        parameters: {
+            query: {
+                academic_period_id: string;
+                unit_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassGroupOccupancy"][];
+                };
+            };
+        };
+    };
+    enrollment_enrollments_list: {
+        parameters: {
+            query?: {
+                academic_period_id?: string;
+                class_group_id?: string;
+                /** @description Nome ou RA do aluno */
+                q?: string;
+                status?: "active" | "cancelled" | "completed" | "locked" | "pending" | "transferred";
+                unit_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Enrollment"][];
+                };
+            };
+        };
+    };
+    enrollment_enrollments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrollmentWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["EnrollmentWrite"];
+                "multipart/form-data": components["schemas"]["EnrollmentWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Enrollment"];
+                };
+            };
+        };
+    };
+    enrollment_enrollments_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Enrollment"];
+                };
+            };
+        };
+    };
+    enrollment_enrollments_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Cancel"];
+                "application/x-www-form-urlencoded": components["schemas"]["Cancel"];
+                "multipart/form-data": components["schemas"]["Cancel"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Enrollment"];
+                };
+            };
+        };
+    };
+    enrollment_enrollments_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Enrollment"];
+                };
+            };
+        };
+    };
+    enrollment_students_list: {
+        parameters: {
+            query?: {
+                /** @description Nome ou RA */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentOption"][];
+                };
+            };
+        };
+    };
+    enrollment_student_guardians: {
+        parameters: {
+            query?: {
+                academic_period_id?: string;
+            };
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianOption"][];
                 };
             };
         };

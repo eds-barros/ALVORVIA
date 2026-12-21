@@ -10,6 +10,7 @@
 | [core](core.md) | `core_inbox_record`, `core_integration_config`, `core_outbox_event` |
 | [curriculum](curriculum.md) | `curriculum_class_group`, `curriculum_component_requisite`, `curriculum_curriculum`, `curriculum_curriculum_component`, `curriculum_curriculum_level`, `curriculum_program`, `curriculum_program_unit`, `curriculum_room`, `curriculum_section`, `curriculum_subject`, `curriculum_teaching_assignment` |
 | [documents](documents.md) | `documents_document`, `documents_document_version` |
+| [enrollment](enrollment.md) | `enrollment_enrollment`, `enrollment_section_enrollment` |
 | [identity](identity.md) | `identity_recovery_code`, `identity_tenant_membership`, `identity_totp_device`, `identity_user` |
 | [imports](imports.md) | `imports_external_reference`, `imports_job`, `imports_row` |
 | [institution](institution.md) | `institution_academic_period`, `institution_calendar_event`, `institution_grading_period`, `institution_parameter_value`, `institution_registration_sequence`, `institution_unit` |

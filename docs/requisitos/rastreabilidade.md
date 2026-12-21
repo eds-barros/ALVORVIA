@@ -34,7 +34,7 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-CAD-007 | Estrutura acadêmica da escola | RF-CAD-013, RF-CAD-015 | `apps/curriculum/services.py::create_program`, `::create_curriculum`, `::add_level`, `::add_component`, `::activate_curriculum`, `::create_room` | `apps/curriculum/tests/test_curriculum_api.py::test_curriculum_lifecycle_and_versions`, `::test_rooms_follow_unit_scope` | Implementada parcialmente (turmas no C2.2) |
 | HU-CAD-008 | Anonimização a pedido do titular | RF-CAD-016, RN-CAD-007, RN-LGPD-004 | `apps/people/services.py::anonymize_person`, `::anonymization_blockers` | `apps/people/tests/test_people_api.py::test_anonymization_blocked_by_active_link_then_applied`, `::test_secretary_cannot_anonymize` | Implementada (serviço; fluxo do titular no C7; AV-09) |
 | HU-MAT-001 | Pré-matrícula online | RF-MAT-004 | _pendente_ | _pendente_ | Especificada |
-| HU-MAT-002 | Efetivar matrícula | RF-MAT-005, RF-MAT-012, RN-MAT-001, RN-MAT-006, RN-MAT-008 | _pendente_ | _pendente_ | Especificada |
+| HU-MAT-002 | Efetivar matrícula | RF-MAT-005, RF-MAT-012, RN-MAT-001, RN-MAT-006, RN-MAT-008 | `apps/enrollment` (C4.1; RN-MAT-006 na C4.2) | `apps/enrollment/tests/test_enrollment_api.py` | Em revisão |
 | HU-MAT-003 | Contrato com assinatura eletrônica | RF-MAT-006 | _pendente_ | _pendente_ | Especificada |
 | HU-MAT-004 | Rematrícula online | RF-MAT-007, RN-MAT-003, RN-MAT-004 | _pendente_ | _pendente_ | Especificada |
 | HU-MAT-005 | Transferência, trancamento e cancelamento | RF-MAT-009, RF-MAT-010, RF-FIN-014, RN-MAT-005 | _pendente_ | _pendente_ | Especificada |
@@ -217,3 +217,15 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | RN-LGPD-001 (expurgo do staging) | `services.purge_expired`; tarefa `imports-purge-expired` | `::test_purge_expired` |
 | RF-PLT-004 (módulo `imports`) e permissão | `ImportsView` | `::test_permission_and_module` |
 | Telas T-180 e T-181 | `/app/importacao`, `/app/importacao/{id}`; `components/imports/imports.tsx` | `frontend/src/components/__tests__/imports.test.tsx` |
+
+## 14. Matrícula (ciclo C4.1)
+
+| Requisito | Implementação | Testes |
+|---|---|---|
+| RF-MAT-005 (matrícula em período, unidade e turma) | `apps/enrollment/services.create_enrollment`; `curriculum.interfaces.class_group_info` | `test_enrollment_api.py::test_fluxo_matricula_vagas_efetivacao_e_evento` |
+| RN-MAT-001 (vagas; exceção com permissão e justificativa) | `services.seats_taken`, `lock_class_group`, `enrollment.capacity.override` | `::test_vaga_excedente_exige_permissao_e_justificativa` |
+| RN-MAT-008 (uma matrícula vigente) | índice `enrollment_one_current_uniq` e checagem no service | `::test_fluxo_matricula_vagas_efetivacao_e_evento` |
+| RF-MAT-012 (`EnrollmentConfirmed`) | `services.confirm_enrollment` (outbox) | `::test_fluxo_matricula_vagas_efetivacao_e_evento` |
+| RN-CAD-003/004 (cadastro completo; responsável financeiro) | `people.interfaces.financial_guardian_options` | `::test_validacoes_do_cadastro` |
+| Escopo por unidade e módulo `enrollment` | `EnrollmentView`, `scope_queryset` | `::test_escopo_por_unidade_e_modulo` |
+| Telas | `/app/matriculas`, `/nova`, `/{id}`; `components/enrollment/*` | `frontend/src/components/__tests__/enrollment.test.tsx` |

@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import uuid
+from dataclasses import dataclass
 from datetime import date
+from typing import Any
+
+from django.db.models import QuerySet
 
 from apps.curriculum.class_services import _overlapping, teacher_sections
 from apps.curriculum.models import ClassGroup, Curriculum, Program, Section, TeachingAssignment
@@ -58,10 +62,93 @@ def open_class_groups(unit_ids: list[uuid.UUID] | None) -> list[tuple[uuid.UUID,
     return list(qs.order_by("name").values_list("id", "unit_id", "name"))
 
 
+@dataclass(frozen=True, slots=True)
+class ClassGroupInfo:
+    """Dados da turma usados na matrícula (RF-MAT-005)."""
+
+    id: uuid.UUID
+    name: str
+    unit_id: uuid.UUID
+    academic_period_id: uuid.UUID
+    level_id: uuid.UUID
+    level_name: str
+    curriculum_id: uuid.UUID
+    program_id: uuid.UUID
+    program_name: str
+    education_level: str
+    capacity: int
+    status: str
+
+
+def _class_group_info(group: ClassGroup) -> ClassGroupInfo:
+    level = group.level
+    curriculum = level.curriculum
+    return ClassGroupInfo(
+        id=group.id,
+        name=group.name,
+        unit_id=group.unit_id,
+        academic_period_id=group.academic_period_id,
+        level_id=level.id,
+        level_name=level.name,
+        curriculum_id=curriculum.id,
+        program_id=curriculum.program_id,
+        program_name=curriculum.program.name,
+        education_level=curriculum.program.education_level,
+        capacity=group.capacity,
+        status=group.status,
+    )
+
+
+def _class_groups() -> QuerySet[ClassGroup]:
+    return ClassGroup.objects.select_related("level__curriculum__program")
+
+
+def class_group_info(class_group_id: uuid.UUID) -> ClassGroupInfo | None:
+    group = _class_groups().filter(id=class_group_id).first()
+    return _class_group_info(group) if group else None
+
+
+def lock_class_group(class_group_id: uuid.UUID) -> ClassGroupInfo | None:
+    """Trava a linha da turma (``SELECT ... FOR UPDATE``) para contar vagas sem corrida (RN-MAT-001).
+
+    Deve ser chamada dentro de ``transaction.atomic``.
+    """
+    group = ClassGroup.objects.select_for_update().filter(id=class_group_id).first()
+    if group is None:
+        return None
+    return class_group_info(group.id)
+
+
+def class_groups_for(unit_id: uuid.UUID, academic_period_id: uuid.UUID) -> list[ClassGroupInfo]:
+    """Turmas não encerradas da unidade no período, por nome."""
+    qs = _class_groups().filter(unit_id=unit_id, academic_period_id=academic_period_id)
+    return [_class_group_info(g) for g in qs.exclude(status=ClassGroup.Status.CLOSED).order_by("name")]
+
+
+def class_group_names(class_group_ids: Any) -> dict[uuid.UUID, str]:
+    return dict(ClassGroup.objects.filter(id__in=class_group_ids).values_list("id", "name"))
+
+
+def class_group_section_ids(class_group_id: uuid.UUID) -> list[uuid.UUID]:
+    """Turmas-disciplina não canceladas da turma (o aluno entra em todas na matrícula)."""
+    return list(
+        Section.objects.filter(class_group_id=class_group_id)
+        .exclude(status=Section.Status.CANCELLED)
+        .order_by("code")
+        .values_list("id", flat=True)
+    )
+
+
 __all__ = [
+    "ClassGroupInfo",
     "active_curricula",
+    "class_group_info",
+    "class_group_names",
+    "class_group_section_ids",
     "class_group_teacher_ids",
     "class_group_units",
+    "class_groups_for",
+    "lock_class_group",
     "open_class_groups",
     "program_offered_in",
     "section_exists",

@@ -119,6 +119,18 @@ describe("buildDashboard", () => {
     );
   });
 
+  it("aponta matrículas pendentes", () => {
+    const { actions } = buildDashboard({
+      today: TODAY,
+      pendingEnrollments: [{ id: "1" }, { id: "2" }],
+    });
+    expect(actions[0]).toMatchObject({
+      key: "enrollments-pending",
+      title: "2 matrículas pendentes de efetivação",
+    });
+    expect(buildDashboard({ today: TODAY, pendingEnrollments: [] }).actions).toEqual([]);
+  });
+
   it("lista eventos dos próximos dias em ordem", () => {
     const base = { kind: "event", suspends_classes: false };
     const { upcoming, kpis } = buildDashboard({

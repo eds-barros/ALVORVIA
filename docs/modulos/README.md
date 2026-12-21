@@ -17,6 +17,8 @@ Documentação técnica dos módulos entregues na Etapa 7 (Parte G de cada ciclo
 | Comunicação (`communication`: comunicados segmentados, confirmação de leitura, e-mail, modelos, preferências) e telas | C3.1 | Aprovado | [comunicacao.md](comunicacao.md) |
 | Portal PWA (`portal`: contexto, seletor de aluno e de instituição; manifest, service worker, offline) e Web Push | C3.2 | Aprovado | [portal.md](portal.md) |
 | Importação de cadastros legados (`imports`: staging, validação, relatório de rejeições, confirmação, origem rastreada) | C3.3 | Aprovado | [importacao.md](importacao.md) |
+| Assinatura eletrônica: porta `SignatureProvider` e adaptador falso (spike); painel de início | C3.4 | Aprovado | [ADR-0018](../adr/0018-provedor-assinatura-eletronica.md) |
+| Matrícula (`enrollment`: vagas, responsável financeiro, efetivação com turmas-disciplina e evento) e telas | C4.1 | Em revisão | [matricula.md](matricula.md) |
 
 \* No C1A.1, somente os models necessários à fundação; o restante entrou no C1B.1.
 

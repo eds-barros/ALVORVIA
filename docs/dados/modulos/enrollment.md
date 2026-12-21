@@ -1,6 +1,6 @@
 # Módulo `enrollment` — Captação e matrícula
 
-Schema: **tenant**. Nível de detalhe: ER (código na Parte B do ciclo do módulo). Requisitos: RF-MAT-004 a 012, RN-MAT-001 a 008, RN-CAD-004.
+Schema: **tenant**. Implementados na C4.1: `Enrollment` e `SectionEnrollment` (dicionário: [enrollment](../dicionario/enrollment.md)); as demais entidades entram na C4.2 a C4.4. Requisitos: RF-MAT-004 a 012, RN-MAT-001 a 008, RN-CAD-004.
 
 ## ER
 

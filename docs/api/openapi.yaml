@@ -2541,6 +2541,233 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/v1/enrollment/class-groups/:
+    get:
+      operationId: enrollment_class_groups_list
+      parameters:
+      - in: query
+        name: academic_period_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: unit_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClassGroupOccupancy'
+          description: ''
+  /api/v1/enrollment/enrollments/:
+    get:
+      operationId: enrollment_enrollments_list
+      parameters:
+      - in: query
+        name: academic_period_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: class_group_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Nome ou RA do aluno
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - active
+          - cancelled
+          - completed
+          - locked
+          - pending
+          - transferred
+      - in: query
+        name: unit_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Enrollment'
+          description: ''
+    post:
+      operationId: enrollment_enrollments_create
+      tags:
+      - enrollment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnrollmentWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EnrollmentWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EnrollmentWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enrollment'
+          description: ''
+  /api/v1/enrollment/enrollments/{enrollment_id}/:
+    get:
+      operationId: enrollment_enrollments_retrieve
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enrollment'
+          description: ''
+  /api/v1/enrollment/enrollments/{enrollment_id}/cancel/:
+    post:
+      operationId: enrollment_enrollments_cancel
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cancel'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Cancel'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Cancel'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enrollment'
+          description: ''
+  /api/v1/enrollment/enrollments/{enrollment_id}/confirm/:
+    post:
+      operationId: enrollment_enrollments_confirm
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enrollment'
+          description: ''
+  /api/v1/enrollment/students/:
+    get:
+      operationId: enrollment_students_list
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Nome ou RA
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StudentOption'
+          description: ''
+  /api/v1/enrollment/students/{student_id}/guardians/:
+    get:
+      operationId: enrollment_student_guardians
+      parameters:
+      - in: query
+        name: academic_period_id
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GuardianOption'
+          description: ''
   /api/v1/imports/jobs/:
     get:
       operationId: imports_jobs_list
@@ -5704,6 +5931,14 @@ components:
         * `extra_school_day` - Dia letivo extra
         * `event` - Evento
         * `deadline` - Prazo
+    Cancel:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 1000
+      required:
+      - reason
     CategoryEnum:
       enum:
       - physical
@@ -5838,6 +6073,38 @@ components:
       - shift
       - status
       - unit_id
+    ClassGroupOccupancy:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        level_name:
+          type: string
+        program_name:
+          type: string
+        education_level:
+          type: string
+        status:
+          type: string
+        capacity:
+          type: integer
+        taken:
+          type: integer
+        available:
+          type: integer
+      required:
+      - available
+      - capacity
+      - education_level
+      - id
+      - level_name
+      - name
+      - program_name
+      - status
+      - taken
     ClassGroupStatus:
       type: object
       properties:
@@ -6407,6 +6674,136 @@ components:
             $ref: '#/components/schemas/EmergencyContactWrite'
       required:
       - contacts
+    Enrollment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        student_id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        registration_number:
+          type: string
+        unit_id:
+          type: string
+          format: uuid
+        unit_name:
+          type: string
+        academic_period_id:
+          type: string
+          format: uuid
+        period_name:
+          type: string
+        class_group_id:
+          type: string
+          format: uuid
+          nullable: true
+        class_group_name:
+          type: string
+        financial_guardian_id:
+          type: string
+          format: uuid
+        financial_guardian_name:
+          type: string
+        kind:
+          $ref: '#/components/schemas/EnrollmentKindEnum'
+        status:
+          $ref: '#/components/schemas/EnrollmentStatusEnum'
+        over_capacity:
+          type: boolean
+        over_capacity_reason:
+          type: string
+        notes:
+          type: string
+        sections_total:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        confirmed_at:
+          type: string
+          format: date-time
+          nullable: true
+        cancelled_at:
+          type: string
+          format: date-time
+          nullable: true
+        cancel_reason:
+          type: string
+      required:
+      - academic_period_id
+      - cancel_reason
+      - cancelled_at
+      - class_group_id
+      - class_group_name
+      - confirmed_at
+      - created_at
+      - financial_guardian_id
+      - financial_guardian_name
+      - id
+      - kind
+      - notes
+      - over_capacity
+      - over_capacity_reason
+      - period_name
+      - registration_number
+      - sections_total
+      - status
+      - student_id
+      - student_name
+      - unit_id
+      - unit_name
+    EnrollmentKindEnum:
+      enum:
+      - new
+      - re_enrollment
+      type: string
+      description: |-
+        * `new` - Matrícula
+        * `re_enrollment` - Rematrícula
+    EnrollmentStatusEnum:
+      enum:
+      - pending
+      - active
+      - locked
+      - cancelled
+      - transferred
+      - completed
+      type: string
+      description: |-
+        * `pending` - Pendente
+        * `active` - Ativa
+        * `locked` - Trancada
+        * `cancelled` - Cancelada
+        * `transferred` - Transferida
+        * `completed` - Concluída
+    EnrollmentWrite:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        class_group_id:
+          type: string
+          format: uuid
+        financial_guardian_id:
+          type: string
+          format: uuid
+        over_capacity_reason:
+          type: string
+          default: ''
+          maxLength: 1000
+        notes:
+          type: string
+          default: ''
+          maxLength: 1000
+      required:
+      - class_group_id
+      - financial_guardian_id
+      - student_id
     Event:
       type: object
       properties:
@@ -6570,6 +6967,23 @@ components:
       - name
       - sequence
       - start_date
+    GuardianOption:
+      type: object
+      properties:
+        person_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        relationship:
+          type: string
+        is_default:
+          type: boolean
+      required:
+      - is_default
+      - name
+      - person_id
+      - relationship
     Guardianship:
       type: object
       properties:
@@ -9481,6 +9895,30 @@ components:
       - status
       - unit_id
       - updated_at
+    StudentOption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        registration_number:
+          type: string
+        unit_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        is_complete:
+          type: boolean
+      required:
+      - id
+      - is_complete
+      - name
+      - registration_number
+      - status
+      - unit_id
     StudentStatusEnum:
       enum:
       - prospect

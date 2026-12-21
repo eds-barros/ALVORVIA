@@ -52,7 +52,7 @@ export default async function BackofficeHomePage() {
   const calendar = can("institution.calendar.view");
   const communication = has("communication");
 
-  const [periods, announcements, inbox, imports, events] = await Promise.all([
+  const [periods, announcements, inbox, imports, events, pendingEnrollments] = await Promise.all([
     load<DashboardPeriod[]>(calendar, { label: "períodos", path: "institution/periods/" }, failed),
     load<DashboardAnnouncement[]>(
       communication && can("communication.announcement.view"),
@@ -77,9 +77,22 @@ export default async function BackofficeHomePage() {
       },
       failed,
     ),
+    load<{ id: string }[]>(
+      has("enrollment") && can("enrollment.enrollment.view"),
+      { label: "matrículas", path: "enrollment/enrollments/?status=pending" },
+      failed,
+    ),
   ]);
 
-  const dashboard = buildDashboard({ today, periods, announcements, inbox, imports, events });
+  const dashboard = buildDashboard({
+    today,
+    periods,
+    announcements,
+    inbox,
+    imports,
+    events,
+    pendingEnrollments,
+  });
   const firstName = access.display_name.split(" ")[0] ?? "";
 
   return (

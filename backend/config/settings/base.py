@@ -54,6 +54,7 @@ TENANT_APPS = [
     "apps.communication",
     "apps.portal",
     "apps.imports",
+    "apps.enrollment",
 ]
 
 INSTALLED_APPS = SHARED_APPS + [app for app in TENANT_APPS if app not in SHARED_APPS]
@@ -246,6 +247,8 @@ SPECTACULAR_SETTINGS = {
         "EmailDeliveryStatusEnum": "apps.communication.models.EmailDelivery.Status",
         "ImportJobStatusEnum": "apps.imports.models.ImportJob.Status",
         "ImportRowStatusEnum": "apps.imports.models.ImportRow.Status",
+        "EnrollmentStatusEnum": "apps.enrollment.models.Enrollment.Status",
+        "EnrollmentKindEnum": "apps.enrollment.models.Enrollment.Kind",
         "NotificationChannelEnum": "apps.communication.models.Channel",
         "NotificationCategoryEnum": "apps.communication.models.Category",
         "ClassGroupStatusEnum": "apps.curriculum.models.ClassGroup.Status",

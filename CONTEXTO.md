@@ -2,14 +2,14 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-21 · C3.4 em revisão
+**Última atualização:** 2026-12-21 · C4.1 em revisão
 
 ## Etapas
 
 | Etapa | Situação |
 |---|---|
 | 1 Descoberta · 2 Requisitos · 3 Arquitetura · 4 Dados · 5 Roadmap · 6 Protótipos | Aprovadas (ADRs 0001–0020 aceitos) |
-| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2 e C3.3 aprovados (ADRs 0021 a 0031 aceitos); C3.4 em revisão |
+| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3 e C3.4 aprovados (ADRs 0021 a 0031 aceitos); C4.1 em revisão (ADR-0032 proposto) |
 | 8 Qualidade e implantação | Não iniciada |
 
 ## Ciclo C1A dividido em duas entregas
@@ -57,9 +57,18 @@ Proposta de escopo, **a confirmar** com o Product Owner:
 | **C3.1** | App `communication`: comunicados segmentados por unidade, perfil e turma, confirmação de leitura, e-mail em fila (SES por SMTP), modelos de mensagem, preferências; telas | RF-COM-001, RF-COM-002 (e-mail), RF-COM-003; ADR-0030 — **Aprovado** ([comunicacao.md](docs/modulos/comunicacao.md)) |
 | **C3.2** | App `portal`: shell PWA (manifest, service worker, offline), contexto com seletor de aluno e de instituição; Web Push (VAPID) | RF-POR-001, RF-POR-004, RF-COM-002 (push), RNF-USA-02; ADR-0019 — **Aprovado** ([portal.md](docs/modulos/portal.md)) |
 | **C3.3** | App `imports`: CSV/Excel com staging, validação, prévia, relatório de rejeições, confirmação e origem legada | RF-IMP-001, RF-IMP-002, RF-IMP-004; ADR-0031 — **Aprovado** ([importacao.md](docs/modulos/importacao.md)) |
-| **C3.4** | Spike de assinatura eletrônica (`SignatureProvider` falso e comparação de provedores) + painel de início da direção | ADR-0018 — **Em revisão** (resultado parcial do spike) |
+| **C3.4** | Spike de assinatura eletrônica (`SignatureProvider` falso e comparação de provedores) + painel de início da direção | ADR-0018 — **Aprovado** (escolha final do provedor depende de sandbox) |
 
 RF-IMP-003 (saldos financeiros em aberto) foi movido para o C6, junto com o financeiro.
+
+## Ciclo C4 dividido em quatro entregas (proposta, a confirmar)
+
+| Entrega | Escopo | Requisitos |
+|---|---|---|
+| **C4.1** | App `enrollment`: matrícula na educação básica com vagas, responsável financeiro, efetivação com turmas-disciplina e evento `EnrollmentConfirmed`; telas | RF-MAT-005, RF-MAT-012, RN-MAT-001, RN-MAT-008; ADR-0032 — **Em revisão** ([matricula.md](docs/modulos/matricula.md)) |
+| **C4.2** | Documentos exigidos e conferência; contrato com `SignatureProvider`; bloqueio da efetivação | RF-MAT-006, RN-MAT-006 |
+| **C4.3** | Pré-matrícula online e rematrícula | RF-MAT-004, RF-MAT-007, RN-MAT-003, RN-MAT-004 |
+| **C4.4** | Movimentações; bolsas e descontos; spike do gateway (ADR-0017) | RF-MAT-009, RF-MAT-010, RF-MAT-011, RN-MAT-005 |
 
 Isso confirma a proposta do C1C: RF-CAD-013 e RF-CAD-015 entram no C2.1, no app `curriculum`.
 
@@ -191,6 +200,15 @@ Resultado do C1B.2 em 2026-12-18:
 - Dependências entre módulos.
 - Tag da imagem `axllent/mailpit:v1.29` (não conferida sem Docker).
 
+## A VALIDAR (C4.1)
+
+- Divisão do C4 em quatro entregas (acima).
+- Permissões: Direção e Secretaria matriculam; Orientação consulta; só a Direção matricula acima da capacidade (com justificativa).
+- Matrícula pendente reserva vaga; prazo para expirar pendentes não definido (ADR-0032).
+- Cadastro incompleto bloqueia a matrícula; RN-MAT-006 (documentos e contrato) passa a bloquear a efetivação na C4.2.
+- Aluno pode ser matriculado em turma de unidade diferente da sua unidade de vínculo principal.
+- Ensino superior fica fora da C4.1.
+
 ## A VALIDAR (C3.4)
 
 - Escolha final do provedor de assinatura (Clicksign ou ZapSign): depende de sandbox e de propostas comerciais. A comparação no ADR-0018 não foi verificada.
@@ -266,5 +284,5 @@ Resultado do C1B.2 em 2026-12-18:
 ## Próximos passos
 
 1. Respostas aos itens A VALIDAR pendentes.
-2. Revisão do C3.4 (spike de assinatura e painel de início); em seguida, sandbox dos provedores e ciclo C4 (Matrícula).
+2. Revisão da C4.1 e da divisão do C4; em seguida, C4.2 (documentos e contrato), com sandbox dos provedores de assinatura em paralelo.
 3. Publicar o repositório no GitHub e rodar o CI pela primeira vez: portão R-A03 (PgBouncer), builds de imagem e workflows.

@@ -4,6 +4,19 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C4.1 (2026-12-21)
+
+- App `enrollment` (schema do tenant), API em `/api/v1/enrollment/`, exige o módulo `enrollment` (HU-MAT-002):
+  - matrícula pendente com vaga reservada e contagem sob trava da turma (RN-MAT-001), exceção com `enrollment.capacity.override` e justificativa;
+  - uma matrícula vigente por aluno, curso, série, período e unidade (RN-MAT-008);
+  - responsável financeiro entre os responsáveis vigentes ou o próprio aluno maior (RN-CAD-004);
+  - efetivação: aluno ativo, `SectionEnrollment` em cada turma-disciplina e evento `EnrollmentConfirmed` no outbox (RF-MAT-012);
+  - cancelamento da pendente com motivo; ocupação das turmas; busca de alunos e responsáveis.
+- Telas `/app/matriculas`, `/app/matriculas/nova` e `/app/matriculas/{id}`; matrículas pendentes no painel de início.
+- `ConfirmDialog` aceita campos extras (ex.: motivo).
+- Interfaces `curriculum.class_group_info`, `lock_class_group`, `class_groups_for`, `class_group_names`, `class_group_section_ids`; `people.student_info`, `student_infos`, `search_students`, `financial_guardian_options`, `person_names`, `set_student_status`.
+- ADR-0032 (proposto).
+
 ### Adicionado — ciclo C3.4 e painel de início (2026-12-21)
 
 - Porta `SignatureProvider` e adaptador `FakeSignatureProvider` (`apps/core/signature.py`):

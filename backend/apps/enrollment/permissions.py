@@ -1,0 +1,25 @@
+"""Permissões do módulo enrollment (matriz em docs/seguranca/matriz-permissoes.md).
+
+Proposta A VALIDAR: Secretaria efetiva matrículas e Direção acompanha e também efetiva; matricular
+acima da capacidade da turma exige permissão própria e justificativa (RN-MAT-001), dada à Direção.
+"""
+
+from apps.core.permissions_catalog import PermissionDef
+
+PERMISSIONS = [
+    PermissionDef(
+        "enrollment.enrollment.view",
+        "Consultar matrículas e a ocupação das turmas",
+        roles=("director", "secretary", "counselor"),
+    ),
+    PermissionDef(
+        "enrollment.enrollment.manage",
+        "Registrar, efetivar e cancelar matrículas",
+        roles=("director", "secretary"),
+    ),
+    PermissionDef(
+        "enrollment.capacity.override",
+        "Matricular acima da capacidade da turma, com justificativa (RN-MAT-001)",
+        roles=("director",),
+    ),
+]

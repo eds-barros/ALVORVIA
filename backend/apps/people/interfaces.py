@@ -170,21 +170,143 @@ def import_guardianship(
     )
 
 
+# ------------------------------------------------------------------ Matrícula (HU-MAT-002)
+
+
+@dataclass(frozen=True, slots=True)
+class StudentInfo:
+    id: uuid.UUID
+    person_id: uuid.UUID
+    name: str
+    registration_number: str
+    unit_id: uuid.UUID
+    status: str
+    is_complete: bool
+    is_minor: bool
+
+
+def _student_info(student: Student) -> StudentInfo:
+    return StudentInfo(
+        id=student.id,
+        person_id=student.person_id,
+        name=_display(student.person),
+        registration_number=student.registration_number,
+        unit_id=student.unit_id,
+        status=student.status,
+        is_complete=student.is_complete,
+        is_minor=is_minor(student.person.birth_date),
+    )
+
+
+def student_info(student_id: uuid.UUID) -> StudentInfo | None:
+    student = Student.objects.select_related("person").filter(id=student_id).first()
+    return _student_info(student) if student else None
+
+
+def student_infos(student_ids: Any) -> dict[uuid.UUID, StudentInfo]:
+    qs = Student.objects.select_related("person").filter(id__in=list(student_ids))
+    return {s.id: _student_info(s) for s in qs}
+
+
+def search_students(query: str, unit_ids: list[uuid.UUID] | None, limit: int = 20) -> list[StudentInfo]:
+    """Alunos por nome, nome social ou RA (opcionalmente restritos às unidades)."""
+    qs = Student.objects.select_related("person")
+    if unit_ids is not None:
+        qs = qs.filter(unit_id__in=unit_ids)
+    term = query.strip()
+    if term:
+        qs = qs.filter(
+            Q(person__full_name__icontains=term)
+            | Q(person__social_name__icontains=term)
+            | Q(registration_number__icontains=term)
+        )
+    return [_student_info(s) for s in qs.order_by("person__full_name")[:limit]]
+
+
+@dataclass(frozen=True, slots=True)
+class FinancialGuardianOption:
+    person_id: uuid.UUID
+    name: str
+    relationship: str
+    is_default: bool
+
+
+def financial_guardian_options(student_id: uuid.UUID, on: date) -> list[FinancialGuardianOption]:
+    """Quem pode ser responsável financeiro na matrícula (RN-CAD-004).
+
+    Responsáveis com vínculo vigente na data; o aluno maior também pode ser o próprio
+    responsável. O padrão é o vínculo marcado como financeiro (ou o próprio aluno maior).
+    """
+    student = Student.objects.select_related("person").filter(id=student_id).first()
+    if student is None:
+        return []
+    links = (
+        GuardianshipLink.objects.select_related("guardian")
+        .filter(student_id=student_id)
+        .filter(Q(valid_from__isnull=True) | Q(valid_from__lte=on))
+        .filter(Q(valid_until__isnull=True) | Q(valid_until__gte=on))
+        .exclude(relationship=GuardianshipLink.Relationship.SELF)
+        .order_by("-is_financial", "guardian__full_name")
+    )
+    options = [
+        FinancialGuardianOption(
+            person_id=link.guardian_id,
+            name=_display(link.guardian),
+            relationship=link.get_relationship_display(),
+            is_default=link.is_financial,
+        )
+        for link in links
+    ]
+    if not is_minor(student.person.birth_date, on):
+        options.append(
+            FinancialGuardianOption(
+                person_id=student.person_id,
+                name=_display(student.person),
+                relationship=GuardianshipLink.Relationship.SELF.label,
+                is_default=not any(o.is_default for o in options),
+            )
+        )
+    return options
+
+
+def person_names(person_ids: Any) -> dict[uuid.UUID, str]:
+    return {p.id: _display(p) for p in Person.objects.filter(id__in=list(person_ids))}
+
+
+def set_student_status(student_id: uuid.UUID, status: str) -> None:
+    """Situação do aluno conforme a matrícula (ativo ao efetivar; candidato se cancelada)."""
+    Student.objects.filter(id=student_id).update(status=status)
+
+
+STUDENT_ACTIVE = Student.Status.ACTIVE
+STUDENT_PROSPECT = Student.Status.PROSPECT
+
+
 __all__ = [
     "RELATIONSHIPS",
     "SEXES",
+    "STUDENT_ACTIVE",
+    "STUDENT_PROSPECT",
+    "FinancialGuardianOption",
     "PersonData",
     "PortalStudent",
+    "StudentInfo",
     "StudentReachedMajority",
     "active_teachers",
+    "financial_guardian_options",
     "has_possible_duplicate",
     "import_guardianship",
     "import_person",
     "import_student",
     "is_minor",
     "person_exists",
+    "person_names",
     "persons_by_cpf",
     "portal_students",
+    "search_students",
+    "set_student_status",
+    "student_info",
+    "student_infos",
     "student_is_complete",
     "student_person_ids",
     "teacher_for_user",

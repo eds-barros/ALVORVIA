@@ -58,6 +58,8 @@ export function DialogDescription({
 }
 
 export interface ConfirmDialogProps {
+  /** Campos extras entre a descrição e os botões (ex.: motivo). */
+  children?: React.ReactNode;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
@@ -83,12 +85,14 @@ export function ConfirmDialog({
   loading = false,
   confirmDisabled = false,
   onConfirm,
+  children,
 }: ConfirmDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent role="alertdialog">
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{consequence}</DialogDescription>
+        {children}
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <DialogClose asChild>
             <Button variant="secondary">{cancelLabel}</Button>
