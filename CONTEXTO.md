@@ -2,14 +2,14 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-20 · C3.3 em revisão
+**Última atualização:** 2026-12-21 · C3.4 em revisão
 
 ## Etapas
 
 | Etapa | Situação |
 |---|---|
 | 1 Descoberta · 2 Requisitos · 3 Arquitetura · 4 Dados · 5 Roadmap · 6 Protótipos | Aprovadas (ADRs 0001–0020 aceitos) |
-| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1 e C3.2 aprovados (ADRs 0021 a 0030 aceitos); C3.3 em revisão (ADR-0031 proposto) |
+| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2 e C3.3 aprovados (ADRs 0021 a 0031 aceitos); C3.4 em revisão |
 | 8 Qualidade e implantação | Não iniciada |
 
 ## Ciclo C1A dividido em duas entregas
@@ -56,8 +56,8 @@ Proposta de escopo, **a confirmar** com o Product Owner:
 |---|---|---|
 | **C3.1** | App `communication`: comunicados segmentados por unidade, perfil e turma, confirmação de leitura, e-mail em fila (SES por SMTP), modelos de mensagem, preferências; telas | RF-COM-001, RF-COM-002 (e-mail), RF-COM-003; ADR-0030 — **Aprovado** ([comunicacao.md](docs/modulos/comunicacao.md)) |
 | **C3.2** | App `portal`: shell PWA (manifest, service worker, offline), contexto com seletor de aluno e de instituição; Web Push (VAPID) | RF-POR-001, RF-POR-004, RF-COM-002 (push), RNF-USA-02; ADR-0019 — **Aprovado** ([portal.md](docs/modulos/portal.md)) |
-| **C3.3** | App `imports`: CSV/Excel com staging, validação, prévia, relatório de rejeições, confirmação e origem legada | RF-IMP-001, RF-IMP-002, RF-IMP-004; ADR-0031 — **Em revisão** ([importacao.md](docs/modulos/importacao.md)) |
-| **C3.4** | Spike de assinatura eletrônica (`SignatureProvider` falso e comparação de provedores) | ADR-0018 |
+| **C3.3** | App `imports`: CSV/Excel com staging, validação, prévia, relatório de rejeições, confirmação e origem legada | RF-IMP-001, RF-IMP-002, RF-IMP-004; ADR-0031 — **Aprovado** ([importacao.md](docs/modulos/importacao.md)) |
+| **C3.4** | Spike de assinatura eletrônica (`SignatureProvider` falso e comparação de provedores) + painel de início da direção | ADR-0018 — **Em revisão** (resultado parcial do spike) |
 
 RF-IMP-003 (saldos financeiros em aberto) foi movido para o C6, junto com o financeiro.
 
@@ -191,6 +191,12 @@ Resultado do C1B.2 em 2026-12-18:
 - Dependências entre módulos.
 - Tag da imagem `axllent/mailpit:v1.29` (não conferida sem Docker).
 
+## A VALIDAR (C3.4)
+
+- Escolha final do provedor de assinatura (Clicksign ou ZapSign): depende de sandbox e de propostas comerciais. A comparação no ADR-0018 não foi verificada.
+- AV-05 (nível mínimo de assinatura) e E6/AV-01 (dados no Brasil) continuam com Jurídico e DPO.
+- Regras do painel de início: aviso 15 dias antes do fim do período; alerta para comunicados com menos de 80% de confirmação; eventos dos próximos 30 dias.
+
 ## A VALIDAR (C3.3)
 
 - Permissão `imports.job.manage` para Administrador e Secretaria, sem escopo por unidade.
@@ -260,5 +266,5 @@ Resultado do C1B.2 em 2026-12-18:
 ## Próximos passos
 
 1. Respostas aos itens A VALIDAR pendentes.
-2. Revisão do C3.3; em seguida, C3.4 (spike de assinatura eletrônica, ADR-0018).
+2. Revisão do C3.4 (spike de assinatura e painel de início); em seguida, sandbox dos provedores e ciclo C4 (Matrícula).
 3. Publicar o repositório no GitHub e rodar o CI pela primeira vez: portão R-A03 (PgBouncer), builds de imagem e workflows.

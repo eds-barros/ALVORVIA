@@ -16,7 +16,7 @@ Documentação técnica dos módulos entregues na Etapa 7 (Parte G de cada ciclo
 | Turmas (`ClassGroup`), turma-disciplina (`Section`), ofertas do superior, alocação docente e escopo do professor; telas | C2.2 | Aprovado | [estrutura-academica.md](estrutura-academica.md#6-turmas-e-alocacao-docente-c22) |
 | Comunicação (`communication`: comunicados segmentados, confirmação de leitura, e-mail, modelos, preferências) e telas | C3.1 | Aprovado | [comunicacao.md](comunicacao.md) |
 | Portal PWA (`portal`: contexto, seletor de aluno e de instituição; manifest, service worker, offline) e Web Push | C3.2 | Aprovado | [portal.md](portal.md) |
-| Importação de cadastros legados (`imports`: staging, validação, relatório de rejeições, confirmação, origem rastreada) | C3.3 | Em revisão | [importacao.md](importacao.md) |
+| Importação de cadastros legados (`imports`: staging, validação, relatório de rejeições, confirmação, origem rastreada) | C3.3 | Aprovado | [importacao.md](importacao.md) |
 
 \* No C1A.1, somente os models necessários à fundação; o restante entrou no C1B.1.
 

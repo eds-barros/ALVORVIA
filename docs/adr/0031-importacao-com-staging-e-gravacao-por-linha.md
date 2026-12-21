@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito (aprovado em 2026-12-21) |
 | Data | 2026-12-20 |
 | Decisores | Arquitetura; Product Owner (limites, prazo de guarda e permissões **A VALIDAR**) |
 | Requisitos relacionados | RF-IMP-001, RF-IMP-002, RF-IMP-004, HU-IMP-001, RN-CAD-001, RN-CAD-004, RN-LGPD-001, Q-06 |

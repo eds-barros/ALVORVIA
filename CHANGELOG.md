@@ -4,6 +4,19 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C3.4 e painel de início (2026-12-21)
+
+- Porta `SignatureProvider` e adaptador `FakeSignatureProvider` (`apps/core/signature.py`):
+  - envelopes com signatários em ordem e idempotência por referência externa;
+  - webhooks assinados por HMAC-SHA256;
+  - download do PDF assinado e do log de evidências.
+- Teste de contrato da porta. O resultado do spike fica no ADR-0018: Clicksign como primeira opção e ZapSign como segunda, ainda sem confirmação em sandbox.
+- Painel na tela de início (`/app`), com saudação e três blocos:
+  - **O que precisa da sua atenção**, ordenado por urgência: períodos que já deveriam ter começado ou terminado, ou que terminam em até 15 dias; comunicados em rascunho; comunicados com menos de 80% de confirmação; confirmações pendentes na caixa do usuário; importações aguardando confirmação ou com falha.
+  - **Indicadores**: períodos, comunicados, importações e eventos.
+  - **Próximos eventos**: calendário dos próximos 30 dias.
+- O painel só mostra o que o perfil e os módulos permitem. Se uma fonte falhar, o restante continua visível e a tela avisa o que não carregou.
+
 ### Adicionado — calendário visual (2026-12-21)
 
 - Tela `/app/calendario` ganhou uma grade mensal acima da lista: eventos coloridos por tipo, legenda, destaque de hoje e navegação entre os meses do intervalo filtrado. A lista continua igual.

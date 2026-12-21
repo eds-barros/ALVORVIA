@@ -1,0 +1,296 @@
+import type { StatusTone } from "@/components/ui/status-badge";
+
+/**
+ * Painel da tela de início (direção e equipe): transforma os dados já expostos pela API em
+ * pendências acionáveis, indicadores e próximos eventos. Função pura para facilitar os testes;
+ * a página só busca o que o perfil e os módulos do usuário permitem.
+ */
+
+export interface DashboardPeriod {
+  id: string;
+  name: string;
+  unit_name: string;
+  status: string;
+  start_date: string;
+  end_date: string;
+}
+
+export interface DashboardAnnouncement {
+  id: string;
+  title: string;
+  status: string;
+  requires_ack: boolean;
+  recipients_total: number;
+  ack_total: number;
+  expires_on: string | null;
+}
+
+export interface DashboardImportJob {
+  id: string;
+  file_name: string;
+  status: string;
+}
+
+export interface DashboardEvent {
+  id: string;
+  title: string;
+  kind: string;
+  start_date: string;
+  end_date: string;
+  suspends_classes: boolean;
+}
+
+export interface DashboardInput {
+  today: string;
+  periods?: DashboardPeriod[] | null;
+  announcements?: DashboardAnnouncement[] | null;
+  inbox?: { unread: number; pending_ack: number } | null;
+  imports?: DashboardImportJob[] | null;
+  events?: DashboardEvent[] | null;
+}
+
+export interface ActionItem {
+  key: string;
+  tone: Extract<StatusTone, "danger" | "warning" | "info">;
+  title: string;
+  detail: string;
+  href: string;
+  cta: string;
+}
+
+export interface Kpi {
+  key: string;
+  label: string;
+  value: number;
+  hint: string;
+  href: string;
+}
+
+export interface Dashboard {
+  actions: ActionItem[];
+  kpis: Kpi[];
+  upcoming: DashboardEvent[];
+}
+
+/** Janela de antecedência para avisar o fim de um período e para listar eventos. */
+export const PERIOD_ENDING_DAYS = 15;
+export const UPCOMING_DAYS = 30;
+/** Comunicados com confirmação abaixo deste percentual entram nas pendências. */
+export const ACK_ALERT_RATIO = 0.8;
+
+const TONE_ORDER: Record<ActionItem["tone"], number> = { danger: 0, warning: 1, info: 2 };
+
+export function addDays(iso: string, days: number): string {
+  const date = new Date(`${iso}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+function periodActions(periods: DashboardPeriod[], today: string): ActionItem[] {
+  const actions: ActionItem[] = [];
+  for (const p of periods) {
+    const label = `${p.name} · ${p.unit_name}`;
+    const href = `/app/periodos/${p.id}`;
+    if (p.status === "planned" && p.start_date <= today) {
+      actions.push({
+        key: `period-start-${p.id}`,
+        tone: "warning",
+        title: `Período não iniciado: ${label}`,
+        detail: "A data de início já passou e o período continua planejado.",
+        href,
+        cta: "Iniciar período",
+      });
+    } else if (p.status === "in_progress" && p.end_date < today) {
+      actions.push({
+        key: `period-close-${p.id}`,
+        tone: "danger",
+        title: `Período vencido: ${label}`,
+        detail: "A data de término já passou; confira as pendências e encerre o período.",
+        href,
+        cta: "Encerrar período",
+      });
+    } else if (p.status === "in_progress") {
+      const left = daysBetween(today, p.end_date);
+      if (left <= PERIOD_ENDING_DAYS) {
+        actions.push({
+          key: `period-ending-${p.id}`,
+          tone: "info",
+          title: `Período termina em ${plural(left, "dia", "dias")}: ${label}`,
+          detail: "Prepare o fechamento e o próximo período.",
+          href,
+          cta: "Ver período",
+        });
+      }
+    }
+  }
+  return actions;
+}
+
+function announcementActions(items: DashboardAnnouncement[], today: string): ActionItem[] {
+  const actions: ActionItem[] = [];
+  const drafts = items.filter((a) => a.status === "draft");
+  if (drafts.length > 0) {
+    actions.push({
+      key: "announcement-drafts",
+      tone: "info",
+      title: `${plural(drafts.length, "comunicado em rascunho", "comunicados em rascunho")}`,
+      detail: drafts
+        .slice(0, 3)
+        .map((a) => a.title)
+        .join(" · "),
+      href: "/app/comunicacao",
+      cta: "Revisar e publicar",
+    });
+  }
+  for (const a of items) {
+    const active = a.status === "published" && (!a.expires_on || a.expires_on >= today);
+    if (!active || !a.requires_ack || a.recipients_total === 0) continue;
+    const ratio = a.ack_total / a.recipients_total;
+    if (ratio < ACK_ALERT_RATIO) {
+      actions.push({
+        key: `announcement-ack-${a.id}`,
+        tone: "warning",
+        title: `Confirmação baixa: ${a.title}`,
+        detail: `${a.ack_total} de ${a.recipients_total} destinatários confirmaram (${Math.round(ratio * 100)}%).`,
+        href: `/app/comunicacao/${a.id}`,
+        cta: "Ver destinatários",
+      });
+    }
+  }
+  return actions;
+}
+
+function importActions(jobs: DashboardImportJob[]): ActionItem[] {
+  return jobs.flatMap((job): ActionItem[] => {
+    const href = `/app/importacao/${job.id}`;
+    if (job.status === "validated")
+      return [
+        {
+          key: `import-${job.id}`,
+          tone: "warning",
+          title: `Importação aguardando confirmação: ${job.file_name}`,
+          detail: "Confira o relatório de validação e confirme ou cancele o lote.",
+          href,
+          cta: "Conferir lote",
+        },
+      ];
+    if (job.status === "failed")
+      return [
+        {
+          key: `import-${job.id}`,
+          tone: "danger",
+          title: `Importação com falha: ${job.file_name}`,
+          detail: "Algumas linhas não foram gravadas; veja o relatório.",
+          href,
+          cta: "Ver relatório",
+        },
+      ];
+    return [];
+  });
+}
+
+export function buildDashboard(input: DashboardInput): Dashboard {
+  const { today } = input;
+  const actions: ActionItem[] = [];
+  const kpis: Kpi[] = [];
+
+  if (input.inbox && (input.inbox.pending_ack > 0 || input.inbox.unread > 0)) {
+    const { unread, pending_ack } = input.inbox;
+    actions.push({
+      key: "inbox",
+      tone: pending_ack > 0 ? "warning" : "info",
+      title:
+        pending_ack > 0
+          ? `${plural(pending_ack, "comunicado pede", "comunicados pedem")} sua confirmação`
+          : `${plural(unread, "comunicado não lido", "comunicados não lidos")}`,
+      detail: `${plural(unread, "não lido", "não lidos")} na sua caixa de entrada.`,
+      href: "/app/comunicados",
+      cta: "Abrir comunicados",
+    });
+  }
+  if (input.periods) {
+    actions.push(...periodActions(input.periods, today));
+    kpis.push({
+      key: "periods",
+      label: "Períodos em andamento",
+      value: input.periods.filter((p) => p.status === "in_progress").length,
+      hint: plural(
+        input.periods.filter((p) => p.status === "planned").length,
+        "planejado",
+        "planejados",
+      ),
+      href: "/app/periodos",
+    });
+  }
+  if (input.announcements) {
+    actions.push(...announcementActions(input.announcements, today));
+    kpis.push({
+      key: "announcements",
+      label: "Comunicados publicados",
+      value: input.announcements.filter((a) => a.status === "published").length,
+      hint: plural(
+        input.announcements.filter((a) => a.status === "draft").length,
+        "rascunho",
+        "rascunhos",
+      ),
+      href: "/app/comunicacao",
+    });
+  }
+  if (input.imports) {
+    actions.push(...importActions(input.imports));
+    kpis.push({
+      key: "imports",
+      label: "Importações concluídas",
+      value: input.imports.filter((j) => j.status === "completed").length,
+      hint: plural(
+        input.imports.filter((j) => j.status === "validated").length,
+        "aguardando confirmação",
+        "aguardando confirmação",
+      ),
+      href: "/app/importacao",
+    });
+  }
+
+  const limit = addDays(today, UPCOMING_DAYS);
+  const upcoming = (input.events ?? [])
+    .filter((e) => e.end_date >= today && e.start_date <= limit)
+    .sort((a, b) => a.start_date.localeCompare(b.start_date));
+  if (input.events) {
+    kpis.push({
+      key: "events",
+      label: `Eventos nos próximos ${UPCOMING_DAYS} dias`,
+      value: upcoming.length,
+      hint: plural(
+        upcoming.filter((e) => e.suspends_classes).length,
+        "suspende aulas",
+        "suspendem aulas",
+      ),
+      href: "/app/calendario",
+    });
+  }
+
+  actions.sort((a, b) => TONE_ORDER[a.tone] - TONE_ORDER[b.tone]);
+  return { actions, kpis, upcoming };
+}
+
+/** Texto relativo do evento em relação a hoje ("Hoje", "Amanhã", "Em 5 dias", "Em andamento"). */
+export function relativeDay(today: string, start: string): string {
+  const diff = daysBetween(today, start);
+  if (diff < 0) return "Em andamento";
+  if (diff === 0) return "Hoje";
+  if (diff === 1) return "Amanhã";
+  return `Em ${diff} dias`;
+}
+
+/** Saudação conforme a hora local (America/Sao_Paulo). */
+export function greeting(hour: number): string {
+  if (hour < 12) return "Bom dia";
+  if (hour < 18) return "Boa tarde";
+  return "Boa noite";
+}

@@ -79,4 +79,57 @@ As afirmações sobre fornecedores vêm de conhecimento geral de mercado e **nã
 
 ## Resultado do spike
 
-_Pendente: preenchido ao fim do spike._
+Data: 2026-12-21 (ciclo C3.4). **Situação: parcial.** A parte técnica foi concluída; a escolha final do fornecedor depende de sandbox e de propostas comerciais.
+
+### 1. Parte técnica (concluída)
+
+A porta `SignatureProvider` e o adaptador `FakeSignatureProvider` ficam em `backend/apps/core/signature.py`, com teste de contrato em `apps/core/tests/test_signature.py`. O arquivo muda para `apps/enrollment/adapters/` quando o app de matrícula for criado no C4.
+
+| Operação da porta | Critério coberto |
+|---|---|
+| `create_envelope` (signatários com ordem, métodos de autenticação e prazo; idempotente por `external_ref`) | E1, E3 |
+| `parse_webhook` (HMAC-SHA256 com comparação em tempo constante; eventos visualizado, assinado, recusado, expirado e concluído) | E2 |
+| `download` (PDF assinado e log de evidências com hash do documento) | E4 |
+| `get_envelope` / `cancel_envelope` | Consulta e cancelamento |
+
+```mermaid
+sequenceDiagram
+    participant M as Matrícula (C4)
+    participant P as SignatureProvider
+    participant F as Fornecedor
+    participant W as Webhook
+    M->>P: create_envelope(contrato, signatários em ordem)
+    P->>F: cria envelope (tarefa Celery)
+    F-->>W: eventos assinados (visualizado, assinado, concluído)
+    W->>P: parse_webhook (verifica HMAC)
+    P-->>M: evento de domínio
+    M->>P: download()
+    P-->>M: PDF assinado + evidências, copiados para o S3 do tenant
+```
+
+### 2. Comparação de fornecedores (A VALIDAR)
+
+A pontuação abaixo é **preliminar**. Ela vem de conhecimento geral de mercado e **não foi conferida na documentação vigente nem em sandbox**: nenhuma conta foi criada e nenhuma API externa foi chamada neste spike. Cada célula precisa ser confirmada.
+
+| Critério | Clicksign | ZapSign | D4Sign | DocuSign |
+|---|---|---|---|---|
+| E1 a E5 (API, webhook, autenticação extra, evidências, sandbox) | Provável | Provável | Provável | Provável |
+| E6 (dados no Brasil / LGPD) | A VALIDAR (DPO) | A VALIDAR (DPO) | A VALIDAR (DPO) | A VALIDAR (DPO; provedor global) |
+| Custo no pico de rematrícula (30%) | A VALIDAR (proposta) | A VALIDAR (proposta) | A VALIDAR (proposta) | Tende a ser maior |
+| Experiência no celular sem conta (25%) | Alta (esperada) | Alta (esperada) | Média (esperada) | Média (esperada) |
+| API e documentação (20%) | Alta (esperada) | Alta (esperada) | Média (esperada) | Alta (esperada) |
+| ICP-Brasil (15%) | Oferece (a confirmar) | A confirmar | A confirmar | Oferece (a confirmar) |
+| Disponibilidade e suporte (10%) | A VALIDAR | A VALIDAR | A VALIDAR | A VALIDAR |
+
+**Recomendação:** manter a **Clicksign** como primeira opção e a **ZapSign** como segunda, como já previsto. A escolha definitiva fica para depois de três passos:
+
+1. Abrir conta de sandbox nas duas, com credenciais da instituição piloto.
+2. Rodar o teste de contrato do adaptador real contra cada sandbox.
+3. Receber as propostas comerciais para o volume de rematrícula.
+
+### 3. Pendências antes do C4
+
+- Sandbox e propostas comerciais da Clicksign e da ZapSign (Product Owner).
+- AV-05: nível mínimo de assinatura e validade como título executivo (Jurídico).
+- AV-01 / E6: local de tratamento dos dados e cláusulas de LGPD (DPO).
+- Implementar o adaptador real e o endpoint de webhook `/api/v1/webhooks/<provider>/<tenant_token>/` no C4.
