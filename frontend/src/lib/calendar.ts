@@ -92,7 +92,44 @@ export function eventsOn<T extends Dated>(events: readonly T[], iso: string): T[
   return events.filter((e) => e.start_date <= iso && iso <= e.end_date);
 }
 
-/** Mês inicial: o de hoje, se estiver no intervalo; senão, o do início do intervalo. */
-export function initialMonth(today: string, from: string, to: string): Month {
-  return monthOf(from <= today && today <= to ? today : from);
+/** Primeiro e último dia do mês (AAAA-MM-DD). */
+export function monthRange({ year, month }: Month): { from: string; to: string } {
+  return { from: fromUtc(Date.UTC(year, month - 1, 1)), to: fromUtc(Date.UTC(year, month, 0)) };
+}
+
+/** Eventos que tocam o mês. */
+export function eventsInMonth<T extends Dated>(events: readonly T[], month: Month): T[] {
+  const { from, to } = monthRange(month);
+  return events.filter((e) => e.start_date <= to && e.end_date >= from);
+}
+
+/** Meses do intervalo que têm eventos, com a quantidade, em ordem. */
+export function monthsWithEvents(
+  events: readonly Dated[],
+  from: string,
+  to: string,
+): { month: Month; count: number }[] {
+  const out: { month: Month; count: number }[] = [];
+  const last = monthKey(monthOf(to));
+  for (let month = monthOf(from); monthKey(month) <= last; month = addMonths(month, 1)) {
+    const count = eventsInMonth(events, month).length;
+    if (count) out.push({ month, count });
+  }
+  return out;
+}
+
+/**
+ * Mês inicial: o de hoje, se estiver no intervalo; senão, o do primeiro evento do intervalo;
+ * sem eventos, o do início do intervalo.
+ */
+export function initialMonth(
+  today: string,
+  from: string,
+  to: string,
+  events: readonly Dated[] = [],
+): Month {
+  if (from <= today && today <= to) return monthOf(today);
+  const first = [...events].sort((a, b) => a.start_date.localeCompare(b.start_date))[0];
+  if (first) return monthOf(first.start_date < from ? from : first.start_date);
+  return monthOf(from);
 }

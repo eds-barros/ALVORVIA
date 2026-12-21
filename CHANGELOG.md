@@ -7,6 +7,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 ### Adicionado — calendário visual (2026-12-21)
 
 - Tela `/app/calendario` ganhou uma grade mensal acima da lista: eventos coloridos por tipo, legenda, destaque de hoje e navegação entre os meses do intervalo filtrado. A lista continua igual.
+- A grade abre no mês do primeiro evento quando hoje está fora do intervalo, navega livremente (meses fora do filtro são buscados na API, com os filtros de unidade e tipo), oferece atalhos para os meses com eventos e mostra os detalhes do dia ao clicar num evento.
 
 ### Adicionado — ciclo C3.3 (2026-12-20)
 

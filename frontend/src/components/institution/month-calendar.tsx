@@ -1,23 +1,33 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { InlineAlert } from "@/components/ui/inline-alert";
+import { StatusBadge } from "@/components/ui/status-badge";
 import type { components } from "@/lib/api/schema";
 import {
   addMonths,
+  eventsInMonth,
   eventsOn,
   initialMonth,
   isWeekend,
+  type Month,
   monthKey,
   monthLabel,
   monthOf,
+  monthRange,
+  monthsWithEvents,
   monthWeeks,
   WEEK_HEADER,
 } from "@/lib/calendar";
-import { cn } from "@/lib/utils";
+import { bff } from "@/lib/client/bff";
+import { formatDate } from "@/lib/format";
 import { EVENT_KINDS, eventKindLabel } from "@/lib/institution";
+import { queryString } from "@/lib/server/params";
+import { cn } from "@/lib/utils";
 
 type CalendarEvent = components["schemas"]["Event"];
 
@@ -34,57 +44,131 @@ export const KIND_STYLES: Record<string, string> = {
 const MAX_PER_DAY = 3;
 
 export interface MonthCalendarProps {
+  /** Eventos do intervalo filtrado (os mesmos da lista). */
   events: readonly CalendarEvent[];
   /** Hoje (AAAA-MM-DD), calculado no servidor para não divergir na hidratação. */
   today: string;
-  /** Intervalo do filtro: a navegação fica dentro dele. */
+  /** Intervalo do filtro. Fora dele, a grade busca os eventos do mês na API. */
   from: string;
   to: string;
+  /** Filtros de unidade e tipo, repetidos na busca dos meses fora do intervalo. */
+  unitId?: string;
+  kind?: string;
 }
 
-/** Grade mensal com os eventos do intervalo filtrado (visão complementar à lista). */
-export function MonthCalendar({ events, today, from, to }: MonthCalendarProps) {
-  const [month, setMonth] = useState(() => initialMonth(today, from, to));
-  const first = monthKey(monthOf(from));
-  const last = monthKey(monthOf(to));
-  const current = monthKey(month);
+function dateSpan(event: CalendarEvent): string {
+  return event.start_date === event.end_date
+    ? formatDate(event.start_date)
+    : `${formatDate(event.start_date)} a ${formatDate(event.end_date)}`;
+}
+
+/** Grade mensal com os eventos do calendário acadêmico (visão complementar à lista). */
+export function MonthCalendar({
+  events,
+  today,
+  from,
+  to,
+  unitId = "",
+  kind = "",
+}: MonthCalendarProps) {
+  const [month, setMonth] = useState<Month>(() => initialMonth(today, from, to, events));
+  const [fetched, setFetched] = useState<Record<number, CalendarEvent[]>>({});
+  const [failed, setFailed] = useState(false);
+  const [openDay, setOpenDay] = useState<string | null>(null);
+  const key = monthKey(month);
+  const range = monthRange(month);
+  const inRange = range.from >= from && range.to <= to;
+
+  useEffect(() => {
+    if (inRange || fetched[key]) return;
+    let active = true;
+    void bff<CalendarEvent[]>(
+      "GET",
+      `institution/events${queryString({ unit_id: unitId, kind, date_from: range.from, date_to: range.to })}`,
+    ).then((result) => {
+      if (!active) return;
+      if (result.ok) {
+        setFailed(false);
+        setFetched((current) => ({ ...current, [key]: result.data }));
+      } else {
+        setFailed(true);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [inRange, fetched, key, range.from, range.to, unitId, kind]);
+
+  const loading = !inRange && !fetched[key] && !failed;
+  const visible = inRange ? eventsInMonth(events, month) : (fetched[key] ?? []);
   const label = monthLabel(month);
+  const shortcuts = monthsWithEvents(events, from, to);
+  const dayEvents = openDay ? eventsOn(visible, openDay) : [];
 
   return (
     <section aria-label="Calendário visual" className="border-border bg-surface rounded-lg border">
       <div className="border-border flex flex-wrap items-center justify-between gap-2 border-b p-3">
         <h2 className="text-base font-semibold" aria-live="polite">
           {label}
+          <span className="text-text-muted ml-2 text-sm font-normal">
+            {loading ? "carregando…" : `${visible.length} evento(s)`}
+          </span>
         </h2>
         <span className="inline-flex gap-1">
           <Button
             variant="ghost"
             size="sm"
             aria-label="Mês anterior"
-            disabled={current <= first}
             onClick={() => setMonth(addMonths(month, -1))}
           >
             <ChevronLeft aria-hidden="true" />
           </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={!(from <= today && today <= to)}
-            onClick={() => setMonth(monthOf(today))}
-          >
+          <Button variant="secondary" size="sm" onClick={() => setMonth(monthOf(today))}>
             Hoje
           </Button>
           <Button
             variant="ghost"
             size="sm"
             aria-label="Próximo mês"
-            disabled={current >= last}
             onClick={() => setMonth(addMonths(month, 1))}
           >
             <ChevronRight aria-hidden="true" />
           </Button>
         </span>
       </div>
+      {shortcuts.length ? (
+        <nav aria-label="Meses com eventos" className="border-border border-b px-3 py-2">
+          <ul className="flex flex-wrap gap-1.5 text-xs">
+            {shortcuts.map((s) => {
+              const current = monthKey(s.month) === key;
+              return (
+                <li key={monthKey(s.month)}>
+                  <button
+                    type="button"
+                    aria-current={current ? "true" : undefined}
+                    onClick={() => setMonth(s.month)}
+                    className={cn(
+                      "rounded-full border px-2.5 py-1",
+                      current
+                        ? "border-brand bg-brand text-brand-foreground"
+                        : "border-border text-text hover:bg-surface-muted",
+                    )}
+                  >
+                    {monthLabel(s.month)} · {s.count}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      ) : null}
+      {failed ? (
+        <InlineAlert
+          tone="danger"
+          title="Não foi possível carregar os eventos deste mês"
+          className="m-3"
+        />
+      ) : null}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[42rem] table-fixed border-collapse text-sm">
           <caption className="sr-only">Eventos de {label}</caption>
@@ -106,18 +190,19 @@ export function MonthCalendar({ events, today, from, to }: MonthCalendarProps) {
             {monthWeeks(month).map((week) => (
               <tr key={week[0]}>
                 {week.map((day) => {
-                  const inMonth = monthKey(monthOf(day)) === current;
-                  const dayEvents = inMonth ? eventsOn(events, day) : [];
-                  const extra = dayEvents.length - MAX_PER_DAY;
+                  const inMonth = monthKey(monthOf(day)) === key;
+                  const onDay = inMonth ? eventsOn(visible, day) : [];
+                  const extra = onDay.length - MAX_PER_DAY;
                   const isToday = day === today;
+                  const dayNumber = Number(day.slice(8));
                   return (
                     <td
                       key={day}
                       aria-label={
                         inMonth
-                          ? `${Number(day.slice(8))}: ${
-                              dayEvents.length
-                                ? dayEvents
+                          ? `${dayNumber}: ${
+                              onDay.length
+                                ? onDay
                                     .map((e) => `${eventKindLabel(e.kind)}, ${e.title}`)
                                     .join("; ")
                                 : "sem eventos"
@@ -141,30 +226,30 @@ export function MonthCalendar({ events, today, from, to }: MonthCalendarProps) {
                                 : "text-text-muted",
                             )}
                           >
-                            {Number(day.slice(8))}
+                            {dayNumber}
                           </span>
-                          {dayEvents.slice(0, MAX_PER_DAY).map((e) => (
-                            <span
+                          {onDay.slice(0, MAX_PER_DAY).map((e) => (
+                            <button
                               key={e.id}
+                              type="button"
                               title={`${eventKindLabel(e.kind)}: ${e.title}`}
+                              onClick={() => setOpenDay(day)}
                               className={cn(
-                                "truncate rounded border px-1.5 py-0.5 text-xs leading-tight",
+                                "truncate rounded border px-1.5 py-0.5 text-left text-xs leading-tight hover:brightness-95",
                                 KIND_STYLES[e.kind] ?? KIND_STYLES.event,
                               )}
                             >
                               {e.title}
-                            </span>
+                            </button>
                           ))}
                           {extra > 0 ? (
-                            <span
-                              className="text-text-muted text-xs"
-                              title={dayEvents
-                                .slice(MAX_PER_DAY)
-                                .map((e) => `${eventKindLabel(e.kind)}: ${e.title}`)
-                                .join("; ")}
+                            <button
+                              type="button"
+                              onClick={() => setOpenDay(day)}
+                              className="text-link text-left text-xs underline-offset-2 hover:underline"
                             >
                               +{extra} mais
-                            </span>
+                            </button>
                           ) : null}
                         </div>
                       ) : null}
@@ -183,6 +268,33 @@ export function MonthCalendar({ events, today, from, to }: MonthCalendarProps) {
           </li>
         ))}
       </ul>
+      <Dialog open={openDay !== null} onOpenChange={(open) => !open && setOpenDay(null)}>
+        <DialogContent>
+          <DialogTitle>Eventos de {openDay ? formatDate(openDay) : ""}</DialogTitle>
+          <DialogDescription>{dayEvents.length} evento(s) neste dia.</DialogDescription>
+          <ul className="flex flex-col gap-3">
+            {dayEvents.map((e) => (
+              <li
+                key={e.id}
+                className={cn("rounded-md border p-3", KIND_STYLES[e.kind] ?? KIND_STYLES.event)}
+              >
+                <p className="font-medium">{e.title}</p>
+                <p className="text-xs">
+                  {eventKindLabel(e.kind)} · {dateSpan(e)}
+                </p>
+                {e.suspends_classes || e.counts_as_school_day ? (
+                  <p className="mt-2">
+                    <StatusBadge tone={e.suspends_classes ? "warning" : "success"}>
+                      {e.suspends_classes ? "Suspende aulas" : "Conta como letivo"}
+                    </StatusBadge>
+                  </p>
+                ) : null}
+                {e.description ? <p className="text-text mt-2 text-sm">{e.description}</p> : null}
+              </li>
+            ))}
+          </ul>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

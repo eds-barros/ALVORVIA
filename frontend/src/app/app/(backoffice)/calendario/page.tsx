@@ -92,11 +92,13 @@ export default async function CalendarPage({
       </FilterBar>
       <div className="mb-6">
         <MonthCalendar
-          key={`${date_from}:${date_to}`}
+          key={`${date_from}:${date_to}:${unit_id}:${kind}`}
           events={events}
           today={todayIso()}
           from={date_from}
           to={date_to}
+          unitId={unit_id}
+          kind={kind}
         />
       </div>
       <CalendarEvents
