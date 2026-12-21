@@ -4,6 +4,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — calendário visual (2026-12-21)
+
+- Tela `/app/calendario` ganhou uma grade mensal acima da lista: eventos coloridos por tipo, legenda, destaque de hoje e navegação entre os meses do intervalo filtrado. A lista continua igual.
+
 ### Adicionado — ciclo C3.3 (2026-12-20)
 
 - App `imports` (schema do tenant), API em `/api/v1/imports/`, exige o módulo `imports` e `imports.job.manage` (HU-IMP-001):

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 
 import { CalendarEvents } from "@/components/institution/calendar-events";
+import { MonthCalendar } from "@/components/institution/month-calendar";
 import { PageHeader } from "@/components/layout/page-header";
 import { Field } from "@/components/ui/field";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import type { components } from "@/lib/api/schema";
+import { todayIso } from "@/lib/format";
 import { EVENT_KINDS } from "@/lib/institution";
 import { isUuid, param, queryString, type SearchParams } from "@/lib/server/params";
 import { getTenantAccess, loadOrRedirect, requirePermission } from "@/lib/server/session";
@@ -88,6 +90,15 @@ export default async function CalendarPage({
           {(control) => <Input {...control} name="date_to" type="date" defaultValue={date_to} />}
         </Field>
       </FilterBar>
+      <div className="mb-6">
+        <MonthCalendar
+          key={`${date_from}:${date_to}`}
+          events={events}
+          today={todayIso()}
+          from={date_from}
+          to={date_to}
+        />
+      </div>
       <CalendarEvents
         events={events}
         units={units}

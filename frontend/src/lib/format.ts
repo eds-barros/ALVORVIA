@@ -33,3 +33,8 @@ export function localDateTimeToIso(value: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;
   return `${value}:00-03:00`;
 }
+
+/** Data de hoje (AAAA-MM-DD) no fuso da instituição. */
+export function todayIso(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: TIME_ZONE }).format(now);
+}
