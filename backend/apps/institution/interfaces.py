@@ -72,6 +72,11 @@ def active_units() -> list[tuple[uuid.UUID, str]]:
     return list(Unit.objects.filter(is_active=True).order_by("name").values_list("id", "name"))
 
 
+def unit_ids_by_code() -> dict[str, uuid.UUID]:
+    """Unidades ativas por código (maiúsculo), para planilhas de importação."""
+    return {code.upper(): uid for uid, code in Unit.objects.filter(is_active=True).values_list("id", "code")}
+
+
 __all__ = [
     "EducationLevel",
     "PeriodInfo",
@@ -81,6 +86,7 @@ __all__ = [
     "period_names",
     "resolve_parameter",
     "unit_exists",
+    "unit_ids_by_code",
     "unit_names",
     "unit_offers",
     "unit_periods",

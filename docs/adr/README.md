@@ -36,6 +36,7 @@ Ciclo de vida: **Proposto** → **Aceito** → (**Substituído por ADR-XXXX** | 
 | [0028](0028-escopo-do-cadastro-unico-de-pessoas.md) | Cadastro único de pessoa visível em todo o tenant; escopo por unidade só nos papéis com unidade (aluno, funcionário) | Aceito | 2026-12-19 |
 | [0029](0029-upload-pelo-backend-e-download-pre-assinado.md) | Enviar documentos pelo backend, baixar por URL pré-assinada e liberar só após a verificação antimalware | Aceito | 2026-12-19 |
 | [0030](0030-publico-de-comunicados-e-fila-de-email.md) | Resolver o público na publicação e entregar e-mails por fila própria | Aceito | 2026-12-20 |
+| [0031](0031-importacao-com-staging-e-gravacao-por-linha.md) | Importar cadastros por staging, validando no envio e gravando linha a linha | Proposto | 2026-12-20 |
 
 ## ADRs previstos
 

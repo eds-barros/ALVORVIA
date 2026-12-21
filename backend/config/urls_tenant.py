@@ -17,4 +17,5 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("api/v1/curriculum/", include("apps.curriculum.api.urls")),
     path("api/v1/communication/", include("apps.communication.api.urls")),
     path("api/v1/portal/", include("apps.portal.api.urls")),
+    path("api/v1/imports/", include("apps.imports.api.urls")),
 ]

@@ -9,6 +9,7 @@ from typing import Any
 
 from django.db.models import Q
 
+from apps.people import services
 from apps.people.models import GuardianshipLink, Person, Student, Teacher
 from apps.people.services import StudentReachedMajority, is_minor
 
@@ -99,14 +100,93 @@ def _display(person: Person) -> str:
     return person.social_name or person.full_name
 
 
+# ------------------------------------------------------------------ Importação (HU-IMP-001)
+# A importação grava pelos mesmos services do cadastro manual (regras, RA e auditoria).
+
+RELATIONSHIPS = tuple(c for c in GuardianshipLink.Relationship.values if c != GuardianshipLink.Relationship.SELF)
+SEXES = tuple(Person.Sex.values)
+
+
+@dataclass(frozen=True)
+class PersonData:
+    full_name: str
+    birth_date: date | None = None
+    cpf: str | None = None
+    social_name: str = ""
+    sex: str = Person.Sex.NOT_INFORMED
+    mother_name: str = ""
+    father_name: str = ""
+    email: str = ""
+    phone: str = ""
+
+
+def persons_by_cpf(cpfs: Any) -> dict[str, uuid.UUID]:
+    """Pessoas existentes por CPF (normalizado)."""
+    return dict(Person.objects.filter(cpf__in=[c for c in cpfs if c]).values_list("cpf", "id"))
+
+
+def student_person_ids(person_ids: Any) -> set[uuid.UUID]:
+    """Quais dessas pessoas já são alunos."""
+    return set(Student.all_objects.filter(person_id__in=list(person_ids)).values_list("person_id", flat=True))
+
+
+def has_possible_duplicate(full_name: str, birth_date: date | None, mother_name: str = "") -> bool:
+    """RN-CAD-001: já há cadastro com o mesmo nome, nascimento e mãe?"""
+    return bool(services.possible_duplicates(full_name, birth_date, mother_name))
+
+
+def import_person(data: PersonData) -> uuid.UUID:
+    """Cria a pessoa (duplicidade já avisada na prévia) e seus contatos. Erros: ``DomainError``."""
+    person = services.create_person(
+        services.PersonInput(
+            full_name=data.full_name, birth_date=data.birth_date, cpf=data.cpf, social_name=data.social_name,
+            sex=data.sex, mother_name=data.mother_name, father_name=data.father_name, email=data.email,
+        ),
+        confirm_duplicate=True,
+    )  # fmt: skip
+    contacts = []
+    if data.email:
+        contacts.append(services.ContactInput(kind="email", value=data.email, is_primary=True))
+    if data.phone:
+        contacts.append(services.ContactInput(kind="mobile", value=data.phone, is_primary=True))
+    if contacts:
+        services.set_contacts(person.id, contacts)
+    return person.id
+
+
+def import_student(person_id: uuid.UUID, unit_id: uuid.UUID) -> uuid.UUID:
+    """Torna a pessoa aluno da unidade (situação "candidato"; a matrícula vem depois)."""
+    return services.create_student(person_id, services.StudentInput(unit_id=unit_id)).id
+
+
+def import_guardianship(
+    student_id: uuid.UUID, guardian_id: uuid.UUID, *, relationship: str, legal: bool, financial: bool
+) -> None:
+    """Vincula o responsável ao aluno (RN-CAD-004)."""
+    services.link_guardian(
+        student_id,
+        guardian_id,
+        services.LinkInput(relationship=relationship, is_legal_guardian=legal, is_financial=financial),
+    )
+
+
 __all__ = [
+    "RELATIONSHIPS",
+    "SEXES",
+    "PersonData",
     "PortalStudent",
     "StudentReachedMajority",
     "active_teachers",
+    "has_possible_duplicate",
+    "import_guardianship",
+    "import_person",
+    "import_student",
     "is_minor",
     "person_exists",
+    "persons_by_cpf",
     "portal_students",
     "student_is_complete",
+    "student_person_ids",
     "teacher_for_user",
     "teacher_is_active",
     "teacher_names",

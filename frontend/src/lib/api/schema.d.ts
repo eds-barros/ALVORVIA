@@ -1175,6 +1175,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/imports/jobs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["imports_jobs_list"];
+        put?: never;
+        post: operations["imports_jobs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/jobs/{job_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["imports_jobs_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/jobs/{job_id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["imports_jobs_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/jobs/{job_id}/confirm/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["imports_jobs_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/jobs/{job_id}/rejections/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["imports_jobs_rejections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/jobs/{job_id}/rows/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["imports_jobs_rows"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/template/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["imports_template"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/institution/events/": {
         parameters: {
             query?: never;
@@ -2852,6 +2964,61 @@ export interface components {
             /** @default  */
             clinical_notes: string;
         };
+        ImportJob: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly kind: components["schemas"]["ImportJobKindEnum"];
+            readonly source_system: string;
+            readonly file_name: string;
+            readonly status: components["schemas"]["ImportJobStatusEnum"];
+            readonly total_rows: number;
+            readonly valid_rows: number;
+            readonly warning_rows: number;
+            readonly invalid_rows: number;
+            readonly imported_rows: number;
+            readonly failed_rows: number;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly confirmed_at: string | null;
+            /** Format: date-time */
+            readonly completed_at: string | null;
+            /** Format: date-time */
+            readonly purged_at: string | null;
+        };
+        /**
+         * @description * `students_guardians` - Alunos e responsáveis
+         * @enum {string}
+         */
+        ImportJobKindEnum: "students_guardians";
+        /**
+         * @description * `validated` - Validado
+         *     * `importing` - Importando
+         *     * `completed` - Concluído
+         *     * `failed` - Falhou
+         *     * `cancelled` - Cancelado
+         * @enum {string}
+         */
+        ImportJobStatusEnum: "validated" | "importing" | "completed" | "failed" | "cancelled";
+        ImportRow: {
+            row_number: number;
+            status: components["schemas"]["ImportRowStatusEnum"];
+            issues: components["schemas"]["Issue"][];
+            preview: components["schemas"]["RowPreview"] | null;
+        };
+        ImportRowPage: {
+            count: number;
+            results: components["schemas"]["ImportRow"][];
+        };
+        /**
+         * @description * `valid` - Válida
+         *     * `warning` - Com aviso
+         *     * `invalid` - Rejeitada
+         *     * `imported` - Importada
+         *     * `failed` - Falhou na gravação
+         * @enum {string}
+         */
+        ImportRowStatusEnum: "valid" | "warning" | "invalid" | "imported" | "failed";
         InboxItem: {
             /** Format: uuid */
             id: string;
@@ -2913,6 +3080,16 @@ export interface components {
          * @enum {string}
          */
         InvoiceStatusStatusEnum: "paid" | "cancelled";
+        Issue: {
+            field: string;
+            severity: components["schemas"]["SeverityEnum"];
+            message: string;
+        };
+        JobUpload: {
+            /** Format: uri */
+            file: string;
+            source_system: string;
+        };
         Level: {
             /** Format: uuid */
             readonly id: string;
@@ -3718,6 +3895,12 @@ export interface components {
             /** @default true */
             is_active: boolean;
         };
+        RowPreview: {
+            student_name: string;
+            birth_date: string | null;
+            unit_code: string;
+            guardians: string[];
+        };
         SchoolDays: {
             school_days: number;
             /** Format: decimal */
@@ -3813,6 +3996,12 @@ export interface components {
             email: string;
             has_mfa: boolean;
         };
+        /**
+         * @description * `error` - error
+         *     * `warning` - warning
+         * @enum {string}
+         */
+        SeverityEnum: "error" | "warning";
         /**
          * @description * `female` - Feminino
          *     * `male` - Masculino
@@ -6625,6 +6814,181 @@ export interface operations {
             path: {
                 token: string;
             };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    imports_jobs_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportJob"][];
+                };
+            };
+        };
+    };
+    imports_jobs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["JobUpload"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportJob"];
+                };
+            };
+        };
+    };
+    imports_jobs_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportJob"];
+                };
+            };
+        };
+    };
+    imports_jobs_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportJob"];
+                };
+            };
+        };
+    };
+    imports_jobs_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportJob"];
+                };
+            };
+        };
+    };
+    imports_jobs_rejections: {
+        parameters: {
+            query?: {
+                /** @description Padrão: xlsx */
+                file_format?: "csv" | "xlsx";
+            };
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    imports_jobs_rows: {
+        parameters: {
+            query?: {
+                page?: number;
+                status?: "failed" | "imported" | "invalid" | "valid" | "warning";
+            };
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportRowPage"];
+                };
+            };
+        };
+    };
+    imports_template: {
+        parameters: {
+            query?: {
+                /** @description Padrão: xlsx */
+                file_format?: "csv" | "xlsx";
+            };
+            header?: never;
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;

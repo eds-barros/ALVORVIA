@@ -4,6 +4,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C3.3 (2026-12-20)
+
+- App `imports` (schema do tenant), API em `/api/v1/imports/`, exige o módulo `imports` e `imports.job.manage` (HU-IMP-001):
+  - modelo de planilha XLSX ou CSV com uma linha por aluno e até dois responsáveis (RF-IMP-001);
+  - leitura e validação no envio, com prévia, relatório por linha e campo e download das rejeitadas com o motivo (RF-IMP-002);
+  - confirmação com gravação assíncrona, uma transação por linha, pelos services de `people`;
+  - origem rastreada em `ExternalReference` e reimportação idempotente (RF-IMP-004);
+  - expurgo diário do conteúdo das linhas após 90 dias e no cancelamento.
+- Telas `/app/importacao` (T-180) e `/app/importacao/{id}` (T-181); item "Importação" no menu.
+- Interfaces `people.import_person`, `import_student`, `import_guardianship`, `persons_by_cpf`, `student_person_ids`, `has_possible_duplicate`; `institution.unit_ids_by_code`.
+- Dependência `openpyxl` (ADR-0031).
+
 ### Adicionado — ciclo C3.2 (2026-12-20)
 
 - App `portal` (schema do tenant), exige o módulo `portal`: `GET /api/v1/portal/context/` (alunos acompanhados e instituições) e `GET /api/v1/portal/students/{id}/` (HU-POR-001).

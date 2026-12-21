@@ -2541,6 +2541,193 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/v1/imports/jobs/:
+    get:
+      operationId: imports_jobs_list
+      tags:
+      - imports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ImportJob'
+          description: ''
+    post:
+      operationId: imports_jobs_create
+      tags:
+      - imports
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JobUpload'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportJob'
+          description: ''
+  /api/v1/imports/jobs/{job_id}/:
+    get:
+      operationId: imports_jobs_retrieve
+      parameters:
+      - in: path
+        name: job_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - imports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportJob'
+          description: ''
+  /api/v1/imports/jobs/{job_id}/cancel/:
+    post:
+      operationId: imports_jobs_cancel
+      parameters:
+      - in: path
+        name: job_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - imports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportJob'
+          description: ''
+  /api/v1/imports/jobs/{job_id}/confirm/:
+    post:
+      operationId: imports_jobs_confirm
+      parameters:
+      - in: path
+        name: job_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - imports
+      security:
+      - jwtAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportJob'
+          description: ''
+  /api/v1/imports/jobs/{job_id}/rejections/:
+    get:
+      operationId: imports_jobs_rejections
+      parameters:
+      - in: query
+        name: file_format
+        schema:
+          type: string
+          enum:
+          - csv
+          - xlsx
+        description: 'Padrão: xlsx'
+      - in: path
+        name: job_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - imports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/imports/jobs/{job_id}/rows/:
+    get:
+      operationId: imports_jobs_rows
+      parameters:
+      - in: path
+        name: job_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - failed
+          - imported
+          - invalid
+          - valid
+          - warning
+      tags:
+      - imports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportRowPage'
+          description: ''
+  /api/v1/imports/template/:
+    get:
+      operationId: imports_template
+      parameters:
+      - in: query
+        name: file_format
+        schema:
+          type: string
+          enum:
+          - csv
+          - xlsx
+        description: 'Padrão: xlsx'
+      tags:
+      - imports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/institution/events/:
     get:
       operationId: institution_events_list
@@ -6520,6 +6707,145 @@ components:
           type: string
           default: ''
           maxLength: 8000
+    ImportJob:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/ImportJobKindEnum'
+          readOnly: true
+        source_system:
+          type: string
+          readOnly: true
+        file_name:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ImportJobStatusEnum'
+          readOnly: true
+        total_rows:
+          type: integer
+          readOnly: true
+        valid_rows:
+          type: integer
+          readOnly: true
+        warning_rows:
+          type: integer
+          readOnly: true
+        invalid_rows:
+          type: integer
+          readOnly: true
+        imported_rows:
+          type: integer
+          readOnly: true
+        failed_rows:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        confirmed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        purged_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - completed_at
+      - confirmed_at
+      - created_at
+      - failed_rows
+      - file_name
+      - id
+      - imported_rows
+      - invalid_rows
+      - kind
+      - purged_at
+      - source_system
+      - status
+      - total_rows
+      - valid_rows
+      - warning_rows
+    ImportJobKindEnum:
+      enum:
+      - students_guardians
+      type: string
+      description: '* `students_guardians` - Alunos e responsáveis'
+    ImportJobStatusEnum:
+      enum:
+      - validated
+      - importing
+      - completed
+      - failed
+      - cancelled
+      type: string
+      description: |-
+        * `validated` - Validado
+        * `importing` - Importando
+        * `completed` - Concluído
+        * `failed` - Falhou
+        * `cancelled` - Cancelado
+    ImportRow:
+      type: object
+      properties:
+        row_number:
+          type: integer
+        status:
+          $ref: '#/components/schemas/ImportRowStatusEnum'
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/Issue'
+        preview:
+          allOf:
+          - $ref: '#/components/schemas/RowPreview'
+          nullable: true
+      required:
+      - issues
+      - preview
+      - row_number
+      - status
+    ImportRowPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportRow'
+      required:
+      - count
+      - results
+    ImportRowStatusEnum:
+      enum:
+      - valid
+      - warning
+      - invalid
+      - imported
+      - failed
+      type: string
+      description: |-
+        * `valid` - Válida
+        * `warning` - Com aviso
+        * `invalid` - Rejeitada
+        * `imported` - Importada
+        * `failed` - Falhou na gravação
     InboxItem:
       type: object
       properties:
@@ -6665,6 +6991,31 @@ components:
       description: |-
         * `paid` - paid
         * `cancelled` - cancelled
+    Issue:
+      type: object
+      properties:
+        field:
+          type: string
+        severity:
+          $ref: '#/components/schemas/SeverityEnum'
+        message:
+          type: string
+      required:
+      - field
+      - message
+      - severity
+    JobUpload:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+        source_system:
+          type: string
+          maxLength: 60
+      required:
+      - file
+      - source_system
     Level:
       type: object
       properties:
@@ -8680,6 +9031,25 @@ components:
       - code
       - name
       - unit_id
+    RowPreview:
+      type: object
+      properties:
+        student_name:
+          type: string
+        birth_date:
+          type: string
+          nullable: true
+        unit_code:
+          type: string
+        guardians:
+          type: array
+          items:
+            type: string
+      required:
+      - birth_date
+      - guardians
+      - student_name
+      - unit_code
     SchoolDays:
       type: object
       properties:
@@ -8917,6 +9287,14 @@ components:
       - email
       - has_mfa
       - id
+    SeverityEnum:
+      enum:
+      - error
+      - warning
+      type: string
+      description: |-
+        * `error` - error
+        * `warning` - warning
     SexEnum:
       enum:
       - female

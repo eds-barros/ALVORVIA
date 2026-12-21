@@ -5,6 +5,7 @@ import {
   CalendarDays,
   CalendarRange,
   DoorOpen,
+  FileUp,
   ClipboardList,
   GraduationCap,
   History,
@@ -45,6 +46,7 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   lifebuoy: LifeBuoy,
   history: History,
   door: DoorOpen,
+  fileUp: FileUp,
   school: School,
   notebook: NotebookTabs,
 };

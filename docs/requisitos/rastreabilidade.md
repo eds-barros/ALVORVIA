@@ -55,7 +55,7 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-POR-003 | Atualizar dados cadastrais | RF-POR-006 | _pendente_ | _pendente_ | Especificada |
 | HU-POR-004 | Direitos do titular | RF-POR-011, RN-LGPD-007 | _pendente_ | _pendente_ | Especificada |
 | HU-COM-001 | Comunicado segmentado | RF-COM-001, RF-COM-002, RF-COM-003 | `apps/communication` (§11) | `apps/communication/tests/test_communication_api.py` | Implementada (C3.1; push no C3.2) |
-| HU-IMP-001 | Importar cadastros legados | RF-IMP-001, RF-IMP-002, RF-IMP-004 | _pendente_ | _pendente_ | Especificada |
+| HU-IMP-001 | Importar cadastros legados | RF-IMP-001, RF-IMP-002, RF-IMP-004 | `apps/imports` (§13) | `apps/imports/tests/test_imports_api.py` | Implementada (C3.3) |
 
 ## 2. Requisitos da R1 ainda sem história detalhada
 
@@ -204,3 +204,16 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | RF-COM-002 (push) | `apps/communication/webpush.py`, `services._queue_push`, `tasks.send_push_batch`, `public/sw.js` | `apps/communication/tests/test_webpush.py`; `test_communication_api.py::test_push_subscription_and_delivery`, `::test_push_failures_retry_and_respect_preference` |
 | RNF-USA-02 / ADR-0019 (PWA, cache só do shell) | `src/app/manifest.ts`, `public/sw.js`, `components/portal/pwa.tsx` | `portal.test.tsx` (`pwa`) |
 | RF-PLT-004 (módulo `portal`) | `PortalView.required_module`; `requireModule` no layout | `test_portal_api.py::test_portal_module_required` |
+
+## 13. Importação de cadastros legados (ciclo C3.3)
+
+| Requisito | Implementação | Testes |
+|---|---|---|
+| RF-IMP-001 (pessoas, alunos, responsáveis e vínculos por CSV/Excel com modelo) | `apps/imports/spreadsheet.py`; `people.interfaces.import_person`, `import_student`, `import_guardianship` | `test_imports_api.py::test_confirm_imports_ready_rows_and_tracks_origin`; `test_spreadsheet.py` |
+| RF-IMP-002 / HU-IMP-001 (staging, prévia, rejeições, nada gravado antes da confirmação) | `apps/imports/validation.py`, `services.create_job`, `confirm`, `cancel` | `::test_staging_preview_and_report_without_writing`, `::test_rejections_export_template_and_cancel` |
+| RF-IMP-004 (origem: sistema e identificador legado; reimportação idempotente) | `ExternalReference`; `services._reference` | `::test_confirm_imports_ready_rows_and_tracks_origin` |
+| RN-CAD-001 (possível duplicidade) e RN-CAD-004 (menor com responsável legal) | `validation._student`, `validation._row` | `::test_staging_preview_and_report_without_writing` |
+| Falha isolada por linha | `services.run_import` | `::test_row_failure_does_not_stop_the_batch` |
+| RN-LGPD-001 (expurgo do staging) | `services.purge_expired`; tarefa `imports-purge-expired` | `::test_purge_expired` |
+| RF-PLT-004 (módulo `imports`) e permissão | `ImportsView` | `::test_permission_and_module` |
+| Telas T-180 e T-181 | `/app/importacao`, `/app/importacao/{id}`; `components/imports/imports.tsx` | `frontend/src/components/__tests__/imports.test.tsx` |

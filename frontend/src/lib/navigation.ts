@@ -30,7 +30,8 @@ export type NavIcon =
   | "shield"
   | "lifebuoy"
   | "history"
-  | "door";
+  | "door"
+  | "fileUp";
 
 export interface NavItem {
   id: string;
@@ -193,6 +194,14 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     href: "/app/parametros",
     icon: "settings",
     permission: "institution.parameter.view",
+  },
+  {
+    id: "imports",
+    label: "Importação",
+    href: "/app/importacao",
+    icon: "fileUp",
+    module: "imports",
+    permission: "imports.job.manage",
   },
   {
     id: "users",

@@ -23,6 +23,7 @@ dependencies = [
     "pyotp>=2.9,<3",                          # TOTP RFC 6238 (RF-IAM-002)
     "segno>=1.6,<2",                          # QR code em SVG para ativação do TOTP
     "boto3>=1.35,<2",                         # S3 com URL pré-assinada (ADR-0012)
+    "openpyxl>=3.1,<3.2",                     # leitura e escrita de XLSX na importação (ADR-0031)
 ]
 
 [project.optional-dependencies]
@@ -79,7 +80,7 @@ warn_unreachable = true
 exclude = ["/migrations/", "/tests/"]
 
 [[tool.mypy.overrides]]
-module = ["django_tenants.*", "tenant_schemas_celery.*", "environ.*", "uuid6.*", "factory.*", "drf_spectacular.*", "boto3.*", "botocore.*"]
+module = ["django_tenants.*", "tenant_schemas_celery.*", "environ.*", "uuid6.*", "factory.*", "drf_spectacular.*", "boto3.*", "botocore.*", "openpyxl.*"]
 ignore_missing_imports = true
 
 [tool.django-stubs]
@@ -109,7 +110,7 @@ root_package = "apps"
 name = "core não depende de nenhum módulo de negócio"
 type = "forbidden"
 source_modules = ["apps.core"]
-forbidden_modules = ["apps.platform", "apps.identity", "apps.audit", "apps.access", "apps.institution", "apps.people", "apps.documents", "apps.curriculum", "apps.communication", "apps.portal"]
+forbidden_modules = ["apps.platform", "apps.identity", "apps.audit", "apps.access", "apps.institution", "apps.people", "apps.documents", "apps.curriculum", "apps.communication", "apps.portal", "apps.imports"]
 
 [[tool.importlinter.contracts]]
 # Regra 3 (estrutura-apps §4). ``audit`` é compartilhado (public e tenants, DT-01) e pode ser usado.
@@ -117,13 +118,13 @@ forbidden_modules = ["apps.platform", "apps.identity", "apps.audit", "apps.acces
 name = "Apps do schema public não dependem de apps de tenant"
 type = "forbidden"
 source_modules = ["apps.platform", "apps.identity"]
-forbidden_modules = ["apps.access", "apps.institution", "apps.people", "apps.documents", "apps.curriculum", "apps.communication", "apps.portal"]
+forbidden_modules = ["apps.access", "apps.institution", "apps.people", "apps.documents", "apps.curriculum", "apps.communication", "apps.portal", "apps.imports"]
 ignored_imports = ["apps.*.tests.** -> apps.access.**"]
 
 [[tool.importlinter.contracts]]
 name = "Módulos só acessam interfaces e eventos de outros módulos"
 type = "independence"
-modules = ["apps.platform", "apps.identity", "apps.audit", "apps.access", "apps.institution", "apps.people", "apps.documents", "apps.curriculum", "apps.communication", "apps.portal"]
+modules = ["apps.platform", "apps.identity", "apps.audit", "apps.access", "apps.institution", "apps.people", "apps.documents", "apps.curriculum", "apps.communication", "apps.portal", "apps.imports"]
 ignored_imports = [
     "apps.** -> apps.*.interfaces",
     "apps.** -> apps.*.events.definitions",

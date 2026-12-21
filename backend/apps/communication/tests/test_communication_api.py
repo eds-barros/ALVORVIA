@@ -9,6 +9,7 @@ from decimal import Decimal
 from typing import Any
 
 import pytest
+from django.conf import settings
 from django.core import mail
 from django.db import transaction
 from django.utils import timezone
@@ -357,6 +358,8 @@ def test_push_subscription_and_delivery(
 
     from apps.communication.models import PushDelivery, PushSubscription
     from apps.communication.tasks import send_push_batch
+
+    monkeypatch.setattr(settings, "VAPID_PRIVATE_KEY", "")  # independe do .env local
     from apps.communication.tests.test_webpush import PRIVATE, _browser
     from apps.communication.webpush import PushGoneError
 

@@ -53,6 +53,7 @@ TENANT_APPS = [
     "apps.curriculum",
     "apps.communication",
     "apps.portal",
+    "apps.imports",
 ]
 
 INSTALLED_APPS = SHARED_APPS + [app for app in TENANT_APPS if app not in SHARED_APPS]
@@ -181,6 +182,11 @@ DOCUMENTS_LOCAL_ROOT = env.str("DOCUMENTS_LOCAL_ROOT", default=str(BASE_DIR / ".
 DOCUMENTS_MAX_BYTES = env.int("DOCUMENTS_MAX_BYTES", default=8 * 1024 * 1024)
 DOCUMENTS_SCAN_INLINE = env.bool("DOCUMENTS_SCAN_INLINE", default=False)
 
+# Importação (ADR-0031): limites do arquivo e prazo de guarda do conteúdo das linhas (A VALIDAR).
+IMPORTS_MAX_BYTES = env.int("IMPORTS_MAX_BYTES", default=5 * 1024 * 1024)
+IMPORTS_MAX_ROWS = env.int("IMPORTS_MAX_ROWS", default=5000)
+IMPORTS_RETENTION_DAYS = env.int("IMPORTS_RETENTION_DAYS", default=90)
+
 CELERY_BEAT_SCHEDULE = {
     "people-majority-review": {
         "task": "apps.people.tasks.majority_review_all_tenants",
@@ -193,6 +199,10 @@ CELERY_BEAT_SCHEDULE = {
     "communication-send-pending-emails": {
         "task": "apps.communication.tasks.send_pending_emails_all_tenants",
         "schedule": env.float("EMAIL_SWEEP_SECONDS", default=60.0),
+    },
+    "imports-purge-expired": {
+        "task": "apps.imports.tasks.purge_expired_all_tenants",
+        "schedule": 24 * 60 * 60.0,
     },
     "ensure-audit-partitions": {
         "task": "apps.audit.tasks.ensure_audit_partitions_all_tenants",
@@ -234,6 +244,8 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "AnnouncementStatusEnum": "apps.communication.models.Announcement.Status",
         "EmailDeliveryStatusEnum": "apps.communication.models.EmailDelivery.Status",
+        "ImportJobStatusEnum": "apps.imports.models.ImportJob.Status",
+        "ImportRowStatusEnum": "apps.imports.models.ImportRow.Status",
         "NotificationChannelEnum": "apps.communication.models.Channel",
         "NotificationCategoryEnum": "apps.communication.models.Category",
         "ClassGroupStatusEnum": "apps.curriculum.models.ClassGroup.Status",
