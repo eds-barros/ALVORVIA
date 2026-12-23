@@ -212,6 +212,7 @@ Resultado do C1B.2 em 2026-12-18:
 - Laudo médico, decisão judicial e "outro" não podem ser exigidos.
 - Texto do contrato: responsabilidade do jurídico de cada escola.
 - Adaptador real (Clicksign ou ZapSign): depende das contas de sandbox.
+- Portão `security` do CI reprovado pela CVE-2026-137940 do `pillow` (via `reportlab`), sem correção publicada: decidir a exceção temporária (ADR-0033).
 
 ## A VALIDAR (C4.1)
 

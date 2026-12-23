@@ -44,6 +44,7 @@ flowchart LR
 
 - Boletins e históricos (C5) podem exigir leiaute mais rico; a escolha do gerador é reavaliada nesse ciclo.
 - Nova dependência: `reportlab` (licença BSD), que traz `pillow` e `charset-normalizer`.
+- **Risco aberto (2026-12-23):** o `pillow` 13.0.0 tem a CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, moderada), sem versão corrigida, e o portão `pip-audit` do CI reprova. A falha está no `ImageMath` com imagens não confiáveis; o contrato não usa imagens. O `reportlab` importa o `pillow` sempre, por isso não dá para retirá-lo. Aceitar uma exceção temporária no portão depende do Product Owner.
 - **Não existe adaptador real.** Só o falso está implementado, e ele é bloqueado fora de desenvolvimento e testes (`SIGNATURE_ALLOW_FAKE`). Clicksign ou ZapSign dependem da conta de sandbox (ADR-0018).
 - Sem provedor ativo, a escola usa o contrato em papel.
 - **A VALIDAR:** nível de assinatura e validade do contrato (AV-05); local dos dados (AV-01/E6); prazo de 15 dias para assinar; uso do nome civil.
