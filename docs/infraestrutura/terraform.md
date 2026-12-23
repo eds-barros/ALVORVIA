@@ -32,6 +32,7 @@ flowchart LR
     end
     ALB -- "*.domínio, console" --> WEB
     ALB -- "api.domínio" --> API
+    ALB -- "*/api/v1/webhooks/*" --> API
     WEB -- "Service Connect<br/>http://api:8000" --> API
     API --> PGB
     WK --> PGB

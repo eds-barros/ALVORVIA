@@ -183,6 +183,9 @@ DOCUMENTS_LOCAL_ROOT = env.str("DOCUMENTS_LOCAL_ROOT", default=str(BASE_DIR / ".
 DOCUMENTS_MAX_BYTES = env.int("DOCUMENTS_MAX_BYTES", default=8 * 1024 * 1024)
 DOCUMENTS_SCAN_INLINE = env.bool("DOCUMENTS_SCAN_INLINE", default=False)
 
+# Assinatura eletrônica (ADR-0018): o adaptador falso só vale em desenvolvimento e testes.
+SIGNATURE_ALLOW_FAKE = False
+
 # Importação (ADR-0031): limites do arquivo e prazo de guarda do conteúdo das linhas (A VALIDAR).
 IMPORTS_MAX_BYTES = env.int("IMPORTS_MAX_BYTES", default=5 * 1024 * 1024)
 IMPORTS_MAX_ROWS = env.int("IMPORTS_MAX_ROWS", default=5000)
@@ -200,6 +203,10 @@ CELERY_BEAT_SCHEDULE = {
     "communication-send-pending-emails": {
         "task": "apps.communication.tasks.send_pending_emails_all_tenants",
         "schedule": env.float("EMAIL_SWEEP_SECONDS", default=60.0),
+    },
+    "enrollment-process-contracts": {
+        "task": "apps.enrollment.tasks.process_contracts_all_tenants",
+        "schedule": env.float("CONTRACT_SWEEP_SECONDS", default=60.0),
     },
     "imports-purge-expired": {
         "task": "apps.imports.tasks.purge_expired_all_tenants",
@@ -248,6 +255,8 @@ SPECTACULAR_SETTINGS = {
         "ImportJobStatusEnum": "apps.imports.models.ImportJob.Status",
         "ImportRowStatusEnum": "apps.imports.models.ImportRow.Status",
         "EnrollmentStatusEnum": "apps.enrollment.models.Enrollment.Status",
+        "ContractStatusEnum": "apps.enrollment.models.Contract.Status",
+        "DocumentHolderEnum": "apps.enrollment.models.Holder",
         "EnrollmentKindEnum": "apps.enrollment.models.Enrollment.Kind",
         "NotificationChannelEnum": "apps.communication.models.Channel",
         "NotificationCategoryEnum": "apps.communication.models.Category",

@@ -10,7 +10,16 @@ import { bff } from "@/lib/client/bff";
 import { useAction } from "@/lib/client/use-action";
 
 /** Efetivar ou cancelar a matrícula pendente (HU-MAT-002). */
-export function EnrollmentActions({ id, studentName }: { id: string; studentName: string }) {
+export function EnrollmentActions({
+  id,
+  studentName,
+  blocked = false,
+}: {
+  id: string;
+  studentName: string;
+  /** Há exigências pendentes (RN-MAT-006); a lista aparece na página. */
+  blocked?: boolean;
+}) {
   const [target, setTarget] = useState<"confirm" | "cancel" | null>(null);
   const [reason, setReason] = useState("");
   const { run, pending, error, setError } = useAction();
@@ -30,7 +39,7 @@ export function EnrollmentActions({ id, studentName }: { id: string; studentName
         <Ban aria-hidden="true" />
         Cancelar matrícula
       </Button>
-      <Button onClick={() => setTarget("confirm")}>
+      <Button onClick={() => setTarget("confirm")} disabled={blocked}>
         <CheckCircle2 aria-hidden="true" />
         Efetivar matrícula
       </Button>

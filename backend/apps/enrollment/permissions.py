@@ -22,4 +22,14 @@ PERMISSIONS = [
         "Matricular acima da capacidade da turma, com justificativa (RN-MAT-001)",
         roles=("director",),
     ),
+    PermissionDef(
+        "enrollment.document.waive",
+        "Dispensar documento exigido na matrícula, com justificativa (RN-MAT-006)",
+        roles=("director",),
+    ),
+    PermissionDef(
+        "enrollment.settings.manage",
+        "Definir os documentos exigidos e o modelo de contrato",
+        roles=("director",),
+    ),
 ]

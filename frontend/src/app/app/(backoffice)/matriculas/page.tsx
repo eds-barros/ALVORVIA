@@ -1,4 +1,4 @@
-import { ClipboardList, Plus } from "lucide-react";
+import { ClipboardList, Plus, Settings } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -11,7 +11,12 @@ import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Table, TBody, Td, Th, THead } from "@/components/ui/table";
 import type { components } from "@/lib/api/schema";
-import { ENROLLMENT_STATUSES, enrollmentKind, enrollmentStatus } from "@/lib/enrollment";
+import {
+  contractStatus,
+  ENROLLMENT_STATUSES,
+  enrollmentKind,
+  enrollmentStatus,
+} from "@/lib/enrollment";
 import { formatDate } from "@/lib/format";
 import { param, queryString, type SearchParams } from "@/lib/server/params";
 import {
@@ -36,6 +41,7 @@ export default async function EnrollmentsPage({
   requireModule(access, "enrollment");
   requirePermission(access, "enrollment.enrollment.view");
   const canManage = access.permissions.includes("enrollment.enrollment.manage");
+  const canConfigure = access.permissions.includes("enrollment.settings.manage");
   const q = param(params, "q", 100);
   const unitId = param(params, "unit_id", 40);
   const status = param(params, "status", 20);
@@ -53,13 +59,25 @@ export default async function EnrollmentsPage({
         title="Matrículas"
         description="Vínculo dos alunos com unidade, período e turma, com controle de vagas."
         actions={
-          canManage ? (
-            <Button asChild>
-              <Link href="/app/matriculas/nova">
-                <Plus aria-hidden="true" />
-                Nova matrícula
-              </Link>
-            </Button>
+          canManage || canConfigure ? (
+            <>
+              {canConfigure ? (
+                <Button asChild variant="secondary">
+                  <Link href="/app/matriculas/configuracao">
+                    <Settings aria-hidden="true" />
+                    Exigências e contrato
+                  </Link>
+                </Button>
+              ) : null}
+              {canManage ? (
+                <Button asChild>
+                  <Link href="/app/matriculas/nova">
+                    <Plus aria-hidden="true" />
+                    Nova matrícula
+                  </Link>
+                </Button>
+              ) : null}
+            </>
           ) : undefined
         }
       />
@@ -110,6 +128,7 @@ export default async function EnrollmentsPage({
               <Th>Período</Th>
               <Th>Tipo</Th>
               <Th>Situação</Th>
+              <Th>Contrato</Th>
               <Th>Registro</Th>
             </tr>
           </THead>
@@ -140,6 +159,15 @@ export default async function EnrollmentsPage({
                     {e.over_capacity ? (
                       <span className="text-warning block text-xs">Vaga excedente</span>
                     ) : null}
+                  </Td>
+                  <Td>
+                    {e.contract_status ? (
+                      <StatusBadge tone={contractStatus(e.contract_status).tone}>
+                        {contractStatus(e.contract_status).label}
+                      </StatusBadge>
+                    ) : (
+                      "—"
+                    )}
                   </Td>
                   <Td>{formatDate(e.created_at)}</Td>
                 </tr>

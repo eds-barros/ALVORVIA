@@ -1191,6 +1191,138 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/enrollment/contract-template/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Modelo do contrato: consulta e publicação de nova versão. */
+        get: operations["enrollment_contract_template_retrieve"];
+        put?: never;
+        /** @description Modelo do contrato: consulta e publicação de nova versão. */
+        post: operations["enrollment_contract_template_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/contracts/{contract_id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["enrollment_contract_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/contracts/{contract_id}/download/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Link temporário do PDF vigente (gerado ou assinado); a consulta é auditada. */
+        post: operations["enrollment_contract_download"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/contracts/{contract_id}/resend/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["enrollment_contract_resend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/contracts/{contract_id}/sign-on-paper/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["enrollment_contract_sign_on_paper"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/contracts/{contract_id}/simulate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Simula o signatário no adaptador falso. Responde 404 fora de desenvolvimento e testes. */
+        post: operations["enrollment_contract_simulate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/document-requirements/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["enrollment_document_requirements"];
+        put?: never;
+        post: operations["enrollment_document_requirements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/document-requirements/{requirement_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["enrollment_document_requirements_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/enrollment/enrollments/": {
         parameters: {
             query?: never;
@@ -1250,6 +1382,56 @@ export interface paths {
         put?: never;
         post: operations["enrollment_enrollments_confirm"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/enrollments/{enrollment_id}/contract/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["enrollment_contract_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/enrollments/{enrollment_id}/requirements/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["enrollment_requirements_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/enrollments/{enrollment_id}/requirements/{requirement_id}/waiver/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Dispensa de documento, com justificativa. */
+        post: operations["enrollment_waiver_create"];
+        /** @description Dispensa de documento, com justificativa. */
+        delete: operations["enrollment_waiver_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2430,6 +2612,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/webhooks/{provider}/{token}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Aviso do provedor de assinatura: autentica, agenda a consulta e responde na hora. */
+        post: operations["signature_webhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2833,6 +3032,50 @@ export interface components {
             type: components["schemas"]["TypeEnum"];
             tenant: components["schemas"]["TenantRef"] | null;
         };
+        Contract: {
+            /** Format: uuid */
+            id: string;
+            status: components["schemas"]["ContractStatusEnum"];
+            is_electronic: boolean;
+            template_version: number;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            sent_at: string | null;
+            /** Format: date-time */
+            expires_at: string | null;
+            /** Format: date-time */
+            signed_at: string | null;
+            cancel_reason: string;
+        };
+        ContractCreate: {
+            electronic: boolean;
+        };
+        ContractDownload: {
+            url: string;
+            expires_in: number;
+            filename: string;
+        };
+        /**
+         * @description * `queued` - Na fila de envio
+         *     * `sent` - Aguardando assinatura
+         *     * `signed` - Assinado
+         *     * `refused` - Recusado
+         *     * `expired` - Expirado
+         *     * `failed` - Falha no envio
+         *     * `cancelled` - Cancelado
+         * @enum {string}
+         */
+        ContractStatusEnum: "queued" | "sent" | "signed" | "refused" | "expired" | "failed" | "cancelled";
+        ContractTemplate: {
+            /** @description 0 enquanto não houver modelo publicado */
+            readonly version: number;
+            title: string;
+            body: string;
+            /** Format: date-time */
+            readonly published_at: string | null;
+            readonly fields_available: components["schemas"]["LabeledOption"][];
+        };
         Curriculum: {
             /** Format: uuid */
             readonly id: string;
@@ -2915,9 +3158,38 @@ export interface components {
          * @enum {string}
          */
         DegreeTypeEnum: "bachelor" | "licentiate" | "technologist" | "specialization" | "master" | "doctorate" | "extension";
+        /**
+         * @description * `student` - Aluno
+         *     * `financial_guardian` - Responsável financeiro
+         * @enum {string}
+         */
+        DocumentHolderEnum: "student" | "financial_guardian";
+        DocumentRequirement: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: string;
+            readonly kind_label: string;
+            holder: components["schemas"]["DocumentHolderEnum"];
+            /** Format: uuid */
+            program_id?: string | null;
+            readonly program_name: string;
+        };
         DocumentReview: {
             approve: boolean;
             /** @default  */
+            reason: string;
+        };
+        DocumentStatus: {
+            /** Format: uuid */
+            requirement_id: string;
+            kind: string;
+            kind_label: string;
+            holder: components["schemas"]["DocumentHolderEnum"];
+            /** Format: uuid */
+            person_id: string;
+            person_name: string;
+            /** @description missing, pending, rejected, expired, verified ou waived */
+            status: string;
             reason: string;
         };
         DocumentVersion: {
@@ -2996,6 +3268,7 @@ export interface components {
             /** Format: date-time */
             cancelled_at: string | null;
             cancel_reason: string;
+            contract_status: (components["schemas"]["ContractStatusEnum"] | components["schemas"]["NullEnum"]) | null;
         };
         /**
          * @description * `new` - Matrícula
@@ -3285,6 +3558,10 @@ export interface components {
             file: string;
             source_system: string;
         };
+        LabeledOption: {
+            value: string;
+            label: string;
+        };
         Level: {
             /** Format: uuid */
             readonly id: string;
@@ -3468,6 +3745,8 @@ export interface components {
          * @enum {string}
          */
         NotificationChannelEnum: "email" | "push";
+        /** @enum {unknown} */
+        NullEnum: null;
         OfferOptions: {
             periods: components["schemas"]["PeriodOption"][];
             levels: components["schemas"]["Option"][];
@@ -4003,6 +4282,20 @@ export interface components {
          * @enum {string}
          */
         RelationshipEnum: "mother" | "father" | "legal_guardian" | "grandparent" | "sibling" | "stepparent" | "self" | "other";
+        RequirementSettings: {
+            requirements: components["schemas"]["DocumentRequirement"][];
+            kinds: components["schemas"]["LabeledOption"][];
+        };
+        Requirements: {
+            documents_required: boolean;
+            contract_required: boolean;
+            pending: string[];
+            documents: components["schemas"]["DocumentStatus"][];
+            contracts: components["schemas"]["Contract"][];
+            has_template: boolean;
+            electronic_available: boolean;
+            can_simulate: boolean;
+        };
         Requisite: {
             /** Format: uuid */
             readonly id: string;
@@ -4212,6 +4505,14 @@ export interface components {
          * @enum {string}
          */
         ShiftEnum: "morning" | "afternoon" | "evening" | "full_day";
+        SignedFile: {
+            /** Format: uri */
+            file: string;
+        };
+        Simulate: {
+            /** @default false */
+            refuse: boolean;
+        };
         SpecialNeed: {
             /** Format: uuid */
             readonly id: string;
@@ -7055,6 +7356,235 @@ export interface operations {
             };
         };
     };
+    enrollment_contract_template_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContractTemplate"];
+                };
+            };
+        };
+    };
+    enrollment_contract_template_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContractTemplate"];
+                "application/x-www-form-urlencoded": components["schemas"]["ContractTemplate"];
+                "multipart/form-data": components["schemas"]["ContractTemplate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContractTemplate"];
+                };
+            };
+        };
+    };
+    enrollment_contract_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Cancel"];
+                "application/x-www-form-urlencoded": components["schemas"]["Cancel"];
+                "multipart/form-data": components["schemas"]["Cancel"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Requirements"];
+                };
+            };
+        };
+    };
+    enrollment_contract_download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContractDownload"];
+                };
+            };
+        };
+    };
+    enrollment_contract_resend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Requirements"];
+                };
+            };
+        };
+    };
+    enrollment_contract_sign_on_paper: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["SignedFile"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Requirements"];
+                };
+            };
+        };
+    };
+    enrollment_contract_simulate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["Simulate"];
+                "application/x-www-form-urlencoded": components["schemas"]["Simulate"];
+                "multipart/form-data": components["schemas"]["Simulate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Requirements"];
+                };
+            };
+        };
+    };
+    enrollment_document_requirements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequirementSettings"];
+                };
+            };
+        };
+    };
+    enrollment_document_requirements_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentRequirement"];
+                "application/x-www-form-urlencoded": components["schemas"]["DocumentRequirement"];
+                "multipart/form-data": components["schemas"]["DocumentRequirement"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentRequirement"];
+                };
+            };
+        };
+    };
+    enrollment_document_requirements_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requirement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     enrollment_enrollments_list: {
         parameters: {
             query?: {
@@ -7172,6 +7702,103 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Enrollment"];
                 };
+            };
+        };
+    };
+    enrollment_contract_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContractCreate"];
+                "application/x-www-form-urlencoded": components["schemas"]["ContractCreate"];
+                "multipart/form-data": components["schemas"]["ContractCreate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Requirements"];
+                };
+            };
+        };
+    };
+    enrollment_requirements_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Requirements"];
+                };
+            };
+        };
+    };
+    enrollment_waiver_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+                requirement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Cancel"];
+                "application/x-www-form-urlencoded": components["schemas"]["Cancel"];
+                "multipart/form-data": components["schemas"]["Cancel"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Requirements"];
+                };
+            };
+        };
+    };
+    enrollment_waiver_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+                requirement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -9529,6 +10156,53 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PortalStudent"];
                 };
+            };
+        };
+    };
+    signature_webhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: string;
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+                "application/x-www-form-urlencoded": {
+                    [key: string]: unknown;
+                };
+                "multipart/form-data": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description No response body */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No response body */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

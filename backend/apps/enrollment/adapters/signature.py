@@ -1,8 +1,7 @@
 """Porta ``SignatureProvider``: assinatura eletrônica de contratos (ADR-0018, spike C3.4).
 
 O domínio (matrícula, C4) conversa só com esta porta e com os DTOs abaixo; nenhum tipo do
-fornecedor atravessa a fronteira (ADR-0009). O módulo fica em ``core`` durante o spike e muda
-para ``apps/enrollment/adapters/`` quando o app de matrícula existir.
+fornecedor atravessa a fronteira (ADR-0009).
 
 O adaptador falso (``FakeSignatureProvider``) é obrigatório para testes, ambiente local e
 demonstrações: guarda os envelopes em memória, simula a assinatura em ordem e emite webhooks
@@ -15,6 +14,7 @@ import hashlib
 import hmac
 import json
 import uuid
+from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -122,7 +122,9 @@ class SignatureProvider(Protocol):
 
     def cancel_envelope(self, envelope_id: str) -> Envelope: ...
 
-    def parse_webhook(self, body: bytes, headers: dict[str, str]) -> WebhookEvent: ...
+    def parse_webhook(self, body: bytes, headers: Mapping[str, str]) -> WebhookEvent:
+        """``headers`` não diferencia maiúsculas (``request.headers`` do Django)."""
+        ...
 
     def download(self, envelope_id: str) -> SignedArtifacts: ...
 
@@ -185,7 +187,7 @@ class FakeSignatureProvider:
             raise SignatureError("Só envelopes em andamento podem ser cancelados.")
         return self._store(replace(envelope, status=EnvelopeStatus.CANCELLED))
 
-    def parse_webhook(self, body: bytes, headers: dict[str, str]) -> WebhookEvent:
+    def parse_webhook(self, body: bytes, headers: Mapping[str, str]) -> WebhookEvent:
         received = headers.get(SIGNATURE_HEADER, "")
         if not hmac.compare_digest(received, sign_payload(self.webhook_secret, body)):
             raise SignatureError("Assinatura do webhook inválida.")

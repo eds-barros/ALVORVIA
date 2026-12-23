@@ -19,7 +19,7 @@ from django.utils import timezone
 from apps.audit.interfaces import AuditAction, record
 from apps.core.data_classification import DataClass
 from apps.core.exceptions import ConflictError, DomainError, NotFoundError
-from apps.documents.models import Document, DocumentVersion
+from apps.documents.models import Document, DocumentTemplate, DocumentVersion
 from apps.documents.storage import get_storage
 
 IMAGE_TYPES = frozenset({"image/jpeg", "image/png", "image/webp"})
@@ -204,3 +204,34 @@ def delete_document(document_id: uuid.UUID, *, actor_id: uuid.UUID | None) -> No
     if not updated:
         raise NotFoundError("Documento não encontrado.", code="document_not_found")
     record(AuditAction.DELETE, entity_type=Document._meta.label, entity_id=document_id)
+
+
+def read_document(document_id: uuid.UUID, *, version: int) -> bytes:
+    """Conteúdo de uma versão, para envio a um provedor externo pelo módulo dono."""
+    row = DocumentVersion.objects.filter(document_id=document_id, version=version).first()
+    if row is None:
+        raise NotFoundError("Versão não encontrada.", code="document_version_not_found")
+    return get_storage().read(row.storage_key)
+
+
+def active_template(code: str) -> DocumentTemplate | None:
+    template: DocumentTemplate | None = DocumentTemplate.objects.filter(code=code, is_active=True).first()
+    return template
+
+
+@transaction.atomic
+def publish_template(code: str, *, title: str, body: str, actor_id: uuid.UUID | None) -> DocumentTemplate:
+    """Publica uma nova versão do modelo e aposenta a anterior."""
+    versions = list(DocumentTemplate.objects.select_for_update().filter(code=code).order_by("-version"))
+    last = versions[0].version if versions else 0
+    DocumentTemplate.objects.filter(code=code, is_active=True).update(is_active=False, updated_at=timezone.now())
+    template: DocumentTemplate = DocumentTemplate.objects.create(
+        code=code, version=last + 1, title=title, body=body, is_active=True, published_by=actor_id
+    )
+    record(
+        AuditAction.CREATE,
+        entity_type=DocumentTemplate._meta.label,
+        entity_id=template.id,
+        changes={"code": {"from": None, "to": code}, "version": {"from": last or None, "to": last + 1}},
+    )
+    return template

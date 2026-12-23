@@ -32,3 +32,4 @@ if env.bool("ALVORVIA_LOCAL_INMEMORY", default=False):
 # Documentos no disco local, liberados na hora (sem antimalware nem Celery no ambiente local).
 DOCUMENTS_STORAGE = "local"
 DOCUMENTS_SCAN_INLINE = True
+SIGNATURE_ALLOW_FAKE = True

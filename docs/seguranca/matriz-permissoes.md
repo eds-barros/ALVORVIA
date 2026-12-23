@@ -46,6 +46,8 @@ Situação em C3.1. Os documentos de pessoas não têm permissão própria: o la
 | `enrollment.enrollment.view` |  | ● | ● | ● | — | — | ● | — | — | — | — |
 | `enrollment.enrollment.manage` |  | ● | ● | ● | — | — | — | — | — | — | — |
 | `enrollment.capacity.override` |  | ● | ● | — | — | — | — | — | — | — | — |
+| `enrollment.document.waive` |  | ● | ● | — | — | — | — | — | — | — | — |
+| `enrollment.settings.manage` |  | ● | ● | — | — | — | — | — | — | — | — |
 
 ¹ O perfil **Suporte da plataforma** é oculto e só vale durante uma autorização temporária concedida pelo Administrador (HU-IAM-005). Mesmo com permissões de consulta, a sessão de suporte é **somente leitura**: o `HasPermission` recusa métodos de escrita (escopo a validar, marcado **A VALIDAR**).
 
@@ -76,6 +78,8 @@ São `Group` do Django no schema public e são atribuídos pelo superusuário. T
 O superusuário do Django (`is_superuser`) recebe todas as permissões da plataforma.
 
 **Comunicação (`communication`, C3.1):** Direção e Secretaria redigem, publicam e acompanham comunicados, no escopo de unidade da atribuição: um comunicado só é visível a quem tem a permissão em todas as unidades do público, e o público "todas as unidades" exige escopo global. A Direção mantém os modelos de mensagem. A caixa de entrada (`/inbox/`) e as preferências (`/preferences/`) não exigem permissão: valem para o próprio usuário. Tudo exige o módulo `communication` contratado. Distribuição **A VALIDAR**.
+
+**Matrícula (`enrollment`, C4.2):** dispensar documento exigido e configurar exigências e modelo de contrato cabem à Direção; gerar, reenviar, cancelar e baixar o contrato seguem `enrollment.enrollment.manage`. O webhook não usa sessão: confere o token da URL e o HMAC do corpo. Distribuição **A VALIDAR**.
 
 **Matrícula (`enrollment`, C4.1):** Direção e Secretaria registram, efetivam e cancelam matrículas pendentes nas unidades do escopo; Orientação consulta. Matricular acima da capacidade da turma exige `enrollment.capacity.override` (Direção) e justificativa (RN-MAT-001). Exige o módulo `enrollment` contratado. Distribuição **A VALIDAR**.
 

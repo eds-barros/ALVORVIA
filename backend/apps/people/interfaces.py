@@ -5,12 +5,13 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 from datetime import date
+from enum import StrEnum
 from typing import Any
 
 from django.db.models import Q
 
 from apps.people import services
-from apps.people.models import GuardianshipLink, Person, Student, Teacher
+from apps.people.models import GuardianshipLink, Person, PersonDocument, Student, Teacher
 from apps.people.services import StudentReachedMajority, is_minor
 
 
@@ -273,6 +274,72 @@ def person_names(person_ids: Any) -> dict[uuid.UUID, str]:
     return {p.id: _display(p) for p in Person.objects.filter(id__in=list(person_ids))}
 
 
+class DocumentSituation(StrEnum):
+    """Situação de um tipo de documento no cadastro da pessoa."""
+
+    MISSING = "missing"
+    PENDING = "pending"
+    REJECTED = "rejected"
+    EXPIRED = "expired"
+    VERIFIED = "verified"
+
+
+# Laudo e decisão judicial ficam fora: exigi-los revelaria um dado sensível na tela da matrícula.
+ENROLLMENT_DOCUMENT_KINDS = tuple(
+    (k.value, str(k.label))
+    for k in PersonDocument.Kind
+    if k not in (PersonDocument.Kind.MEDICAL_REPORT, PersonDocument.Kind.COURT_ORDER, PersonDocument.Kind.OTHER)
+)
+
+_SITUATION_RANK = {s: rank for rank, s in enumerate(DocumentSituation)}
+_SITUATION_RANK[DocumentSituation.PENDING] = len(DocumentSituation) - 1
+_SITUATION_RANK[DocumentSituation.VERIFIED] = len(DocumentSituation)
+
+
+def document_situations(
+    person_ids: Any, on: date
+) -> dict[tuple[uuid.UUID, str], tuple[DocumentSituation, uuid.UUID | None]]:
+    """Melhor situação de cada (pessoa, tipo de documento) e o documento correspondente."""
+    best: dict[tuple[uuid.UUID, str], tuple[DocumentSituation, uuid.UUID | None]] = {}
+    for item in PersonDocument.objects.filter(person_id__in=list(person_ids)).order_by("-created_at"):
+        if item.expires_on is not None and item.expires_on < on:
+            situation = DocumentSituation.EXPIRED
+        else:
+            situation = DocumentSituation(item.status)
+        key = (item.person_id, item.kind)
+        current = best.get(key)
+        if current is None or _SITUATION_RANK[situation] > _SITUATION_RANK[current[0]]:
+            best[key] = (situation, item.id)
+    return best
+
+
+@dataclass(frozen=True, slots=True)
+class ContractParty:
+    """Dados civis da pessoa para o contrato (nome civil, não o social)."""
+
+    full_name: str
+    cpf: str
+    birth_date: date | None
+    email: str
+    phone: str
+    address: str
+
+
+def contract_party(person_id: uuid.UUID) -> ContractParty | None:
+    person = Person.objects.filter(id=person_id, anonymized_at__isnull=True).first()
+    if person is None:
+        return None
+    contacts = list(person.contacts.order_by("-is_primary", "created_at"))
+    email = next((c.value for c in contacts if c.kind == "email"), person.email or "")
+    phone = next((c.value for c in contacts if c.kind in ("mobile", "whatsapp", "phone")), "")
+    home = person.addresses.order_by("-is_primary", "created_at").first()
+    address = ""
+    if home is not None:
+        parts = (f"{home.street}, {home.number}", home.complement, home.district, f"{home.city_name}/{home.state}")
+        address = ", ".join(p for p in parts if p) + f", CEP {home.postal_code}"
+    return ContractParty(person.full_name, person.cpf or "", person.birth_date, email, phone, address)
+
+
 def set_student_status(student_id: uuid.UUID, status: str) -> None:
     """Situação do aluno conforme a matrícula (ativo ao efetivar; candidato se cancelada)."""
     Student.objects.filter(id=student_id).update(status=status)
@@ -283,16 +350,21 @@ STUDENT_PROSPECT = Student.Status.PROSPECT
 
 
 __all__ = [
+    "ENROLLMENT_DOCUMENT_KINDS",
     "RELATIONSHIPS",
     "SEXES",
     "STUDENT_ACTIVE",
     "STUDENT_PROSPECT",
+    "ContractParty",
+    "DocumentSituation",
     "FinancialGuardianOption",
     "PersonData",
     "PortalStudent",
     "StudentInfo",
     "StudentReachedMajority",
     "active_teachers",
+    "contract_party",
+    "document_situations",
     "financial_guardian_options",
     "has_possible_duplicate",
     "import_guardianship",

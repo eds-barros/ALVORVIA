@@ -34,8 +34,8 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-CAD-007 | Estrutura acadêmica da escola | RF-CAD-013, RF-CAD-015 | `apps/curriculum/services.py::create_program`, `::create_curriculum`, `::add_level`, `::add_component`, `::activate_curriculum`, `::create_room` | `apps/curriculum/tests/test_curriculum_api.py::test_curriculum_lifecycle_and_versions`, `::test_rooms_follow_unit_scope` | Implementada parcialmente (turmas no C2.2) |
 | HU-CAD-008 | Anonimização a pedido do titular | RF-CAD-016, RN-CAD-007, RN-LGPD-004 | `apps/people/services.py::anonymize_person`, `::anonymization_blockers` | `apps/people/tests/test_people_api.py::test_anonymization_blocked_by_active_link_then_applied`, `::test_secretary_cannot_anonymize` | Implementada (serviço; fluxo do titular no C7; AV-09) |
 | HU-MAT-001 | Pré-matrícula online | RF-MAT-004 | _pendente_ | _pendente_ | Especificada |
-| HU-MAT-002 | Efetivar matrícula | RF-MAT-005, RF-MAT-012, RN-MAT-001, RN-MAT-006, RN-MAT-008 | `apps/enrollment` (C4.1; RN-MAT-006 na C4.2) | `apps/enrollment/tests/test_enrollment_api.py` | Em revisão |
-| HU-MAT-003 | Contrato com assinatura eletrônica | RF-MAT-006 | _pendente_ | _pendente_ | Especificada |
+| HU-MAT-002 | Efetivar matrícula | RF-MAT-005, RF-MAT-012, RN-MAT-001, RN-MAT-006, RN-MAT-008 | `apps/enrollment` (C4.1; RN-MAT-006 na C4.2) | `apps/enrollment/tests/test_enrollment_api.py`, `test_contracts_api.py`, `test_review_c41.py` | Em revisão |
+| HU-MAT-003 | Contrato com assinatura eletrônica | RF-MAT-006 | `apps/enrollment/contracts.py` (C4.2) | `apps/enrollment/tests/test_contracts_api.py` | Em revisão; parcial (falta o adaptador real) |
 | HU-MAT-004 | Rematrícula online | RF-MAT-007, RN-MAT-003, RN-MAT-004 | _pendente_ | _pendente_ | Especificada |
 | HU-MAT-005 | Transferência, trancamento e cancelamento | RF-MAT-009, RF-MAT-010, RF-FIN-014, RN-MAT-005 | _pendente_ | _pendente_ | Especificada |
 | HU-MAT-006 | Bolsas e descontos na matrícula | RF-MAT-011, RF-FIN-003, RN-FIN-003 | _pendente_ | _pendente_ | Especificada |
@@ -229,3 +229,17 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | RN-CAD-003/004 (cadastro completo; responsável financeiro) | `people.interfaces.financial_guardian_options` | `::test_validacoes_do_cadastro` |
 | Escopo por unidade e módulo `enrollment` | `EnrollmentView`, `scope_queryset` | `::test_escopo_por_unidade_e_modulo` |
 | Telas | `/app/matriculas`, `/nova`, `/{id}`; `components/enrollment/*` | `frontend/src/components/__tests__/enrollment.test.tsx` |
+
+## 15. Documentos e contrato da matrícula (ciclo C4.2)
+
+| Requisito | Implementação | Testes (`apps/enrollment/tests/`) |
+|---|---|---|
+| RN-MAT-006 (documentos conferidos ou dispensados) | `requirements.situation`, `::ensure_met`, `::waive_document` | `test_contracts_api.py::test_documentos_exigidos_conferidos_ou_dispensados`, `::test_aluno_adulto_responde_por_si_uma_vez` |
+| RF-MAT-006, HU-MAT-003 "Contrato assinado" | `contracts.receive_webhook`, `::_sync`, `::_finish` | `::test_assinatura_eletronica_pelo_webhook`, `::test_simulacao_recusa_e_efetivacao`, `::test_varredura_consulta_quando_o_aviso_se_perde` |
+| HU-MAT-003 "Provedor indisponível" | `contracts._send`, `::_backoff`; painel de início | `::test_provedor_fora_do_ar_tenta_de_novo_e_avisa` |
+| Contingência em papel (ADR-0018) | `contracts.sign_on_paper` | `::test_papel_exige_arquivo_e_cancelamentos` |
+| Modelo versionado e PDF (ADR-0033) | `documents.publish_template`, `contract_text` | `::test_modelo_e_dados_obrigatorios`, `test_contract_text.py` |
+| Escopo e permissões | `EnrollmentView`, `permissions.py` | `::test_escopo_e_permissoes` |
+| Webhook acessível na borda | `infra/terraform/modules/alb` | `modules/environment/tests/plan.tftest.hcl` |
+| Revisão da C4.1 (escopo do aluno, nova conferência ao efetivar, filtro inválido) | `api/views.py`, `services.confirm_enrollment` | `test_review_c41.py` |
+| Telas | `/app/matriculas/{id}`, `/app/matriculas/configuracao` | `frontend/src/components/__tests__/enrollment-requirements.test.tsx` |

@@ -37,13 +37,18 @@ erDiagram
 - `data_class` no documento define auditoria de download (ex.: laudo → `sensitive`).
 - Versões imutáveis; nova versão atualiza `current_version` (HU-CAD-006). `sha256` permite verificar integridade e deduplicar.
 - `scan_status` (`pending`, `clean`, `infected`): o arquivo só é liberado para download quando `clean`.
-- `DocumentTemplate` (HTML + Jinja/Django template) para PDF via WeasyPrint (contratos, boletins, declarações); versionado para reproduzir documentos emitidos.
+- `DocumentTemplate`: modelo versionado, para reproduzir documentos emitidos. Implementado na C4.2 em texto simples com reportlab, e não em HTML com WeasyPrint ([ADR-0033](../../adr/0033-contrato-por-modelo-e-assinatura-assincrona.md)).
 
 ## Desvios no C1C.3
 
 - `DocumentTemplate` não foi criado: entra com a emissão de documentos.
 - O documento da pessoa (tipo, número, validade, conferência) fica em `people.PersonDocument`, que guarda `document_id`.
 - O upload passa pela API ([ADR-0029](../../adr/0029-upload-pelo-backend-e-download-pre-assinado.md)).
+
+## Desvios na C4.2
+
+- `DocumentTemplate` tem `code`, `version`, `title`, `body`, `is_active` e `published_by`. Não tem `kind` nem `unit`: há um modelo em uso por código, para toda a instituição.
+- O código abaixo é o desenho original; o vigente está no [dicionário](../dicionario/documents.md).
 
 ## Código
 

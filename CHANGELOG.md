@@ -4,6 +4,27 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C4.2 (2026-12-23)
+
+- Documentos exigidos por titular e curso, com conferência pelo cadastro da pessoa e dispensa justificada (RN-MAT-006).
+- Contrato gerado de modelo versionado, em PDF, com envio para assinatura eletrônica, novas tentativas, reenvio, cancelamento e contingência em papel (RF-MAT-006, HU-MAT-003). Só o adaptador falso existe; o real depende de sandbox.
+- Webhook `/api/v1/webhooks/<provider>/<token>/`, varredura periódica e evento `ContractSigned`.
+- Efetivação bloqueada com pendências (`409 enrollment_requirements_pending`).
+- Tela `/app/matriculas/configuracao`; documentos e contrato no detalhe da matrícula; coluna Contrato na lista; contratos com falha no painel de início.
+- Permissões `enrollment.document.waive` e `enrollment.settings.manage`; parâmetros `enrollment.require_documents`, `enrollment.require_contract` e `enrollment.contract_sign_days`.
+- Comando `configure_signature`; dependência `reportlab`; ADR-0033 (proposto).
+- Terraform: o ALB encaminha `/api/v1/webhooks/*` à API nos hosts das escolas.
+
+### Alterado — ciclo C4.2
+
+- Porta `SignatureProvider` movida de `apps/core` para `apps/enrollment/adapters`.
+
+### Corrigido — revisão da C4.1 (2026-12-23)
+
+- Registrar matrícula pelo ID de um aluno de unidade fora do escopo revelava nome e RA; agora é recusado.
+- A efetivação confere de novo o cadastro do aluno e o responsável financeiro.
+- Filtro de situação inválido devolve 422, e não uma lista vazia.
+
 ### Adicionado — ciclo C4.1 (2026-12-21)
 
 - App `enrollment` (schema do tenant), API em `/api/v1/enrollment/`, exige o módulo `enrollment` (HU-MAT-002):

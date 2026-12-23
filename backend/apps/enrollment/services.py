@@ -1,4 +1,4 @@
-"""Regras da matrícula (HU-MAT-002; RF-MAT-005, RF-MAT-012; RN-MAT-001, RN-MAT-008)."""
+"""Regras da matrícula (HU-MAT-002; RF-MAT-005, RF-MAT-012; RN-MAT-001, RN-MAT-006, RN-MAT-008)."""
 
 from __future__ import annotations
 
@@ -14,8 +14,9 @@ from apps.audit.interfaces import AuditAction, record
 from apps.core.events import DomainEvent, publish
 from apps.core.exceptions import ConflictError, DomainError, NotFoundError
 from apps.curriculum.interfaces import ClassGroupInfo, class_group_info, class_group_section_ids, lock_class_group
+from apps.enrollment import contracts, requirements
 from apps.enrollment.models import HOLDS_SEAT, Enrollment, SectionEnrollment
-from apps.institution.interfaces import period_info
+from apps.institution.interfaces import PeriodInfo, period_info
 from apps.people.interfaces import (
     STUDENT_ACTIVE,
     financial_guardian_options,
@@ -103,7 +104,14 @@ def _validate(data: EnrollmentInput, group: ClassGroupInfo) -> None:
     period = period_info(group.academic_period_id)
     if period is None or period.status == CLOSED_PERIOD:
         raise _invalid("class_group_id", "O período letivo da turma está encerrado.", code="period_closed")
-    student = student_info(data.student_id)
+    _validate_people(data.student_id, data.financial_guardian_id, period)
+    if len(data.over_capacity_reason) > REASON_MAX or len(data.notes) > REASON_MAX:
+        raise _invalid("notes", f"Use no máximo {REASON_MAX} caracteres.")
+
+
+def _validate_people(student_id: uuid.UUID, guardian_id: uuid.UUID, period: PeriodInfo) -> None:
+    """Aluno completo e responsável financeiro vigente (RN-CAD-003, RN-CAD-004)."""
+    student = student_info(student_id)
     if student is None:
         raise _invalid("student_id", "Aluno não encontrado.")
     if not student.is_complete:
@@ -113,14 +121,12 @@ def _validate(data: EnrollmentInput, group: ClassGroupInfo) -> None:
             code="student_incomplete",
         )
     on = max(timezone.localdate(), period.start_date)
-    allowed = {o.person_id for o in financial_guardian_options(data.student_id, on)}
-    if data.financial_guardian_id not in allowed:
+    allowed = {o.person_id for o in financial_guardian_options(student_id, on)}
+    if guardian_id not in allowed:
         raise _invalid(
             "financial_guardian_id",
             "O responsável financeiro precisa ser um responsável vinculado ao aluno ou o próprio aluno maior.",
         )
-    if len(data.over_capacity_reason) > REASON_MAX or len(data.notes) > REASON_MAX:
-        raise _invalid("notes", f"Use no máximo {REASON_MAX} caracteres.")
 
 
 def create_enrollment(data: EnrollmentInput, *, can_override_capacity: bool) -> Enrollment:
@@ -185,8 +191,8 @@ def create_enrollment(data: EnrollmentInput, *, can_override_capacity: bool) -> 
 def confirm_enrollment(enrollment_id: uuid.UUID, actor: uuid.UUID | None) -> Enrollment:
     """Efetiva a matrícula: aluno ativo, entra nas turmas-disciplina e publica o evento (RF-MAT-012).
 
-    RN-MAT-006 (documentos conferidos e contrato assinado) passa a valer quando as conferências e
-    o contrato forem entregues (C4.2); até lá a efetivação é registrada pela secretaria.
+    Exige documentos conferidos ou dispensados e contrato assinado, conforme os parâmetros da
+    unidade (RN-MAT-006), e revalida o que pode ter mudado desde o registro.
     """
     with transaction.atomic():
         enrollment = Enrollment.objects.select_for_update().filter(id=enrollment_id).first()
@@ -197,6 +203,8 @@ def confirm_enrollment(enrollment_id: uuid.UUID, actor: uuid.UUID | None) -> Enr
         period = period_info(enrollment.academic_period_id)
         if period is None or period.status == CLOSED_PERIOD:
             raise _invalid("academic_period_id", "O período letivo está encerrado.", code="period_closed")
+        _validate_people(enrollment.student_id, enrollment.financial_guardian_id, period)
+        requirements.ensure_met(enrollment, actor)
         start = max(timezone.localdate(), period.start_date)
         enrollment.status = Enrollment.Status.ACTIVE
         enrollment.confirmed_at = timezone.now()
@@ -244,5 +252,6 @@ def cancel_enrollment(enrollment_id: uuid.UUID, reason: str) -> Enrollment:
         enrollment.cancelled_at = timezone.now()
         enrollment.cancel_reason = reason
         enrollment.save(update_fields=["status", "cancelled_at", "cancel_reason", "updated_at"])
+        contracts.cancel_for_enrollment(enrollment)
         _audit(AuditAction.UPDATE, enrollment, {"status": ["pending", "cancelled"]}, reason=reason)
     return enrollment

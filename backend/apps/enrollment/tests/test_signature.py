@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from apps.core.signature import (
+from apps.enrollment.adapters.signature import (
     SIGNATURE_HEADER,
     AuthMethod,
     EnvelopeRequest,

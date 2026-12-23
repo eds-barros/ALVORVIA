@@ -18,6 +18,14 @@ def program_offered_in(program_id: uuid.UUID, unit_id: uuid.UUID) -> bool:
     return Program.objects.filter(id=program_id, is_active=True, units__unit_id=unit_id).exists()
 
 
+def program_exists(program_id: uuid.UUID) -> bool:
+    return Program.objects.filter(id=program_id).exists()
+
+
+def program_names(program_ids: Any) -> dict[uuid.UUID, str]:
+    return dict(Program.objects.filter(id__in=list(program_ids)).values_list("id", "name"))
+
+
 def active_curricula(program_id: uuid.UUID) -> list[uuid.UUID]:
     """Matrizes vigentes do curso, da mais recente para a mais antiga."""
     return list(
@@ -150,6 +158,8 @@ __all__ = [
     "class_groups_for",
     "lock_class_group",
     "open_class_groups",
+    "program_exists",
+    "program_names",
     "program_offered_in",
     "section_exists",
     "teacher_section_ids",

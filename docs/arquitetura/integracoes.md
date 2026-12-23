@@ -18,7 +18,7 @@ flowchart LR
 - **Adaptador** por fornecedor, selecionado por tenant a partir de `IntegrationConfig` (provedor + credenciais criptografadas).
 - **Adaptador fake** obrigatório para testes, ambiente local e demonstrações.
 - **Chamadas de saída sempre em tarefas Celery** (fora da requisição), com timeout, retentativa com backoff, circuit breaker por fornecedor e registro da interação (sem dados sensíveis).
-- **Webhooks de entrada**: endpoint por provedor e tenant (`/api/v1/webhooks/<provider>/<tenant_token>/`), verificação de assinatura/HMAC, resposta 2xx imediata e processamento assíncrono idempotente (RN-FIN-006).
+- **Webhooks de entrada**: endpoint por provedor e tenant (`/api/v1/webhooks/<provider>/<tenant_token>/`), verificação de assinatura/HMAC, resposta 2xx imediata e processamento assíncrono idempotente (RN-FIN-006). Chegam no host da escola; o ALB encaminha à API somente esse caminho.
 
 ## 2. Catálogo
 
@@ -26,7 +26,7 @@ flowchart LR
 |---|---|---|---|---|
 | Boleto registrado e PIX | `PaymentGateway` | finance | R1 | Credenciais por tenant (decisão Q-07); um gateway no MVP — critérios e candidatos em [ADR-0017](../adr/0017-gateway-de-pagamento-mvp.md) |
 | Cartão recorrente / débito automático | `RecurringPaymentGateway` | finance | R2 | Tokenização no gateway; ALVORVIA não armazena dados de cartão (fora do escopo PCI DSS de armazenamento) |
-| Assinatura eletrônica | `SignatureProvider` | enrollment | R1 | Assinatura avançada (decisão Q-09); critérios e candidatos em [ADR-0018](../adr/0018-provedor-assinatura-eletronica.md) |
+| Assinatura eletrônica | `SignatureProvider` | enrollment | R1 | Assinatura avançada (decisão Q-09); critérios e candidatos em [ADR-0018](../adr/0018-provedor-assinatura-eletronica.md). Fluxo e webhook prontos ([ADR-0033](../adr/0033-contrato-por-modelo-e-assinatura-assincrona.md)); adaptador real pendente |
 | E-mail transacional | `EmailSender` | communication | R1 | Amazon SES (mesma nuvem); domínio de envio por tenant na R2 |
 | Push (PWA) | `PushSender` | communication | R1 | Web Push (VAPID) |
 | SMS / WhatsApp | `MessageSender` | communication | R2 | Bilhetagem por consumo (decisão Q-13) |

@@ -78,6 +78,9 @@ def world(tenants: list[Any]) -> dict[str, Any]:
     tenant = tenants[0]
     set_tenant_module(tenant, "enrollment", enabled=True, reason="teste")
     with schema_context(tenant.schema_name):
+        # RN-MAT-006 é coberta em test_contracts_api; aqui, só o núcleo da matrícula.
+        for code in ("enrollment.require_documents", "enrollment.require_contract"):
+            institution.set_parameter(code, False, unit_id=None, actor_id=ACTOR)
         unit = institution.create_unit(
             institution.UnitInput(code="SEDE", name="Sede", kind="school", offers_basic=True), actor_id=ACTOR
         )

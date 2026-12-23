@@ -106,6 +106,12 @@ run "dev_single_nat" {
     condition     = length(module.network.app_subnet_ids) == 2
     error_message = "Devem existir duas sub-redes de aplicação."
   }
+
+  # Sem esta regra, o aviso do provedor cai no Next.js. Só os webhooks podem ficar expostos.
+  assert {
+    condition     = tolist(module.alb.webhook_path_patterns) == tolist(["/api/v1/webhooks/*"])
+    error_message = "O ALB deve encaminhar à API somente /api/v1/webhooks/* nos hosts das escolas."
+  }
 }
 
 run "staging_nat_por_az_e_multi_az" {

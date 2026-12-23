@@ -1,4 +1,4 @@
-"""API de matrícula: ``/api/v1/enrollment/`` (HU-MAT-002).
+"""API de matrícula: ``/api/v1/enrollment/`` (HU-MAT-002, HU-MAT-003).
 
 Autorização: módulo ``enrollment`` contratado e permissões ``enrollment.enrollment.view`` /
 ``manage`` com escopo por unidade (ABAC). A vaga excedente exige ``enrollment.capacity.override``
@@ -13,6 +13,7 @@ from typing import Any
 
 from django.db.models import Count
 from django.utils import timezone
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
@@ -22,11 +23,16 @@ from rest_framework.views import APIView
 
 from apps.access.interfaces import HasPermission, ModuleEnabled, can_access_unit, request_access, scope_queryset
 from apps.core.api.request import actor_id
-from apps.core.exceptions import DomainError, NotFoundError, PermissionDeniedError
-from apps.curriculum.interfaces import class_group_names, class_groups_for
-from apps.enrollment import services
+from apps.core.exceptions import AuthenticationFailedError, DomainError, NotFoundError, PermissionDeniedError
+from apps.core.models import IntegrationConfig
+from apps.curriculum.interfaces import class_group_names, class_groups_for, program_names
+from apps.documents.interfaces import UploadedFile, active_template, publish_template
+from apps.enrollment import contracts, requirements, services
+from apps.enrollment.adapters.registry import FAKE, active_config, is_supported
+from apps.enrollment.adapters.signature import SignatureError
 from apps.enrollment.api import serializers as s
-from apps.enrollment.models import Enrollment, SectionEnrollment
+from apps.enrollment.contract_text import FIELDS, validate_template
+from apps.enrollment.models import Contract, DocumentRequirement, Enrollment, SectionEnrollment
 from apps.institution.interfaces import period_info, period_names, unit_names
 from apps.people.interfaces import (
     financial_guardian_options,
@@ -40,6 +46,8 @@ TAG = ["enrollment"]
 VIEW = "enrollment.enrollment.view"
 MANAGE = "enrollment.enrollment.manage"
 OVERRIDE = "enrollment.capacity.override"
+WAIVE = "enrollment.document.waive"
+SETTINGS = "enrollment.settings.manage"
 LIST_LIMIT = 500
 
 
@@ -77,6 +85,9 @@ def _rows(enrollments: Iterable[Enrollment]) -> list[dict[str, Any]]:
         .annotate(total=Count("id"))
         .values_list("enrollment_id", "total")
     )
+    contract_statuses = dict(
+        Contract.objects.filter(enrollment__in=items).order_by("created_at").values_list("enrollment_id", "status")
+    )
     rows = []
     for e in items:
         student = students.get(e.student_id)
@@ -104,6 +115,7 @@ def _rows(enrollments: Iterable[Enrollment]) -> list[dict[str, Any]]:
                 "confirmed_at": e.confirmed_at,
                 "cancelled_at": e.cancelled_at,
                 "cancel_reason": e.cancel_reason,
+                "contract_status": contract_statuses.get(e.id),
             }
         )
     return [dict(s.EnrollmentSerializer(r).data) for r in rows]
@@ -148,6 +160,10 @@ class EnrollmentListView(EnrollmentView):
             if value:
                 qs = qs.filter(**{name: value})
         if state := request.query_params.get("status"):
+            if state not in Enrollment.Status.values:
+                raise DomainError(
+                    "Situação inválida.", code="validation_error", errors={"status": ["Situação inválida."]}
+                )
             qs = qs.filter(status=state)
         if term := request.query_params.get("q", "").strip():
             ids = [st.id for st in search_students(term, None, limit=LIST_LIMIT)]
@@ -164,6 +180,12 @@ class EnrollmentListView(EnrollmentView):
         data = _valid(s.EnrollmentWriteSerializer, request)
         group = services.target_class_group(data["class_group_id"])
         _require_unit(request, MANAGE, group.unit_id)
+        student = student_info(data["student_id"])
+        if student is None or not can_access_unit(request, MANAGE, student.unit_id):
+            # Mesma resposta para inexistente e fora do escopo: não revela alunos de outras unidades.
+            raise DomainError(
+                "Aluno não encontrado.", code="validation_error", errors={"student_id": ["Aluno não encontrado."]}
+            )
         enrollment = services.create_enrollment(
             services.EnrollmentInput(**data),
             can_override_capacity=can_access_unit(request, OVERRIDE, group.unit_id),
@@ -281,3 +303,293 @@ class GuardianOptionsView(EnrollmentView):
         if period is not None:
             on = max(on, period.start_date)
         return Response(s.GuardianOptionSerializer(financial_guardian_options(student_id, on), many=True).data)
+
+
+# ------------------------------------------------------------------ exigências (RN-MAT-006)
+
+
+def _requirements_payload(enrollment: Enrollment) -> dict[str, Any]:
+    current = requirements.situation(enrollment)
+    config = active_config()
+    pending = current.pending if enrollment.status == Enrollment.Status.PENDING else []
+    return dict(
+        s.RequirementsSerializer(
+            {
+                "documents_required": current.documents_required,
+                "contract_required": current.contract_required,
+                "pending": pending,
+                "documents": current.documents,
+                "contracts": [
+                    {
+                        "id": c.id,
+                        "status": c.status,
+                        "is_electronic": c.provider != Contract.MANUAL,
+                        "template_version": c.template_version,
+                        "created_at": c.created_at,
+                        "sent_at": c.sent_at,
+                        "expires_at": c.expires_at,
+                        "signed_at": c.signed_at,
+                        "cancel_reason": c.cancel_reason,
+                    }
+                    for c in enrollment.contracts.order_by("-created_at")
+                ],
+                "has_template": active_template(contracts.TEMPLATE_CODE) is not None,
+                "electronic_available": config is not None,
+                "can_simulate": config is not None and config.provider == FAKE,
+            }
+        ).data
+    )
+
+
+class RequirementsView(EnrollmentView):
+    required_permission = VIEW
+
+    @extend_schema(tags=TAG, responses={200: s.RequirementsSerializer}, operation_id="enrollment_requirements_retrieve")
+    def get(self, request: Request, enrollment_id: uuid.UUID) -> Response:
+        return Response(_requirements_payload(_scoped(request, enrollment_id, VIEW)))
+
+
+class WaiverView(EnrollmentView):
+    """Dispensa de documento, com justificativa."""
+
+    required_permission = WAIVE
+
+    @extend_schema(
+        tags=TAG,
+        request=s.CancelSerializer,
+        responses={200: s.RequirementsSerializer},
+        operation_id="enrollment_waiver_create",
+    )
+    def post(self, request: Request, enrollment_id: uuid.UUID, requirement_id: uuid.UUID) -> Response:
+        enrollment = _scoped(request, enrollment_id, WAIVE)
+        reason = _valid(s.CancelSerializer, request)["reason"]
+        requirements.waive_document(enrollment_id, requirement_id, reason, actor_id(request))
+        return Response(_requirements_payload(enrollment))
+
+    @extend_schema(tags=TAG, responses={204: None}, operation_id="enrollment_waiver_delete")
+    def delete(self, request: Request, enrollment_id: uuid.UUID, requirement_id: uuid.UUID) -> Response:
+        _scoped(request, enrollment_id, WAIVE)
+        requirements.undo_waiver(enrollment_id, requirement_id)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# ------------------------------------------------------------------ contrato (RF-MAT-006)
+
+
+def _scoped_contract(request: Request, contract_id: uuid.UUID) -> Contract:
+    contract = contracts.get_contract(contract_id)
+    if not can_access_unit(request, MANAGE, contract.enrollment.unit_id):
+        raise NotFoundError("Contrato não encontrado.", code="contract_not_found")
+    return contract
+
+
+def _contract_response(contract: Contract, code: int = status.HTTP_200_OK) -> Response:
+    return Response(_requirements_payload(contract.enrollment), status=code)
+
+
+class ContractCreateView(EnrollmentView):
+    required_permission = MANAGE
+
+    @extend_schema(
+        tags=TAG,
+        request=s.ContractCreateSerializer,
+        responses={201: s.RequirementsSerializer},
+        operation_id="enrollment_contract_create",
+    )
+    def post(self, request: Request, enrollment_id: uuid.UUID) -> Response:
+        _scoped(request, enrollment_id, MANAGE)
+        data = _valid(s.ContractCreateSerializer, request)
+        contract = contracts.create_contract(enrollment_id, electronic=data["electronic"])
+        return _contract_response(contract, status.HTTP_201_CREATED)
+
+
+class ContractPaperView(EnrollmentView):
+    required_permission = MANAGE
+
+    @extend_schema(
+        tags=TAG,
+        request={"multipart/form-data": s.SignedFileSerializer},
+        responses={200: s.RequirementsSerializer},
+        operation_id="enrollment_contract_sign_on_paper",
+    )
+    def post(self, request: Request, contract_id: uuid.UUID) -> Response:
+        _scoped_contract(request, contract_id)
+        file = _valid(s.SignedFileSerializer, request)["file"]
+        upload = UploadedFile(filename=str(file.name), data=file.read())
+        return _contract_response(contracts.sign_on_paper(contract_id, upload))
+
+
+class ContractResendView(EnrollmentView):
+    required_permission = MANAGE
+
+    @extend_schema(
+        tags=TAG, request=None, responses={200: s.RequirementsSerializer}, operation_id="enrollment_contract_resend"
+    )
+    def post(self, request: Request, contract_id: uuid.UUID) -> Response:
+        _scoped_contract(request, contract_id)
+        return _contract_response(contracts.resend(contract_id))
+
+
+class ContractCancelView(EnrollmentView):
+    required_permission = MANAGE
+
+    @extend_schema(
+        tags=TAG,
+        request=s.CancelSerializer,
+        responses={200: s.RequirementsSerializer},
+        operation_id="enrollment_contract_cancel",
+    )
+    def post(self, request: Request, contract_id: uuid.UUID) -> Response:
+        _scoped_contract(request, contract_id)
+        return _contract_response(contracts.cancel_contract(contract_id, _valid(s.CancelSerializer, request)["reason"]))
+
+
+class ContractDownloadView(EnrollmentView):
+    """Link temporário do PDF vigente (gerado ou assinado); a consulta é auditada."""
+
+    required_permission = MANAGE
+
+    @extend_schema(
+        tags=TAG,
+        request=None,
+        responses={200: s.ContractDownloadSerializer},
+        operation_id="enrollment_contract_download",
+    )
+    def post(self, request: Request, contract_id: uuid.UUID) -> Response:
+        _scoped_contract(request, contract_id)
+        return Response(s.ContractDownloadSerializer(contracts.contract_download(contract_id)).data)
+
+
+class ContractSimulateView(EnrollmentView):
+    """Simula o signatário no adaptador falso. Responde 404 fora de desenvolvimento e testes."""
+
+    required_permission = MANAGE
+
+    @extend_schema(
+        tags=TAG,
+        request=s.SimulateSerializer,
+        responses={200: s.RequirementsSerializer},
+        operation_id="enrollment_contract_simulate",
+    )
+    def post(self, request: Request, contract_id: uuid.UUID) -> Response:
+        contract = _scoped_contract(request, contract_id)
+        if contract.provider != FAKE or not is_supported(FAKE):
+            raise NotFoundError("Recurso não encontrado.")
+        contracts.simulate(contract_id, refuse=_valid(s.SimulateSerializer, request)["refuse"])
+        return _contract_response(contracts.get_contract(contract_id))
+
+
+# ------------------------------------------------------------------ configuração
+
+
+def _requirement_rows(items: Iterable[DocumentRequirement]) -> list[dict[str, Any]]:
+    items = list(items)
+    programs = program_names({r.program_id for r in items if r.program_id})
+    return [
+        {
+            "id": r.id,
+            "kind": r.kind,
+            "kind_label": requirements.KIND_LABELS.get(r.kind, r.kind),
+            "holder": r.holder,
+            "program_id": r.program_id,
+            "program_name": programs.get(r.program_id, "") if r.program_id else "",
+        }
+        for r in items
+    ]
+
+
+class DocumentRequirementsView(EnrollmentView):
+    required_permission = SETTINGS
+
+    @extend_schema(
+        tags=TAG, responses={200: s.RequirementSettingsSerializer}, operation_id="enrollment_document_requirements"
+    )
+    def get(self, request: Request) -> Response:
+        rows = _requirement_rows(DocumentRequirement.objects.filter(is_active=True).order_by("-holder", "kind"))
+        kinds = [{"value": value, "label": label} for value, label in requirements.KIND_LABELS.items()]
+        return Response(s.RequirementSettingsSerializer({"requirements": rows, "kinds": kinds}).data)
+
+    @extend_schema(
+        tags=TAG,
+        request=s.DocumentRequirementSerializer,
+        responses={201: s.DocumentRequirementSerializer},
+        operation_id="enrollment_document_requirements_create",
+    )
+    def post(self, request: Request) -> Response:
+        requirement = requirements.add_requirement(**_valid(s.DocumentRequirementSerializer, request))
+        row = _requirement_rows([requirement])[0]
+        return Response(s.DocumentRequirementSerializer(row).data, status=status.HTTP_201_CREATED)
+
+
+class DocumentRequirementDetailView(EnrollmentView):
+    required_permission = SETTINGS
+
+    @extend_schema(tags=TAG, responses={204: None}, operation_id="enrollment_document_requirements_delete")
+    def delete(self, request: Request, requirement_id: uuid.UUID) -> Response:
+        requirements.remove_requirement(requirement_id)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ContractTemplateView(EnrollmentView):
+    """Modelo do contrato: consulta e publicação de nova versão."""
+
+    required_permission = SETTINGS
+
+    @staticmethod
+    def _payload() -> dict[str, Any]:
+        template = active_template(contracts.TEMPLATE_CODE)
+        return dict(
+            s.ContractTemplateSerializer(
+                {
+                    "version": template.version if template else 0,
+                    "title": template.title if template else "",
+                    "body": template.body if template else "",
+                    "published_at": template.created_at if template else None,
+                    "fields_available": [{"value": value, "label": label} for value, label in FIELDS.items()],
+                }
+            ).data
+        )
+
+    @extend_schema(
+        tags=TAG, responses={200: s.ContractTemplateSerializer}, operation_id="enrollment_contract_template_retrieve"
+    )
+    def get(self, request: Request) -> Response:
+        return Response(self._payload())
+
+    @extend_schema(
+        tags=TAG,
+        request=s.ContractTemplateSerializer,
+        responses={201: s.ContractTemplateSerializer},
+        operation_id="enrollment_contract_template_publish",
+    )
+    def post(self, request: Request) -> Response:
+        data = _valid(s.ContractTemplateSerializer, request)
+        validate_template(data["body"])
+        publish_template(contracts.TEMPLATE_CODE, title=data["title"], body=data["body"], actor_id=actor_id(request))
+        return Response(self._payload(), status=status.HTTP_201_CREATED)
+
+
+class SignatureWebhookView(APIView):
+    """Aviso do provedor de assinatura: autentica, agenda a consulta e responde na hora."""
+
+    authentication_classes = []
+    permission_classes = []
+
+    @extend_schema(
+        tags=["webhooks"],
+        request=OpenApiTypes.OBJECT,
+        responses={202: None, 401: None, 404: None},
+        auth=[],
+        operation_id="signature_webhook",
+    )
+    def post(self, request: Request, provider: str, token: str) -> Response:
+        known = IntegrationConfig.objects.filter(
+            kind=IntegrationConfig.Kind.SIGNATURE, provider=provider, webhook_token=token, is_active=True
+        ).exists()
+        if not known or not is_supported(provider):
+            raise NotFoundError("Recurso não encontrado.")
+        try:
+            contracts.receive_webhook(provider, request._request.body, request.headers)
+        except SignatureError:
+            raise AuthenticationFailedError("Assinatura do aviso inválida.", code="webhook_invalid") from None
+        return Response(status=status.HTTP_202_ACCEPTED)

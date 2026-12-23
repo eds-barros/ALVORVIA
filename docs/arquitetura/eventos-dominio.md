@@ -62,7 +62,7 @@ Garantias e regras:
 | `EnrollmentConfirmed` | enrollment | finance, academic, platform | Gera parcelas (RN-FIN-002), inclui aluno nos diários, atualiza contagem de alunos ativos (RN-PLT-001) |
 | `EnrollmentTransferred` | enrollment | academic, finance | Move aluno de turma; recálculo financeiro |
 | `EnrollmentCancelled` / `EnrollmentLocked` | enrollment | finance, academic, platform | Política de parcelas (RN-MAT-005), encerra diários |
-| `ContractSigned` | enrollment | documents | Arquiva PDF assinado |
+| `ContractSigned` | enrollment | — (sem assinante até o momento) | O PDF assinado já é arquivado pela própria matrícula, antes do evento |
 | `GradingPeriodClosed` | academic | communication, portal | Boletim disponível |
 | `FinalResultComputed` | academic | enrollment, portal | Habilita rematrícula conforme resultado |
 | `AttendanceThresholdReached` | academic | communication | Alerta de frequência (RN-ACA-009) |

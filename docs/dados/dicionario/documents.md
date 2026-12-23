@@ -28,6 +28,29 @@ Documentos (arquivos versionados)
 
 - Índice `document_owner_idx`: owner_type, owner_id
 
+## `documents_document_template` — DocumentTemplate
+
+Modelos versionados de documentos emitidos
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `code` | `code` | CharField(60) | não | não | — | Não pessoal | não | Identificador do modelo, ex.: enrollment_contract |
+| `version` | `version` | PositiveIntegerField | não | não | — | Não pessoal | não | Número da versão |
+| `title` | `title` | CharField(150) | não | não | — | Não pessoal | não | Título impresso no documento |
+| `body` | `body` | TextField | não | não | — | Não pessoal | não | Texto com campos {{nome_do_campo}} |
+| `is_active` | `is_active` | BooleanField | não | não | `False` | Não pessoal | não | Versão em uso |
+| `published_by` | `published_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que publicou |
+
+**Restrições e índices**
+
+- Restrição `template_code_version_uniq` (UniqueConstraint): code, version
+- Restrição `template_one_active` (UniqueConstraint): code — condição: `(AND: ('is_active', True))`
+
 ## `documents_document_version` — DocumentVersion
 
 Versões dos documentos

@@ -2,14 +2,14 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-21 · C4.1 em revisão
+**Última atualização:** 2026-12-23 · C4.1 e C4.2 em revisão
 
 ## Etapas
 
 | Etapa | Situação |
 |---|---|
 | 1 Descoberta · 2 Requisitos · 3 Arquitetura · 4 Dados · 5 Roadmap · 6 Protótipos | Aprovadas (ADRs 0001–0020 aceitos) |
-| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3 e C3.4 aprovados (ADRs 0021 a 0031 aceitos); C4.1 em revisão (ADR-0032 proposto) |
+| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3 e C3.4 aprovados (ADRs 0021 a 0031 aceitos); C4.1 e C4.2 em revisão (ADRs 0032 e 0033 propostos) |
 | 8 Qualidade e implantação | Não iniciada |
 
 ## Ciclo C1A dividido em duas entregas
@@ -66,9 +66,11 @@ RF-IMP-003 (saldos financeiros em aberto) foi movido para o C6, junto com o fina
 | Entrega | Escopo | Requisitos |
 |---|---|---|
 | **C4.1** | App `enrollment`: matrícula na educação básica com vagas, responsável financeiro, efetivação com turmas-disciplina e evento `EnrollmentConfirmed`; telas | RF-MAT-005, RF-MAT-012, RN-MAT-001, RN-MAT-008; ADR-0032 — **Em revisão** ([matricula.md](docs/modulos/matricula.md)) |
-| **C4.2** | Documentos exigidos e conferência; contrato com `SignatureProvider`; bloqueio da efetivação | RF-MAT-006, RN-MAT-006 |
+| **C4.2** | Documentos exigidos e conferência; contrato por modelo com `SignatureProvider` (adaptador falso e papel; o real depende de sandbox); bloqueio da efetivação | RF-MAT-006, RN-MAT-006; ADR-0033 — **Em revisão** ([matricula.md](docs/modulos/matricula.md)) |
 | **C4.3** | Pré-matrícula online e rematrícula | RF-MAT-004, RF-MAT-007, RN-MAT-003, RN-MAT-004 |
 | **C4.4** | Movimentações; bolsas e descontos; spike do gateway (ADR-0017) | RF-MAT-009, RF-MAT-010, RF-MAT-011, RN-MAT-005 |
+
+Recomendação da revisão (2026-12-23), **a confirmar**: a C4.4 fica só com as movimentações; bolsas, descontos e o spike do gateway passam para junto do C6, onde fica o app `finance`.
 
 Isso confirma a proposta do C1C: RF-CAD-013 e RF-CAD-015 entram no C2.1, no app `curriculum`.
 
@@ -200,12 +202,23 @@ Resultado do C1B.2 em 2026-12-18:
 - Dependências entre módulos.
 - Tag da imagem `axllent/mailpit:v1.29` (não conferida sem Docker).
 
+## A VALIDAR (C4.2)
+
+- ADR-0033: modelo em texto simples com reportlab; assinatura assíncrona.
+- Só a Direção dispensa documentos e configura exigências e modelo; a Secretaria gera e acompanha o contrato.
+- As duas exigências (documentos e contrato) vêm ligadas por padrão. Sem modelo publicado, a escola não consegue efetivar enquanto o parâmetro do contrato estiver ligado.
+- Prazo de 15 dias para assinar; contrato com nome civil; só o responsável financeiro assina (a escola não assina no provedor).
+- Efetivação continua manual depois da assinatura.
+- Laudo médico, decisão judicial e "outro" não podem ser exigidos.
+- Texto do contrato: responsabilidade do jurídico de cada escola.
+- Adaptador real (Clicksign ou ZapSign): depende das contas de sandbox.
+
 ## A VALIDAR (C4.1)
 
 - Divisão do C4 em quatro entregas (acima).
 - Permissões: Direção e Secretaria matriculam; Orientação consulta; só a Direção matricula acima da capacidade (com justificativa).
 - Matrícula pendente reserva vaga; prazo para expirar pendentes não definido (ADR-0032).
-- Cadastro incompleto bloqueia a matrícula; RN-MAT-006 (documentos e contrato) passa a bloquear a efetivação na C4.2.
+- Cadastro incompleto bloqueia a matrícula; RN-MAT-006 (documentos e contrato) bloqueia a efetivação desde a C4.2.
 - Aluno pode ser matriculado em turma de unidade diferente da sua unidade de vínculo principal.
 - Ensino superior fica fora da C4.1.
 
@@ -284,5 +297,5 @@ Resultado do C1B.2 em 2026-12-18:
 ## Próximos passos
 
 1. Respostas aos itens A VALIDAR pendentes.
-2. Revisão da C4.1 e da divisão do C4; em seguida, C4.2 (documentos e contrato), com sandbox dos provedores de assinatura em paralelo.
-3. Publicar o repositório no GitHub e rodar o CI pela primeira vez: portão R-A03 (PgBouncer), builds de imagem e workflows.
+2. Aprovar a C4.1, a C4.2 e a divisão do C4; em seguida, C4.3 (pré-matrícula online e rematrícula).
+3. Abrir as contas de sandbox da Clicksign e da ZapSign (Product Owner), para escrever o adaptador real.

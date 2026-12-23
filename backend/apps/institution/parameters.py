@@ -194,6 +194,34 @@ REGISTRY: tuple[ParameterDef, ...] = (
         group="registration",
         extra={"validator": _validate_mask},
     ),
+    ParameterDef(
+        "enrollment.require_documents",
+        "Exigir documentos conferidos para efetivar a matrícula",
+        "A matrícula só é efetivada com os documentos exigidos conferidos ou dispensados (RN-MAT-006).",
+        BOOL,
+        True,
+        group="enrollment",
+    ),
+    ParameterDef(
+        "enrollment.require_contract",
+        "Exigir contrato assinado para efetivar a matrícula",
+        "A matrícula só é efetivada com contrato assinado eletronicamente ou em papel (RN-MAT-006).",
+        BOOL,
+        True,
+        group="enrollment",
+        pending_validation="AV-05 (nível de assinatura exigido).",
+    ),
+    ParameterDef(
+        "enrollment.contract_sign_days",
+        "Prazo para assinar o contrato (dias)",
+        "Depois desse prazo, o contrato enviado para assinatura eletrônica expira.",
+        INT,
+        15,
+        group="enrollment",
+        min_value=1,
+        max_value=90,
+        pending_validation="Prazo sugerido — A VALIDAR com a Secretaria.",
+    ),
 )
 
 _BY_CODE = {d.code: d for d in REGISTRY}

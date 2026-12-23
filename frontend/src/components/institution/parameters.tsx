@@ -23,6 +23,7 @@ const GROUPS: Record<string, string> = {
   academic: "Acadêmico",
   calendar: "Calendário",
   registration: "Matrícula",
+  enrollment: "Matrícula",
 };
 
 const INVALID: BffError = {

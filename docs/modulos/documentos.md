@@ -45,5 +45,5 @@ stateDiagram-v2
 
 - Terraform (`modules/storage`): bucket com SSE-KMS e plano do GuardDuty Malware Protection for S3. A API recebe `DOCUMENTS_BUCKET`, `DOCUMENTS_REGION` e `DOCUMENTS_KMS_KEY_ID` e pode ler as etiquetas dos objetos.
 - Ainda não aplicado em conta AWS: o primeiro `apply` em dev confirma o plano do GuardDuty.
-- `DocumentTemplate` (modelos para PDF) adiado para o ciclo que emite documentos.
+- `DocumentTemplate` (modelos para PDF) entrou na C4.2, com o contrato da matrícula ([matricula.md](matricula.md)).
 - A VALIDAR: limite de 8 MB; prazo de guarda dos documentos mantidos (AV-09); antimalware de produção (GuardDuty).

@@ -31,5 +31,6 @@ A matrícula (C4.1) precisa controlar vagas sem corrida entre duas secretárias 
 ## Consequências
 
 - O Financeiro (C6) consome `EnrollmentConfirmed` para gerar parcelas; até lá o evento fica no outbox, sem handler.
-- RN-MAT-006 passa a bloquear a efetivação na C4.2. Hoje a efetivação é registrada pela secretaria.
+- RN-MAT-006 bloqueia a efetivação desde a C4.2 ([ADR-0033](0033-contrato-por-modelo-e-assinatura-assincrona.md)). A efetivação continua manual, pela Secretaria, também depois da assinatura.
+- A efetivação confere de novo o cadastro do aluno e o responsável financeiro, que podem ter mudado desde o registro.
 - Prazo para expirar pendentes: **A VALIDAR**.

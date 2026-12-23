@@ -4,14 +4,17 @@ from __future__ import annotations
 
 import uuid
 
-from apps.documents.models import Document, DocumentVersion
+from apps.documents.models import Document, DocumentTemplate, DocumentVersion
 from apps.documents.services import (
     Download,
     UploadedFile,
+    active_template,
     add_version,
     create_document,
     delete_document,
     download_url,
+    publish_template,
+    read_document,
 )
 
 
@@ -36,9 +39,11 @@ def current_versions(document_ids: list[uuid.UUID]) -> dict[uuid.UUID, DocumentV
 
 __all__ = [
     "Document",
+    "DocumentTemplate",
     "DocumentVersion",
     "Download",
     "UploadedFile",
+    "active_template",
     "add_version",
     "create_document",
     "current_versions",
@@ -46,5 +51,7 @@ __all__ = [
     "document_exists",
     "document_owned_by",
     "download_url",
+    "publish_template",
+    "read_document",
     "versions_of",
 ]

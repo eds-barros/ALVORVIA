@@ -1,6 +1,7 @@
 # ALB público com TLS 1.2+/1.3, WAF regional e certificado curinga validado por DNS.
 # Roteamento por host (arquitetura de informação §1):
 #   api.<domínio>          → API Django (webhooks e, no futuro, app nativo)
+#   */api/v1/webhooks/*    → API Django em qualquer host: a escola é resolvida pelo host
 #   *.<domínio> e console  → Next.js (BFF)
 
 variable "name" {
@@ -301,6 +302,22 @@ resource "aws_lb_listener_rule" "api" {
   }
 }
 
+# Avisos dos provedores (assinatura, gateway): chegam no host da escola, sem o cabeçalho X-Tenant.
+# Só este caminho da API fica exposto nesse host; a API confere o token da URL e o HMAC do corpo.
+resource "aws_lb_listener_rule" "webhooks" {
+  listener_arn = aws_lb_listener.https.arn
+  priority     = 20
+  condition {
+    path_pattern {
+      values = ["/api/v1/webhooks/*"]
+    }
+  }
+  action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.api.arn
+  }
+}
+
 # ---------------------------------------------------------------- WAF
 resource "aws_wafv2_web_acl" "this" {
   name  = var.name
@@ -404,6 +421,11 @@ output "web_target_group_arn" {
 output "api_target_group_arn" {
   value      = aws_lb_target_group.api.arn
   depends_on = [aws_lb_listener_rule.api]
+}
+
+output "webhook_path_patterns" {
+  description = "Caminhos da API publicados em todos os hosts."
+  value       = flatten([for c in aws_lb_listener_rule.webhooks.condition : [for p in c.path_pattern : p.values]])
 }
 
 output "https_listener_arn" {

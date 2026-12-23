@@ -77,7 +77,7 @@ export default async function BackofficeHomePage() {
       },
       failed,
     ),
-    load<{ id: string }[]>(
+    load<{ id: string; contract_status: string | null }[]>(
       has("enrollment") && can("enrollment.enrollment.view"),
       { label: "matrículas", path: "enrollment/enrollments/?status=pending" },
       failed,

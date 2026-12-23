@@ -55,6 +55,11 @@ def unit_names(unit_ids: Any) -> dict[uuid.UUID, str]:
     return dict(Unit.all_objects.filter(id__in=list(unit_ids)).values_list("id", "name"))
 
 
+def unit_cnpj(unit_id: uuid.UUID) -> str:
+    """CNPJ próprio da unidade (vazio se usa o da instituição)."""
+    return Unit.all_objects.filter(id=unit_id).values_list("cnpj", flat=True).first() or ""
+
+
 def unit_offers(unit_id: uuid.UUID, education_level: str | None = None) -> bool:
     """A unidade existe e oferta o nível de ensino (``basic``, ``higher`` ou qualquer um, se ``None``)?"""
     qs = Unit.objects.filter(id=unit_id)
@@ -85,6 +90,7 @@ __all__ = [
     "period_info",
     "period_names",
     "resolve_parameter",
+    "unit_cnpj",
     "unit_exists",
     "unit_ids_by_code",
     "unit_names",

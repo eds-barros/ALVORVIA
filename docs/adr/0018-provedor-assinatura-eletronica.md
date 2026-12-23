@@ -83,7 +83,7 @@ Data: 2026-12-21 (ciclo C3.4). **Situação: parcial.** A parte técnica foi con
 
 ### 1. Parte técnica (concluída)
 
-A porta `SignatureProvider` e o adaptador `FakeSignatureProvider` ficam em `backend/apps/core/signature.py`, com teste de contrato em `apps/core/tests/test_signature.py`. O arquivo muda para `apps/enrollment/adapters/` quando o app de matrícula for criado no C4.
+A porta `SignatureProvider` e o adaptador `FakeSignatureProvider` ficam em `backend/apps/enrollment/adapters/signature.py` (movidos de `apps/core` na C4.2), com teste de contrato em `apps/enrollment/tests/test_signature.py`.
 
 | Operação da porta | Critério coberto |
 |---|---|
@@ -132,4 +132,10 @@ A pontuação abaixo é **preliminar**. Ela vem de conhecimento geral de mercado
 - Sandbox e propostas comerciais da Clicksign e da ZapSign (Product Owner).
 - AV-05: nível mínimo de assinatura e validade como título executivo (Jurídico).
 - AV-01 / E6: local de tratamento dos dados e cláusulas de LGPD (DPO).
-- Implementar o adaptador real e o endpoint de webhook `/api/v1/webhooks/<provider>/<tenant_token>/` no C4.
+- Implementar o adaptador real, depois do sandbox.
+
+### 4. Situação na C4.2 (2026-12-23)
+
+- **Pronto:** fluxo completo do contrato, webhook `/api/v1/webhooks/<provider>/<tenant_token>/`, varredura, novas tentativas e contingência em papel ([ADR-0033](0033-contrato-por-modelo-e-assinatura-assincrona.md)), exercitados com o adaptador falso.
+- **Falta:** o adaptador real. Ele não foi escrito sem sandbox porque a API dos fornecedores não foi verificada.
+- **Ao integrar:** registrar o adaptador em `adapters/registry.py`, rodar o teste de contrato contra o sandbox, conferir se o provedor devolve o hash do documento original (exigido por `_sync`) e criar a tela de credenciais.

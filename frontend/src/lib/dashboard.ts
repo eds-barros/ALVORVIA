@@ -48,7 +48,7 @@ export interface DashboardInput {
   imports?: DashboardImportJob[] | null;
   events?: DashboardEvent[] | null;
   /** Matrículas pendentes (vaga reservada, aguardando efetivação). */
-  pendingEnrollments?: { id: string }[] | null;
+  pendingEnrollments?: { id: string; contract_status?: string | null }[] | null;
 }
 
 export interface ActionItem {
@@ -259,6 +259,28 @@ export function buildDashboard(input: DashboardInput): Dashboard {
     });
   }
 
+  const contractFailures = (input.pendingEnrollments ?? []).filter(
+    (e) => e.contract_status === "failed",
+  );
+  if (contractFailures.length > 0) {
+    const first = contractFailures[0]!;
+    actions.push({
+      key: "contracts-failed",
+      tone: "danger",
+      title: plural(
+        contractFailures.length,
+        "contrato não foi enviado para assinatura",
+        "contratos não foram enviados para assinatura",
+      ),
+      detail:
+        "O provedor não respondeu após várias tentativas. Reenvie ou use a assinatura em papel.",
+      href:
+        contractFailures.length === 1
+          ? `/app/matriculas/${first.id}`
+          : "/app/matriculas?status=pending",
+      cta: "Resolver",
+    });
+  }
   if (input.pendingEnrollments && input.pendingEnrollments.length > 0) {
     const total = input.pendingEnrollments.length;
     actions.push({

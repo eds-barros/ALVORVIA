@@ -9,8 +9,8 @@
 | [communication](communication.md) | `communication_announcement`, `communication_announcement_recipient`, `communication_email_delivery`, `communication_message_template`, `communication_notification_preference`, `communication_push_delivery`, `communication_push_subscription` |
 | [core](core.md) | `core_inbox_record`, `core_integration_config`, `core_outbox_event` |
 | [curriculum](curriculum.md) | `curriculum_class_group`, `curriculum_component_requisite`, `curriculum_curriculum`, `curriculum_curriculum_component`, `curriculum_curriculum_level`, `curriculum_program`, `curriculum_program_unit`, `curriculum_room`, `curriculum_section`, `curriculum_subject`, `curriculum_teaching_assignment` |
-| [documents](documents.md) | `documents_document`, `documents_document_version` |
-| [enrollment](enrollment.md) | `enrollment_enrollment`, `enrollment_section_enrollment` |
+| [documents](documents.md) | `documents_document`, `documents_document_template`, `documents_document_version` |
+| [enrollment](enrollment.md) | `enrollment_contract`, `enrollment_document_check`, `enrollment_document_requirement`, `enrollment_enrollment`, `enrollment_section_enrollment` |
 | [identity](identity.md) | `identity_recovery_code`, `identity_tenant_membership`, `identity_totp_device`, `identity_user` |
 | [imports](imports.md) | `imports_external_reference`, `imports_job`, `imports_row` |
 | [institution](institution.md) | `institution_academic_period`, `institution_calendar_event`, `institution_grading_period`, `institution_parameter_value`, `institution_registration_sequence`, `institution_unit` |

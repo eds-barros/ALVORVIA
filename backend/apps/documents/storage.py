@@ -21,6 +21,8 @@ _SALT = "documents.local-download"
 class FileStorage(Protocol):
     def put(self, key: str, data: bytes, content_type: str) -> None: ...
 
+    def read(self, key: str) -> bytes: ...
+
     def download_url(self, key: str, filename: str, content_type: str) -> str: ...
 
     def scan_verdict(self, key: str) -> str | None:
@@ -42,6 +44,10 @@ class S3Storage:
         if settings.DOCUMENTS_KMS_KEY_ID:
             extra["SSEKMSKeyId"] = settings.DOCUMENTS_KMS_KEY_ID
         self.client.put_object(Bucket=self.bucket, Key=key, Body=data, ContentType=content_type, **extra)
+
+    def read(self, key: str) -> bytes:
+        data: bytes = self.client.get_object(Bucket=self.bucket, Key=key)["Body"].read()
+        return data
 
     def download_url(self, key: str, filename: str, content_type: str) -> str:
         url: str = self.client.generate_presigned_url(
@@ -82,6 +88,9 @@ class LocalStorage:
         path = self._path(key)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
+
+    def read(self, key: str) -> bytes:
+        return self._path(key).read_bytes()
 
     def download_url(self, key: str, filename: str, content_type: str) -> str:
         signed = signing.dumps({"k": key, "f": filename, "t": content_type}, salt=_SALT)

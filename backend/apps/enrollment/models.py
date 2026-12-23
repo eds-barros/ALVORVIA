@@ -1,11 +1,13 @@
-"""Matrícula (RF-MAT-005, RF-MAT-012; RN-MAT-001, RN-MAT-008; docs/dados/modulos/enrollment.md).
+"""Matrícula (RF-MAT-005, 006 e 012; RN-MAT-001, 006 e 008; docs/dados/modulos/enrollment.md).
 
 - ``Enrollment``: vínculo do aluno com unidade, período e turma (educação básica). Nasce
   ``pending`` (vaga reservada) e passa a ``active`` na efetivação, que publica
   ``EnrollmentConfirmed``. Pode ser cancelada antes de efetivar.
 - ``SectionEnrollment``: aluno em cada turma-disciplina da turma; base do diário e das notas.
+- ``DocumentRequirement`` e ``EnrollmentDocumentCheck``: documentos exigidos, dispensas e retrato.
+- ``Contract``: PDF gerado do modelo e sua assinatura (eletrônica ou em papel).
 
-Documentos exigidos, contrato, rematrícula e movimentações entram nas entregas seguintes do C4.
+Rematrícula e movimentações entram nas entregas seguintes do C4.
 """
 
 from __future__ import annotations
@@ -114,3 +116,132 @@ class SectionEnrollment(BaseModel):
             )
         ]
         indexes = [models.Index(fields=["section_id", "status"], name="section_enrollment_section_idx")]
+
+
+class Holder(models.TextChoices):
+    """De quem é o documento exigido."""
+
+    STUDENT = "student", "Aluno"
+    FINANCIAL_GUARDIAN = "financial_guardian", "Responsável financeiro"
+
+
+class DocumentRequirement(BaseModel):
+    """Documento exigido para efetivar a matrícula (RN-MAT-006). Sem curso, vale para todos."""
+
+    kind = models.CharField(max_length=20, db_comment="people.PersonDocument.kind")
+    holder = models.CharField(max_length=20, choices=Holder.choices, db_comment="Titular do documento")
+    program_id = models.UUIDField(null=True, blank=True, db_comment="curriculum.Program (nulo = todos)")
+    is_active = models.BooleanField(default=True, db_comment="Em vigor")
+
+    PERSONAL_DATA: ClassVar[dict[str, D]] = {
+        "kind": D.NON_PERSONAL, "holder": D.NON_PERSONAL, "program_id": D.NON_PERSONAL, "is_active": D.NON_PERSONAL,
+    }  # fmt: skip
+
+    class Meta:
+        db_table = "enrollment_document_requirement"
+        db_table_comment = "Documentos exigidos para efetivar a matrícula"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["kind", "holder", "program_id"],
+                condition=Q(is_active=True),
+                nulls_distinct=False,
+                name="document_requirement_uniq",
+            )
+        ]
+
+
+class EnrollmentDocumentCheck(BaseModel):
+    """Dispensa justificada ou retrato da conferência no momento da efetivação (RN-MAT-006).
+
+    Enquanto a matrícula está pendente, a situação do documento é lida do cadastro da pessoa.
+    """
+
+    class Status(models.TextChoices):
+        VERIFIED = "verified", "Conferido"
+        WAIVED = "waived", "Dispensado"
+
+    enrollment = models.ForeignKey(
+        Enrollment, on_delete=models.CASCADE, related_name="document_checks", db_comment="Matrícula"
+    )
+    requirement = models.ForeignKey(
+        DocumentRequirement, on_delete=models.PROTECT, related_name="+", db_comment="Exigência"
+    )
+    person_id = models.UUIDField(db_comment="people.Person titular")
+    status = models.CharField(max_length=10, choices=Status.choices, db_comment="Resultado")
+    person_document_id = models.UUIDField(null=True, blank=True, db_comment="people.PersonDocument conferido")
+    reason = models.TextField(blank=True, db_comment="Justificativa da dispensa")
+    checked_by = models.UUIDField(null=True, blank=True, db_comment="identity.User responsável")
+
+    PERSONAL_DATA: ClassVar[dict[str, D]] = {
+        "enrollment": D.PERSONAL, "requirement": D.NON_PERSONAL, "person_id": D.PERSONAL, "status": D.PERSONAL,
+        "person_document_id": D.PERSONAL, "reason": D.PERSONAL, "checked_by": D.NON_PERSONAL,
+    }  # fmt: skip
+
+    class Meta:
+        db_table = "enrollment_document_check"
+        db_table_comment = "Dispensas e conferências de documentos da matrícula"
+        constraints = [
+            models.UniqueConstraint(fields=["enrollment", "requirement"], name="document_check_uniq"),
+            models.CheckConstraint(condition=~Q(status="waived") | ~Q(reason=""), name="document_waiver_reason"),
+        ]
+
+
+class Contract(BaseModel):
+    """Contrato da matrícula: PDF gerado do modelo e assinatura eletrônica ou em papel (RF-MAT-006)."""
+
+    class Status(models.TextChoices):
+        QUEUED = "queued", "Na fila de envio"
+        SENT = "sent", "Aguardando assinatura"
+        SIGNED = "signed", "Assinado"
+        REFUSED = "refused", "Recusado"
+        EXPIRED = "expired", "Expirado"
+        FAILED = "failed", "Falha no envio"
+        CANCELLED = "cancelled", "Cancelado"
+
+    MANUAL: ClassVar[str] = "manual"
+    CURRENT: ClassVar[tuple[str, ...]] = ("queued", "sent", "signed", "failed")
+
+    enrollment = models.ForeignKey(
+        Enrollment, on_delete=models.CASCADE, related_name="contracts", db_comment="Matrícula"
+    )
+    template_id = models.UUIDField(db_comment="documents.DocumentTemplate (versão usada)")
+    template_version = models.PositiveIntegerField(db_comment="Versão do modelo")
+    document_id = models.UUIDField(db_comment="documents.Document: v1 gerada, v2 assinada")
+    document_sha256 = models.CharField(max_length=64, db_comment="Hash do PDF enviado para assinatura")
+    signer_person_id = models.UUIDField(db_comment="people.Person que assina (responsável financeiro)")
+    provider = models.CharField(max_length=60, db_comment="Adaptador, ou manual (papel)")
+    external_id = models.CharField(max_length=120, blank=True, db_comment="Identificador do envelope no provedor")
+    status = models.CharField(max_length=10, choices=Status.choices, db_comment="Situação")
+    attempts = models.PositiveSmallIntegerField(default=0, db_comment="Tentativas de envio com falha")
+    next_attempt_at = models.DateTimeField(null=True, blank=True, db_comment="Próxima tentativa ou consulta")
+    last_error = models.CharField(max_length=120, blank=True, db_comment="Última falha (sem dados pessoais)")
+    provider_cancel_pending = models.BooleanField(default=False, db_comment="Falta cancelar no provedor")
+    sent_at = models.DateTimeField(null=True, blank=True, db_comment="Envio")
+    expires_at = models.DateTimeField(null=True, blank=True, db_comment="Prazo para assinar")
+    signed_at = models.DateTimeField(null=True, blank=True, db_comment="Assinatura concluída")
+    evidence = models.JSONField(default=dict, blank=True, db_comment="Trilha de evidências do provedor")
+    cancel_reason = models.TextField(blank=True, db_comment="Motivo do cancelamento")
+
+    PERSONAL_DATA: ClassVar[dict[str, D]] = {
+        "enrollment": D.PERSONAL, "template_id": D.NON_PERSONAL, "template_version": D.NON_PERSONAL,
+        "document_id": D.PERSONAL, "document_sha256": D.NON_PERSONAL, "signer_person_id": D.PERSONAL,
+        "provider": D.NON_PERSONAL, "external_id": D.NON_PERSONAL, "status": D.PERSONAL,
+        "attempts": D.NON_PERSONAL, "next_attempt_at": D.NON_PERSONAL, "last_error": D.NON_PERSONAL,
+        "provider_cancel_pending": D.NON_PERSONAL, "sent_at": D.PERSONAL, "expires_at": D.PERSONAL,
+        "signed_at": D.PERSONAL, "evidence": D.RESTRICTED, "cancel_reason": D.PERSONAL,
+    }  # fmt: skip
+
+    class Meta:
+        db_table = "enrollment_contract"
+        db_table_comment = "Contratos de prestação de serviços das matrículas"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["enrollment"],
+                condition=Q(status__in=("queued", "sent", "signed", "failed")),
+                name="contract_one_current_uniq",
+            ),
+            models.UniqueConstraint(
+                fields=["provider", "external_id"], condition=~Q(external_id=""), name="contract_external_uniq"
+            ),
+        ]
+        indexes = [models.Index(fields=["status", "next_attempt_at"], name="contract_queue_idx")]

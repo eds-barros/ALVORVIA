@@ -1,6 +1,6 @@
 """Documentos armazenados no S3, com versões imutáveis (ADR-0012, docs/dados/modulos/documents.md).
 
-``DocumentTemplate`` (modelos de PDF) entra com o primeiro documento emitido (contrato, C2).
+``DocumentTemplate`` guarda os modelos de texto versionados dos documentos emitidos (C4.2: contrato).
 """
 
 from __future__ import annotations
@@ -83,3 +83,31 @@ class DocumentVersion(BaseModel):
         db_table = "documents_document_version"
         db_table_comment = "Versões dos documentos"
         constraints = [models.UniqueConstraint(fields=["document", "version"], name="document_version_uniq")]
+
+
+class DocumentTemplate(BaseModel):
+    """Modelo de texto versionado. Publicar cria uma versão nova; as anteriores não mudam."""
+
+    code = models.CharField(max_length=60, db_comment="Identificador do modelo, ex.: enrollment_contract")
+    version = models.PositiveIntegerField(db_comment="Número da versão")
+    title = models.CharField(max_length=150, db_comment="Título impresso no documento")
+    body = models.TextField(db_comment="Texto com campos {{nome_do_campo}}")
+    is_active = models.BooleanField(default=False, db_comment="Versão em uso")
+    published_by = models.UUIDField(null=True, blank=True, db_comment="identity.User que publicou")
+
+    PERSONAL_DATA: ClassVar[dict[str, DataClass]] = {
+        "code": DataClass.NON_PERSONAL,
+        "version": DataClass.NON_PERSONAL,
+        "title": DataClass.NON_PERSONAL,
+        "body": DataClass.NON_PERSONAL,
+        "is_active": DataClass.NON_PERSONAL,
+        "published_by": DataClass.NON_PERSONAL,
+    }
+
+    class Meta:
+        db_table = "documents_document_template"
+        db_table_comment = "Modelos versionados de documentos emitidos"
+        constraints = [
+            models.UniqueConstraint(fields=["code", "version"], name="template_code_version_uniq"),
+            models.UniqueConstraint(fields=["code"], condition=models.Q(is_active=True), name="template_one_active"),
+        ]

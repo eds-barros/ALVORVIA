@@ -2570,6 +2570,241 @@ paths:
                 items:
                   $ref: '#/components/schemas/ClassGroupOccupancy'
           description: ''
+  /api/v1/enrollment/contract-template/:
+    get:
+      operationId: enrollment_contract_template_retrieve
+      description: 'Modelo do contrato: consulta e publicação de nova versão.'
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractTemplate'
+          description: ''
+    post:
+      operationId: enrollment_contract_template_publish
+      description: 'Modelo do contrato: consulta e publicação de nova versão.'
+      tags:
+      - enrollment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContractTemplate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ContractTemplate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ContractTemplate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractTemplate'
+          description: ''
+  /api/v1/enrollment/contracts/{contract_id}/cancel/:
+    post:
+      operationId: enrollment_contract_cancel
+      parameters:
+      - in: path
+        name: contract_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cancel'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Cancel'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Cancel'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Requirements'
+          description: ''
+  /api/v1/enrollment/contracts/{contract_id}/download/:
+    post:
+      operationId: enrollment_contract_download
+      description: Link temporário do PDF vigente (gerado ou assinado); a consulta
+        é auditada.
+      parameters:
+      - in: path
+        name: contract_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractDownload'
+          description: ''
+  /api/v1/enrollment/contracts/{contract_id}/resend/:
+    post:
+      operationId: enrollment_contract_resend
+      parameters:
+      - in: path
+        name: contract_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Requirements'
+          description: ''
+  /api/v1/enrollment/contracts/{contract_id}/sign-on-paper/:
+    post:
+      operationId: enrollment_contract_sign_on_paper
+      parameters:
+      - in: path
+        name: contract_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SignedFile'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Requirements'
+          description: ''
+  /api/v1/enrollment/contracts/{contract_id}/simulate/:
+    post:
+      operationId: enrollment_contract_simulate
+      description: Simula o signatário no adaptador falso. Responde 404 fora de desenvolvimento
+        e testes.
+      parameters:
+      - in: path
+        name: contract_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Simulate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Simulate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Simulate'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Requirements'
+          description: ''
+  /api/v1/enrollment/document-requirements/:
+    get:
+      operationId: enrollment_document_requirements
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequirementSettings'
+          description: ''
+    post:
+      operationId: enrollment_document_requirements_create
+      tags:
+      - enrollment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentRequirement'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DocumentRequirement'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DocumentRequirement'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentRequirement'
+          description: ''
+  /api/v1/enrollment/document-requirements/{requirement_id}/:
+    delete:
+      operationId: enrollment_document_requirements_delete
+      parameters:
+      - in: path
+        name: requirement_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/enrollment/enrollments/:
     get:
       operationId: enrollment_enrollments_list
@@ -2718,6 +2953,123 @@ paths:
               schema:
                 $ref: '#/components/schemas/Enrollment'
           description: ''
+  /api/v1/enrollment/enrollments/{enrollment_id}/contract/:
+    post:
+      operationId: enrollment_contract_create
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContractCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ContractCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ContractCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Requirements'
+          description: ''
+  /api/v1/enrollment/enrollments/{enrollment_id}/requirements/:
+    get:
+      operationId: enrollment_requirements_retrieve
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Requirements'
+          description: ''
+  /api/v1/enrollment/enrollments/{enrollment_id}/requirements/{requirement_id}/waiver/:
+    post:
+      operationId: enrollment_waiver_create
+      description: Dispensa de documento, com justificativa.
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: requirement_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cancel'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Cancel'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Cancel'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Requirements'
+          description: ''
+    delete:
+      operationId: enrollment_waiver_delete
+      description: Dispensa de documento, com justificativa.
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: requirement_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/enrollment/students/:
     get:
       operationId: enrollment_students_list
@@ -5389,6 +5741,45 @@ paths:
               schema:
                 $ref: '#/components/schemas/PortalStudent'
           description: ''
+  /api/v1/webhooks/{provider}/{token}/:
+    post:
+      operationId: signature_webhook
+      description: 'Aviso do provedor de assinatura: autentica, agenda a consulta
+        e responde na hora.'
+      parameters:
+      - in: path
+        name: provider
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - webhooks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      responses:
+        '202':
+          description: No response body
+        '401':
+          description: No response body
+        '404':
+          description: No response body
 components:
   schemas:
     AcademicPeriodKindEnum:
@@ -6324,6 +6715,112 @@ components:
       - target
       - tenant
       - type
+    Contract:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/ContractStatusEnum'
+        is_electronic:
+          type: boolean
+        template_version:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        sent_at:
+          type: string
+          format: date-time
+          nullable: true
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        signed_at:
+          type: string
+          format: date-time
+          nullable: true
+        cancel_reason:
+          type: string
+      required:
+      - cancel_reason
+      - created_at
+      - expires_at
+      - id
+      - is_electronic
+      - sent_at
+      - signed_at
+      - status
+      - template_version
+    ContractCreate:
+      type: object
+      properties:
+        electronic:
+          type: boolean
+      required:
+      - electronic
+    ContractDownload:
+      type: object
+      properties:
+        url:
+          type: string
+        expires_in:
+          type: integer
+        filename:
+          type: string
+      required:
+      - expires_in
+      - filename
+      - url
+    ContractStatusEnum:
+      enum:
+      - queued
+      - sent
+      - signed
+      - refused
+      - expired
+      - failed
+      - cancelled
+      type: string
+      description: |-
+        * `queued` - Na fila de envio
+        * `sent` - Aguardando assinatura
+        * `signed` - Assinado
+        * `refused` - Recusado
+        * `expired` - Expirado
+        * `failed` - Falha no envio
+        * `cancelled` - Cancelado
+    ContractTemplate:
+      type: object
+      properties:
+        version:
+          type: integer
+          readOnly: true
+          description: 0 enquanto não houver modelo publicado
+        title:
+          type: string
+          maxLength: 150
+        body:
+          type: string
+          maxLength: 100000
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        fields_available:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabeledOption'
+          readOnly: true
+      required:
+      - body
+      - fields_available
+      - published_at
+      - title
+      - version
     Curriculum:
       type: object
       properties:
@@ -6553,6 +7050,42 @@ components:
         * `master` - Mestrado
         * `doctorate` - Doutorado
         * `extension` - Extensão
+    DocumentHolderEnum:
+      enum:
+      - student
+      - financial_guardian
+      type: string
+      description: |-
+        * `student` - Aluno
+        * `financial_guardian` - Responsável financeiro
+    DocumentRequirement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          type: string
+          maxLength: 20
+        kind_label:
+          type: string
+          readOnly: true
+        holder:
+          $ref: '#/components/schemas/DocumentHolderEnum'
+        program_id:
+          type: string
+          format: uuid
+          nullable: true
+        program_name:
+          type: string
+          readOnly: true
+      required:
+      - holder
+      - id
+      - kind
+      - kind_label
+      - program_name
     DocumentReview:
       type: object
       properties:
@@ -6564,6 +7097,37 @@ components:
           maxLength: 300
       required:
       - approve
+    DocumentStatus:
+      type: object
+      properties:
+        requirement_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        kind_label:
+          type: string
+        holder:
+          $ref: '#/components/schemas/DocumentHolderEnum'
+        person_id:
+          type: string
+          format: uuid
+        person_name:
+          type: string
+        status:
+          type: string
+          description: missing, pending, rejected, expired, verified ou waived
+        reason:
+          type: string
+      required:
+      - holder
+      - kind
+      - kind_label
+      - person_id
+      - person_name
+      - reason
+      - requirement_id
+      - status
     DocumentVersion:
       type: object
       properties:
@@ -6733,6 +7297,11 @@ components:
           nullable: true
         cancel_reason:
           type: string
+        contract_status:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/ContractStatusEnum'
+          - $ref: '#/components/schemas/NullEnum'
       required:
       - academic_period_id
       - cancel_reason
@@ -6740,6 +7309,7 @@ components:
       - class_group_id
       - class_group_name
       - confirmed_at
+      - contract_status
       - created_at
       - financial_guardian_id
       - financial_guardian_name
@@ -7430,6 +8000,16 @@ components:
       required:
       - file
       - source_system
+    LabeledOption:
+      type: object
+      properties:
+        value:
+          type: string
+        label:
+          type: string
+      required:
+      - label
+      - value
     Level:
       type: object
       properties:
@@ -7847,6 +8427,9 @@ components:
       description: |-
         * `email` - E-mail
         * `push` - Push
+    NullEnum:
+      enum:
+      - null
     OfferOptions:
       type: object
       properties:
@@ -9234,6 +9817,54 @@ components:
         * `stepparent` - Madrasta/Padrasto
         * `self` - O próprio aluno
         * `other` - Outro
+    RequirementSettings:
+      type: object
+      properties:
+        requirements:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentRequirement'
+        kinds:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabeledOption'
+      required:
+      - kinds
+      - requirements
+    Requirements:
+      type: object
+      properties:
+        documents_required:
+          type: boolean
+        contract_required:
+          type: boolean
+        pending:
+          type: array
+          items:
+            type: string
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentStatus'
+        contracts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Contract'
+        has_template:
+          type: boolean
+        electronic_available:
+          type: boolean
+        can_simulate:
+          type: boolean
+      required:
+      - can_simulate
+      - contract_required
+      - contracts
+      - documents
+      - documents_required
+      - electronic_available
+      - has_template
+      - pending
     Requisite:
       type: object
       properties:
@@ -9731,6 +10362,20 @@ components:
         * `afternoon` - Tarde
         * `evening` - Noite
         * `full_day` - Integral
+    SignedFile:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+      required:
+      - file
+    Simulate:
+      type: object
+      properties:
+        refuse:
+          type: boolean
+          default: false
     SpecialNeed:
       type: object
       properties:

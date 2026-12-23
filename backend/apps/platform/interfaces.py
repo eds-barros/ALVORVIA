@@ -40,6 +40,12 @@ def get_tenant(tenant_id: uuid.UUID) -> TenantInfo | None:
     return _info(tenant) if tenant else None
 
 
+def tenant_legal(tenant_id: uuid.UUID) -> tuple[str, str]:
+    """Razão social e CNPJ da instituição, para documentos emitidos."""
+    row = Tenant.objects.filter(id=tenant_id).values_list("legal_name", "cnpj").first()
+    return row or ("", "")
+
+
 def tenants_by_ids(ids: list[uuid.UUID]) -> list[TenantInfo]:
     """Tenants pelos identificadores, ordenados pelo nome de exibição."""
     return [_info(t) for t in Tenant.objects.filter(id__in=ids).order_by("display_name")]
@@ -142,5 +148,6 @@ __all__ = [
     "primary_domains",
     "revoke_support_grant",
     "tenant_info",
+    "tenant_legal",
     "tenants_by_ids",
 ]
