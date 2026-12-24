@@ -1,4 +1,4 @@
-import { ClipboardList, Inbox, Plus, RefreshCw, Settings } from "lucide-react";
+import { ArrowRightLeft, ClipboardList, Inbox, Plus, RefreshCw, Settings } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -60,6 +60,12 @@ export default async function EnrollmentsPage({
         description="Vínculo dos alunos com unidade, período e turma, com controle de vagas."
         actions={
           <>
+            <Button asChild variant="secondary">
+              <Link href="/app/matriculas/movimentacoes">
+                <ArrowRightLeft aria-hidden="true" />
+                Movimentações
+              </Link>
+            </Button>
             <Button asChild variant="secondary">
               <Link href="/app/matriculas/rematricula">
                 <RefreshCw aria-hidden="true" />

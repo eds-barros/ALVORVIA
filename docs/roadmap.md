@@ -42,7 +42,7 @@ Os períodos de R2 a R4 são **indicativos**. Eles serão reestimados ao fim da 
 | Requisito | R1 | Fica para |
 |---|---|---|
 | RF-ACA-010 Histórico | Histórico escolar (E) | Histórico acadêmico com CR (U): R2 |
-| RF-MAT-010 Movimentações | Transferência, trancamento e cancelamento com efeitos financeiros | Reingresso (U): R2 |
+| RF-MAT-010 Movimentações | Transferência, trancamento e cancelamento com efeitos financeiros | Reingresso após trancamento na escola: antecipado na C4.4; reingresso no superior (U): R2 |
 | RF-BI-002 Relatórios operacionais | Lista de alunos, ata de notas, frequência por turma, inadimplentes, parcelas por período | Demais relatórios entram com cada módulo |
 | RF-PLT-010 Faturamento da assinatura | Registro manual de faturas | Cobrança automatizada: R4 |
 | RF-ACA-016 Diploma digital | — | Épico próprio do superior, após AV-05 |

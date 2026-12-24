@@ -1403,6 +1403,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/enrollment/enrollments/{enrollment_id}/movements/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["enrollment_movements_retrieve"];
+        put?: never;
+        post: operations["enrollment_movements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/enrollment/enrollments/{enrollment_id}/requirements/": {
         parameters: {
             query?: never;
@@ -1432,6 +1448,72 @@ export interface paths {
         post: operations["enrollment_waiver_create"];
         /** @description Dispensa de documento, com justificativa. */
         delete: operations["enrollment_waiver_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/enrollments/{enrollment_id}/transfer-options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Turmas da mesma série para onde o ator pode transferir o aluno. */
+        get: operations["enrollment_transfer_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/movements/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["movements_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/movements/{movement_id}/statement/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Link temporário da declaração de transferência; a consulta é auditada. */
+        post: operations["movements_statement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/movements/{movement_id}/withdraw/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["movements_withdraw"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3600,6 +3682,12 @@ export interface components {
          * @enum {string}
          */
         EnrollmentKindEnum: "new" | "re_enrollment";
+        EnrollmentMovements: {
+            movements: components["schemas"]["Movement"][];
+            allowed_kinds: components["schemas"]["MovementKindEnum"][];
+            /** @description Períodos com outra matrícula vigente do aluno */
+            other_enrollments: string[];
+        };
         /**
          * @description * `pending` - Pendente
          *     * `active` - Ativa
@@ -4069,6 +4157,59 @@ export interface components {
             description?: string;
             is_core?: boolean;
             readonly depends_on: string[];
+        };
+        Movement: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            enrollment_id: string;
+            student_name: string;
+            registration_number: string;
+            kind: components["schemas"]["MovementKindEnum"];
+            status: components["schemas"]["MovementStatusEnum"];
+            /** Format: date */
+            effective_date: string;
+            reason: string;
+            unit_name: string;
+            class_group_name: string;
+            to_unit_name: string;
+            to_class_group_name: string;
+            destination_school: string;
+            /** Format: date-time */
+            created_at: string;
+            /** @description Há declaração de transferência disponível */
+            has_statement: boolean;
+        };
+        /**
+         * @description * `internal_transfer` - Transferência interna
+         *     * `external_transfer` - Transferência para outra escola
+         *     * `lock` - Trancamento
+         *     * `return` - Reingresso
+         *     * `cancel` - Cancelamento
+         * @enum {string}
+         */
+        MovementKindEnum: "internal_transfer" | "external_transfer" | "lock" | "return" | "cancel";
+        /**
+         * @description * `scheduled` - Agendada
+         *     * `applied` - Efetivada
+         *     * `withdrawn` - Desfeita
+         * @enum {string}
+         */
+        MovementStatusEnum: "scheduled" | "applied" | "withdrawn";
+        MovementWrite: {
+            kind: components["schemas"]["MovementKindEnum"];
+            /** Format: date */
+            effective_date: string;
+            reason: string;
+            /**
+             * Format: uuid
+             * @description Destino da transferência interna
+             */
+            class_group_id?: string | null;
+            /** @default  */
+            destination_school: string;
+            /** @default  */
+            over_capacity_reason: string;
         };
         /**
          * @description * `announcement` - Comunicados
@@ -5397,6 +5538,17 @@ export interface components {
             refresh: string;
             access_expires_in: number;
             session: components["schemas"]["Session"];
+        };
+        TransferOption: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            shift_label: string;
+            unit_name: string;
+            period_name: string;
+            capacity: number;
+            taken: number;
+            available: number;
         };
         /**
          * @description * `tenant` - tenant
@@ -8295,6 +8447,54 @@ export interface operations {
             };
         };
     };
+    enrollment_movements_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentMovements"];
+                };
+            };
+        };
+    };
+    enrollment_movements_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MovementWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["MovementWrite"];
+                "multipart/form-data": components["schemas"]["MovementWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Movement"];
+                };
+            };
+        };
+    };
     enrollment_requirements_retrieve: {
         parameters: {
             query?: never;
@@ -8362,6 +8562,92 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    enrollment_transfer_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOption"][];
+                };
+            };
+        };
+    };
+    movements_list: {
+        parameters: {
+            query?: {
+                kind?: "cancel" | "external_transfer" | "internal_transfer" | "lock" | "return";
+                status?: "applied" | "scheduled" | "withdrawn";
+                unit_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Movement"][];
+                };
+            };
+        };
+    };
+    movements_statement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                movement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContractDownload"];
+                };
+            };
+        };
+    };
+    movements_withdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                movement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Movement"];
+                };
             };
         };
     };

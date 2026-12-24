@@ -121,6 +121,37 @@ Matrículas dos alunos por período letivo
 - Índice `enrollment_student_idx`: student_id
 - Índice `enrollment_class_group_idx`: class_group_id, status
 
+## `enrollment_movement` — EnrollmentMovement
+
+Movimentações das matrículas efetivadas
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `enrollment` | `enrollment_id` | FK → enrollment.Enrollment | não | não | — | Pessoal | não | Matrícula |
+| `kind` | `kind` | CharField(20) | não | não | — | Pessoal | não | Tipo |
+| `status` | `status` | CharField(10) | não | não | — | Pessoal | não | Situação |
+| `effective_date` | `effective_date` | DateField | não | não | — | Pessoal | não | Data de efetivação (RN-MAT-005) |
+| `reason` | `reason` | TextField | não | não | — | Pessoal | não | Motivo |
+| `unit_id` | `unit_id` | UUIDField | não | não | — | Pessoal | não | institution.Unit de origem |
+| `class_group_id` | `class_group_id` | UUIDField | sim | não | — | Pessoal | não | curriculum.ClassGroup de origem |
+| `to_unit_id` | `to_unit_id` | UUIDField | sim | não | — | Pessoal | não | institution.Unit de destino |
+| `to_class_group_id` | `to_class_group_id` | UUIDField | sim | não | — | Pessoal | não | curriculum.ClassGroup de destino |
+| `destination_school` | `destination_school` | CharField(200) | não | não | — | Pessoal | não | Escola de destino |
+| `applied_at` | `applied_at` | DateTimeField | sim | não | — | Pessoal | não | Quando os efeitos foram aplicados |
+| `document_id` | `document_id` | UUIDField | sim | não | — | Pessoal | não | documents.Document: declaração |
+
+**Restrições e índices**
+
+- Restrição `movement_one_scheduled_uniq` (UniqueConstraint): enrollment — condição: `(AND: ('status', 'scheduled'))`
+- Restrição `movement_reason_required` (CheckConstraint):  — condição: `(NOT (AND: ('reason', '')))`
+- Índice `movement_unit_date_idx`: unit_id, effective_date
+- Índice `movement_due_idx`: status, effective_date
+
 ## `enrollment_pre_enrollment` — PreEnrollment
 
 Pré-matrículas enviadas pela internet

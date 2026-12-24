@@ -9,8 +9,7 @@
 
 - ``PreEnrollment`` e ``PreEnrollmentDocument``: pedido de vaga enviado pela internet, sem login.
 - ``ReEnrollmentCampaign``: janela em que os responsáveis renovam a matrícula pelo portal.
-
-As movimentações entram na C4.4.
+- ``EnrollmentMovement``: transferência, trancamento, reingresso e cancelamento da matrícula efetivada.
 """
 
 from __future__ import annotations
@@ -96,6 +95,7 @@ class SectionEnrollment(BaseModel):
     class Status(models.TextChoices):
         ACTIVE = "active", "Cursando"
         CANCELLED = "cancelled", "Cancelada"
+        ENDED = "ended", "Encerrada"
 
     enrollment = models.ForeignKey(
         Enrollment, on_delete=models.CASCADE, related_name="sections", db_comment="Matrícula"
@@ -358,4 +358,57 @@ class ReEnrollmentCampaign(BaseModel):
                 fields=["unit_id", "from_period_id"], condition=Q(closed_at__isnull=True), name="campaign_one_open_uniq"
             ),
             models.CheckConstraint(condition=Q(closes_on__gte=models.F("opens_on")), name="campaign_window_valid"),
+        ]
+
+
+class EnrollmentMovement(BaseModel):
+    """Movimentação da matrícula efetivada (HU-MAT-005). Nunca é editada: correção é outra movimentação."""
+
+    class Kind(models.TextChoices):
+        INTERNAL_TRANSFER = "internal_transfer", "Transferência interna"
+        EXTERNAL_TRANSFER = "external_transfer", "Transferência para outra escola"
+        LOCK = "lock", "Trancamento"
+        RETURN = "return", "Reingresso"
+        CANCEL = "cancel", "Cancelamento"
+
+    class Status(models.TextChoices):
+        SCHEDULED = "scheduled", "Agendada"
+        APPLIED = "applied", "Efetivada"
+        WITHDRAWN = "withdrawn", "Desfeita"
+
+    enrollment = models.ForeignKey(
+        Enrollment, on_delete=models.CASCADE, related_name="movements", db_comment="Matrícula"
+    )
+    kind = models.CharField(max_length=20, choices=Kind.choices, db_comment="Tipo")
+    status = models.CharField(max_length=10, choices=Status.choices, db_comment="Situação")
+    effective_date = models.DateField(db_comment="Data de efetivação (RN-MAT-005)")
+    reason = models.TextField(db_comment="Motivo")
+    unit_id = models.UUIDField(db_comment="institution.Unit de origem")
+    class_group_id = models.UUIDField(null=True, blank=True, db_comment="curriculum.ClassGroup de origem")
+    to_unit_id = models.UUIDField(null=True, blank=True, db_comment="institution.Unit de destino")
+    to_class_group_id = models.UUIDField(null=True, blank=True, db_comment="curriculum.ClassGroup de destino")
+    destination_school = models.CharField(max_length=200, blank=True, db_comment="Escola de destino")
+    applied_at = models.DateTimeField(null=True, blank=True, db_comment="Quando os efeitos foram aplicados")
+    document_id = models.UUIDField(null=True, blank=True, db_comment="documents.Document: declaração")
+
+    PERSONAL_DATA: ClassVar[dict[str, D]] = {
+        "enrollment": D.PERSONAL, "kind": D.PERSONAL, "status": D.PERSONAL, "effective_date": D.PERSONAL,
+        "reason": D.PERSONAL, "unit_id": D.PERSONAL, "class_group_id": D.PERSONAL, "to_unit_id": D.PERSONAL,
+        "to_class_group_id": D.PERSONAL, "destination_school": D.PERSONAL, "applied_at": D.PERSONAL,
+        "document_id": D.PERSONAL,
+    }  # fmt: skip
+
+    class Meta:
+        db_table = "enrollment_movement"
+        db_table_comment = "Movimentações das matrículas efetivadas"
+        verbose_name = "movimentação"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["enrollment"], condition=Q(status="scheduled"), name="movement_one_scheduled_uniq"
+            ),
+            models.CheckConstraint(condition=~Q(reason=""), name="movement_reason_required"),
+        ]
+        indexes = [
+            models.Index(fields=["unit_id", "effective_date"], name="movement_unit_date_idx"),
+            models.Index(fields=["status", "effective_date"], name="movement_due_idx"),
         ]

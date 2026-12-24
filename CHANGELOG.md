@@ -4,6 +4,17 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C4.4 (2026-12-24)
+
+- Movimentações da matrícula efetivada: transferência interna e externa, trancamento, reingresso e cancelamento, com motivo e data de efetivação (RF-MAT-009, RF-MAT-010, HU-MAT-005).
+- Saídas com data futura ficam agendadas e são aplicadas por tarefa; o agendamento pode ser desfeito.
+- Eventos `EnrollmentTransferred`, `EnrollmentLocked`, `EnrollmentResumed` e `EnrollmentCancelled` (RN-MAT-005).
+- Declaração de transferência em PDF; tela `/app/matriculas/movimentacoes`; ADR-0035 (proposto).
+
+### Alterado — ciclo C4.4
+
+- ADR-0034 aceito.
+
 ### Adicionado — ciclo C4.3 (2026-12-24)
 
 - Pré-matrícula online em `/pre-matricula`, sem login, com protocolo e código de acesso, envio de documentos e acompanhamento (RF-MAT-004, HU-MAT-001). Desligada por padrão: parâmetro `enrollment.online_pre_enrollment`.

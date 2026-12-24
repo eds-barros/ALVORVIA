@@ -400,12 +400,19 @@ def contract_party(person_id: uuid.UUID) -> ContractParty | None:
 
 
 def set_student_status(student_id: uuid.UUID, status: str) -> None:
-    """Situação do aluno conforme a matrícula (ativo ao efetivar; candidato se cancelada)."""
+    """Situação do aluno conforme a matrícula."""
     Student.objects.filter(id=student_id).update(status=status)
 
 
 STUDENT_ACTIVE = Student.Status.ACTIVE
+STUDENT_INACTIVE = Student.Status.INACTIVE
 STUDENT_PROSPECT = Student.Status.PROSPECT
+STUDENT_TRANSFERRED = Student.Status.TRANSFERRED
+
+
+def move_student_unit(student_id: uuid.UUID, unit_id: uuid.UUID) -> None:
+    """Muda a unidade principal do aluno (transferência entre unidades). Auditado."""
+    services.move_student_unit(student_id, unit_id)
 
 
 __all__ = [
@@ -413,7 +420,9 @@ __all__ = [
     "RELATIONSHIPS",
     "SEXES",
     "STUDENT_ACTIVE",
+    "STUDENT_INACTIVE",
     "STUDENT_PROSPECT",
+    "STUDENT_TRANSFERRED",
     "ContractParty",
     "DocumentSituation",
     "FinancialGuardianOption",
@@ -434,6 +443,7 @@ __all__ = [
     "import_student",
     "is_minor",
     "mask_document",
+    "move_student_unit",
     "person_exists",
     "person_for_user",
     "person_matches",

@@ -416,6 +416,14 @@ def update_student(student_id: uuid.UUID, data: StudentInput) -> Student:
     return student
 
 
+def move_student_unit(student_id: uuid.UUID, unit_id: uuid.UUID) -> None:
+    student = _get_student(student_id)
+    before = _snapshot(student, STUDENT_FIELDS)
+    student.unit_id = unit_id
+    student.save(update_fields=["unit", "updated_at"])
+    _audit(AuditAction.UPDATE, student, before, _snapshot(student, STUDENT_FIELDS), unit_id=unit_id)
+
+
 # ------------------------------------------------------------------ vínculos (RF-CAD-004, RN-CAD-004/005)
 
 LINK_FIELDS = (

@@ -87,7 +87,7 @@ def get_contract(contract_id: uuid.UUID, *, lock: bool = False) -> Contract:
     return contract
 
 
-def _tenant_id() -> uuid.UUID:
+def current_tenant_id() -> uuid.UUID:
     return uuid.UUID(str(connection.tenant.id))  # type: ignore[attr-defined]
 
 
@@ -109,7 +109,7 @@ def _values(enrollment: Enrollment) -> dict[str, str]:
     pupil = contract_party(student.person_id) if student else None
     if student is None or signer is None or pupil is None:
         raise DomainError("O cadastro do aluno ou do responsável não está disponível.", code="contract_data_missing")
-    legal_name, tenant_cnpj = tenant_legal(_tenant_id())
+    legal_name, tenant_cnpj = tenant_legal(current_tenant_id())
     return {
         "instituicao_razao_social": legal_name,
         "instituicao_cnpj": _cnpj(unit_cnpj(enrollment.unit_id) or tenant_cnpj),
@@ -374,10 +374,14 @@ def cancel_contract(contract_id: uuid.UUID, reason: str) -> Contract:
     return contract
 
 
-def cancel_for_enrollment(enrollment: Enrollment) -> None:
-    """Matrícula cancelada: encerra o contrato em andamento. Chamar dentro da transação."""
-    for contract in Contract.objects.select_for_update().filter(enrollment=enrollment, status__in=Contract.CURRENT):
-        _cancel(contract, "Matrícula cancelada.")
+def cancel_for_enrollment(enrollment: Enrollment, *, keep_signed: bool = False) -> None:
+    """Matrícula encerrada: cancela o contrato. Chamar dentro da transação.
+
+    ``keep_signed`` preserva o contrato já assinado (matrícula que chegou a ser efetivada).
+    """
+    states = [s for s in Contract.CURRENT if not (keep_signed and s == S.SIGNED)]
+    for contract in Contract.objects.select_for_update().filter(enrollment=enrollment, status__in=states):
+        _cancel(contract, "Matrícula encerrada." if keep_signed else "Matrícula cancelada.")
 
 
 def contract_download(contract_id: uuid.UUID) -> Download:

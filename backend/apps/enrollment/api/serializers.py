@@ -6,7 +6,7 @@ from typing import Any
 
 from rest_framework import serializers
 
-from apps.enrollment.models import Contract, Enrollment, Holder, PreEnrollment
+from apps.enrollment.models import Contract, Enrollment, EnrollmentMovement, Holder, PreEnrollment
 from apps.enrollment.services import REASON_MAX
 
 
@@ -46,6 +46,52 @@ class EnrollmentWriteSerializer(serializers.Serializer[Any]):
 
 class CancelSerializer(serializers.Serializer[Any]):
     reason = serializers.CharField(max_length=REASON_MAX)
+
+
+class MovementWriteSerializer(serializers.Serializer[Any]):
+    kind = serializers.ChoiceField(choices=EnrollmentMovement.Kind.choices)
+    effective_date = serializers.DateField()
+    reason = serializers.CharField(max_length=REASON_MAX)
+    class_group_id = serializers.UUIDField(allow_null=True, default=None, help_text="Destino da transferência interna")
+    destination_school = serializers.CharField(required=False, allow_blank=True, max_length=200, default="")
+    over_capacity_reason = serializers.CharField(required=False, allow_blank=True, max_length=REASON_MAX, default="")
+
+
+class MovementSerializer(serializers.Serializer[Any]):
+    id = serializers.UUIDField()
+    enrollment_id = serializers.UUIDField()
+    student_name = serializers.CharField()
+    registration_number = serializers.CharField()
+    kind = serializers.ChoiceField(choices=EnrollmentMovement.Kind.choices)
+    status = serializers.ChoiceField(choices=EnrollmentMovement.Status.choices)
+    effective_date = serializers.DateField()
+    reason = serializers.CharField()
+    unit_name = serializers.CharField()
+    class_group_name = serializers.CharField()
+    to_unit_name = serializers.CharField()
+    to_class_group_name = serializers.CharField()
+    destination_school = serializers.CharField()
+    created_at = serializers.DateTimeField()
+    has_statement = serializers.BooleanField(help_text="Há declaração de transferência disponível")
+
+
+class EnrollmentMovementsSerializer(serializers.Serializer[Any]):
+    movements = MovementSerializer(many=True)
+    allowed_kinds = serializers.ListField(child=serializers.ChoiceField(choices=EnrollmentMovement.Kind.choices))
+    other_enrollments = serializers.ListField(
+        child=serializers.CharField(), help_text="Períodos com outra matrícula vigente do aluno"
+    )
+
+
+class TransferOptionSerializer(serializers.Serializer[Any]):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    shift_label = serializers.CharField()
+    unit_name = serializers.CharField()
+    period_name = serializers.CharField()
+    capacity = serializers.IntegerField()
+    taken = serializers.IntegerField()
+    available = serializers.IntegerField()
 
 
 class ClassGroupOccupancySerializer(serializers.Serializer[Any]):

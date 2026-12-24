@@ -74,7 +74,7 @@ def render_pdf(title: str, text: str, *, signer_name: str = "", footer: str = ""
     except UnicodeEncodeError as exc:
         char = exc.object[exc.start]
         raise DomainError(
-            f"O caractere “{char}” não pode ser impresso no contrato.", code="contract_character_unsupported"
+            f"O caractere “{char}” não pode ser impresso no documento.", code="contract_character_unsupported"
         ) from exc
 
     body = ParagraphStyle("body", fontName="Helvetica", fontSize=10.5, leading=15, alignment=TA_JUSTIFY, spaceAfter=8)

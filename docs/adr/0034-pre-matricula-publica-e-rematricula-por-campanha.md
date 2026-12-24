@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito (aprovado em 2026-12-24) |
 | Data | 2026-12-24 |
 | Decisores | Arquitetura, Product Owner, Secretaria, Encarregado (DPO) |
 | Requisitos relacionados | RF-MAT-004, RF-MAT-007, RN-MAT-003, RN-MAT-004, HU-MAT-001, HU-MAT-004, ADR-0019, ADR-0032, ADR-0033 |

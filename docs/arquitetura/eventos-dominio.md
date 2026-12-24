@@ -60,8 +60,9 @@ Garantias e regras:
 | `GuardianshipChanged` | people | access, portal | Recalcula escopo ABAC do responsável |
 | `PreEnrollmentSubmitted` | enrollment | communication | Notifica Secretaria |
 | `EnrollmentConfirmed` | enrollment | finance, academic, platform | Gera parcelas (RN-FIN-002), inclui aluno nos diários, atualiza contagem de alunos ativos (RN-PLT-001) |
-| `EnrollmentTransferred` | enrollment | academic, finance | Move aluno de turma; recálculo financeiro |
+| `EnrollmentTransferred` | enrollment | academic, finance | `scope=internal` move o aluno de turma; `external` encerra; recálculo financeiro. Leva `effective_date` |
 | `EnrollmentCancelled` / `EnrollmentLocked` | enrollment | finance, academic, platform | Política de parcelas (RN-MAT-005), encerra diários |
+| `EnrollmentResumed` | enrollment | finance, academic, platform | Reingresso após trancamento: retoma parcelas e diários |
 | `ContractSigned` | enrollment | — (sem assinante até o momento) | O PDF assinado já é arquivado pela própria matrícula, antes do evento |
 | `GradingPeriodClosed` | academic | communication, portal | Boletim disponível |
 | `FinalResultComputed` | academic | enrollment, portal | Habilita rematrícula conforme resultado |

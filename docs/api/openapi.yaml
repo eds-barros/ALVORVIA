@@ -2986,6 +2986,59 @@ paths:
               schema:
                 $ref: '#/components/schemas/Requirements'
           description: ''
+  /api/v1/enrollment/enrollments/{enrollment_id}/movements/:
+    get:
+      operationId: enrollment_movements_retrieve
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentMovements'
+          description: ''
+    post:
+      operationId: enrollment_movements_create
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MovementWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MovementWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MovementWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Movement'
+          description: ''
   /api/v1/enrollment/enrollments/{enrollment_id}/requirements/:
     get:
       operationId: enrollment_requirements_retrieve
@@ -3070,6 +3123,113 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/enrollment/enrollments/{enrollment_id}/transfer-options/:
+    get:
+      operationId: enrollment_transfer_options
+      description: Turmas da mesma série para onde o ator pode transferir o aluno.
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TransferOption'
+          description: ''
+  /api/v1/enrollment/movements/:
+    get:
+      operationId: movements_list
+      parameters:
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - cancel
+          - external_transfer
+          - internal_transfer
+          - lock
+          - return
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - applied
+          - scheduled
+          - withdrawn
+      - in: query
+        name: unit_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Movement'
+          description: ''
+  /api/v1/enrollment/movements/{movement_id}/statement/:
+    post:
+      operationId: movements_statement
+      description: Link temporário da declaração de transferência; a consulta é auditada.
+      parameters:
+      - in: path
+        name: movement_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractDownload'
+          description: ''
+  /api/v1/enrollment/movements/{movement_id}/withdraw/:
+    post:
+      operationId: movements_withdraw
+      parameters:
+      - in: path
+        name: movement_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Movement'
+          description: ''
   /api/v1/enrollment/portal/re-enrollments/:
     get:
       operationId: portal_re_enrollments
@@ -7953,6 +8113,26 @@ components:
       description: |-
         * `new` - Matrícula
         * `re_enrollment` - Rematrícula
+    EnrollmentMovements:
+      type: object
+      properties:
+        movements:
+          type: array
+          items:
+            $ref: '#/components/schemas/Movement'
+        allowed_kinds:
+          type: array
+          items:
+            $ref: '#/components/schemas/MovementKindEnum'
+        other_enrollments:
+          type: array
+          items:
+            type: string
+          description: Períodos com outra matrícula vigente do aluno
+      required:
+      - allowed_kinds
+      - movements
+      - other_enrollments
     EnrollmentStatusEnum:
       enum:
       - pending
@@ -9053,6 +9233,112 @@ components:
       - code
       - depends_on
       - name
+    Movement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        enrollment_id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        registration_number:
+          type: string
+        kind:
+          $ref: '#/components/schemas/MovementKindEnum'
+        status:
+          $ref: '#/components/schemas/MovementStatusEnum'
+        effective_date:
+          type: string
+          format: date
+        reason:
+          type: string
+        unit_name:
+          type: string
+        class_group_name:
+          type: string
+        to_unit_name:
+          type: string
+        to_class_group_name:
+          type: string
+        destination_school:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        has_statement:
+          type: boolean
+          description: Há declaração de transferência disponível
+      required:
+      - class_group_name
+      - created_at
+      - destination_school
+      - effective_date
+      - enrollment_id
+      - has_statement
+      - id
+      - kind
+      - reason
+      - registration_number
+      - status
+      - student_name
+      - to_class_group_name
+      - to_unit_name
+      - unit_name
+    MovementKindEnum:
+      enum:
+      - internal_transfer
+      - external_transfer
+      - lock
+      - return
+      - cancel
+      type: string
+      description: |-
+        * `internal_transfer` - Transferência interna
+        * `external_transfer` - Transferência para outra escola
+        * `lock` - Trancamento
+        * `return` - Reingresso
+        * `cancel` - Cancelamento
+    MovementStatusEnum:
+      enum:
+      - scheduled
+      - applied
+      - withdrawn
+      type: string
+      description: |-
+        * `scheduled` - Agendada
+        * `applied` - Efetivada
+        * `withdrawn` - Desfeita
+    MovementWrite:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/MovementKindEnum'
+        effective_date:
+          type: string
+          format: date
+        reason:
+          type: string
+          maxLength: 1000
+        class_group_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Destino da transferência interna
+        destination_school:
+          type: string
+          default: ''
+          maxLength: 200
+        over_capacity_reason:
+          type: string
+          default: ''
+          maxLength: 1000
+      required:
+      - effective_date
+      - kind
+      - reason
     NotificationCategoryEnum:
       enum:
       - announcement
@@ -12338,6 +12624,35 @@ components:
       - access_expires_in
       - refresh
       - session
+    TransferOption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        shift_label:
+          type: string
+        unit_name:
+          type: string
+        period_name:
+          type: string
+        capacity:
+          type: integer
+        taken:
+          type: integer
+        available:
+          type: integer
+      required:
+      - available
+      - capacity
+      - id
+      - name
+      - period_name
+      - shift_label
+      - taken
+      - unit_name
     TypeEnum:
       enum:
       - tenant

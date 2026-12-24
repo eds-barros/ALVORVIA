@@ -1,6 +1,6 @@
 # Matrícula (C4)
 
-Vínculo do aluno com unidade, período letivo e turma, com controle de vagas, documentos exigidos, contrato, pré-matrícula online e rematrícula (HU-MAT-001 a HU-MAT-004; RF-MAT-004 a RF-MAT-007, RF-MAT-012; RN-MAT-001, RN-MAT-003, RN-MAT-004, RN-MAT-006, RN-MAT-008). Decisões: [ADR-0032](../adr/0032-vagas-e-ciclo-da-matricula.md), [ADR-0033](../adr/0033-contrato-por-modelo-e-assinatura-assincrona.md) e [ADR-0034](../adr/0034-pre-matricula-publica-e-rematricula-por-campanha.md). Modelo de dados: [enrollment.md](../dados/modulos/enrollment.md).
+Vínculo do aluno com unidade, período letivo e turma, com controle de vagas, documentos exigidos, contrato, pré-matrícula online e rematrícula (HU-MAT-001 a HU-MAT-005; RF-MAT-004 a RF-MAT-007, RF-MAT-009, RF-MAT-010, RF-MAT-012; RN-MAT-001, RN-MAT-003, RN-MAT-004, RN-MAT-006, RN-MAT-008). Decisões: [ADR-0032](../adr/0032-vagas-e-ciclo-da-matricula.md), [ADR-0033](../adr/0033-contrato-por-modelo-e-assinatura-assincrona.md), [ADR-0034](../adr/0034-pre-matricula-publica-e-rematricula-por-campanha.md) e [ADR-0035](../adr/0035-movimentacoes-da-matricula.md). Modelo de dados: [enrollment.md](../dados/modulos/enrollment.md).
 
 ## 1. Entregas do C4 (divisão aprovada em 2026-12-24)
 
@@ -8,8 +8,8 @@ Vínculo do aluno com unidade, período letivo e turma, com controle de vagas, d
 |---|---|---|
 | **C4.1** | App `enrollment`: matrícula na educação básica, vagas, responsável financeiro, efetivação com turmas-disciplina e evento `EnrollmentConfirmed`; telas | RF-MAT-005, RF-MAT-012, RN-MAT-001, RN-MAT-008 — **Aprovado** |
 | **C4.2** | Documentos exigidos e conferência; contrato por modelo com `SignatureProvider`; bloqueio da efetivação. O adaptador real depende do sandbox | RF-MAT-006, RN-MAT-006 — **Aprovado** |
-| **C4.3** | Pré-matrícula online em página pública e rematrícula por campanha no portal | RF-MAT-004, RF-MAT-007, RN-MAT-003, RN-MAT-004 — **Em revisão** |
-| C4.4 | Movimentações (transferência, trancamento, cancelamento, reingresso) | RF-MAT-009, RF-MAT-010, RN-MAT-005 |
+| **C4.3** | Pré-matrícula online em página pública e rematrícula por campanha no portal | RF-MAT-004, RF-MAT-007, RN-MAT-003, RN-MAT-004 — **Aprovado** |
+| **C4.4** | Movimentações (transferência, trancamento, cancelamento, reingresso) e declaração de transferência | RF-MAT-009, RF-MAT-010, RN-MAT-005 — **Em revisão** |
 
 Bolsas e descontos (RF-MAT-011) e o spike do gateway (ADR-0017) passaram para junto do Financeiro (C6), onde fica o app `finance`.
 
@@ -20,7 +20,7 @@ stateDiagram-v2
     [*] --> pending: registrar (vaga reservada)
     pending --> active: efetivar (documentos e contrato em dia)
     pending --> cancelled: cancelar com motivo
-    active --> [*]
+    active --> [*]: movimentações (seção 11)
     note right of active
         aluno ativo
         turmas-disciplina criadas
@@ -55,7 +55,7 @@ sequenceDiagram
 | RN-CAD-004 | Responsável financeiro: responsável com vínculo vigente na data de início, ou o próprio aluno maior. O padrão é o vínculo marcado como financeiro. |
 | Período ou turma encerrados | `422 period_closed` / `class_group_closed`. |
 | Ensino superior | Ainda não aceito (`422 higher_education_not_supported`); matrícula por disciplina é R2 (RF-MAT-008). |
-| Cancelamento | Só da pendente, com motivo; matrícula ativa sai por movimentação (C4.4). |
+| Cancelamento | Só da pendente, com motivo; matrícula ativa sai por movimentação (seção 11). |
 
 A efetivação confere de novo o cadastro do aluno e o responsável financeiro.
 
@@ -205,3 +205,55 @@ sequenceDiagram
 | `portal/re-enrollments/`, `{id}/documents/{rid}/`, `{id}/contract/` | Sessão e vínculo de responsável financeiro |
 
 Telas: `/pre-matricula`, `/app/matriculas/pre-matriculas`, `/app/matriculas/pre-matriculas/{id}`, `/app/matriculas/rematricula`, `/app/matriculas/rematricula/{id}` e `/portal/rematricula`.
+
+## 11. Movimentações (C4.4)
+
+| Tipo | De | Para | Turmas-disciplina | Vaga | Aluno |
+|---|---|---|---|---|---|
+| Transferência interna | ativa | ativa | sai das atuais, entra nas novas | muda de turma | ativo |
+| Trancamento | ativa | trancada | sai | continua reservada | inativo |
+| Reingresso | trancada | ativa | entra de novo na mesma turma | a mesma | ativo |
+| Transferência externa | ativa ou trancada | transferida | sai | liberada | transferido |
+| Cancelamento | ativa ou trancada | cancelada | sai | liberada | inativo |
+
+O aluno com outra matrícula ativa continua ativo.
+
+```mermaid
+sequenceDiagram
+    participant S as Secretaria
+    participant API as enrollment
+    participant T as Tarefa (a cada hora)
+    participant O as Outbox
+    S->>API: POST enrollments/{id}/movements/ (tipo, data, motivo)
+    alt data até hoje
+        API->>API: aplica os efeitos
+        API->>O: evento com a data de efetivação
+        API-->>S: 201 applied
+    else data futura (só saídas)
+        API-->>S: 201 scheduled
+        T->>API: a data chegou
+        API->>O: evento
+    end
+```
+
+| Regra | Comportamento |
+|---|---|
+| Data | Da última movimentação (ou da efetivação) até o fim do período. Futura só para saídas (`422`). |
+| Agendada | Uma por matrícula (`409 movement_scheduled`); pode ser desfeita até ser aplicada. |
+| Destino interno | Mesma série e curso (`transfer_other_level`), período simultâneo (`transfer_other_period`), com vaga ou `enrollment.capacity.override` e justificativa. |
+| Outra unidade | Exige `enrollment.enrollment.manage` nas duas. A unidade principal do aluno acompanha a mudança. |
+| Outra matrícula vigente | A tela avisa (ex.: rematrícula já pedida); nada é cancelado sozinho. |
+| Contrato | O assinado é preservado; o que está em andamento é cancelado nas saídas definitivas. |
+| Financeiro | Recebe os eventos e aplica a política de parcelas no C6 (RN-MAT-005). Até lá, não há efeito em cobrança. |
+| Declaração | PDF factual da transferência externa, gerado na primeira abertura e guardado nos documentos do aluno. Não depende de débito (RN-MAT-004). |
+
+| Rota (`/api/v1/enrollment/`) | Permissão |
+|---|---|
+| `GET/POST enrollments/{id}/movements/` | view / manage |
+| `GET enrollments/{id}/transfer-options/` | manage |
+| `GET movements/?kind&status&unit_id` | view |
+| `POST movements/{id}/withdraw/` · `statement/` | manage |
+
+Telas: **Registrar movimentação** e histórico em `/app/matriculas/{id}`; lista em `/app/matriculas/movimentacoes` (T-125).
+
+Limitações: o histórico escolar é do C5; não há pedido de movimentação pelo portal nem aviso à família; aulas e notas lançadas depois de uma data retroativa serão tratadas no C5.

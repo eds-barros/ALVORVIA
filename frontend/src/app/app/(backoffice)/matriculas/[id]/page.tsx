@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { EnrollmentActions } from "@/components/enrollment/enrollment-actions";
 import { ContractPanel } from "@/components/enrollment/contract-panel";
 import { DocumentsChecklist } from "@/components/enrollment/documents-checklist";
+import { MovementDialog, MovementHistory } from "@/components/enrollment/movements";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { InlineAlert } from "@/components/ui/inline-alert";
@@ -21,6 +22,7 @@ export const metadata: Metadata = { title: "Matrícula" };
 
 type Enrollment = components["schemas"]["Enrollment"];
 type Requirements = components["schemas"]["Requirements"];
+type Movements = components["schemas"]["EnrollmentMovements"];
 
 function Item({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -36,9 +38,10 @@ export default async function EnrollmentPage({ params }: { params: Promise<{ id:
   const [access, { id }] = await Promise.all([getTenantAccess(), params]);
   requireModule(access, "enrollment");
   requirePermission(access, "enrollment.enrollment.view");
-  const [e, req] = await Promise.all([
+  const [e, req, moves] = await Promise.all([
     loadOrRedirect<Enrollment>(`enrollment/enrollments/${id}/`),
     loadOrRedirect<Requirements>(`enrollment/enrollments/${id}/requirements/`),
+    loadOrRedirect<Movements>(`enrollment/enrollments/${id}/movements/`),
   ]);
   const st = enrollmentStatus(e.status);
   const isPending = e.status === "pending";
@@ -55,6 +58,13 @@ export default async function EnrollmentPage({ params }: { params: Promise<{ id:
               id={e.id}
               studentName={e.student_name}
               blocked={req.pending.length > 0}
+            />
+          ) : canManage && moves.allowed_kinds.length > 0 ? (
+            <MovementDialog
+              enrollmentId={e.id}
+              allowed={moves.allowed_kinds}
+              others={moves.other_enrollments}
+              canOverride={access.permissions.includes("enrollment.capacity.override")}
             />
           ) : undefined
         }
@@ -104,6 +114,16 @@ export default async function EnrollmentPage({ params }: { params: Promise<{ id:
             </dl>
           </CardContent>
         </Card>
+        {moves.movements.length > 0 ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>Movimentações</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <MovementHistory items={moves.movements} canManage={canManage} />
+            </CardContent>
+          </Card>
+        ) : null}
         {req.documents.length > 0 || isPending ? (
           <Card>
             <CardHeader>

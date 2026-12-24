@@ -254,3 +254,14 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | RF-MAT-007, HU-MAT-004 (campanha e pedido no portal) | `re_enrollments.py` | `test_re_enrollment_api.py` |
 | RN-MAT-003 (bloqueio por débito, efetivo no C6) | `core.ports.FinancialStandingPort`, `enrollment.block_re_enrollment_with_debt` | `test_re_enrollment_api.py` |
 | Telas | `/pre-matricula`, `/app/matriculas/pre-matriculas`, `/app/matriculas/rematricula`, `/portal/rematricula` | `frontend/src/components/__tests__/enrollment-online.test.tsx` |
+
+## 17. Movimentações da matrícula (ciclo C4.4)
+
+| Requisito | Implementação | Testes (`apps/enrollment/tests/test_movements_api.py`) |
+|---|---|---|
+| RF-MAT-009 (transferência interna) | `movements.register`, `transfer_options` | `::test_transferencia_interna_troca_turma_e_disciplinas`, `::test_transferencia_entre_unidades_leva_o_vinculo_principal`, `::test_transferencia_respeita_vagas_serie_e_escopo` |
+| RF-MAT-009 (transferência externa e documento) | `movements.transfer_statement` | `::test_transferencia_externa_emite_declaracao_e_guarda_contrato` |
+| RF-MAT-010 (trancamento e reingresso) | `movements.register` | `::test_trancar_mantem_a_vaga_e_reingressar` |
+| HU-MAT-005 "Cancelamento" com data futura | `movements.apply_due`, `tasks.apply_movements_all_tenants` | `::test_cancelamento_agendado_aplica_na_data`, `::test_falha_em_uma_movimentacao_nao_impede_as_demais` |
+| RN-MAT-005 (evento com data de efetivação) | `EnrollmentTransferred`, `EnrollmentLocked`, `EnrollmentResumed`, `EnrollmentCancelled`; política de parcelas no C6 | os testes acima |
+| Telas (T-125) | `/app/matriculas/movimentacoes`, `/app/matriculas/{id}` | `frontend/src/components/__tests__/enrollment-movements.test.tsx` |

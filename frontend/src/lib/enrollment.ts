@@ -136,3 +136,47 @@ export const SITUATIONS = Object.entries(SITUATION).map(([value, l]) => ({
   value,
   label: l.label,
 }));
+
+export const MOVEMENT_KINDS: Record<string, string> = {
+  internal_transfer: "Transferência interna",
+  external_transfer: "Transferência para outra escola",
+  lock: "Trancamento",
+  return: "Reingresso",
+  cancel: "Cancelamento",
+};
+
+const MOVEMENT: Record<string, StatusLabel> = {
+  scheduled: { label: "Agendada", tone: "info" },
+  applied: { label: "Efetivada", tone: "success" },
+  withdrawn: { label: "Desfeita", tone: "neutral" },
+};
+
+export const movementKind = (value: string): string => MOVEMENT_KINDS[value] ?? value;
+
+/** Situação da movimentação (RF-MAT-009, RF-MAT-010). */
+export const movementStatus = (value: string): StatusLabel =>
+  MOVEMENT[value] ?? { label: value, tone: "neutral" };
+
+export const MOVEMENT_STATUSES = Object.entries(MOVEMENT).map(([value, l]) => ({
+  value,
+  label: l.label,
+}));
+
+/** Origem e destino em uma linha; a unidade só aparece quando muda. */
+export function movementRoute(m: {
+  unit_name: string;
+  class_group_name: string;
+  to_unit_name: string;
+  to_class_group_name: string;
+  destination_school: string;
+}): string {
+  if (m.to_class_group_name) {
+    const moved = m.to_unit_name !== m.unit_name;
+    const from = moved ? `${m.class_group_name} (${m.unit_name})` : m.class_group_name;
+    const to = moved ? `${m.to_class_group_name} (${m.to_unit_name})` : m.to_class_group_name;
+    return `${from} → ${to}`;
+  }
+  return m.destination_school
+    ? `${m.class_group_name} → ${m.destination_school}`
+    : m.class_group_name;
+}

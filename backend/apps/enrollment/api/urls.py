@@ -2,6 +2,7 @@
 
 from django.urls import path
 
+from apps.enrollment.api import movement_views as moves
 from apps.enrollment.api import online_views as online
 from apps.enrollment.api import views
 
@@ -10,6 +11,11 @@ urlpatterns = [
     path("enrollments/<uuid:enrollment_id>/", views.EnrollmentDetailView.as_view(), name="enrollment-detail"),
     path("enrollments/<uuid:enrollment_id>/confirm/", views.EnrollmentConfirmView.as_view(), name="enrollment-confirm"),
     path("enrollments/<uuid:enrollment_id>/cancel/", views.EnrollmentCancelView.as_view(), name="enrollment-cancel"),
+    path("enrollments/<uuid:enrollment_id>/movements/", moves.EnrollmentMovementsView.as_view()),
+    path("enrollments/<uuid:enrollment_id>/transfer-options/", moves.TransferOptionsView.as_view()),
+    path("movements/", moves.MovementListView.as_view()),
+    path("movements/<uuid:movement_id>/withdraw/", moves.MovementWithdrawView.as_view()),
+    path("movements/<uuid:movement_id>/statement/", moves.MovementStatementView.as_view()),
     path(
         "enrollments/<uuid:enrollment_id>/requirements/",
         views.RequirementsView.as_view(),

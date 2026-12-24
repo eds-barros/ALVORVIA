@@ -2,14 +2,14 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-24 · C4.3 em revisão
+**Última atualização:** 2026-12-24 · C4.4 em revisão
 
 ## Etapas
 
 | Etapa | Situação |
 |---|---|
 | 1 Descoberta · 2 Requisitos · 3 Arquitetura · 4 Dados · 5 Roadmap · 6 Protótipos | Aprovadas (ADRs 0001–0020 aceitos) |
-| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3, C3.4, C4.1 e C4.2 aprovados (ADRs 0021 a 0033 aceitos); C4.3 em revisão (ADR-0034 proposto) |
+| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3, C3.4, C4.1, C4.2 e C4.3 aprovados (ADRs 0021 a 0034 aceitos); C4.4 em revisão (ADR-0035 proposto) |
 | 8 Qualidade e implantação | Não iniciada |
 
 ## Ciclo C1A dividido em duas entregas
@@ -67,8 +67,8 @@ RF-IMP-003 (saldos financeiros em aberto) foi movido para o C6, junto com o fina
 |---|---|---|
 | **C4.1** | App `enrollment`: matrícula na educação básica com vagas, responsável financeiro, efetivação com turmas-disciplina e evento `EnrollmentConfirmed`; telas | RF-MAT-005, RF-MAT-012, RN-MAT-001, RN-MAT-008; ADR-0032 — **Aprovado** ([matricula.md](docs/modulos/matricula.md)) |
 | **C4.2** | Documentos exigidos e conferência; contrato por modelo com `SignatureProvider` (adaptador falso e papel; o real depende de sandbox); bloqueio da efetivação | RF-MAT-006, RN-MAT-006; ADR-0033 — **Aprovado** ([matricula.md](docs/modulos/matricula.md)) |
-| **C4.3** | Pré-matrícula online em página pública e rematrícula por campanha no portal | RF-MAT-004, RF-MAT-007, RN-MAT-003, RN-MAT-004; ADR-0034 — **Em revisão** ([matricula.md](docs/modulos/matricula.md)) |
-| **C4.4** | Movimentações (transferência, trancamento, cancelamento, reingresso) | RF-MAT-009, RF-MAT-010, RN-MAT-005 |
+| **C4.3** | Pré-matrícula online em página pública e rematrícula por campanha no portal | RF-MAT-004, RF-MAT-007, RN-MAT-003, RN-MAT-004; ADR-0034 — **Aprovado** ([matricula.md](docs/modulos/matricula.md)) |
+| **C4.4** | Movimentações (transferência, trancamento, cancelamento, reingresso) e declaração de transferência | RF-MAT-009, RF-MAT-010, RN-MAT-005; ADR-0035 — **Em revisão** ([matricula.md](docs/modulos/matricula.md)) |
 
 Bolsas e descontos (RF-MAT-011) e o spike do gateway (ADR-0017) passaram para junto do C6, onde fica o app `finance`.
 
@@ -202,6 +202,16 @@ Resultado do C1B.2 em 2026-12-18:
 - Dependências entre módulos.
 - Tag da imagem `axllent/mailpit:v1.29` (não conferida sem Docker).
 
+## A VALIDAR (C4.4)
+
+- ADR-0035: mesma matrícula na transferência interna; saídas agendáveis; evento só na aplicação.
+- Trancamento na educação básica, em especial na idade de escolaridade obrigatória (Jurídico).
+- Vaga trancada continua reservada; prazo máximo de trancamento não definido.
+- Texto e assinatura da declaração de transferência (Secretaria/Regulatório).
+- Aditivo ou distrato do contrato em transferência e cancelamento (Jurídico).
+- Transferência entre unidades exige permissão nas duas.
+- Política de parcelas por tipo de movimentação (Financeiro), implementada no C6.
+
 ## A VALIDAR (C4.3)
 
 - ADR-0034: página pública com protocolo e código; rematrícula por campanha.
@@ -308,5 +318,5 @@ Resultado do C1B.2 em 2026-12-18:
 ## Próximos passos
 
 1. Respostas aos itens A VALIDAR pendentes.
-2. Aprovar a C4.3; em seguida, C4.4 (movimentações).
+2. Aprovar a C4.4, que encerra o C4; em seguida, C5 (acadêmico básico).
 3. Abrir as contas de sandbox da Clicksign e da ZapSign (Product Owner), para escrever o adaptador real.

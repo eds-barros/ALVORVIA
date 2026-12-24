@@ -130,6 +130,24 @@ def _validate_people(student_id: uuid.UUID, guardian_id: uuid.UUID, period: Peri
         )
 
 
+def check_capacity(locked: ClassGroupInfo, reason: str, *, can_override_capacity: bool) -> bool:
+    """``True`` se a entrada excede a capacidade. Chamar com a turma travada (RN-MAT-001)."""
+    taken = seats_taken([locked.id]).get(locked.id, 0)
+    if taken < locked.capacity:
+        return False
+    if not can_override_capacity:
+        raise ConflictError(
+            f"A turma {locked.name} está sem vagas ({taken} de {locked.capacity}).", code="class_group_full"
+        )
+    if not reason:
+        raise _invalid(
+            "over_capacity_reason",
+            "Informe a justificativa para matricular acima da capacidade.",
+            code="over_capacity_reason_required",
+        )
+    return True
+
+
 def create_enrollment(data: EnrollmentInput, *, can_override_capacity: bool) -> Enrollment:
     """Registra a matrícula pendente, reservando a vaga na turma (RN-MAT-001, RN-MAT-008)."""
     group = target_class_group(data.class_group_id)
@@ -158,18 +176,7 @@ def create_enrollment(data: EnrollmentInput, *, can_override_capacity: bool) -> 
                 "O aluno já tem matrícula vigente neste nível e período (RN-MAT-008).",
                 code="enrollment_duplicate",
             )
-        taken = seats_taken([locked.id]).get(locked.id, 0)
-        over = taken >= locked.capacity
-        if over and not can_override_capacity:
-            raise ConflictError(
-                f"A turma {locked.name} está sem vagas ({taken} de {locked.capacity}).", code="class_group_full"
-            )
-        if over and not reason:
-            raise _invalid(
-                "over_capacity_reason",
-                "Informe a justificativa para matricular acima da capacidade.",
-                code="over_capacity_reason_required",
-            )
+        over = check_capacity(locked, reason, can_override_capacity=can_override_capacity)
         try:
             enrollment = Enrollment.objects.create(
                 student_id=data.student_id,
@@ -241,7 +248,7 @@ def confirm_enrollment(enrollment_id: uuid.UUID, actor: uuid.UUID | None) -> Enr
 
 
 def cancel_enrollment(enrollment_id: uuid.UUID, reason: str) -> Enrollment:
-    """Cancela a matrícula pendente e libera a vaga. Matrícula ativa sai por movimentação (C4.4)."""
+    """Cancela a matrícula pendente e libera a vaga. Matrícula ativa sai por movimentação."""
     reason = reason.strip()
     if not reason:
         raise _invalid("reason", "Informe o motivo do cancelamento.")

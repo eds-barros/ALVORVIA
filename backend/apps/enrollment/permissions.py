@@ -14,7 +14,7 @@ PERMISSIONS = [
     ),
     PermissionDef(
         "enrollment.enrollment.manage",
-        "Registrar, efetivar e cancelar matrículas",
+        "Registrar, efetivar, movimentar e cancelar matrículas",
         roles=("director", "secretary"),
     ),
     PermissionDef(

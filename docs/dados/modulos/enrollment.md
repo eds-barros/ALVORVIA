@@ -1,6 +1,6 @@
 # Módulo `enrollment` — Captação e matrícula
 
-Schema: **tenant**. Implementados: `Enrollment` e `SectionEnrollment` (C4.1); `DocumentRequirement`, `EnrollmentDocumentCheck` e `Contract` (C4.2); `PreEnrollment`, `PreEnrollmentDocument` e `ReEnrollmentCampaign` (C4.3). Dicionário: [enrollment](../dicionario/enrollment.md). `EnrollmentMovement` entra na C4.4. Requisitos: RF-MAT-004 a 012, RN-MAT-001 a 008, RN-CAD-004.
+Schema: **tenant**. Implementados: `Enrollment` e `SectionEnrollment` (C4.1); `DocumentRequirement`, `EnrollmentDocumentCheck` e `Contract` (C4.2); `PreEnrollment`, `PreEnrollmentDocument` e `ReEnrollmentCampaign` (C4.3). Dicionário: [enrollment](../dicionario/enrollment.md). `EnrollmentMovement` (C4.4). Requisitos: RF-MAT-004 a 012, RN-MAT-001 a 008, RN-CAD-004.
 
 ## ER
 
@@ -59,9 +59,13 @@ erDiagram
     ENROLLMENT_MOVEMENT { uuid id PK
         uuid enrollment_id FK
         string kind
+        string status
         date effective_date
         text reason
-        jsonb details }
+        uuid class_group_id
+        uuid to_class_group_id
+        string destination_school
+        uuid document_id }
     CONTRACT { uuid id PK
         uuid enrollment_id FK
         uuid template_id
@@ -81,7 +85,7 @@ erDiagram
 | `ReEnrollmentCampaign` | Janela de rematrícula de uma unidade, do período atual para o próximo (RF-MAT-007) | Uma em aberto por unidade e período de origem |
 | `Enrollment` | Vínculo do aluno com período, unidade e nível/curso | Única ativa por aluno + nível + programa + período (RN-MAT-008), parcial em `status in (pending, active, locked)`; índices `(unit, academic_period_id, status)`, `(student_id)`; `class_group_id` obrigatório quando nível básico (validado no service) |
 | `SectionEnrollment` | Aluno em turma-disciplina; base do diário e das notas | Única por (`enrollment`, `section_id`) ativa; índice `(section_id, status)` |
-| `EnrollmentMovement` | Transferência, trancamento, cancelamento, reingresso (RF-MAT-009/010) | Imutável; publica eventos (RN-MAT-005) |
+| `EnrollmentMovement` | Transferência, trancamento, cancelamento, reingresso (RF-MAT-009/010) | Sem edição; status `scheduled`, `applied`, `withdrawn`; uma agendada por matrícula; publica eventos ao ser aplicada (RN-MAT-005). Colunas tipadas no lugar do JSON previsto |
 | `DocumentRequirement` | Documentos exigidos por titular e curso (nulo = todos) | Única por (`kind`, `holder`, `program_id`) em vigor; desativada, nunca excluída |
 | `EnrollmentDocumentCheck` | Conferência de documento para a matrícula | Status `verified`, `waived` (dispensa exige justificativa — RN-MAT-006). Sem linha enquanto pendente: a situação vem de `people.PersonDocument` |
 | `Contract` | Contrato gerado e enviado para assinatura (RF-MAT-006) | `(provider, external_id)` único quando preenchido; um contrato vigente por matrícula; status `queued`, `sent`, `signed`, `refused`, `expired`, `failed`, `cancelled` |

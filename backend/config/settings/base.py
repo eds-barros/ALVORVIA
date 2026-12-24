@@ -208,6 +208,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.enrollment.tasks.process_contracts_all_tenants",
         "schedule": env.float("CONTRACT_SWEEP_SECONDS", default=60.0),
     },
+    "enrollment-apply-movements": {
+        "task": "apps.enrollment.tasks.apply_movements_all_tenants",
+        "schedule": 60 * 60.0,
+    },
     "enrollment-purge-pre-enrollments": {
         "task": "apps.enrollment.tasks.purge_pre_enrollments_all_tenants",
         "schedule": 24 * 60 * 60.0,
@@ -261,6 +265,8 @@ SPECTACULAR_SETTINGS = {
         "ImportJobStatusEnum": "apps.imports.models.ImportJob.Status",
         "ImportRowStatusEnum": "apps.imports.models.ImportRow.Status",
         "EnrollmentStatusEnum": "apps.enrollment.models.Enrollment.Status",
+        "MovementKindEnum": "apps.enrollment.models.EnrollmentMovement.Kind",
+        "MovementStatusEnum": "apps.enrollment.models.EnrollmentMovement.Status",
         "PreEnrollmentStatusEnum": "apps.enrollment.models.PreEnrollment.Status",
         "PreEnrollmentRelationshipEnum": "apps.enrollment.models.PreEnrollment.Relationship",
         "GuardianshipRelationshipEnum": "apps.people.models.GuardianshipLink.Relationship",
