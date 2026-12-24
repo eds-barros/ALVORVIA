@@ -38,6 +38,27 @@ class TenantAccessPort(Protocol):
         """Remove todas as atribuições do usuário no tenant corrente (desativação do vínculo)."""
 
 
+class FinancialStandingPort(Protocol):
+    """Situação financeira do aluno, fornecida pelo módulo Financeiro (RN-MAT-003)."""
+
+    def overdue_students(self, student_ids: set[uuid.UUID]) -> set[uuid.UUID]:
+        """Quais desses alunos têm parcela vencida em aberto no tenant corrente."""
+
+
+_financial_standing: FinancialStandingPort | None = None
+
+
+def register_financial_standing(implementation: FinancialStandingPort | None) -> None:
+    """Registra a implementação da porta (chamado pelo app ``finance``, C6)."""
+    global _financial_standing  # noqa: PLW0603 (registro único na inicialização)
+    _financial_standing = implementation
+
+
+def financial_standing() -> FinancialStandingPort | None:
+    """Implementação registrada; ``None`` enquanto não há módulo Financeiro (não é regra de segurança)."""
+    return _financial_standing
+
+
 _tenant_access: TenantAccessPort | None = None
 
 

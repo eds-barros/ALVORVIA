@@ -15,6 +15,7 @@ from apps.documents.services import (
     download_url,
     publish_template,
     read_document,
+    transfer_document,
 )
 
 
@@ -53,5 +54,6 @@ __all__ = [
     "download_url",
     "publish_template",
     "read_document",
+    "transfer_document",
     "versions_of",
 ]

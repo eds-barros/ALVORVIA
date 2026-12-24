@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito (aprovado em 2026-12-24) |
 | Data | 2026-12-21 |
 | Decisores | Arquitetura, Product Owner, Secretaria |
 | Requisitos relacionados | RF-MAT-005, RF-MAT-012, RN-MAT-001, RN-MAT-006, RN-MAT-008, ADR-0005 |

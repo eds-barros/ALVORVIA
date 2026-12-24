@@ -4,6 +4,19 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C4.3 (2026-12-24)
+
+- Pré-matrícula online em `/pre-matricula`, sem login, com protocolo e código de acesso, envio de documentos e acompanhamento (RF-MAT-004, HU-MAT-001). Desligada por padrão: parâmetro `enrollment.online_pre_enrollment`.
+- Fila de pré-matrículas para a Secretaria, com aviso de cadastro parecido, conversão em matrícula e recusa; item no painel de início.
+- Rematrícula por campanha, com pedido, documentos e contrato no portal (RF-MAT-007, HU-MAT-004).
+- Porta `FinancialStandingPort` e parâmetro `enrollment.block_re_enrollment_with_debt`, sem efeito até o módulo financeiro (RN-MAT-003).
+- Expurgo diário das pré-matrículas; limite `public_form` de 30 requisições por minuto por IP; ADR-0034 (proposto).
+
+### Alterado — ciclo C4.3
+
+- Matrícula registrada pela Secretaria é marcada como rematrícula quando o aluno já tem matrícula em outro período.
+- ADR-0032 e ADR-0033 aceitos.
+
 ### Adicionado — ciclo C4.2 (2026-12-23)
 
 - Documentos exigidos por titular e curso, com conferência pelo cadastro da pessoa e dispensa justificada (RN-MAT-006).

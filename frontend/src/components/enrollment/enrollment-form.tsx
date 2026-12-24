@@ -31,10 +31,17 @@ export interface EnrollmentFormProps {
   units: { id: string; name: string }[];
   periods: PeriodChoice[];
   canOverride: boolean;
+  /** Busca já preenchida, ao vir da campanha de rematrícula. */
+  initialQuery?: string;
 }
 
 /** Nova matrícula (HU-MAT-002): aluno, turma com vagas e responsável financeiro. */
-export function EnrollmentForm({ units, periods, canOverride }: EnrollmentFormProps) {
+export function EnrollmentForm({
+  units,
+  periods,
+  canOverride,
+  initialQuery = "",
+}: EnrollmentFormProps) {
   const router = useRouter();
   const { run, pending, error } = useAction();
   const [unitId, setUnitId] = useState(units[0]?.id ?? "");
@@ -51,7 +58,7 @@ export function EnrollmentForm({ units, periods, canOverride }: EnrollmentFormPr
       ? loaded.groups
       : null;
   const [groupId, setGroupId] = useState("");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [students, setStudents] = useState<StudentOption[] | null>(null);
   const [student, setStudent] = useState<StudentOption | null>(null);
   const [guardians, setGuardians] = useState<GuardianOption[]>([]);

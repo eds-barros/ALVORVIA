@@ -2,6 +2,7 @@
 
 from django.urls import path
 
+from apps.enrollment.api import online_views as online
 from apps.enrollment.api import views
 
 urlpatterns = [
@@ -35,4 +36,26 @@ urlpatterns = [
     path("class-groups/", views.ClassGroupOccupancyView.as_view(), name="enrollment-class-groups"),
     path("students/", views.StudentOptionsView.as_view(), name="enrollment-students"),
     path("students/<uuid:student_id>/guardians/", views.GuardianOptionsView.as_view(), name="enrollment-guardians"),
+    path("public/offer/", online.PreEnrollmentOfferView.as_view()),
+    path("public/pre-enrollments/", online.PreEnrollmentStartView.as_view()),
+    path("public/pre-enrollments/lookup/", online.PreEnrollmentLookupView.as_view()),
+    path("public/pre-enrollments/documents/", online.PreEnrollmentUploadView.as_view()),
+    path("public/pre-enrollments/submit/", online.PreEnrollmentSubmitView.as_view()),
+    path("pre-enrollments/", online.PreEnrollmentListView.as_view()),
+    path("pre-enrollments/<uuid:item_id>/", online.PreEnrollmentDetailView.as_view()),
+    path("pre-enrollments/<uuid:item_id>/reject/", online.PreEnrollmentRejectView.as_view()),
+    path("pre-enrollments/<uuid:item_id>/convert/", online.PreEnrollmentConvertView.as_view()),
+    path(
+        "pre-enrollments/<uuid:item_id>/documents/<uuid:document_id>/download/",
+        online.PreEnrollmentDocumentView.as_view(),
+    ),
+    path("re-enrollment-campaigns/", online.CampaignListView.as_view()),
+    path("re-enrollment-campaigns/<uuid:campaign_id>/", online.CampaignDetailView.as_view()),
+    path("re-enrollment-campaigns/<uuid:campaign_id>/close/", online.CampaignCloseView.as_view()),
+    path("portal/re-enrollments/", online.PortalReEnrollmentView.as_view()),
+    path(
+        "portal/re-enrollments/<uuid:enrollment_id>/documents/<uuid:requirement_id>/",
+        online.PortalRenewalDocumentView.as_view(),
+    ),
+    path("portal/re-enrollments/<uuid:enrollment_id>/contract/", online.PortalRenewalContractView.as_view()),
 ]

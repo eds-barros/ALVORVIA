@@ -243,3 +243,14 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | Webhook acessível na borda | `infra/terraform/modules/alb` | `modules/environment/tests/plan.tftest.hcl` |
 | Revisão da C4.1 (escopo do aluno, nova conferência ao efetivar, filtro inválido) | `api/views.py`, `services.confirm_enrollment` | `test_review_c41.py` |
 | Telas | `/app/matriculas/{id}`, `/app/matriculas/configuracao` | `frontend/src/components/__tests__/enrollment-requirements.test.tsx` |
+
+## 16. Pré-matrícula online e rematrícula (ciclo C4.3)
+
+| Requisito | Implementação | Testes (`apps/enrollment/tests/`) |
+|---|---|---|
+| RF-MAT-004, HU-MAT-001 (envio com documentos e protocolo) | `pre_enrollments.py`, `api/online_views.py` | `test_pre_enrollment_api.py` |
+| Conversão em matrícula sem alterar cadastro existente | `pre_enrollments.convert`, `people.interfaces.person_matches`, `adopt_document` | `::test_conversao_cria_cadastros_documentos_e_matricula`, `::test_cadastro_existente_exige_confirmacao_e_nao_e_alterado` |
+| CPF mascarado sem `people.identity.view` | `online_views._pre_detail` | `::test_cpf_mascarado_sem_permissao_de_identidade` |
+| RF-MAT-007, HU-MAT-004 (campanha e pedido no portal) | `re_enrollments.py` | `test_re_enrollment_api.py` |
+| RN-MAT-003 (bloqueio por débito, efetivo no C6) | `core.ports.FinancialStandingPort`, `enrollment.block_re_enrollment_with_debt` | `test_re_enrollment_api.py` |
+| Telas | `/pre-matricula`, `/app/matriculas/pre-matriculas`, `/app/matriculas/rematricula`, `/portal/rematricula` | `frontend/src/components/__tests__/enrollment-online.test.tsx` |

@@ -1,4 +1,4 @@
-import { ClipboardList, Plus, Settings } from "lucide-react";
+import { ClipboardList, Inbox, Plus, RefreshCw, Settings } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -59,26 +59,38 @@ export default async function EnrollmentsPage({
         title="Matrículas"
         description="Vínculo dos alunos com unidade, período e turma, com controle de vagas."
         actions={
-          canManage || canConfigure ? (
-            <>
-              {canConfigure ? (
-                <Button asChild variant="secondary">
-                  <Link href="/app/matriculas/configuracao">
-                    <Settings aria-hidden="true" />
-                    Exigências e contrato
-                  </Link>
-                </Button>
-              ) : null}
-              {canManage ? (
-                <Button asChild>
-                  <Link href="/app/matriculas/nova">
-                    <Plus aria-hidden="true" />
-                    Nova matrícula
-                  </Link>
-                </Button>
-              ) : null}
-            </>
-          ) : undefined
+          <>
+            <Button asChild variant="secondary">
+              <Link href="/app/matriculas/rematricula">
+                <RefreshCw aria-hidden="true" />
+                Rematrícula
+              </Link>
+            </Button>
+            {canManage ? (
+              <Button asChild variant="secondary">
+                <Link href="/app/matriculas/pre-matriculas">
+                  <Inbox aria-hidden="true" />
+                  Pré-matrículas
+                </Link>
+              </Button>
+            ) : null}
+            {canConfigure ? (
+              <Button asChild variant="secondary">
+                <Link href="/app/matriculas/configuracao">
+                  <Settings aria-hidden="true" />
+                  Exigências e contrato
+                </Link>
+              </Button>
+            ) : null}
+            {canManage ? (
+              <Button asChild>
+                <Link href="/app/matriculas/nova">
+                  <Plus aria-hidden="true" />
+                  Nova matrícula
+                </Link>
+              </Button>
+            ) : null}
+          </>
         }
       />
       <FilterBar clearHref="/app/matriculas">

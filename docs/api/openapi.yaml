@@ -3070,6 +3070,467 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/enrollment/portal/re-enrollments/:
+    get:
+      operationId: portal_re_enrollments
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PortalReEnrollment'
+          description: ''
+    post:
+      operationId: portal_re_enrollments_create
+      tags:
+      - enrollment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenewalRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RenewalRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RenewalRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PortalReEnrollment'
+          description: ''
+  /api/v1/enrollment/portal/re-enrollments/{enrollment_id}/contract/:
+    post:
+      operationId: portal_re_enrollments_contract
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractDownload'
+          description: ''
+  /api/v1/enrollment/portal/re-enrollments/{enrollment_id}/documents/{requirement_id}/:
+    post:
+      operationId: portal_re_enrollments_document
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: requirement_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SignedFile'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PortalReEnrollment'
+          description: ''
+  /api/v1/enrollment/pre-enrollments/:
+    get:
+      operationId: pre_enrollments_list
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - converted
+          - rejected
+          - submitted
+      - in: query
+        name: unit_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PreEnrollmentRow'
+          description: ''
+  /api/v1/enrollment/pre-enrollments/{item_id}/:
+    get:
+      operationId: pre_enrollments_retrieve
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreEnrollmentDetail'
+          description: ''
+  /api/v1/enrollment/pre-enrollments/{item_id}/convert/:
+    post:
+      operationId: pre_enrollments_convert
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreEnrollmentConvert'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PreEnrollmentConvert'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PreEnrollmentConvert'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreEnrollmentDetail'
+          description: ''
+  /api/v1/enrollment/pre-enrollments/{item_id}/documents/{document_id}/download/:
+    post:
+      operationId: pre_enrollments_document_download
+      description: Link temporário do arquivo enviado; a consulta é auditada.
+      parameters:
+      - in: path
+        name: document_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractDownload'
+          description: ''
+  /api/v1/enrollment/pre-enrollments/{item_id}/reject/:
+    post:
+      operationId: pre_enrollments_reject
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cancel'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Cancel'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Cancel'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreEnrollmentDetail'
+          description: ''
+  /api/v1/enrollment/public/offer/:
+    get:
+      operationId: pre_enrollment_offer
+      tags:
+      - enrollment
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreEnrollmentOffer'
+          description: ''
+  /api/v1/enrollment/public/pre-enrollments/:
+    post:
+      operationId: pre_enrollment_start
+      tags:
+      - enrollment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreEnrollmentStart'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PreEnrollmentStart'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PreEnrollmentStart'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreEnrollmentCreated'
+          description: ''
+  /api/v1/enrollment/public/pre-enrollments/documents/:
+    post:
+      operationId: pre_enrollment_upload
+      tags:
+      - enrollment
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PreEnrollmentUpload'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreEnrollmentPublic'
+          description: ''
+  /api/v1/enrollment/public/pre-enrollments/lookup/:
+    post:
+      operationId: pre_enrollment_lookup
+      tags:
+      - enrollment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreEnrollmentAccess'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PreEnrollmentAccess'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PreEnrollmentAccess'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreEnrollmentPublic'
+          description: ''
+  /api/v1/enrollment/public/pre-enrollments/submit/:
+    post:
+      operationId: pre_enrollment_submit
+      tags:
+      - enrollment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreEnrollmentAccess'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PreEnrollmentAccess'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PreEnrollmentAccess'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreEnrollmentPublic'
+          description: ''
+  /api/v1/enrollment/re-enrollment-campaigns/:
+    get:
+      operationId: re_enrollment_campaigns
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Campaign'
+          description: ''
+    post:
+      operationId: re_enrollment_campaigns_create
+      tags:
+      - enrollment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampaignWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampaignWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignDetail'
+          description: ''
+  /api/v1/enrollment/re-enrollment-campaigns/{campaign_id}/:
+    get:
+      operationId: re_enrollment_campaigns_retrieve
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignDetail'
+          description: ''
+    put:
+      operationId: re_enrollment_campaigns_update
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignWindow'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampaignWindow'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampaignWindow'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignDetail'
+          description: ''
+  /api/v1/enrollment/re-enrollment-campaigns/{campaign_id}/close/:
+    post:
+      operationId: re_enrollment_campaigns_close
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignDetail'
+          description: ''
   /api/v1/enrollment/students/:
     get:
       operationId: enrollment_students_list
@@ -6322,6 +6783,164 @@ components:
         * `extra_school_day` - Dia letivo extra
         * `event` - Evento
         * `deadline` - Prazo
+    Campaign:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        unit_id:
+          type: string
+          format: uuid
+        unit_name:
+          type: string
+        from_period_name:
+          type: string
+        to_period_name:
+          type: string
+        opens_on:
+          type: string
+          format: date
+        closes_on:
+          type: string
+          format: date
+        state:
+          $ref: '#/components/schemas/StateEnum'
+        summary:
+          $ref: '#/components/schemas/CampaignSummary'
+      required:
+      - closes_on
+      - from_period_name
+      - id
+      - opens_on
+      - state
+      - summary
+      - to_period_name
+      - unit_id
+      - unit_name
+    CampaignDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        unit_id:
+          type: string
+          format: uuid
+        unit_name:
+          type: string
+        from_period_name:
+          type: string
+        to_period_name:
+          type: string
+        opens_on:
+          type: string
+          format: date
+        closes_on:
+          type: string
+          format: date
+        state:
+          $ref: '#/components/schemas/StateEnum'
+        summary:
+          $ref: '#/components/schemas/CampaignSummary'
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/CampaignStudent'
+      required:
+      - closes_on
+      - from_period_name
+      - id
+      - opens_on
+      - state
+      - students
+      - summary
+      - to_period_name
+      - unit_id
+      - unit_name
+    CampaignStudent:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        registration_number:
+          type: string
+        level_name:
+          type: string
+        situation:
+          $ref: '#/components/schemas/SituationEnum'
+        enrollment_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - enrollment_id
+      - level_name
+      - registration_number
+      - situation
+      - student_id
+      - student_name
+    CampaignSummary:
+      type: object
+      properties:
+        eligible:
+          type: integer
+        not_started:
+          type: integer
+        requested:
+          type: integer
+        confirmed:
+          type: integer
+        blocked_debt:
+          type: integer
+        no_class:
+          type: integer
+      required:
+      - blocked_debt
+      - confirmed
+      - eligible
+      - no_class
+      - not_started
+      - requested
+    CampaignWindow:
+      type: object
+      properties:
+        opens_on:
+          type: string
+          format: date
+        closes_on:
+          type: string
+          format: date
+      required:
+      - closes_on
+      - opens_on
+    CampaignWrite:
+      type: object
+      properties:
+        opens_on:
+          type: string
+          format: date
+        closes_on:
+          type: string
+          format: date
+        unit_id:
+          type: string
+          format: uuid
+        from_period_id:
+          type: string
+          format: uuid
+        to_period_id:
+          type: string
+          format: uuid
+      required:
+      - closes_on
+      - from_period_id
+      - opens_on
+      - to_period_id
+      - unit_id
     Cancel:
       type: object
       properties:
@@ -7567,7 +8186,7 @@ components:
         guardian:
           $ref: '#/components/schemas/PersonRef'
         relationship:
-          $ref: '#/components/schemas/RelationshipEnum'
+          $ref: '#/components/schemas/GuardianshipRelationshipEnum'
         is_legal_guardian:
           type: boolean
         is_pedagogical:
@@ -7606,6 +8225,26 @@ components:
       - student_id
       - valid_from
       - valid_until
+    GuardianshipRelationshipEnum:
+      enum:
+      - mother
+      - father
+      - legal_guardian
+      - grandparent
+      - sibling
+      - stepparent
+      - self
+      - other
+      type: string
+      description: |-
+        * `mother` - Mãe
+        * `father` - Pai
+        * `legal_guardian` - Tutor(a) legal
+        * `grandparent` - Avó/Avô
+        * `sibling` - Irmã(o)
+        * `stepparent` - Madrasta/Padrasto
+        * `self` - O próprio aluno
+        * `other` - Outro
     Health:
       type: object
       properties:
@@ -8052,7 +8691,7 @@ components:
       type: object
       properties:
         relationship:
-          $ref: '#/components/schemas/RelationshipEnum'
+          $ref: '#/components/schemas/GuardianshipRelationshipEnum'
         is_legal_guardian:
           type: boolean
           default: false
@@ -8094,7 +8733,7 @@ components:
       type: object
       properties:
         relationship:
-          $ref: '#/components/schemas/RelationshipEnum'
+          $ref: '#/components/schemas/GuardianshipRelationshipEnum'
         is_legal_guardian:
           type: boolean
           default: false
@@ -8430,6 +9069,25 @@ components:
     NullEnum:
       enum:
       - null
+    OfferLevel:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        program_name:
+          type: string
+        shifts:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabeledOption'
+      required:
+      - id
+      - name
+      - program_name
+      - shifts
     OfferOptions:
       type: object
       properties:
@@ -8459,6 +9117,38 @@ components:
       - periods
       - rooms
       - teachers
+    OfferPeriod:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/OfferLevel'
+      required:
+      - id
+      - levels
+      - name
+    OfferUnit:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        periods:
+          type: array
+          items:
+            $ref: '#/components/schemas/OfferPeriod'
+      required:
+      - id
+      - name
+      - periods
     Option:
       type: object
       properties:
@@ -9264,6 +9954,23 @@ components:
       - registration_number
       - roles
       - social_name
+    PersonMatch:
+      type: object
+      properties:
+        person_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        by_cpf:
+          type: boolean
+        registration_number:
+          type: string
+      required:
+      - by_cpf
+      - name
+      - person_id
+      - registration_number
     PersonRef:
       type: object
       properties:
@@ -9506,6 +10213,40 @@ components:
       - current
       - domain
       - name
+    PortalReEnrollment:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        period_name:
+          type: string
+        current_level_name:
+          type: string
+        closes_on:
+          type: string
+          format: date
+        situation:
+          $ref: '#/components/schemas/SituationEnum'
+        class_groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/RenewalClassGroup'
+        enrollment:
+          allOf:
+          - $ref: '#/components/schemas/RenewalEnrollment'
+          nullable: true
+      required:
+      - class_groups
+      - closes_on
+      - current_level_name
+      - enrollment
+      - period_name
+      - situation
+      - student_id
+      - student_name
     PortalStudent:
       type: object
       properties:
@@ -9532,6 +10273,369 @@ components:
       - relationship
       - status
       - unit_name
+    PreEnrollmentAccess:
+      type: object
+      properties:
+        protocol:
+          type: string
+          maxLength: 12
+        access_code:
+          type: string
+          maxLength: 20
+      required:
+      - access_code
+      - protocol
+    PreEnrollmentConvert:
+      type: object
+      properties:
+        class_group_id:
+          type: string
+          format: uuid
+        is_legal_guardian:
+          type: boolean
+        confirm_matches:
+          type: boolean
+          default: false
+        student_person_id:
+          type: string
+          format: uuid
+          nullable: true
+        over_capacity_reason:
+          type: string
+          default: ''
+          maxLength: 1000
+      required:
+      - class_group_id
+      - is_legal_guardian
+    PreEnrollmentCreated:
+      type: object
+      description: 'O que o responsável vê: nunca CPF, contato ou dados de outros
+        cadastros.'
+      properties:
+        protocol:
+          type: string
+        status:
+          $ref: '#/components/schemas/PreEnrollmentStatusEnum'
+        student_first_name:
+          type: string
+        level_name:
+          type: string
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequiredDocument'
+        access_code:
+          type: string
+          description: Mostrado uma única vez
+      required:
+      - access_code
+      - documents
+      - level_name
+      - protocol
+      - status
+      - student_first_name
+      - submitted_at
+    PreEnrollmentDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        protocol:
+          type: string
+        status:
+          $ref: '#/components/schemas/PreEnrollmentStatusEnum'
+        student_name:
+          type: string
+        guardian_name:
+          type: string
+        unit_id:
+          type: string
+          format: uuid
+        unit_name:
+          type: string
+        academic_period_id:
+          type: string
+          format: uuid
+        period_name:
+          type: string
+        level_name:
+          type: string
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        level_id:
+          type: string
+          format: uuid
+        preferred_shift:
+          type: string
+        student_birth_date:
+          type: string
+          format: date
+        student_cpf:
+          type: string
+        guardian_cpf:
+          type: string
+        guardian_email:
+          type: string
+        guardian_phone:
+          type: string
+        relationship:
+          $ref: '#/components/schemas/PreEnrollmentRelationshipEnum'
+        decided_at:
+          type: string
+          format: date-time
+          nullable: true
+        rejection_reason:
+          type: string
+        enrollment_id:
+          type: string
+          format: uuid
+          nullable: true
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/PreEnrollmentDocument'
+        student_matches:
+          type: array
+          items:
+            $ref: '#/components/schemas/PersonMatch'
+        guardian_matches:
+          type: array
+          items:
+            $ref: '#/components/schemas/PersonMatch'
+      required:
+      - academic_period_id
+      - decided_at
+      - documents
+      - enrollment_id
+      - guardian_cpf
+      - guardian_email
+      - guardian_matches
+      - guardian_name
+      - guardian_phone
+      - id
+      - level_id
+      - level_name
+      - period_name
+      - preferred_shift
+      - protocol
+      - rejection_reason
+      - relationship
+      - status
+      - student_birth_date
+      - student_cpf
+      - student_matches
+      - student_name
+      - submitted_at
+      - unit_id
+      - unit_name
+    PreEnrollmentDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind_label:
+          type: string
+        holder:
+          $ref: '#/components/schemas/DocumentHolderEnum'
+      required:
+      - holder
+      - id
+      - kind_label
+    PreEnrollmentOffer:
+      type: object
+      properties:
+        institution_name:
+          type: string
+        units:
+          type: array
+          items:
+            $ref: '#/components/schemas/OfferUnit'
+      required:
+      - institution_name
+      - units
+    PreEnrollmentPublic:
+      type: object
+      description: 'O que o responsável vê: nunca CPF, contato ou dados de outros
+        cadastros.'
+      properties:
+        protocol:
+          type: string
+        status:
+          $ref: '#/components/schemas/PreEnrollmentStatusEnum'
+        student_first_name:
+          type: string
+        level_name:
+          type: string
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequiredDocument'
+      required:
+      - documents
+      - level_name
+      - protocol
+      - status
+      - student_first_name
+      - submitted_at
+    PreEnrollmentRelationshipEnum:
+      enum:
+      - mother
+      - father
+      - legal_guardian
+      - grandparent
+      - sibling
+      - stepparent
+      - other
+      type: string
+      description: |-
+        * `mother` - Mãe
+        * `father` - Pai
+        * `legal_guardian` - Tutor(a) legal
+        * `grandparent` - Avó/Avô
+        * `sibling` - Irmã(o)
+        * `stepparent` - Madrasta/Padrasto
+        * `other` - Outro
+    PreEnrollmentRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        protocol:
+          type: string
+        status:
+          $ref: '#/components/schemas/PreEnrollmentStatusEnum'
+        student_name:
+          type: string
+        guardian_name:
+          type: string
+        unit_id:
+          type: string
+          format: uuid
+        unit_name:
+          type: string
+        academic_period_id:
+          type: string
+          format: uuid
+        period_name:
+          type: string
+        level_name:
+          type: string
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - academic_period_id
+      - guardian_name
+      - id
+      - level_name
+      - period_name
+      - protocol
+      - status
+      - student_name
+      - submitted_at
+      - unit_id
+      - unit_name
+    PreEnrollmentStart:
+      type: object
+      properties:
+        unit_id:
+          type: string
+          format: uuid
+        academic_period_id:
+          type: string
+          format: uuid
+        level_id:
+          type: string
+          format: uuid
+        preferred_shift:
+          type: string
+          default: ''
+          maxLength: 10
+        student_name:
+          type: string
+          maxLength: 200
+        student_birth_date:
+          type: string
+          format: date
+        student_cpf:
+          type: string
+          default: ''
+          maxLength: 14
+        guardian_name:
+          type: string
+          maxLength: 200
+        guardian_cpf:
+          type: string
+          maxLength: 14
+        guardian_email:
+          type: string
+          format: email
+          maxLength: 254
+        guardian_phone:
+          type: string
+          maxLength: 20
+        relationship:
+          $ref: '#/components/schemas/PreEnrollmentRelationshipEnum'
+      required:
+      - academic_period_id
+      - guardian_cpf
+      - guardian_email
+      - guardian_name
+      - guardian_phone
+      - level_id
+      - relationship
+      - student_birth_date
+      - student_name
+      - unit_id
+    PreEnrollmentStatusEnum:
+      enum:
+      - draft
+      - submitted
+      - rejected
+      - converted
+      type: string
+      description: |-
+        * `draft` - Rascunho
+        * `submitted` - Em análise
+        * `rejected` - Recusada
+        * `converted` - Convertida em matrícula
+    PreEnrollmentUpload:
+      type: object
+      properties:
+        protocol:
+          type: string
+          maxLength: 12
+        access_code:
+          type: string
+          maxLength: 20
+        kind:
+          type: string
+          maxLength: 20
+        holder:
+          $ref: '#/components/schemas/DocumentHolderEnum'
+        file:
+          type: string
+          format: uri
+      required:
+      - access_code
+      - file
+      - holder
+      - kind
+      - protocol
     Preference:
       type: object
       properties:
@@ -9797,26 +10901,103 @@ components:
         * `hourly` - Horista
         * `part_time` - Tempo parcial
         * `full_time` - Tempo integral
-    RelationshipEnum:
-      enum:
-      - mother
-      - father
-      - legal_guardian
-      - grandparent
-      - sibling
-      - stepparent
-      - self
-      - other
-      type: string
-      description: |-
-        * `mother` - Mãe
-        * `father` - Pai
-        * `legal_guardian` - Tutor(a) legal
-        * `grandparent` - Avó/Avô
-        * `sibling` - Irmã(o)
-        * `stepparent` - Madrasta/Padrasto
-        * `self` - O próprio aluno
-        * `other` - Outro
+    RenewalClassGroup:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        level_name:
+          type: string
+        shift_label:
+          type: string
+        has_seats:
+          type: boolean
+      required:
+      - has_seats
+      - id
+      - level_name
+      - name
+      - shift_label
+    RenewalDocument:
+      type: object
+      properties:
+        requirement_id:
+          type: string
+          format: uuid
+        kind_label:
+          type: string
+        person_name:
+          type: string
+        status:
+          type: string
+          description: missing, pending, rejected, expired, verified ou waived
+        can_send:
+          type: boolean
+      required:
+      - can_send
+      - kind_label
+      - person_name
+      - requirement_id
+      - status
+    RenewalEnrollment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        class_group_name:
+          type: string
+        status:
+          $ref: '#/components/schemas/EnrollmentStatusEnum'
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/RenewalDocument'
+        contract_required:
+          type: boolean
+        contract_status:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/ContractStatusEnum'
+          - $ref: '#/components/schemas/NullEnum'
+      required:
+      - class_group_name
+      - contract_required
+      - contract_status
+      - documents
+      - id
+      - status
+    RenewalRequest:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        class_group_id:
+          type: string
+          format: uuid
+      required:
+      - class_group_id
+      - student_id
+    RequiredDocument:
+      type: object
+      properties:
+        kind:
+          type: string
+        kind_label:
+          type: string
+        holder:
+          $ref: '#/components/schemas/DocumentHolderEnum'
+        is_sent:
+          type: boolean
+      required:
+      - holder
+      - is_sent
+      - kind
+      - kind_label
     RequirementSettings:
       type: object
       properties:
@@ -10376,6 +11557,20 @@ components:
         refuse:
           type: boolean
           default: false
+    SituationEnum:
+      enum:
+      - not_started
+      - requested
+      - confirmed
+      - blocked_debt
+      - no_class
+      type: string
+      description: |-
+        * `not_started` - not_started
+        * `requested` - requested
+        * `confirmed` - confirmed
+        * `blocked_debt` - blocked_debt
+        * `no_class` - no_class
     SpecialNeed:
       type: object
       properties:
@@ -10491,6 +11686,16 @@ components:
         * `elementary_early` - Ensino Fundamental — Anos Iniciais
         * `elementary_late` - Ensino Fundamental — Anos Finais
         * `high_school` - Ensino Médio
+    StateEnum:
+      enum:
+      - scheduled
+      - open
+      - closed
+      type: string
+      description: |-
+        * `scheduled` - scheduled
+        * `open` - open
+        * `closed` - closed
     Student:
       type: object
       properties:
@@ -11374,7 +12579,7 @@ components:
         student_name:
           type: string
         relationship:
-          $ref: '#/components/schemas/RelationshipEnum'
+          $ref: '#/components/schemas/GuardianshipRelationshipEnum'
         is_legal_guardian:
           type: boolean
         is_financial:

@@ -18,8 +18,9 @@ Documentação técnica dos módulos entregues na Etapa 7 (Parte G de cada ciclo
 | Portal PWA (`portal`: contexto, seletor de aluno e de instituição; manifest, service worker, offline) e Web Push | C3.2 | Aprovado | [portal.md](portal.md) |
 | Importação de cadastros legados (`imports`: staging, validação, relatório de rejeições, confirmação, origem rastreada) | C3.3 | Aprovado | [importacao.md](importacao.md) |
 | Assinatura eletrônica: porta `SignatureProvider` e adaptador falso (spike); painel de início | C3.4 | Aprovado | [ADR-0018](../adr/0018-provedor-assinatura-eletronica.md) |
-| Matrícula (`enrollment`: vagas, responsável financeiro, efetivação com turmas-disciplina e evento) e telas | C4.1 | Em revisão | [matricula.md](matricula.md) |
-| Documentos exigidos, contrato por modelo e assinatura (adaptador falso e papel); bloqueio da efetivação | C4.2 | Em revisão | [matricula.md](matricula.md) |
+| Matrícula (`enrollment`: vagas, responsável financeiro, efetivação com turmas-disciplina e evento) e telas | C4.1 | Aprovado | [matricula.md](matricula.md) |
+| Documentos exigidos, contrato por modelo e assinatura (adaptador falso e papel); bloqueio da efetivação | C4.2 | Aprovado | [matricula.md](matricula.md) |
+| Pré-matrícula online (página pública e fila da Secretaria) e rematrícula por campanha no portal | C4.3 | Em revisão | [matricula.md](matricula.md#8-pre-matricula-online-c43) |
 
 \* No C1A.1, somente os models necessários à fundação; o restante entrou no C1B.1.
 

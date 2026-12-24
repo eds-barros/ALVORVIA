@@ -6,7 +6,7 @@ from typing import Any
 
 from rest_framework import serializers
 
-from apps.enrollment.models import Contract, Enrollment, Holder
+from apps.enrollment.models import Contract, Enrollment, Holder, PreEnrollment
 from apps.enrollment.services import REASON_MAX
 
 
@@ -153,3 +153,222 @@ class ContractTemplateSerializer(serializers.Serializer[Any]):
     body = serializers.CharField(max_length=100_000)
     published_at = serializers.DateTimeField(read_only=True, allow_null=True)
     fields_available = LabeledOptionSerializer(many=True, read_only=True)
+
+
+# ------------------------------------------------------------------ pré-matrícula online (RF-MAT-004)
+
+
+class OfferLevelSerializer(serializers.Serializer[Any]):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    program_name = serializers.CharField()
+    shifts = LabeledOptionSerializer(many=True)
+
+
+class OfferPeriodSerializer(serializers.Serializer[Any]):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    levels = OfferLevelSerializer(many=True)
+
+
+class OfferUnitSerializer(serializers.Serializer[Any]):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    periods = OfferPeriodSerializer(many=True)
+
+
+class PreEnrollmentOfferSerializer(serializers.Serializer[Any]):
+    institution_name = serializers.CharField()
+    units = OfferUnitSerializer(many=True)
+
+
+class PreEnrollmentStartSerializer(serializers.Serializer[Any]):
+    unit_id = serializers.UUIDField()
+    academic_period_id = serializers.UUIDField()
+    level_id = serializers.UUIDField()
+    preferred_shift = serializers.CharField(max_length=10, required=False, allow_blank=True, default="")
+    student_name = serializers.CharField(max_length=200)
+    student_birth_date = serializers.DateField()
+    student_cpf = serializers.CharField(max_length=14, required=False, allow_blank=True, default="")
+    guardian_name = serializers.CharField(max_length=200)
+    guardian_cpf = serializers.CharField(max_length=14)
+    guardian_email = serializers.EmailField(max_length=254)
+    guardian_phone = serializers.CharField(max_length=20)
+    relationship = serializers.ChoiceField(choices=PreEnrollment.Relationship.choices)
+
+
+class PreEnrollmentAccessSerializer(serializers.Serializer[Any]):
+    protocol = serializers.CharField(max_length=12)
+    access_code = serializers.CharField(max_length=20)
+
+
+class PreEnrollmentUploadSerializer(PreEnrollmentAccessSerializer):
+    kind = serializers.CharField(max_length=20)
+    holder = serializers.ChoiceField(choices=Holder.choices)
+    file = serializers.FileField()
+
+
+class RequiredDocumentSerializer(serializers.Serializer[Any]):
+    kind = serializers.CharField()
+    kind_label = serializers.CharField()
+    holder = serializers.ChoiceField(choices=Holder.choices)
+    is_sent = serializers.BooleanField()
+
+
+class PreEnrollmentPublicSerializer(serializers.Serializer[Any]):
+    """O que o responsável vê: nunca CPF, contato ou dados de outros cadastros."""
+
+    protocol = serializers.CharField()
+    status = serializers.ChoiceField(choices=PreEnrollment.Status.choices)
+    student_first_name = serializers.CharField()
+    level_name = serializers.CharField()
+    submitted_at = serializers.DateTimeField(allow_null=True)
+    documents = RequiredDocumentSerializer(many=True)
+
+
+class PreEnrollmentCreatedSerializer(PreEnrollmentPublicSerializer):
+    access_code = serializers.CharField(help_text="Mostrado uma única vez")
+
+
+class PreEnrollmentRowSerializer(serializers.Serializer[Any]):
+    id = serializers.UUIDField()
+    protocol = serializers.CharField()
+    status = serializers.ChoiceField(choices=PreEnrollment.Status.choices)
+    student_name = serializers.CharField()
+    guardian_name = serializers.CharField()
+    unit_id = serializers.UUIDField()
+    unit_name = serializers.CharField()
+    academic_period_id = serializers.UUIDField()
+    period_name = serializers.CharField()
+    level_name = serializers.CharField()
+    submitted_at = serializers.DateTimeField(allow_null=True)
+
+
+class PersonMatchSerializer(serializers.Serializer[Any]):
+    person_id = serializers.UUIDField()
+    name = serializers.CharField()
+    by_cpf = serializers.BooleanField()
+    registration_number = serializers.CharField()
+
+
+class PreEnrollmentDocumentSerializer(serializers.Serializer[Any]):
+    id = serializers.UUIDField()
+    kind_label = serializers.CharField()
+    holder = serializers.ChoiceField(choices=Holder.choices)
+
+
+class PreEnrollmentDetailSerializer(PreEnrollmentRowSerializer):
+    level_id = serializers.UUIDField()
+    preferred_shift = serializers.CharField()
+    student_birth_date = serializers.DateField()
+    student_cpf = serializers.CharField()
+    guardian_cpf = serializers.CharField()
+    guardian_email = serializers.CharField()
+    guardian_phone = serializers.CharField()
+    relationship = serializers.ChoiceField(choices=PreEnrollment.Relationship.choices)
+    decided_at = serializers.DateTimeField(allow_null=True)
+    rejection_reason = serializers.CharField()
+    enrollment_id = serializers.UUIDField(allow_null=True)
+    documents = PreEnrollmentDocumentSerializer(many=True)
+    student_matches = PersonMatchSerializer(many=True)
+    guardian_matches = PersonMatchSerializer(many=True)
+
+
+class PreEnrollmentConvertSerializer(serializers.Serializer[Any]):
+    class_group_id = serializers.UUIDField()
+    is_legal_guardian = serializers.BooleanField()
+    confirm_matches = serializers.BooleanField(default=False)
+    student_person_id = serializers.UUIDField(allow_null=True, default=None)
+    over_capacity_reason = serializers.CharField(required=False, allow_blank=True, max_length=REASON_MAX, default="")
+
+
+# ------------------------------------------------------------------ rematrícula (RF-MAT-007)
+
+
+class CampaignWindowSerializer(serializers.Serializer[Any]):
+    opens_on = serializers.DateField()
+    closes_on = serializers.DateField()
+
+
+class CampaignWriteSerializer(CampaignWindowSerializer):
+    unit_id = serializers.UUIDField()
+    from_period_id = serializers.UUIDField()
+    to_period_id = serializers.UUIDField()
+
+
+class CampaignSummarySerializer(serializers.Serializer[Any]):
+    eligible = serializers.IntegerField()
+    not_started = serializers.IntegerField()
+    requested = serializers.IntegerField()
+    confirmed = serializers.IntegerField()
+    blocked_debt = serializers.IntegerField()
+    no_class = serializers.IntegerField()
+
+
+SITUATIONS = ["not_started", "requested", "confirmed", "blocked_debt", "no_class"]
+
+
+class CampaignSerializer(serializers.Serializer[Any]):
+    id = serializers.UUIDField()
+    unit_id = serializers.UUIDField()
+    unit_name = serializers.CharField()
+    from_period_name = serializers.CharField()
+    to_period_name = serializers.CharField()
+    opens_on = serializers.DateField()
+    closes_on = serializers.DateField()
+    state = serializers.ChoiceField(choices=["scheduled", "open", "closed"])
+    summary = CampaignSummarySerializer()
+
+
+class CampaignStudentSerializer(serializers.Serializer[Any]):
+    student_id = serializers.UUIDField()
+    student_name = serializers.CharField()
+    registration_number = serializers.CharField()
+    level_name = serializers.CharField()
+    situation = serializers.ChoiceField(choices=SITUATIONS)
+    enrollment_id = serializers.UUIDField(allow_null=True)
+
+
+class CampaignDetailSerializer(CampaignSerializer):
+    students = CampaignStudentSerializer(many=True)
+
+
+class RenewalClassGroupSerializer(serializers.Serializer[Any]):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    level_name = serializers.CharField()
+    shift_label = serializers.CharField()
+    has_seats = serializers.BooleanField()
+
+
+class RenewalDocumentSerializer(serializers.Serializer[Any]):
+    requirement_id = serializers.UUIDField()
+    kind_label = serializers.CharField()
+    person_name = serializers.CharField()
+    status = serializers.CharField(help_text="missing, pending, rejected, expired, verified ou waived")
+    can_send = serializers.BooleanField()
+
+
+class RenewalEnrollmentSerializer(serializers.Serializer[Any]):
+    id = serializers.UUIDField()
+    class_group_name = serializers.CharField()
+    status = serializers.ChoiceField(choices=Enrollment.Status.choices)
+    documents = RenewalDocumentSerializer(many=True)
+    contract_required = serializers.BooleanField()
+    contract_status = serializers.ChoiceField(choices=Contract.Status.choices, allow_null=True)
+
+
+class PortalReEnrollmentSerializer(serializers.Serializer[Any]):
+    student_id = serializers.UUIDField()
+    student_name = serializers.CharField()
+    period_name = serializers.CharField()
+    current_level_name = serializers.CharField()
+    closes_on = serializers.DateField()
+    situation = serializers.ChoiceField(choices=SITUATIONS)
+    class_groups = RenewalClassGroupSerializer(many=True)
+    enrollment = RenewalEnrollmentSerializer(allow_null=True)
+
+
+class RenewalRequestSerializer(serializers.Serializer[Any]):
+    student_id = serializers.UUIDField()
+    class_group_id = serializers.UUIDField()

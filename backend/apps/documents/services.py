@@ -206,6 +206,25 @@ def delete_document(document_id: uuid.UUID, *, actor_id: uuid.UUID | None) -> No
     record(AuditAction.DELETE, entity_type=Document._meta.label, entity_id=document_id)
 
 
+@transaction.atomic
+def transfer_document(
+    document_id: uuid.UUID, *, owner_type: str, owner_id: uuid.UUID, category: str, title: str, data_class: str
+) -> None:
+    """Passa o documento a outro dono, com as versões e o resultado da varredura preservados."""
+    updated = Document.objects.filter(id=document_id).update(
+        owner_type=owner_type, owner_id=owner_id, category=category, title=title[:200], data_class=data_class,
+        updated_at=timezone.now(),
+    )  # fmt: skip
+    if not updated:
+        raise NotFoundError("Documento não encontrado.", code="document_not_found")
+    record(
+        AuditAction.UPDATE,
+        entity_type=Document._meta.label,
+        entity_id=document_id,
+        changes={"owner_type": {"from": None, "to": owner_type}},
+    )
+
+
 def read_document(document_id: uuid.UUID, *, version: int) -> bytes:
     """Conteúdo de uma versão, para envio a um provedor externo pelo módulo dono."""
     row = DocumentVersion.objects.filter(document_id=document_id, version=version).first()

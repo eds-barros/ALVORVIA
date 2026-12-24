@@ -208,6 +208,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.enrollment.tasks.process_contracts_all_tenants",
         "schedule": env.float("CONTRACT_SWEEP_SECONDS", default=60.0),
     },
+    "enrollment-purge-pre-enrollments": {
+        "task": "apps.enrollment.tasks.purge_pre_enrollments_all_tenants",
+        "schedule": 24 * 60 * 60.0,
+    },
     "imports-purge-expired": {
         "task": "apps.imports.tasks.purge_expired_all_tenants",
         "schedule": 24 * 60 * 60.0,
@@ -233,6 +237,8 @@ REST_FRAMEWORK = {
         # Por IP, além do bloqueio por conta (RN-IAM-002).
         "auth": env("THROTTLE_AUTH", default="20/min"),
         "auth_sensitive": env("THROTTLE_AUTH_SENSITIVE", default="5/min"),
+        # Formulário público de pré-matrícula (sem login).
+        "public_form": env("THROTTLE_PUBLIC_FORM", default="30/min"),
     },
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PAGINATION_CLASS": "apps.core.api.pagination.StandardPagination",
@@ -255,6 +261,9 @@ SPECTACULAR_SETTINGS = {
         "ImportJobStatusEnum": "apps.imports.models.ImportJob.Status",
         "ImportRowStatusEnum": "apps.imports.models.ImportRow.Status",
         "EnrollmentStatusEnum": "apps.enrollment.models.Enrollment.Status",
+        "PreEnrollmentStatusEnum": "apps.enrollment.models.PreEnrollment.Status",
+        "PreEnrollmentRelationshipEnum": "apps.enrollment.models.PreEnrollment.Relationship",
+        "GuardianshipRelationshipEnum": "apps.people.models.GuardianshipLink.Relationship",
         "ContractStatusEnum": "apps.enrollment.models.Contract.Status",
         "DocumentHolderEnum": "apps.enrollment.models.Holder",
         "EnrollmentKindEnum": "apps.enrollment.models.Enrollment.Kind",

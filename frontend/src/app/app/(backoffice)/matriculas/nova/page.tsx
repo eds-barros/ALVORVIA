@@ -4,6 +4,7 @@ import { EnrollmentForm, type PeriodChoice } from "@/components/enrollment/enrol
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import type { components } from "@/lib/api/schema";
+import { param, type SearchParams } from "@/lib/server/params";
 import {
   getTenantAccess,
   loadOrRedirect,
@@ -17,8 +18,12 @@ type UnitOption = components["schemas"]["UnitOption"];
 type Period = components["schemas"]["Period"];
 
 /** Registrar matrícula (HU-MAT-002): a vaga fica reservada até a efetivação. */
-export default async function NewEnrollmentPage() {
-  const access = await getTenantAccess();
+export default async function NewEnrollmentPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const [access, params] = await Promise.all([getTenantAccess(), searchParams]);
   requireModule(access, "enrollment");
   requirePermission(access, "enrollment.enrollment.manage");
   const [units, periods] = await Promise.all([
@@ -41,6 +46,7 @@ export default async function NewEnrollmentPage() {
           <EnrollmentForm
             units={withPeriods}
             periods={open}
+            initialQuery={param(params, "q", 100)}
             canOverride={access.permissions.includes("enrollment.capacity.override")}
           />
         </CardContent>

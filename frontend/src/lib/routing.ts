@@ -10,9 +10,12 @@ export const PUBLIC_PATHS: readonly string[] = [
   "/convite",
   "/sem-permissao",
   "/modulo-indisponivel",
+  "/pre-matricula",
 ];
 
 const TENANT_AREAS = ["/app", "/portal"] as const;
+/** Páginas sem login que só existem no endereço da instituição. */
+const TENANT_PUBLIC = ["/pre-matricula"] as const;
 const CONSOLE_AREAS = ["/console"] as const;
 
 function startsWithSegment(pathname: string, prefix: string): boolean {
@@ -30,7 +33,8 @@ export function isProtectedPath(pathname: string): boolean {
 /** Área permitida para o host? Console não serve rotas de tenant e vice-versa. */
 export function isAreaAllowed(context: HostContext, pathname: string): boolean {
   if (context.kind === "unknown") return false;
-  const forbidden = context.kind === "console" ? TENANT_AREAS : CONSOLE_AREAS;
+  const forbidden =
+    context.kind === "console" ? [...TENANT_AREAS, ...TENANT_PUBLIC] : CONSOLE_AREAS;
   return !forbidden.some((p) => startsWithSegment(pathname, p));
 }
 

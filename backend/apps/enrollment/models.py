@@ -7,7 +7,10 @@
 - ``DocumentRequirement`` e ``EnrollmentDocumentCheck``: documentos exigidos, dispensas e retrato.
 - ``Contract``: PDF gerado do modelo e sua assinatura (eletrônica ou em papel).
 
-Rematrícula e movimentações entram nas entregas seguintes do C4.
+- ``PreEnrollment`` e ``PreEnrollmentDocument``: pedido de vaga enviado pela internet, sem login.
+- ``ReEnrollmentCampaign``: janela em que os responsáveis renovam a matrícula pelo portal.
+
+As movimentações entram na C4.4.
 """
 
 from __future__ import annotations
@@ -245,3 +248,114 @@ class Contract(BaseModel):
             ),
         ]
         indexes = [models.Index(fields=["status", "next_attempt_at"], name="contract_queue_idx")]
+
+
+class PreEnrollment(BaseModel):
+    """Pré-matrícula online (RF-MAT-004): dados declarados, sem vínculo com o cadastro até a conversão.
+
+    Não reserva vaga. Os dados ficam aqui só até o expurgo (``pre_enrollments.purge_expired``).
+    """
+
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Rascunho"
+        SUBMITTED = "submitted", "Em análise"
+        REJECTED = "rejected", "Recusada"
+        CONVERTED = "converted", "Convertida em matrícula"
+
+    class Relationship(models.TextChoices):
+        MOTHER = "mother", "Mãe"
+        FATHER = "father", "Pai"
+        LEGAL_GUARDIAN = "legal_guardian", "Tutor(a) legal"
+        GRANDPARENT = "grandparent", "Avó/Avô"
+        SIBLING = "sibling", "Irmã(o)"
+        STEPPARENT = "stepparent", "Madrasta/Padrasto"
+        OTHER = "other", "Outro"
+
+    protocol = models.CharField(max_length=12, unique=True, db_comment="Protocolo informado ao responsável")
+    access_code_hash = models.CharField(max_length=64, db_comment="SHA-256 do código de acesso")
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.DRAFT, db_comment="Situação")
+    unit_id = models.UUIDField(db_comment="institution.Unit")
+    academic_period_id = models.UUIDField(db_comment="institution.AcademicPeriod")
+    program_id = models.UUIDField(db_comment="curriculum.Program")
+    level_id = models.UUIDField(db_comment="curriculum.CurriculumLevel (série/ano pretendido)")
+    preferred_shift = models.CharField(max_length=10, blank=True, db_comment="Turno de preferência")
+    student_name = models.CharField(max_length=200, db_comment="Nome civil do aluno")
+    student_birth_date = models.DateField(db_comment="Nascimento do aluno")
+    student_cpf = models.CharField(max_length=11, blank=True, db_comment="CPF do aluno")
+    guardian_name = models.CharField(max_length=200, db_comment="Nome civil do responsável")
+    guardian_cpf = models.CharField(max_length=11, db_comment="CPF do responsável")
+    guardian_email = models.EmailField(db_comment="E-mail do responsável")
+    guardian_phone = models.CharField(max_length=13, db_comment="Celular do responsável")
+    relationship = models.CharField(max_length=20, choices=Relationship.choices, db_comment="Parentesco declarado")
+    submitted_at = models.DateTimeField(null=True, blank=True, db_comment="Envio para análise")
+    decided_at = models.DateTimeField(null=True, blank=True, db_comment="Recusa ou conversão")
+    decided_by = models.UUIDField(null=True, blank=True, db_comment="identity.User que decidiu")
+    rejection_reason = models.TextField(blank=True, db_comment="Motivo da recusa (uso interno)")
+    enrollment = models.ForeignKey(
+        Enrollment, on_delete=models.SET_NULL, null=True, blank=True, related_name="+", db_comment="Matrícula gerada"
+    )
+
+    PERSONAL_DATA: ClassVar[dict[str, D]] = {
+        "protocol": D.PERSONAL, "access_code_hash": D.RESTRICTED, "status": D.PERSONAL, "unit_id": D.PERSONAL,
+        "academic_period_id": D.PERSONAL, "program_id": D.PERSONAL, "level_id": D.PERSONAL,
+        "preferred_shift": D.PERSONAL, "student_name": D.PERSONAL, "student_birth_date": D.PERSONAL,
+        "student_cpf": D.RESTRICTED, "guardian_name": D.PERSONAL, "guardian_cpf": D.RESTRICTED,
+        "guardian_email": D.PERSONAL, "guardian_phone": D.PERSONAL, "relationship": D.PERSONAL,
+        "submitted_at": D.PERSONAL, "decided_at": D.PERSONAL, "decided_by": D.NON_PERSONAL,
+        "rejection_reason": D.PERSONAL, "enrollment": D.PERSONAL,
+    }  # fmt: skip
+
+    class Meta:
+        db_table = "enrollment_pre_enrollment"
+        db_table_comment = "Pré-matrículas enviadas pela internet"
+        verbose_name = "pré-matrícula"
+        constraints = [
+            models.CheckConstraint(
+                condition=~Q(status="rejected") | ~Q(rejection_reason=""), name="pre_enrollment_rejection_reason"
+            )
+        ]
+        indexes = [models.Index(fields=["unit_id", "status", "submitted_at"], name="pre_enrollment_queue_idx")]
+
+
+class PreEnrollmentDocument(BaseModel):
+    """Arquivo enviado com a pré-matrícula; na conversão, passa para o cadastro da pessoa."""
+
+    pre_enrollment = models.ForeignKey(
+        PreEnrollment, on_delete=models.CASCADE, related_name="documents", db_comment="Pré-matrícula"
+    )
+    kind = models.CharField(max_length=20, db_comment="people.PersonDocument.kind")
+    holder = models.CharField(max_length=20, choices=Holder.choices, db_comment="Titular do documento")
+    document_id = models.UUIDField(db_comment="documents.Document")
+
+    PERSONAL_DATA: ClassVar[dict[str, D]] = {
+        "pre_enrollment": D.PERSONAL, "kind": D.PERSONAL, "holder": D.PERSONAL, "document_id": D.PERSONAL,
+    }  # fmt: skip
+
+    class Meta:
+        db_table = "enrollment_pre_enrollment_document"
+        db_table_comment = "Documentos enviados com a pré-matrícula"
+        constraints = [
+            models.UniqueConstraint(fields=["pre_enrollment", "kind", "holder"], name="pre_enrollment_document_uniq")
+        ]
+
+
+class ReEnrollmentCampaign(BaseModel):
+    """Campanha de rematrícula de uma unidade: de um período letivo para o seguinte (RF-MAT-007)."""
+
+    unit_id = models.UUIDField(db_comment="institution.Unit")
+    from_period_id = models.UUIDField(db_comment="institution.AcademicPeriod atual")
+    to_period_id = models.UUIDField(db_comment="institution.AcademicPeriod de destino")
+    opens_on = models.DateField(db_comment="Primeiro dia no portal")
+    closes_on = models.DateField(db_comment="Último dia no portal")
+    closed_at = models.DateTimeField(null=True, blank=True, db_comment="Encerramento antecipado")
+
+    class Meta:
+        db_table = "enrollment_re_enrollment_campaign"
+        db_table_comment = "Campanhas de rematrícula online"
+        verbose_name = "campanha de rematrícula"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["unit_id", "from_period_id"], condition=Q(closed_at__isnull=True), name="campaign_one_open_uniq"
+            ),
+            models.CheckConstraint(condition=Q(closes_on__gte=models.F("opens_on")), name="campaign_window_valid"),
+        ]

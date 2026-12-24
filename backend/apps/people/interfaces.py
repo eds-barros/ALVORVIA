@@ -10,8 +10,10 @@ from typing import Any
 
 from django.db.models import Q
 
+from apps.documents.interfaces import UploadedFile
 from apps.people import services
 from apps.people.models import GuardianshipLink, Person, PersonDocument, Student, Teacher
+from apps.people.selectors import mask_document
 from apps.people.services import StudentReachedMajority, is_minor
 
 
@@ -274,6 +276,63 @@ def person_names(person_ids: Any) -> dict[uuid.UUID, str]:
     return {p.id: _display(p) for p in Person.objects.filter(id__in=list(person_ids))}
 
 
+# ------------------------------------------------------------------ Matrícula online (HU-MAT-001, HU-MAT-004)
+
+
+def person_for_user(user_id: uuid.UUID) -> uuid.UUID | None:
+    """Pessoa vinculada ao usuário do portal."""
+    return Person.objects.filter(user_id=user_id, anonymized_at__isnull=True).values_list("id", flat=True).first()
+
+
+@dataclass(frozen=True, slots=True)
+class PersonMatch:
+    """Cadastro existente que pode ser a pessoa declarada na pré-matrícula."""
+
+    person_id: uuid.UUID
+    name: str
+    by_cpf: bool
+    student_id: uuid.UUID | None
+    registration_number: str
+    unit_id: uuid.UUID | None
+
+
+def person_matches(full_name: str, birth_date: date | None, cpf: str) -> list[PersonMatch]:
+    """Mesmo CPF primeiro; depois, mesmo nome e nascimento (RN-CAD-001)."""
+    found: dict[uuid.UUID, tuple[Person, bool]] = {}
+    if cpf:
+        for person in Person.objects.filter(cpf=cpf):
+            found[person.id] = (person, True)
+    for person in services.possible_duplicates(full_name, birth_date):
+        found.setdefault(person.id, (person, False))
+    students = {s.person_id: s for s in Student.objects.filter(person_id__in=list(found))}
+    rows = []
+    for person, by_cpf in found.values():
+        student = students.get(person.id)
+        rows.append(
+            PersonMatch(
+                person_id=person.id, name=_display(person), by_cpf=by_cpf,
+                student_id=student.id if student else None,
+                registration_number=student.registration_number if student else "",
+                unit_id=student.unit_id if student else None,
+            )
+        )  # fmt: skip
+    return rows
+
+
+def has_guardianship(student_id: uuid.UUID, guardian_id: uuid.UUID) -> bool:
+    return GuardianshipLink.objects.filter(student_id=student_id, guardian_id=guardian_id).exists()
+
+
+def adopt_document(person_id: uuid.UUID, kind: str, document_id: uuid.UUID) -> None:
+    """Passa ao cadastro da pessoa um arquivo recebido na pré-matrícula."""
+    services.adopt_document(person_id, kind, document_id)
+
+
+def submit_document(person_id: uuid.UUID, kind: str, upload: UploadedFile) -> None:
+    """Documento enviado pelo responsável no portal; fica pendente de conferência."""
+    services.add_person_document(person_id, services.PersonDocumentInput(kind=kind), upload)
+
+
 class DocumentSituation(StrEnum):
     """Situação de um tipo de documento no cadastro da pessoa."""
 
@@ -359,19 +418,25 @@ __all__ = [
     "DocumentSituation",
     "FinancialGuardianOption",
     "PersonData",
+    "PersonMatch",
     "PortalStudent",
     "StudentInfo",
     "StudentReachedMajority",
     "active_teachers",
+    "adopt_document",
     "contract_party",
     "document_situations",
     "financial_guardian_options",
+    "has_guardianship",
     "has_possible_duplicate",
     "import_guardianship",
     "import_person",
     "import_student",
     "is_minor",
+    "mask_document",
     "person_exists",
+    "person_for_user",
+    "person_matches",
     "person_names",
     "persons_by_cpf",
     "portal_students",
@@ -381,6 +446,7 @@ __all__ = [
     "student_infos",
     "student_is_complete",
     "student_person_ids",
+    "submit_document",
     "teacher_for_user",
     "teacher_is_active",
     "teacher_names",

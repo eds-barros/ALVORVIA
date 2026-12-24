@@ -1437,6 +1437,263 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/enrollment/portal/re-enrollments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["portal_re_enrollments"];
+        put?: never;
+        post: operations["portal_re_enrollments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/portal/re-enrollments/{enrollment_id}/contract/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["portal_re_enrollments_contract"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/portal/re-enrollments/{enrollment_id}/documents/{requirement_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["portal_re_enrollments_document"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/pre-enrollments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["pre_enrollments_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/pre-enrollments/{item_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["pre_enrollments_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/pre-enrollments/{item_id}/convert/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pre_enrollments_convert"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/pre-enrollments/{item_id}/documents/{document_id}/download/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Link temporário do arquivo enviado; a consulta é auditada. */
+        post: operations["pre_enrollments_document_download"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/pre-enrollments/{item_id}/reject/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pre_enrollments_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/public/offer/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["pre_enrollment_offer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/public/pre-enrollments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pre_enrollment_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/public/pre-enrollments/documents/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pre_enrollment_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/public/pre-enrollments/lookup/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pre_enrollment_lookup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/public/pre-enrollments/submit/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pre_enrollment_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/re-enrollment-campaigns/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["re_enrollment_campaigns"];
+        put?: never;
+        post: operations["re_enrollment_campaigns_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/re-enrollment-campaigns/{campaign_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["re_enrollment_campaigns_retrieve"];
+        put: operations["re_enrollment_campaigns_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/re-enrollment-campaigns/{campaign_id}/close/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["re_enrollment_campaigns_close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/enrollment/students/": {
         parameters: {
             query?: never;
@@ -2863,6 +3120,73 @@ export interface components {
          * @enum {string}
          */
         CalendarEventKindEnum: "holiday" | "recess" | "non_school_day" | "extra_school_day" | "event" | "deadline";
+        Campaign: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            from_period_name: string;
+            to_period_name: string;
+            /** Format: date */
+            opens_on: string;
+            /** Format: date */
+            closes_on: string;
+            state: components["schemas"]["StateEnum"];
+            summary: components["schemas"]["CampaignSummary"];
+        };
+        CampaignDetail: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            from_period_name: string;
+            to_period_name: string;
+            /** Format: date */
+            opens_on: string;
+            /** Format: date */
+            closes_on: string;
+            state: components["schemas"]["StateEnum"];
+            summary: components["schemas"]["CampaignSummary"];
+            students: components["schemas"]["CampaignStudent"][];
+        };
+        CampaignStudent: {
+            /** Format: uuid */
+            student_id: string;
+            student_name: string;
+            registration_number: string;
+            level_name: string;
+            situation: components["schemas"]["SituationEnum"];
+            /** Format: uuid */
+            enrollment_id: string | null;
+        };
+        CampaignSummary: {
+            eligible: number;
+            not_started: number;
+            requested: number;
+            confirmed: number;
+            blocked_debt: number;
+            no_class: number;
+        };
+        CampaignWindow: {
+            /** Format: date */
+            opens_on: string;
+            /** Format: date */
+            closes_on: string;
+        };
+        CampaignWrite: {
+            /** Format: date */
+            opens_on: string;
+            /** Format: date */
+            closes_on: string;
+            /** Format: uuid */
+            unit_id: string;
+            /** Format: uuid */
+            from_period_id: string;
+            /** Format: uuid */
+            to_period_id: string;
+        };
         Cancel: {
             reason: string;
         };
@@ -3383,7 +3707,7 @@ export interface components {
             /** Format: uuid */
             student_id: string;
             guardian: components["schemas"]["PersonRef"];
-            relationship: components["schemas"]["RelationshipEnum"];
+            relationship: components["schemas"]["GuardianshipRelationshipEnum"];
             is_legal_guardian: boolean;
             is_pedagogical: boolean;
             is_financial: boolean;
@@ -3397,6 +3721,18 @@ export interface components {
             /** Format: date */
             valid_until: string | null;
         };
+        /**
+         * @description * `mother` - Mãe
+         *     * `father` - Pai
+         *     * `legal_guardian` - Tutor(a) legal
+         *     * `grandparent` - Avó/Avô
+         *     * `sibling` - Irmã(o)
+         *     * `stepparent` - Madrasta/Padrasto
+         *     * `self` - O próprio aluno
+         *     * `other` - Outro
+         * @enum {string}
+         */
+        GuardianshipRelationshipEnum: "mother" | "father" | "legal_guardian" | "grandparent" | "sibling" | "stepparent" | "self" | "other";
         Health: {
             record: components["schemas"]["HealthRecord"] | null;
             special_needs: components["schemas"]["SpecialNeed"][];
@@ -3575,7 +3911,7 @@ export interface components {
             reference_age?: number | null;
         };
         LinkCreate: {
-            relationship: components["schemas"]["RelationshipEnum"];
+            relationship: components["schemas"]["GuardianshipRelationshipEnum"];
             /** @default false */
             is_legal_guardian: boolean;
             /** @default true */
@@ -3598,7 +3934,7 @@ export interface components {
             guardian_id: string;
         };
         LinkWrite: {
-            relationship: components["schemas"]["RelationshipEnum"];
+            relationship: components["schemas"]["GuardianshipRelationshipEnum"];
             /** @default false */
             is_legal_guardian: boolean;
             /** @default true */
@@ -3747,12 +4083,31 @@ export interface components {
         NotificationChannelEnum: "email" | "push";
         /** @enum {unknown} */
         NullEnum: null;
+        OfferLevel: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            program_name: string;
+            shifts: components["schemas"]["LabeledOption"][];
+        };
         OfferOptions: {
             periods: components["schemas"]["PeriodOption"][];
             levels: components["schemas"]["Option"][];
             components: components["schemas"]["Option"][];
             rooms: components["schemas"]["Option"][];
             teachers: components["schemas"]["Option"][];
+        };
+        OfferPeriod: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            levels: components["schemas"]["OfferLevel"][];
+        };
+        OfferUnit: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            periods: components["schemas"]["OfferPeriod"][];
         };
         Option: {
             /** Format: uuid */
@@ -4066,6 +4421,13 @@ export interface components {
             readonly roles: string[];
             readonly registration_number: string | null;
         };
+        PersonMatch: {
+            /** Format: uuid */
+            person_id: string;
+            name: string;
+            by_cpf: boolean;
+            registration_number: string;
+        };
         PersonRef: {
             /** Format: uuid */
             readonly id: string;
@@ -4156,6 +4518,18 @@ export interface components {
             domain: string;
             current: boolean;
         };
+        PortalReEnrollment: {
+            /** Format: uuid */
+            student_id: string;
+            student_name: string;
+            period_name: string;
+            current_level_name: string;
+            /** Format: date */
+            closes_on: string;
+            situation: components["schemas"]["SituationEnum"];
+            class_groups: components["schemas"]["RenewalClassGroup"][];
+            enrollment: components["schemas"]["RenewalEnrollment"] | null;
+        };
         PortalStudent: {
             /** Format: uuid */
             id: string;
@@ -4165,6 +4539,153 @@ export interface components {
             status: string;
             relationship: string;
             is_financial: boolean;
+        };
+        PreEnrollmentAccess: {
+            protocol: string;
+            access_code: string;
+        };
+        PreEnrollmentConvert: {
+            /** Format: uuid */
+            class_group_id: string;
+            is_legal_guardian: boolean;
+            /** @default false */
+            confirm_matches: boolean;
+            /** Format: uuid */
+            student_person_id?: string | null;
+            /** @default  */
+            over_capacity_reason: string;
+        };
+        /** @description O que o responsável vê: nunca CPF, contato ou dados de outros cadastros. */
+        PreEnrollmentCreated: {
+            protocol: string;
+            status: components["schemas"]["PreEnrollmentStatusEnum"];
+            student_first_name: string;
+            level_name: string;
+            /** Format: date-time */
+            submitted_at: string | null;
+            documents: components["schemas"]["RequiredDocument"][];
+            /** @description Mostrado uma única vez */
+            access_code: string;
+        };
+        PreEnrollmentDetail: {
+            /** Format: uuid */
+            id: string;
+            protocol: string;
+            status: components["schemas"]["PreEnrollmentStatusEnum"];
+            student_name: string;
+            guardian_name: string;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            /** Format: uuid */
+            academic_period_id: string;
+            period_name: string;
+            level_name: string;
+            /** Format: date-time */
+            submitted_at: string | null;
+            /** Format: uuid */
+            level_id: string;
+            preferred_shift: string;
+            /** Format: date */
+            student_birth_date: string;
+            student_cpf: string;
+            guardian_cpf: string;
+            guardian_email: string;
+            guardian_phone: string;
+            relationship: components["schemas"]["PreEnrollmentRelationshipEnum"];
+            /** Format: date-time */
+            decided_at: string | null;
+            rejection_reason: string;
+            /** Format: uuid */
+            enrollment_id: string | null;
+            documents: components["schemas"]["PreEnrollmentDocument"][];
+            student_matches: components["schemas"]["PersonMatch"][];
+            guardian_matches: components["schemas"]["PersonMatch"][];
+        };
+        PreEnrollmentDocument: {
+            /** Format: uuid */
+            id: string;
+            kind_label: string;
+            holder: components["schemas"]["DocumentHolderEnum"];
+        };
+        PreEnrollmentOffer: {
+            institution_name: string;
+            units: components["schemas"]["OfferUnit"][];
+        };
+        /** @description O que o responsável vê: nunca CPF, contato ou dados de outros cadastros. */
+        PreEnrollmentPublic: {
+            protocol: string;
+            status: components["schemas"]["PreEnrollmentStatusEnum"];
+            student_first_name: string;
+            level_name: string;
+            /** Format: date-time */
+            submitted_at: string | null;
+            documents: components["schemas"]["RequiredDocument"][];
+        };
+        /**
+         * @description * `mother` - Mãe
+         *     * `father` - Pai
+         *     * `legal_guardian` - Tutor(a) legal
+         *     * `grandparent` - Avó/Avô
+         *     * `sibling` - Irmã(o)
+         *     * `stepparent` - Madrasta/Padrasto
+         *     * `other` - Outro
+         * @enum {string}
+         */
+        PreEnrollmentRelationshipEnum: "mother" | "father" | "legal_guardian" | "grandparent" | "sibling" | "stepparent" | "other";
+        PreEnrollmentRow: {
+            /** Format: uuid */
+            id: string;
+            protocol: string;
+            status: components["schemas"]["PreEnrollmentStatusEnum"];
+            student_name: string;
+            guardian_name: string;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            /** Format: uuid */
+            academic_period_id: string;
+            period_name: string;
+            level_name: string;
+            /** Format: date-time */
+            submitted_at: string | null;
+        };
+        PreEnrollmentStart: {
+            /** Format: uuid */
+            unit_id: string;
+            /** Format: uuid */
+            academic_period_id: string;
+            /** Format: uuid */
+            level_id: string;
+            /** @default  */
+            preferred_shift: string;
+            student_name: string;
+            /** Format: date */
+            student_birth_date: string;
+            /** @default  */
+            student_cpf: string;
+            guardian_name: string;
+            guardian_cpf: string;
+            /** Format: email */
+            guardian_email: string;
+            guardian_phone: string;
+            relationship: components["schemas"]["PreEnrollmentRelationshipEnum"];
+        };
+        /**
+         * @description * `draft` - Rascunho
+         *     * `submitted` - Em análise
+         *     * `rejected` - Recusada
+         *     * `converted` - Convertida em matrícula
+         * @enum {string}
+         */
+        PreEnrollmentStatusEnum: "draft" | "submitted" | "rejected" | "converted";
+        PreEnrollmentUpload: {
+            protocol: string;
+            access_code: string;
+            kind: string;
+            holder: components["schemas"]["DocumentHolderEnum"];
+            /** Format: uri */
+            file: string;
         };
         Preference: {
             category: components["schemas"]["NotificationCategoryEnum"];
@@ -4270,18 +4791,44 @@ export interface components {
          * @enum {string}
          */
         RegimeEnum: "hourly" | "part_time" | "full_time";
-        /**
-         * @description * `mother` - Mãe
-         *     * `father` - Pai
-         *     * `legal_guardian` - Tutor(a) legal
-         *     * `grandparent` - Avó/Avô
-         *     * `sibling` - Irmã(o)
-         *     * `stepparent` - Madrasta/Padrasto
-         *     * `self` - O próprio aluno
-         *     * `other` - Outro
-         * @enum {string}
-         */
-        RelationshipEnum: "mother" | "father" | "legal_guardian" | "grandparent" | "sibling" | "stepparent" | "self" | "other";
+        RenewalClassGroup: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            level_name: string;
+            shift_label: string;
+            has_seats: boolean;
+        };
+        RenewalDocument: {
+            /** Format: uuid */
+            requirement_id: string;
+            kind_label: string;
+            person_name: string;
+            /** @description missing, pending, rejected, expired, verified ou waived */
+            status: string;
+            can_send: boolean;
+        };
+        RenewalEnrollment: {
+            /** Format: uuid */
+            id: string;
+            class_group_name: string;
+            status: components["schemas"]["EnrollmentStatusEnum"];
+            documents: components["schemas"]["RenewalDocument"][];
+            contract_required: boolean;
+            contract_status: (components["schemas"]["ContractStatusEnum"] | components["schemas"]["NullEnum"]) | null;
+        };
+        RenewalRequest: {
+            /** Format: uuid */
+            student_id: string;
+            /** Format: uuid */
+            class_group_id: string;
+        };
+        RequiredDocument: {
+            kind: string;
+            kind_label: string;
+            holder: components["schemas"]["DocumentHolderEnum"];
+            is_sent: boolean;
+        };
         RequirementSettings: {
             requirements: components["schemas"]["DocumentRequirement"][];
             kinds: components["schemas"]["LabeledOption"][];
@@ -4513,6 +5060,15 @@ export interface components {
             /** @default false */
             refuse: boolean;
         };
+        /**
+         * @description * `not_started` - not_started
+         *     * `requested` - requested
+         *     * `confirmed` - confirmed
+         *     * `blocked_debt` - blocked_debt
+         *     * `no_class` - no_class
+         * @enum {string}
+         */
+        SituationEnum: "not_started" | "requested" | "confirmed" | "blocked_debt" | "no_class";
         SpecialNeed: {
             /** Format: uuid */
             readonly id: string;
@@ -4565,6 +5121,13 @@ export interface components {
          * @enum {string}
          */
         StageEnum: "early_childhood" | "elementary_early" | "elementary_late" | "high_school";
+        /**
+         * @description * `scheduled` - scheduled
+         *     * `open` - open
+         *     * `closed` - closed
+         * @enum {string}
+         */
+        StateEnum: "scheduled" | "open" | "closed";
         Student: {
             /** Format: uuid */
             readonly id: string;
@@ -4938,7 +5501,7 @@ export interface components {
             readonly id: string;
             student: components["schemas"]["StudentSummary"];
             student_name: string;
-            relationship: components["schemas"]["RelationshipEnum"];
+            relationship: components["schemas"]["GuardianshipRelationshipEnum"];
             is_legal_guardian: boolean;
             is_financial: boolean;
             access_restricted: boolean;
@@ -7799,6 +8362,446 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    portal_re_enrollments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalReEnrollment"][];
+                };
+            };
+        };
+    };
+    portal_re_enrollments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenewalRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RenewalRequest"];
+                "multipart/form-data": components["schemas"]["RenewalRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalReEnrollment"][];
+                };
+            };
+        };
+    };
+    portal_re_enrollments_contract: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContractDownload"];
+                };
+            };
+        };
+    };
+    portal_re_enrollments_document: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+                requirement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["SignedFile"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalReEnrollment"][];
+                };
+            };
+        };
+    };
+    pre_enrollments_list: {
+        parameters: {
+            query?: {
+                status?: "converted" | "rejected" | "submitted";
+                unit_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreEnrollmentRow"][];
+                };
+            };
+        };
+    };
+    pre_enrollments_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreEnrollmentDetail"];
+                };
+            };
+        };
+    };
+    pre_enrollments_convert: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreEnrollmentConvert"];
+                "application/x-www-form-urlencoded": components["schemas"]["PreEnrollmentConvert"];
+                "multipart/form-data": components["schemas"]["PreEnrollmentConvert"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreEnrollmentDetail"];
+                };
+            };
+        };
+    };
+    pre_enrollments_document_download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContractDownload"];
+                };
+            };
+        };
+    };
+    pre_enrollments_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Cancel"];
+                "application/x-www-form-urlencoded": components["schemas"]["Cancel"];
+                "multipart/form-data": components["schemas"]["Cancel"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreEnrollmentDetail"];
+                };
+            };
+        };
+    };
+    pre_enrollment_offer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreEnrollmentOffer"];
+                };
+            };
+        };
+    };
+    pre_enrollment_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreEnrollmentStart"];
+                "application/x-www-form-urlencoded": components["schemas"]["PreEnrollmentStart"];
+                "multipart/form-data": components["schemas"]["PreEnrollmentStart"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreEnrollmentCreated"];
+                };
+            };
+        };
+    };
+    pre_enrollment_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PreEnrollmentUpload"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreEnrollmentPublic"];
+                };
+            };
+        };
+    };
+    pre_enrollment_lookup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreEnrollmentAccess"];
+                "application/x-www-form-urlencoded": components["schemas"]["PreEnrollmentAccess"];
+                "multipart/form-data": components["schemas"]["PreEnrollmentAccess"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreEnrollmentPublic"];
+                };
+            };
+        };
+    };
+    pre_enrollment_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreEnrollmentAccess"];
+                "application/x-www-form-urlencoded": components["schemas"]["PreEnrollmentAccess"];
+                "multipart/form-data": components["schemas"]["PreEnrollmentAccess"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreEnrollmentPublic"];
+                };
+            };
+        };
+    };
+    re_enrollment_campaigns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Campaign"][];
+                };
+            };
+        };
+    };
+    re_enrollment_campaigns_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["CampaignWrite"];
+                "multipart/form-data": components["schemas"]["CampaignWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDetail"];
+                };
+            };
+        };
+    };
+    re_enrollment_campaigns_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDetail"];
+                };
+            };
+        };
+    };
+    re_enrollment_campaigns_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignWindow"];
+                "application/x-www-form-urlencoded": components["schemas"]["CampaignWindow"];
+                "multipart/form-data": components["schemas"]["CampaignWindow"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDetail"];
+                };
+            };
+        };
+    };
+    re_enrollment_campaigns_close: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDetail"];
+                };
             };
         };
     };

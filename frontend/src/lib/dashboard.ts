@@ -49,6 +49,8 @@ export interface DashboardInput {
   events?: DashboardEvent[] | null;
   /** Matrículas pendentes (vaga reservada, aguardando efetivação). */
   pendingEnrollments?: { id: string; contract_status?: string | null }[] | null;
+  /** Pré-matrículas online aguardando análise. */
+  preEnrollments?: { id: string }[] | null;
 }
 
 export interface ActionItem {
@@ -279,6 +281,17 @@ export function buildDashboard(input: DashboardInput): Dashboard {
           ? `/app/matriculas/${first.id}`
           : "/app/matriculas?status=pending",
       cta: "Resolver",
+    });
+  }
+  if (input.preEnrollments && input.preEnrollments.length > 0) {
+    const total = input.preEnrollments.length;
+    actions.push({
+      key: "pre-enrollments",
+      tone: "warning",
+      title: plural(total, "pré-matrícula em análise", "pré-matrículas em análise"),
+      detail: "Famílias aguardam resposta. Converta em matrícula ou recuse.",
+      href: "/app/matriculas/pre-matriculas",
+      cta: "Analisar",
     });
   }
   if (input.pendingEnrollments && input.pendingEnrollments.length > 0) {

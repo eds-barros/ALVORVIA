@@ -9,7 +9,7 @@ from django_tenants.utils import get_public_schema_name, get_tenant_model, schem
 from tenant_schemas_celery.task import TenantTask
 
 from apps.core.tasks import TenantAtomicTask
-from apps.enrollment import contracts
+from apps.enrollment import contracts, pre_enrollments
 
 
 @shared_task(base=TenantAtomicTask, name="apps.enrollment.tasks.process_contract")
@@ -37,3 +37,16 @@ def process_contracts_all_tenants() -> int:
         with schema_context(schema):
             process_contracts.delay()
     return len(schemas)
+
+
+@shared_task(name="apps.enrollment.tasks.purge_pre_enrollments_all_tenants")
+def purge_pre_enrollments_all_tenants() -> int:
+    """Apaga rascunhos abandonados e pré-matrículas já decididas depois do prazo (RN-LGPD-001)."""
+    total = 0
+    schemas = list(
+        get_tenant_model().objects.exclude(schema_name=get_public_schema_name()).values_list("schema_name", flat=True)
+    )
+    for schema in schemas:
+        with schema_context(schema):
+            total += pre_enrollments.purge_expired()
+    return total

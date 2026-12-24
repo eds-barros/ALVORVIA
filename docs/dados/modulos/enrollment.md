@@ -1,12 +1,13 @@
 # Módulo `enrollment` — Captação e matrícula
 
-Schema: **tenant**. Implementados: `Enrollment` e `SectionEnrollment` (C4.1); `DocumentRequirement`, `EnrollmentDocumentCheck` e `Contract` (C4.2). Dicionário: [enrollment](../dicionario/enrollment.md). As demais entidades entram na C4.3 e na C4.4. Requisitos: RF-MAT-004 a 012, RN-MAT-001 a 008, RN-CAD-004.
+Schema: **tenant**. Implementados: `Enrollment` e `SectionEnrollment` (C4.1); `DocumentRequirement`, `EnrollmentDocumentCheck` e `Contract` (C4.2); `PreEnrollment`, `PreEnrollmentDocument` e `ReEnrollmentCampaign` (C4.3). Dicionário: [enrollment](../dicionario/enrollment.md). `EnrollmentMovement` entra na C4.4. Requisitos: RF-MAT-004 a 012, RN-MAT-001 a 008, RN-CAD-004.
 
 ## ER
 
 ```mermaid
 erDiagram
     PRE_ENROLLMENT ||--o| ENROLLMENT : "converte em"
+    PRE_ENROLLMENT ||--o{ PRE_ENROLLMENT_DOCUMENT : ""
     ENROLLMENT ||--o{ SECTION_ENROLLMENT : ""
     ENROLLMENT ||--o{ ENROLLMENT_MOVEMENT : histórico
     ENROLLMENT ||--o{ ENROLLMENT_DOCUMENT_CHECK : ""
@@ -16,10 +17,26 @@ erDiagram
     PRE_ENROLLMENT { uuid id PK
         uuid unit_id FK
         uuid academic_period_id
-        uuid student_id "nulo se novo"
-        jsonb applicant_data
+        uuid level_id
+        string student_name
+        date student_birth_date
+        string guardian_name
+        string guardian_cpf
+        string access_code_hash
         string status
         string protocol UK }
+    PRE_ENROLLMENT_DOCUMENT { uuid id PK
+        uuid pre_enrollment_id FK
+        string kind
+        string holder
+        uuid document_id }
+    RE_ENROLLMENT_CAMPAIGN { uuid id PK
+        uuid unit_id
+        uuid from_period_id
+        uuid to_period_id
+        date opens_on
+        date closes_on
+        timestamptz closed_at }
     ENROLLMENT { uuid id PK
         uuid student_id
         uuid unit_id FK
@@ -59,7 +76,9 @@ erDiagram
 
 | Entidade | Finalidade | Constraints e índices principais |
 |---|---|---|
-| `PreEnrollment` | Pré-matrícula online com dados do candidato e documentos (RF-MAT-004) | `protocol` único; status `draft`, `submitted`, `under_review`, `approved`, `rejected`, `converted` |
+| `PreEnrollment` | Pré-matrícula online com dados do candidato e documentos (RF-MAT-004) | `protocol` único; status `draft`, `submitted`, `rejected`, `converted`. Colunas tipadas no lugar do JSON previsto; expurgo por tarefa diária |
+| `PreEnrollmentDocument` | Arquivo enviado com a pré-matrícula | Na conversão, o documento passa para a pessoa |
+| `ReEnrollmentCampaign` | Janela de rematrícula de uma unidade, do período atual para o próximo (RF-MAT-007) | Uma em aberto por unidade e período de origem |
 | `Enrollment` | Vínculo do aluno com período, unidade e nível/curso | Única ativa por aluno + nível + programa + período (RN-MAT-008), parcial em `status in (pending, active, locked)`; índices `(unit, academic_period_id, status)`, `(student_id)`; `class_group_id` obrigatório quando nível básico (validado no service) |
 | `SectionEnrollment` | Aluno em turma-disciplina; base do diário e das notas | Única por (`enrollment`, `section_id`) ativa; índice `(section_id, status)` |
 | `EnrollmentMovement` | Transferência, trancamento, cancelamento, reingresso (RF-MAT-009/010) | Imutável; publica eventos (RN-MAT-005) |

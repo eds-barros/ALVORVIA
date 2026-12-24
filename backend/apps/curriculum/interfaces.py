@@ -10,7 +10,7 @@ from typing import Any
 from django.db.models import QuerySet
 
 from apps.curriculum.class_services import _overlapping, teacher_sections
-from apps.curriculum.models import ClassGroup, Curriculum, Program, Section, TeachingAssignment
+from apps.curriculum.models import ClassGroup, Curriculum, CurriculumLevel, Program, Section, TeachingAssignment
 
 
 def program_offered_in(program_id: uuid.UUID, unit_id: uuid.UUID) -> bool:
@@ -80,10 +80,13 @@ class ClassGroupInfo:
     academic_period_id: uuid.UUID
     level_id: uuid.UUID
     level_name: str
+    level_sequence: int
     curriculum_id: uuid.UUID
     program_id: uuid.UUID
     program_name: str
     education_level: str
+    shift: str
+    shift_label: str
     capacity: int
     status: str
 
@@ -98,10 +101,13 @@ def _class_group_info(group: ClassGroup) -> ClassGroupInfo:
         academic_period_id=group.academic_period_id,
         level_id=level.id,
         level_name=level.name,
+        level_sequence=level.sequence,
         curriculum_id=curriculum.id,
         program_id=curriculum.program_id,
         program_name=curriculum.program.name,
         education_level=curriculum.program.education_level,
+        shift=group.shift,
+        shift_label=group.get_shift_display(),
         capacity=group.capacity,
         status=group.status,
     )
@@ -137,6 +143,12 @@ def class_group_names(class_group_ids: Any) -> dict[uuid.UUID, str]:
     return dict(ClassGroup.objects.filter(id__in=class_group_ids).values_list("id", "name"))
 
 
+def level_steps(level_ids: Any) -> dict[uuid.UUID, tuple[int, str]]:
+    """Ordem e nome de cada série na matriz, para achar a série seguinte na rematrícula."""
+    rows = CurriculumLevel.objects.filter(id__in=list(level_ids)).values_list("id", "sequence", "name")
+    return {level_id: (sequence, name) for level_id, sequence, name in rows}
+
+
 def class_group_section_ids(class_group_id: uuid.UUID) -> list[uuid.UUID]:
     """Turmas-disciplina não canceladas da turma (o aluno entra em todas na matrícula)."""
     return list(
@@ -156,6 +168,7 @@ __all__ = [
     "class_group_teacher_ids",
     "class_group_units",
     "class_groups_for",
+    "level_steps",
     "lock_class_group",
     "open_class_groups",
     "program_exists",

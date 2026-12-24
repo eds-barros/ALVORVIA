@@ -222,6 +222,24 @@ REGISTRY: tuple[ParameterDef, ...] = (
         max_value=90,
         pending_validation="Prazo sugerido — A VALIDAR com a Secretaria.",
     ),
+    ParameterDef(
+        "enrollment.online_pre_enrollment",
+        "Receber pré-matrículas pela internet",
+        "Abre a página pública de pré-matrícula para as turmas abertas da unidade (RF-MAT-004).",
+        BOOL,
+        False,
+        group="enrollment",
+        pending_validation="AV-01 (texto de privacidade e base legal da coleta).",
+    ),
+    ParameterDef(
+        "enrollment.block_re_enrollment_with_debt",
+        "Bloquear a rematrícula online com débito vencido",
+        "Só tem efeito depois que o módulo Financeiro estiver em uso (RN-MAT-003).",
+        BOOL,
+        False,
+        group="enrollment",
+        pending_validation="AV-08 (Lei 9.870/1999, art. 5º).",
+    ),
 )
 
 _BY_CODE = {d.code: d for d in REGISTRY}

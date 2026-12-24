@@ -79,6 +79,8 @@ O superusuário do Django (`is_superuser`) recebe todas as permissões da plataf
 
 **Comunicação (`communication`, C3.1):** Direção e Secretaria redigem, publicam e acompanham comunicados, no escopo de unidade da atribuição: um comunicado só é visível a quem tem a permissão em todas as unidades do público, e o público "todas as unidades" exige escopo global. A Direção mantém os modelos de mensagem. A caixa de entrada (`/inbox/`) e as preferências (`/preferences/`) não exigem permissão: valem para o próprio usuário. Tudo exige o módulo `communication` contratado. Distribuição **A VALIDAR**.
 
+**Matrícula (`enrollment`, C4.3):** a fila de pré-matrículas e a campanha de rematrícula usam as permissões que já existem: `enrollment.enrollment.manage` para analisar, converter, recusar e abrir campanha. A página pública não tem sessão: exige protocolo e código e tem limite por IP. No portal, a autorização é o vínculo vigente de responsável financeiro, e não uma permissão. Distribuição **A VALIDAR**.
+
 **Matrícula (`enrollment`, C4.2):** dispensar documento exigido e configurar exigências e modelo de contrato cabem à Direção; gerar, reenviar, cancelar e baixar o contrato seguem `enrollment.enrollment.manage`. O webhook não usa sessão: confere o token da URL e o HMAC do corpo. Distribuição **A VALIDAR**.
 
 **Matrícula (`enrollment`, C4.1):** Direção e Secretaria registram, efetivam e cancelam matrículas pendentes nas unidades do escopo; Orientação consulta. Matricular acima da capacidade da turma exige `enrollment.capacity.override` (Direção) e justificativa (RN-MAT-001). Exige o módulo `enrollment` contratado. Distribuição **A VALIDAR**.

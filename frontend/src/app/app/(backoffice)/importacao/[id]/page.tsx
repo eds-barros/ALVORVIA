@@ -136,7 +136,7 @@ export default async function ImportJobPage({
         <FilterBar clearHref={`/app/importacao/${id}`}>
           <Field id="filter-row-status" label="Linhas" className="sm:w-56">
             {(control) => (
-              <Select {...control} key={status} name="status" defaultValue={status}>
+              <Select key={status} {...control} name="status" defaultValue={status}>
                 {ROW_FILTERS.map((f) => (
                   <option key={f.value} value={f.value}>
                     {f.label}

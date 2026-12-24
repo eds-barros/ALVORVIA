@@ -37,8 +37,9 @@ Ciclo de vida: **Proposto** → **Aceito** → (**Substituído por ADR-XXXX** | 
 | [0029](0029-upload-pelo-backend-e-download-pre-assinado.md) | Enviar documentos pelo backend, baixar por URL pré-assinada e liberar só após a verificação antimalware | Aceito | 2026-12-19 |
 | [0030](0030-publico-de-comunicados-e-fila-de-email.md) | Resolver o público na publicação e entregar e-mails por fila própria | Aceito | 2026-12-20 |
 | [0031](0031-importacao-com-staging-e-gravacao-por-linha.md) | Importar cadastros por staging, validando no envio e gravando linha a linha | Aceito | 2026-12-20 |
-| [0032](0032-vagas-e-ciclo-da-matricula.md) | Reservar vaga na matrícula pendente e efetivar com evento de domínio | Proposto | 2026-12-21 |
-| [0033](0033-contrato-por-modelo-e-assinatura-assincrona.md) | Gerar o contrato de um modelo de texto versionado e tratar a assinatura de forma assíncrona | Proposto | 2026-12-23 |
+| [0032](0032-vagas-e-ciclo-da-matricula.md) | Reservar vaga na matrícula pendente e efetivar com evento de domínio | Aceito | 2026-12-21 |
+| [0033](0033-contrato-por-modelo-e-assinatura-assincrona.md) | Gerar o contrato de um modelo de texto versionado e tratar a assinatura de forma assíncrona | Aceito | 2026-12-23 |
+| [0034](0034-pre-matricula-publica-e-rematricula-por-campanha.md) | Receber a pré-matrícula em página pública com protocolo e código, e a rematrícula por campanha no portal | Proposto | 2026-12-24 |
 
 ## ADRs previstos
 

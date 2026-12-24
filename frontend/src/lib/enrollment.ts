@@ -72,3 +72,67 @@ export function occupancyLabel(o: Occupancy): StatusLabel {
     return { label: `${o.available} vaga(s) restante(s)`, tone: "warning" };
   return { label: `${o.available} de ${o.capacity} vagas livres`, tone: "success" };
 }
+
+const PRE_ENROLLMENT: Record<string, StatusLabel> = {
+  draft: { label: "Rascunho", tone: "neutral" },
+  submitted: { label: "Em análise", tone: "warning" },
+  rejected: { label: "Recusada", tone: "danger" },
+  converted: { label: "Convertida em matrícula", tone: "success" },
+};
+
+/** Situação da pré-matrícula online (RF-MAT-004). */
+export const preEnrollmentStatus = (value: string): StatusLabel =>
+  PRE_ENROLLMENT[value] ?? { label: value, tone: "neutral" };
+
+/** Situações que a Secretaria vê: rascunho é só do responsável. */
+export const PRE_ENROLLMENT_STATUSES = Object.entries(PRE_ENROLLMENT)
+  .filter(([value]) => value !== "draft")
+  .map(([value, l]) => ({ value, label: l.label }));
+
+export const RELATIONSHIPS: Record<string, string> = {
+  mother: "Mãe",
+  father: "Pai",
+  legal_guardian: "Tutor(a) legal",
+  grandparent: "Avó/Avô",
+  sibling: "Irmã(o)",
+  stepparent: "Madrasta/Padrasto",
+  other: "Outro",
+};
+
+export const HOLDER_SHORT: Record<string, string> = {
+  student: "aluno",
+  financial_guardian: "responsável",
+};
+
+export const SHIFTS: Record<string, string> = {
+  morning: "Manhã",
+  afternoon: "Tarde",
+  evening: "Noite",
+  full_day: "Integral",
+};
+
+const CAMPAIGN: Record<string, StatusLabel> = {
+  scheduled: { label: "Agendada", tone: "info" },
+  open: { label: "Aberta", tone: "success" },
+  closed: { label: "Encerrada", tone: "neutral" },
+};
+
+export const campaignState = (value: string): StatusLabel =>
+  CAMPAIGN[value] ?? { label: value, tone: "neutral" };
+
+const SITUATION: Record<string, StatusLabel> = {
+  not_started: { label: "Não iniciou", tone: "warning" },
+  requested: { label: "Pedida", tone: "info" },
+  confirmed: { label: "Efetivada", tone: "success" },
+  blocked_debt: { label: "Bloqueada por débito", tone: "danger" },
+  no_class: { label: "Sem turma da série seguinte", tone: "neutral" },
+};
+
+/** Situação do aluno na campanha de rematrícula (RF-MAT-007). */
+export const renewalSituation = (value: string): StatusLabel =>
+  SITUATION[value] ?? { label: value, tone: "neutral" };
+
+export const SITUATIONS = Object.entries(SITUATION).map(([value, l]) => ({
+  value,
+  label: l.label,
+}));

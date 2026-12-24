@@ -27,6 +27,7 @@ from apps.people.interfaces import (
 REASON_MAX = 1000
 CLOSED_PERIOD = "closed"
 CLOSED_GROUP = "closed"
+RENEWABLE = (Enrollment.Status.ACTIVE, Enrollment.Status.COMPLETED)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -134,6 +135,12 @@ def create_enrollment(data: EnrollmentInput, *, can_override_capacity: bool) -> 
     group = target_class_group(data.class_group_id)
     _validate(data, group)
     reason = data.over_capacity_reason.strip()
+    # Quem já estudou em outro período está renovando a matrícula, venha do portal ou da secretaria.
+    returning = (
+        Enrollment.objects.filter(student_id=data.student_id, status__in=RENEWABLE)
+        .exclude(academic_period_id=group.academic_period_id)
+        .exists()
+    )
     with transaction.atomic():
         locked = lock_class_group(group.id)
         if locked is None:  # pragma: no cover - turma removida entre a validação e a trava
@@ -173,6 +180,7 @@ def create_enrollment(data: EnrollmentInput, *, can_override_capacity: bool) -> 
                 level_id=locked.level_id,
                 class_group_id=locked.id,
                 financial_guardian_id=data.financial_guardian_id,
+                kind=Enrollment.Kind.RE_ENROLLMENT if returning else Enrollment.Kind.NEW,
                 over_capacity=over,
                 over_capacity_reason=reason if over else "",
                 notes=data.notes.strip(),

@@ -31,6 +31,7 @@ from apps.documents.interfaces import (
     delete_document,
     document_owned_by,
     download_url,
+    transfer_document,
 )
 from apps.institution.interfaces import next_registration_number, unit_exists
 from apps.people.models import (
@@ -968,6 +969,19 @@ def add_person_document(person_id: uuid.UUID, data: PersonDocumentInput, upload:
         person=person, kind=data.kind, number=data.number.strip(), document_id=document.id,
         issued_on=data.issued_on, expires_on=data.expires_on,
     )  # fmt: skip
+    _audit(AuditAction.CREATE, item, None, _snapshot(item, DOC_FIELDS))
+    return item
+
+
+@transaction.atomic
+def adopt_document(person_id: uuid.UUID, kind: str, document_id: uuid.UUID) -> PersonDocument:
+    """Traz para o cadastro um arquivo já recebido por outro módulo; entra pendente de conferência."""
+    person = _get_person(person_id)
+    transfer_document(
+        document_id, owner_type=PERSON_OWNER, owner_id=person.id, category="person_document",
+        title=PersonDocument.Kind(kind).label, data_class=_doc_class(kind),
+    )  # fmt: skip
+    item: PersonDocument = PersonDocument.objects.create(person=person, kind=kind, document_id=document_id)
     _audit(AuditAction.CREATE, item, None, _snapshot(item, DOC_FIELDS))
     return item
 

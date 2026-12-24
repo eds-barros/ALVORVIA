@@ -121,6 +121,87 @@ Matrículas dos alunos por período letivo
 - Índice `enrollment_student_idx`: student_id
 - Índice `enrollment_class_group_idx`: class_group_id, status
 
+## `enrollment_pre_enrollment` — PreEnrollment
+
+Pré-matrículas enviadas pela internet
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `protocol` | `protocol` | CharField(12) | não | sim | — | Pessoal | não | Protocolo informado ao responsável |
+| `access_code_hash` | `access_code_hash` | CharField(64) | não | não | — | Pessoal restrito | não | SHA-256 do código de acesso |
+| `status` | `status` | CharField(10) | não | não | `PreEnrollment.Status.DRAFT` | Pessoal | não | Situação |
+| `unit_id` | `unit_id` | UUIDField | não | não | — | Pessoal | não | institution.Unit |
+| `academic_period_id` | `academic_period_id` | UUIDField | não | não | — | Pessoal | não | institution.AcademicPeriod |
+| `program_id` | `program_id` | UUIDField | não | não | — | Pessoal | não | curriculum.Program |
+| `level_id` | `level_id` | UUIDField | não | não | — | Pessoal | não | curriculum.CurriculumLevel (série/ano pretendido) |
+| `preferred_shift` | `preferred_shift` | CharField(10) | não | não | — | Pessoal | não | Turno de preferência |
+| `student_name` | `student_name` | CharField(200) | não | não | — | Pessoal | não | Nome civil do aluno |
+| `student_birth_date` | `student_birth_date` | DateField | não | não | — | Pessoal | não | Nascimento do aluno |
+| `student_cpf` | `student_cpf` | CharField(11) | não | não | — | Pessoal restrito | não | CPF do aluno |
+| `guardian_name` | `guardian_name` | CharField(200) | não | não | — | Pessoal | não | Nome civil do responsável |
+| `guardian_cpf` | `guardian_cpf` | CharField(11) | não | não | — | Pessoal restrito | não | CPF do responsável |
+| `guardian_email` | `guardian_email` | CharField(254) | não | não | — | Pessoal | não | E-mail do responsável |
+| `guardian_phone` | `guardian_phone` | CharField(13) | não | não | — | Pessoal | não | Celular do responsável |
+| `relationship` | `relationship` | CharField(20) | não | não | — | Pessoal | não | Parentesco declarado |
+| `submitted_at` | `submitted_at` | DateTimeField | sim | não | — | Pessoal | não | Envio para análise |
+| `decided_at` | `decided_at` | DateTimeField | sim | não | — | Pessoal | não | Recusa ou conversão |
+| `decided_by` | `decided_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que decidiu |
+| `rejection_reason` | `rejection_reason` | TextField | não | não | — | Pessoal | não | Motivo da recusa (uso interno) |
+| `enrollment` | `enrollment_id` | FK → enrollment.Enrollment | sim | não | — | Pessoal | não | Matrícula gerada |
+
+**Restrições e índices**
+
+- Restrição `pre_enrollment_rejection_reason` (CheckConstraint):  — condição: `(OR: (NOT (AND: ('status', 'rejected'))), (NOT (AND: ('rejection_reason', ''))))`
+- Índice `pre_enrollment_queue_idx`: unit_id, status, submitted_at
+
+## `enrollment_pre_enrollment_document` — PreEnrollmentDocument
+
+Documentos enviados com a pré-matrícula
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `pre_enrollment` | `pre_enrollment_id` | FK → enrollment.PreEnrollment | não | não | — | Pessoal | não | Pré-matrícula |
+| `kind` | `kind` | CharField(20) | não | não | — | Pessoal | não | people.PersonDocument.kind |
+| `holder` | `holder` | CharField(20) | não | não | — | Pessoal | não | Titular do documento |
+| `document_id` | `document_id` | UUIDField | não | não | — | Pessoal | não | documents.Document |
+
+**Restrições e índices**
+
+- Restrição `pre_enrollment_document_uniq` (UniqueConstraint): pre_enrollment, kind, holder
+
+## `enrollment_re_enrollment_campaign` — ReEnrollmentCampaign
+
+Campanhas de rematrícula online
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `unit_id` | `unit_id` | UUIDField | não | não | — | Não pessoal | não | institution.Unit |
+| `from_period_id` | `from_period_id` | UUIDField | não | não | — | Não pessoal | não | institution.AcademicPeriod atual |
+| `to_period_id` | `to_period_id` | UUIDField | não | não | — | Não pessoal | não | institution.AcademicPeriod de destino |
+| `opens_on` | `opens_on` | DateField | não | não | — | Não pessoal | não | Primeiro dia no portal |
+| `closes_on` | `closes_on` | DateField | não | não | — | Não pessoal | não | Último dia no portal |
+| `closed_at` | `closed_at` | DateTimeField | sim | não | — | Não pessoal | não | Encerramento antecipado |
+
+**Restrições e índices**
+
+- Restrição `campaign_one_open_uniq` (UniqueConstraint): unit_id, from_period_id — condição: `(AND: ('closed_at__isnull', True))`
+- Restrição `campaign_window_valid` (CheckConstraint):  — condição: `(AND: ('closes_on__gte', F(opens_on)))`
+
 ## `enrollment_section_enrollment` — SectionEnrollment
 
 Alunos nas turmas-disciplina
