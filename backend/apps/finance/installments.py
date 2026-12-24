@@ -14,9 +14,9 @@ from django.utils import timezone
 from apps.audit.interfaces import AuditAction, record
 from apps.core.exceptions import ConflictError, DomainError, NotFoundError
 from apps.enrollment.interfaces import EnrollmentInfo, enrollment_info, enrollment_moves
-from apps.finance import calc, discounts
+from apps.finance import calc, charges, discounts
 from apps.finance.discounts import check_reason
-from apps.finance.models import EnrollmentAccount, Installment
+from apps.finance.models import EnrollmentAccount, Installment, Payment
 from apps.finance.plans import plan_for, terms
 
 Status = Installment.Status
@@ -134,7 +134,8 @@ def sync(enrollment_id: uuid.UUID) -> int:
 
 
 def _review(item: Installment, target: calc.Charge) -> bool:
-    needs_review = target.amount < item.amount
+    has_surplus = Payment.objects.filter(installment=item, reversal__isnull=True, surplus_amount__gt=0).exists()
+    needs_review = target.amount < item.amount or has_surplus
     if needs_review == item.needs_review:
         return False
     item.needs_review = needs_review
@@ -162,6 +163,7 @@ def _apply(item: Installment, target: calc.Charge, percent: Decimal) -> bool:
     item.cancel_source = Source.MOVEMENT if is_cancelled else ""
     item.save()
     _audit(item, changes, "Movimentação da matrícula ou desconto")
+    charges.follow(item)
     return True
 
 
@@ -187,6 +189,7 @@ def change_due_date(installment_id: uuid.UUID, due_date: date, reason: str) -> I
     before, item.due_date = item.due_date, due_date
     item.save(update_fields=["due_date", "updated_at"])
     _audit(item, {"due_date": [str(before), str(due_date)]}, reason)
+    charges.follow(item)
     return item
 
 
@@ -196,4 +199,5 @@ def cancel(installment_id: uuid.UUID, reason: str) -> Installment:
     item.status, item.cancel_source, item.cancel_reason = Status.CANCELLED, Source.MANUAL, reason
     item.save(update_fields=["status", "cancel_source", "cancel_reason", "updated_at"])
     _audit(item, {"status": [Status.OPEN.value, Status.CANCELLED.value]}, reason)
+    charges.follow(item)
     return item

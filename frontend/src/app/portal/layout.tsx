@@ -18,10 +18,16 @@ export default async function PortalLayout({ children }: { children: ReactNode }
     cookies(),
   ]);
   const student = selectedStudent(context.students, jar.get(STUDENT_COOKIE)?.value);
+  // Só quem paga a matrícula de algum aluno vê a área financeira (HU-POR-002).
+  const isPayer = context.students.some((s) => s.is_payer);
+  const navItems = visibleNavItems(
+    PORTAL_NAV,
+    accessContext(access.permissions, access.modules),
+  ).filter((item) => item.id !== "finance" || isPayer);
   return (
     <RoutedShell
       institutionName={access.tenant.display_name}
-      navItems={visibleNavItems(PORTAL_NAV, accessContext(access.permissions, access.modules))}
+      navItems={navItems}
       navigation="bottom"
       headerEnd={<UserMenu displayName={access.display_name} />}
       contextBar={

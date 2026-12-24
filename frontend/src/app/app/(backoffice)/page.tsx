@@ -70,6 +70,7 @@ export default async function BackofficeHomePage() {
     results,
     unbilled,
     discountRequests,
+    charges,
   ] = await Promise.all([
     load<DashboardPeriod[]>(calendar, { label: "períodos", path: "institution/periods/" }, failed),
     load<DashboardAnnouncement[]>(
@@ -135,6 +136,11 @@ export default async function BackofficeHomePage() {
       { label: "descontos", path: "finance/discounts/?status=pending" },
       failed,
     ),
+    load<{ status: string }[]>(
+      has("finance") && can("finance.payment.manage"),
+      { label: "cobranças", path: "finance/charges/attention/" },
+      failed,
+    ),
   ]);
 
   const dashboard = buildDashboard({
@@ -152,6 +158,7 @@ export default async function BackofficeHomePage() {
     results,
     unbilled,
     discountRequests,
+    charges,
   });
   const firstName = access.display_name.split(" ")[0] ?? "";
 

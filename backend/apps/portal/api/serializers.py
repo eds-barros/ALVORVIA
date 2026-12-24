@@ -13,6 +13,7 @@ class PortalStudentSerializer(serializers.Serializer):  # type: ignore[type-arg]
     status = serializers.CharField()
     relationship = serializers.CharField()
     is_financial = serializers.BooleanField()
+    is_payer = serializers.BooleanField(help_text="Tem parcelas deste aluno em nome do usuário (HU-POR-002)")
 
 
 class PortalInstitutionSerializer(serializers.Serializer):  # type: ignore[type-arg]

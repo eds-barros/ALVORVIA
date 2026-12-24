@@ -304,6 +304,11 @@ def portal_user_ids(student_id: uuid.UUID, on: date) -> set[uuid.UUID]:
     return {u for u in users if u is not None}
 
 
+def person_user_id(person_id: uuid.UUID) -> uuid.UUID | None:
+    """Usuário do portal vinculado à pessoa."""
+    return Person.objects.filter(id=person_id, anonymized_at__isnull=True).values_list("user_id", flat=True).first()
+
+
 def person_names(person_ids: Any) -> dict[uuid.UUID, str]:
     return {p.id: _display(p) for p in Person.objects.filter(id__in=list(person_ids))}
 
@@ -481,6 +486,7 @@ __all__ = [
     "person_for_user",
     "person_matches",
     "person_names",
+    "person_user_id",
     "persons_by_cpf",
     "portal_students",
     "portal_user_ids",

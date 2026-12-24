@@ -80,5 +80,6 @@ sequenceDiagram
 | `/portal` | Aluno selecionado (parentesco, RA, unidade) e resumo de avisos |
 | `/portal/avisos` | Avisos com leitura e confirmação; ativar ou desativar notificações neste aparelho |
 | `/portal/mais` | Instituições do usuário e preferências de notificação |
+| `/portal/financeiro` | Parcelas, PIX e boleto. Só para o responsável financeiro (C6.3, [financeiro.md](financeiro.md)) |
 
-A área Acadêmico aparece no menu quando o módulo está contratado. A área Financeiro entra na C6.3.
+A área Acadêmico aparece no menu quando o módulo está contratado; a área Financeiro, só para quem paga alguma matrícula.

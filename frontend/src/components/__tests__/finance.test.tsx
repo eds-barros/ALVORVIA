@@ -64,6 +64,8 @@ const installment = (over: Partial<Installment> = {}): Installment => ({
   needs_review: false,
   can_receive: false,
   can_reverse: false,
+  charge: null,
+  can_charge: false,
   status: "open",
   is_overdue: false,
   cancel_label: "",

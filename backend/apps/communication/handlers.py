@@ -11,7 +11,7 @@ from apps.communication.models import Category
 from apps.communication.services import Notice, notify
 from apps.core.events import on_event
 from apps.core.models import OutboxEvent
-from apps.people.interfaces import portal_user_ids, student_info
+from apps.people.interfaces import person_user_id, portal_user_ids, student_info
 
 
 @on_event("AttendanceThresholdReached")
@@ -113,4 +113,29 @@ def final_result_published(event: OutboxEvent) -> None:
         "Resultado final",
         f"O resultado final de {student.name} {verb}.\n\nVeja no portal, em Acadêmico.",
         f"Um resultado final {verb}. Abra o ALVORVIA para ver.",
+    )
+
+
+@on_event("PaymentReceived")
+def payment_received(event: OutboxEvent) -> None:
+    """Confirma o pagamento só a quem paga, e só se ele acompanha o aluno no portal (HU-FIN-003)."""
+    student_id = uuid.UUID(event.payload["student_id"])
+    payer = person_user_id(uuid.UUID(event.payload["payer_person_id"]))
+    student = student_info(student_id)
+    if student is None or payer is None or payer not in portal_user_ids(student_id, timezone.localdate()):
+        return
+    notify(
+        {payer},
+        Notice(
+            category=Category.PAYMENTS,
+            source_type=event.event_type,
+            source_id=event.id,
+            title="Pagamento confirmado",
+            body=(
+                f"Recebemos o pagamento da parcela {event.payload['sequence']} de {student.name}.\n\n"
+                "Veja os detalhes no portal, em Financeiro."
+            ),
+            push_body="Um pagamento foi confirmado. Abra o ALVORVIA para ver.",
+            url="/portal/financeiro",
+        ),
     )

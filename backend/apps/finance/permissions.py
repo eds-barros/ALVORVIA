@@ -24,6 +24,12 @@ PERMISSIONS = [
         roles=("finance",),
     ),
     PermissionDef(
+        # Sem perfil padrão além do Administrador: quem troca a chave decide a conta que recebe.
+        "finance.gateway.manage",
+        "Configurar o gateway de pagamento",
+        roles=(),
+    ),
+    PermissionDef(
         "finance.discount.grant",
         "Conceder e encerrar bolsas e descontos",
         roles=("finance",),

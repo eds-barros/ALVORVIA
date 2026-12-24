@@ -11,7 +11,7 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-PLT-001 | Provisionar nova instituição | RF-PLT-001, RF-PLT-002, RN-PLT-005 | `apps/platform/services/tenants.py::create_tenant`, `::provision_tenant`, `::change_status`; `apps/platform/tasks.py::provision_tenant_task`; comando `provision_tenant` | `apps/platform/tests/test_provisioning.py` (5 testes) | Implementada |
 | HU-PLT-002 | Habilitar módulos por tenant | RF-PLT-004, RN-PLT-003 | `apps/platform/services/catalog.py::set_plan_modules`, `::set_tenant_module`; `apps/platform/interfaces.py::is_module_enabled`; `apps/core` `ModuleEnabled` | `test_resolution.py::test_effective_modules_follow_plan_and_overrides`, `test_console_api.py::test_superadmin_manages_tenants_modules_and_invoices` | Implementada |
 | HU-PLT-003 | Limite de alunos do plano | RF-PLT-007, RN-PLT-001, RN-PLT-002 | _pendente_ | _pendente_ | Especificada |
-| HU-PLT-004 | Personalizar marca | RF-PLT-005 | _pendente_ | _pendente_ | Especificada |
+| HU-PLT-004 | Personalizar marca | RF-PLT-005 | `institution/parameters.py` (`appearance.brand_color`), `components/theme/brand-menu.tsx` | `test_branding_is_public_and_validated`, `brand-menu.test.tsx`, `brand.test.ts` | Parcial: cor implementada; logo pendente |
 | HU-PLT-005 | Acesso temporário do suporte | RF-PLT-008, RN-AUD-001 | `apps/access/members.py::grant_support`, `::revoke_support`; `apps/platform/services/catalog.py::grant_support_access`; `apps/access/permissions.py::HasPermission` (somente leitura) | `test_rbac.py::test_support_access_requires_grant_and_is_read_only`, `::test_support_grant_duration_is_limited` | Implementada (escopo e duração A VALIDAR) |
 | HU-IAM-001 | Login com JWT | RF-IAM-001, RF-IAM-008, RN-IAM-002, RN-IAM-004 | `apps/identity/services/auth.py::login`, `::refresh_session`, `::logout`; `apps/identity/services/lockout.py`; `apps/identity/authentication.py::TenantJWTAuthentication` | `test_auth_flow.py::test_login_without_mfa_role_issues_tenant_tokens`, `::test_lockout_after_five_failures_notifies_owner`, `::test_refresh_rotates_and_old_refresh_is_revoked`, `::test_login_by_cpf` | Implementada |
 | HU-IAM-002 | MFA TOTP | RF-IAM-002, RN-IAM-003 | `apps/identity/services/mfa.py::start_setup`, `::confirm_setup`, `::verify`; `apps/identity/services/auth.py::verify_mfa` | `test_auth_flow.py::test_mfa_required_role_forces_setup_then_verify`, `::test_recovery_code_is_single_use`, `::test_platform_staff_needs_mfa_for_console` | Implementada |
@@ -46,12 +46,12 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-ACA-005 | Boletim | RF-ACA-009, RF-POR-002 | `apps/academic/report_cards.py` | `test_results_api.py` | Implementada (C5.3) |
 | HU-ACA-006 | Alerta de frequência | RF-ACA-018, RN-ACA-009 | `apps/academic/frequency.py` | `test_diary_api.py` | Implementada (C5.1) |
 | HU-FIN-001 | Planos de pagamento | RF-FIN-001, RN-FIN-001, RN-FIN-008 | `apps/finance/plans.py`, `calc.py` | `test_finance_api.py`, `test_calc.py` | Implementada (C6.1) |
-| HU-FIN-002 | Emitir boleto e PIX | RF-FIN-004, RN-FIN-010 | _pendente_ | _pendente_ | Especificada |
-| HU-FIN-003 | Baixa automática | RF-FIN-005, RN-FIN-006 | _pendente_ | _pendente_ | Especificada |
+| HU-FIN-002 | Emitir boleto e PIX | RF-FIN-004, RN-FIN-010 | `apps/finance/charges.py`, `adapters/` | `test_charges_api.py`, `test_gateway.py` | Implementada (C6.3); sandbox pendente |
+| HU-FIN-003 | Baixa automática | RF-FIN-005, RN-FIN-006 | `apps/finance/settlement.py` | `test_charges_api.py` | Implementada (C6.3); sandbox pendente |
 | HU-FIN-004 | Encargos e descontos | RF-FIN-003, RF-FIN-006, RN-FIN-004, RN-FIN-005 | `apps/finance/calc.py`, `payments.py` | `test_calc.py`, `test_payments_api.py` | Implementada (C6.2) |
 | HU-FIN-005 | Régua de cobrança | RF-FIN-008, RN-FIN-009 | _pendente_ | _pendente_ | Especificada |
 | HU-POR-001 | Visão de vários filhos | RF-POR-001 | `apps/portal` (§12) | `apps/portal/tests/test_portal_api.py` | Implementada (C3.2) |
-| HU-POR-002 | Financeiro no portal | RF-POR-003 | _pendente_ | _pendente_ | Especificada |
+| HU-POR-002 | Financeiro no portal | RF-POR-003 | `api/charge_views.py`, `/portal/financeiro` | `test_charges_api.py`, `finance-charges.test.tsx` | Implementada (C6.3) |
 | HU-POR-003 | Atualizar dados cadastrais | RF-POR-006 | _pendente_ | _pendente_ | Especificada |
 | HU-POR-004 | Direitos do titular | RF-POR-011, RN-LGPD-007 | _pendente_ | _pendente_ | Especificada |
 | HU-COM-001 | Comunicado segmentado | RF-COM-001, RF-COM-002, RF-COM-003 | `apps/communication` (§11) | `apps/communication/tests/test_communication_api.py` | Implementada (C3.1; push no C3.2) |
@@ -102,7 +102,7 @@ RF-NUC-007, RF-CAD-008, RF-POR-004, RF-POR-005, RF-BI-002, RF-IMP-003
 | RNF-DIS-04 (deploy sem indisponibilidade) | `modules/ecs-service` (rolling 100/200%, rollback automático), tarefa `migrate` separada | `terraform test` | Parcial: pipeline de deploy na Etapa 8 |
 | RNF-QUA-02 (lint e tipos como portão) | ESLint sem avisos, TypeScript estrito | `frontend.yml` | Implementada |
 | RNF-QUA-03 (OpenAPI sincronizada) | `docs/api/openapi.yaml`, `pnpm gen:api` | `backend.yml` e `frontend.yml` (diff obrigatório) | Implementada |
-| HU-PLT-004 (marca por tenant), base | `src/lib/brand.ts`, tokens `--brand-primary` | `brand.test.ts`; story "Fundamentos/Tokens" | Parcial: configuração por tenant no C1C (DT-10) |
+| HU-PLT-004 (marca por tenant), base | `src/lib/brand.ts`, tokens `--brand-primary`, `src/lib/server/branding.ts` | `brand.test.ts`; story "Fundamentos/Tokens" | Parcial: cor por tenant implementada; logo pendente (DT-10) |
 
 ## 6. Requisitos atendidos por identidade, acesso e plataforma (ciclo C1B.1)
 
@@ -324,3 +324,15 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | RN-MAT-003 (débito) | `payments.FinancialStanding` | `::test_situacao_financeira_do_aluno` |
 | Permissões e escopo | `api/views.py` | `::test_permissoes_de_pagamento_e_desconto` |
 | Telas (T-152, T-153, T-154) | `/app/financeiro`, `/app/financeiro/descontos`, `/app/matriculas/{id}` | `frontend/src/components/__tests__/finance-payments.test.tsx` |
+
+## 23. Gateway, baixa automática e portal (ciclo C6.3)
+
+| Requisito | Implementação | Testes (`apps/finance/tests/test_charges_api.py`) |
+|---|---|---|
+| RF-FIN-004, HU-FIN-002 (emissão) | `charges.issue_upcoming`, `request_charge`, `settlement.process` | `::test_emissao_automatica_com_antecedencia`, `::test_vencida_sem_cobranca_ganha_pix_do_dia`, `::test_recusa_e_pagador_sem_cpf`, `::test_gateway_fora_do_ar` |
+| RN-FIN-010 (a cobrança acompanha a parcela) | `charges.follow` | `::test_parcela_muda_e_a_cobranca_acompanha` |
+| RF-FIN-005, RN-FIN-006, HU-FIN-003 (baixa única) | `settlement.receive_webhook`, `_settle` | `::test_webhook_da_baixa_uma_vez`, `::test_aviso_perdido_e_coberto_pela_varredura`, `::test_pagou_duas_vezes` |
+| Conferência | `settlement.match`, `resolve` | `::test_valor_divergente_vai_para_conferencia`, `::test_valor_menor_nao_vira_baixa_parcial`, `::test_devolvido_no_gateway_estorna`; `test_gateway.py::test_valor_devido` |
+| Adaptador Asaas | `adapters/asaas.py` | `test_gateway.py` (respostas simuladas) |
+| RF-POR-003, HU-POR-002 (portal) | `api/charge_views.py` | `::test_portal_de_quem_paga`, `::test_portal_de_quem_nao_paga`, `::test_portal_mostra_falha_e_conferencia` |
+| Telas (T-150, T-155, T-156, T-410, T-411) | `/app/financeiro/cobrancas`, `/app/financeiro/gateway`, `/portal/financeiro` | `frontend/src/components/__tests__/finance-charges.test.tsx` |

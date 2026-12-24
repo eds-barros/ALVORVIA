@@ -188,6 +188,13 @@ DOCUMENTS_SCAN_INLINE = env.bool("DOCUMENTS_SCAN_INLINE", default=False)
 # Assinatura eletrônica (ADR-0018): o adaptador falso só vale em desenvolvimento e testes.
 SIGNATURE_ALLOW_FAKE = False
 
+# Gateway de pagamento (ADR-0017, ADR-0041). O adaptador falso só vale em desenvolvimento e testes.
+PAYMENT_ALLOW_FAKE = False
+# Só ligar depois da homologação do adaptador em sandbox, registrada no ADR-0017.
+PAYMENT_ALLOW_PRODUCTION = env.bool("PAYMENT_ALLOW_PRODUCTION", default=False)
+PAYMENT_TIMEOUT_SECONDS = env.float("PAYMENT_TIMEOUT_SECONDS", default=10.0)
+PAYMENT_USER_AGENT = env.str("PAYMENT_USER_AGENT", default="erp-escolar/1.0")
+
 # Importação (ADR-0031): limites do arquivo e prazo de guarda do conteúdo das linhas (A VALIDAR).
 IMPORTS_MAX_BYTES = env.int("IMPORTS_MAX_BYTES", default=5 * 1024 * 1024)
 IMPORTS_MAX_ROWS = env.int("IMPORTS_MAX_ROWS", default=5000)
@@ -209,6 +216,14 @@ CELERY_BEAT_SCHEDULE = {
     "enrollment-process-contracts": {
         "task": "apps.enrollment.tasks.process_contracts_all_tenants",
         "schedule": env.float("CONTRACT_SWEEP_SECONDS", default=60.0),
+    },
+    "finance-process-charges": {
+        "task": "apps.finance.tasks.process_charges_all_tenants",
+        "schedule": env.float("CHARGE_SWEEP_SECONDS", default=60.0),
+    },
+    "finance-issue-charges": {
+        "task": "apps.finance.tasks.issue_charges_all_tenants",
+        "schedule": 60 * 60.0,
     },
     "enrollment-apply-movements": {
         "task": "apps.enrollment.tasks.apply_movements_all_tenants",

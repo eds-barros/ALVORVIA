@@ -1,4 +1,4 @@
-import { BadgePercent, FileWarning, ListChecks, Wallet } from "lucide-react";
+import { BadgePercent, FileWarning, ListChecks, QrCode, Settings, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -12,8 +12,10 @@ import { Input } from "@/components/ui/input";
 import { Pagination } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
 import {
+  CHARGES,
   DISCOUNTS,
   FINANCE,
+  GATEWAY,
   INSTALLMENT_FILTERS,
   PENDING,
   PLANS,
@@ -93,6 +95,22 @@ export default async function FinancePage({
                 Descontos
               </Link>
             </Button>
+            {can("finance.payment.manage") ? (
+              <Button asChild variant="secondary">
+                <Link href={CHARGES}>
+                  <QrCode aria-hidden="true" />
+                  Cobranças a resolver
+                </Link>
+              </Button>
+            ) : null}
+            {can("finance.gateway.manage") ? (
+              <Button asChild variant="secondary">
+                <Link href={GATEWAY}>
+                  <Settings aria-hidden="true" />
+                  Gateway
+                </Link>
+              </Button>
+            ) : null}
             {can("finance.plan.manage") ? (
               <Button asChild variant="secondary">
                 <Link href={PLANS}>

@@ -2382,6 +2382,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/finance/charges/{charge_id}/resolution/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve o pagamento a conferir */
+        post: operations["finance_charges_resolution_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/charges/{charge_id}/simulate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Simula o pagamento (só demonstração)
+         * @description Paga a cobrança no gateway falso. Só existe em desenvolvimento e testes.
+         */
+        post: operations["finance_charges_simulate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/charges/attention/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cobranças que pedem ação
+         * @description Pagamentos a conferir e cobranças que não puderam ser emitidas.
+         */
+        get: operations["finance_charges_attention_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/finance/discount-types/": {
         parameters: {
             query?: never;
@@ -2505,6 +2562,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/finance/gateway/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Gateway de pagamento da escola
+         * @description A chave de API entra e nunca volta (RN-FIN-010).
+         */
+        get: operations["finance_gateway_retrieve"];
+        /**
+         * Configura o gateway
+         * @description A chave de API entra e nunca volta (RN-FIN-010).
+         */
+        put: operations["finance_gateway_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/finance/generate/": {
         parameters: {
             query?: never;
@@ -2550,6 +2631,23 @@ export interface paths {
         put?: never;
         /** Cancela a parcela */
         post: operations["finance_installments_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/installments/{installment_id}/charge/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Emite boleto e PIX da parcela */
+        post: operations["finance_installments_charge_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2712,6 +2810,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/finance/portal/installments/{installment_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Parcela com PIX e boleto
+         * @description Não há permissão de perfil: só quem paga a matrícula, e acompanha o aluno, vê as parcelas (HU-POR-002).
+         */
+        get: operations["finance_portal_installments_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/portal/installments/{installment_id}/charge/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Gera o PIX e o boleto
+         * @description Não há permissão de perfil: só quem paga a matrícula, e acompanha o aluno, vê as parcelas (HU-POR-002).
+         */
+        post: operations["finance_portal_installments_charge_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/portal/students/{student_id}/installments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Parcelas do aluno, para quem paga
+         * @description Não há permissão de perfil: só quem paga a matrícula, e acompanha o aluno, vê as parcelas (HU-POR-002).
+         */
+        get: operations["finance_portal_students_installments_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/imports/jobs/": {
         parameters: {
             query?: never;
@@ -2816,6 +2974,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["imports_template"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/institution/branding/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Cor da escola. Pública: a tela de entrada usa a marca antes do login (HU-PLT-004). */
+        get: operations["institution_branding_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3872,6 +4047,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/webhooks/payments/{provider}/{token}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Aviso do gateway: autentica, agenda a consulta e responde na hora.
+         *
+         *     Responde 200 mesmo para cobrança desconhecida: a conta da escola pode ter cobranças feitas fora do
+         *     ALVORVIA, e o Asaas suspende a fila de avisos depois de 15 respostas diferentes de 200.
+         */
+        post: operations["payment_webhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4178,6 +4375,9 @@ export interface components {
         };
         /** @enum {unknown} */
         BlankEnum: "";
+        Branding: {
+            primary_color: string | null;
+        };
         /**
          * @description * `holiday` - Feriado
          *     * `recess` - Recesso
@@ -4277,6 +4477,60 @@ export interface components {
          * @enum {string}
          */
         ChangePolicyEnum: "cancel_future" | "prorate" | "keep";
+        ChargeAttention: {
+            /** Format: uuid */
+            id: string;
+            status: components["schemas"]["ChargeAttentionStatusEnum"];
+            review_reason: components["schemas"]["ReviewReasonEnum"] | components["schemas"]["BlankEnum"];
+            error: string;
+            /** Format: uuid */
+            enrollment_id: string;
+            /** Format: uuid */
+            installment_id: string;
+            student_name: string;
+            payer_name: string;
+            unit_name: string;
+            sequence: number;
+            /** Format: date */
+            due_date: string;
+            installment_status: components["schemas"]["InstallmentStatusEnum"];
+            /** Format: date */
+            received_on: string | null;
+            /** Format: decimal */
+            received_amount: string | null;
+            /**
+             * Format: decimal
+             * @description Devido na data do pagamento; nulo se a parcela não está em aberto
+             */
+            expected_amount: string | null;
+            can_accept: boolean;
+        };
+        /**
+         * @description * `review` - review
+         *     * `failed` - failed
+         * @enum {string}
+         */
+        ChargeAttentionStatusEnum: "review" | "failed";
+        ChargeResolution: {
+            /** @description Dá baixa (ou estorna o devolvido); falso só encerra a conferência */
+            accept: boolean;
+            reason: string;
+        };
+        ChargeSimulate: {
+            /** Format: decimal */
+            amount?: string;
+        };
+        /**
+         * @description * `none` - none
+         *     * `available` - available
+         *     * `queued` - queued
+         *     * `ready` - ready
+         *     * `failed` - failed
+         *     * `review` - review
+         *     * `unavailable` - unavailable
+         * @enum {string}
+         */
+        ChargeStateEnum: "none" | "available" | "queued" | "ready" | "failed" | "review" | "unavailable";
         /**
          * @description * `approve` - Aprovar
          *     * `keep` - Manter o resultado
@@ -5009,6 +5263,23 @@ export interface components {
             id: string;
             name: string;
         };
+        Gateway: {
+            /** @description Vazio se não configurado */
+            provider: string;
+            is_sandbox: boolean;
+            webhook_path: string;
+            /** @description Só na resposta em que foi criado */
+            webhook_secret: string;
+            providers: string[];
+            production_allowed: boolean;
+        };
+        GatewayInput: {
+            provider: string;
+            /** @default true */
+            is_sandbox: boolean;
+            /** @default  */
+            api_key: string;
+        };
         GenerateInstallments: {
             enrollment_ids: string[];
             /**
@@ -5316,10 +5587,33 @@ export interface components {
             can_manage: boolean;
             can_receive: boolean;
             can_reverse: boolean;
+            charge: components["schemas"]["InstallmentCharge"] | null;
+            /** @description Dá para emitir boleto e PIX agora */
+            can_charge: boolean;
         };
         InstallmentCancel: {
             reason: string;
         };
+        /** @description Cobrança em vigor ou pagamento a conferir. */
+        InstallmentCharge: {
+            /** Format: uuid */
+            id: string;
+            status: components["schemas"]["InstallmentChargeStatusEnum"];
+            error: string;
+            is_day_only: boolean;
+            can_simulate: boolean;
+        };
+        /**
+         * @description * `queued` - Em emissão
+         *     * `issued` - Emitida
+         *     * `failed` - Falha na emissão
+         *     * `paid` - Paga
+         *     * `cancelled` - Cancelada
+         *     * `review` - Pagamento a conferir
+         *     * `dismissed` - Conferida sem baixa
+         * @enum {string}
+         */
+        InstallmentChargeStatusEnum: "queued" | "issued" | "failed" | "paid" | "cancelled" | "review" | "dismissed";
         InstallmentDueDate: {
             /** Format: date */
             due_date: string;
@@ -5694,9 +5988,10 @@ export interface components {
          * @description * `announcement` - Comunicados
          *     * `attendance` - Alertas de frequência
          *     * `grades` - Correções de resultado
+         *     * `payments` - Pagamentos
          * @enum {string}
          */
-        NotificationCategoryEnum: "announcement" | "attendance" | "grades";
+        NotificationCategoryEnum: "announcement" | "attendance" | "grades" | "payments";
         /**
          * @description * `email` - E-mail
          *     * `push` - Push
@@ -6327,6 +6622,90 @@ export interface components {
             min_attendance_pct: string;
             subjects: components["schemas"]["PortalSubjectFrequency"][];
         };
+        PortalInstallment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            student_id: string;
+            period_name: string;
+            sequence: number;
+            installments_count: number;
+            /** Format: date */
+            competence: string;
+            /** Format: date */
+            due_date: string;
+            /** Format: decimal */
+            net_amount: string;
+            /**
+             * Format: decimal
+             * @description Desconto se pagar até o vencimento
+             */
+            punctuality_amount: string;
+            /**
+             * Format: decimal
+             * @description Multa e juros até hoje
+             */
+            charges_amount: string;
+            /** Format: decimal */
+            due_today: string | null;
+            /** Format: decimal */
+            late_fee_pct: string;
+            /** Format: decimal */
+            late_interest_pct: string;
+            status: components["schemas"]["InstallmentStatusEnum"];
+            is_overdue: boolean;
+            /** Format: date */
+            paid_on: string | null;
+            /** Format: decimal */
+            paid_amount: string | null;
+            charge_state: components["schemas"]["ChargeStateEnum"];
+        };
+        PortalInstallmentDetail: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            student_id: string;
+            period_name: string;
+            sequence: number;
+            installments_count: number;
+            /** Format: date */
+            competence: string;
+            /** Format: date */
+            due_date: string;
+            /** Format: decimal */
+            net_amount: string;
+            /**
+             * Format: decimal
+             * @description Desconto se pagar até o vencimento
+             */
+            punctuality_amount: string;
+            /**
+             * Format: decimal
+             * @description Multa e juros até hoje
+             */
+            charges_amount: string;
+            /** Format: decimal */
+            due_today: string | null;
+            /** Format: decimal */
+            late_fee_pct: string;
+            /** Format: decimal */
+            late_interest_pct: string;
+            status: components["schemas"]["InstallmentStatusEnum"];
+            is_overdue: boolean;
+            /** Format: date */
+            paid_on: string | null;
+            /** Format: decimal */
+            paid_amount: string | null;
+            charge_state: components["schemas"]["ChargeStateEnum"];
+            charge_error: string;
+            pix_payload: string;
+            /** @description Imagem SVG como data URI */
+            pix_qr: string;
+            digitable_line: string;
+            bank_slip_url: string;
+            /** @description O PIX vale só hoje */
+            is_day_only: boolean;
+        };
         PortalInstitution: {
             name: string;
             domain: string;
@@ -6377,6 +6756,8 @@ export interface components {
             status: string;
             relationship: string;
             is_financial: boolean;
+            /** @description Tem parcelas deste aluno em nome do usuário (HU-POR-002) */
+            is_payer: boolean;
         };
         PortalSubjectFrequency: {
             subject_name: string;
@@ -6775,6 +7156,13 @@ export interface components {
             /** @default prerequisite */
             kind: components["schemas"]["RequisiteKindEnum"];
         };
+        /**
+         * @description * `amount` - Valor pago diferente do devido
+         *     * `not_open` - A parcela não estava em aberto
+         *     * `refunded` - Pagamento devolvido no gateway
+         * @enum {string}
+         */
+        ReviewReasonEnum: "amount" | "not_open" | "refunded";
         Role: {
             /** Format: uuid */
             readonly id: string;
@@ -12237,6 +12625,79 @@ export interface operations {
             };
         };
     };
+    finance_charges_resolution_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                charge_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChargeResolution"];
+                "application/x-www-form-urlencoded": components["schemas"]["ChargeResolution"];
+                "multipart/form-data": components["schemas"]["ChargeResolution"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Installment"];
+                };
+            };
+        };
+    };
+    finance_charges_simulate_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                charge_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ChargeSimulate"];
+                "application/x-www-form-urlencoded": components["schemas"]["ChargeSimulate"];
+                "multipart/form-data": components["schemas"]["ChargeSimulate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Installment"];
+                };
+            };
+        };
+    };
+    finance_charges_attention_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChargeAttention"][];
+                };
+            };
+        };
+    };
     finance_discount_types_list: {
         parameters: {
             query?: never;
@@ -12431,6 +12892,50 @@ export interface operations {
             };
         };
     };
+    finance_gateway_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Gateway"];
+                };
+            };
+        };
+    };
+    finance_gateway_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GatewayInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["GatewayInput"];
+                "multipart/form-data": components["schemas"]["GatewayInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Gateway"];
+                };
+            };
+        };
+    };
     finance_generate_create: {
         parameters: {
             query?: never;
@@ -12500,6 +13005,27 @@ export interface operations {
                 "multipart/form-data": components["schemas"]["InstallmentCancel"];
             };
         };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Installment"];
+                };
+            };
+        };
+    };
+    finance_installments_charge_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                installment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
@@ -12791,6 +13317,69 @@ export interface operations {
             };
         };
     };
+    finance_portal_installments_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                installment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalInstallmentDetail"];
+                };
+            };
+        };
+    };
+    finance_portal_installments_charge_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                installment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalInstallmentDetail"];
+                };
+            };
+        };
+    };
+    finance_portal_students_installments_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalInstallment"][];
+                };
+            };
+        };
+    };
     imports_jobs_list: {
         parameters: {
             query?: never;
@@ -12962,6 +13551,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+        };
+    };
+    institution_branding_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Branding"];
                 };
             };
         };
@@ -15129,6 +15737,53 @@ export interface operations {
         responses: {
             /** @description No response body */
             202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No response body */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    payment_webhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: string;
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+                "application/x-www-form-urlencoded": {
+                    [key: string]: unknown;
+                };
+                "multipart/form-data": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description No response body */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

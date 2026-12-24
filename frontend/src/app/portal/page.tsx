@@ -1,4 +1,4 @@
-import { Bell, GraduationCap, RefreshCw } from "lucide-react";
+import { Bell, GraduationCap, RefreshCw, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -8,6 +8,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { EmptyState } from "@/components/ui/empty-state";
 import type { components } from "@/lib/api/schema";
 import { renewalSituation } from "@/lib/enrollment";
+import { PORTAL_FINANCE, type PortalInstallment } from "@/lib/finance";
+import { formatDate, formatMoney } from "@/lib/format";
 import {
   relationshipLabel,
   selectedStudent,
@@ -37,6 +39,15 @@ export default async function PortalHomePage() {
   const summary = access.modules.includes("communication")
     ? await loadOrRedirect<InboxSummary>("communication/inbox/summary/")
     : null;
+
+  const next =
+    student?.is_payer && access.modules.includes("finance")
+      ? (
+          await loadOrRedirect<PortalInstallment[]>(
+            `finance/portal/students/${student.id}/installments/`,
+          )
+        ).find((x) => x.status === "open")
+      : undefined;
 
   return (
     <>
@@ -83,7 +94,7 @@ export default async function PortalHomePage() {
                   Ver notas e frequência
                 </Link>
               ) : (
-                "Notas, frequência e financeiro aparecem aqui quando os módulos forem liberados pela instituição."
+                "Notas e frequência aparecem aqui quando os módulos forem liberados pela instituição."
               )}
             </CardContent>
           </Card>
@@ -94,6 +105,28 @@ export default async function PortalHomePage() {
             description="Procure a secretaria da instituição para vincular seu cadastro ao aluno."
           />
         )}
+        {next ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Wallet aria-hidden="true" className="size-5" />
+                {next.is_overdue ? "Parcela vencida" : "Próxima parcela"}
+              </CardTitle>
+              <CardDescription>
+                {formatMoney(next.due_today)} · {next.is_overdue ? "venceu" : "vence"} em{" "}
+                {formatDate(next.due_date)}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link
+                href={`${PORTAL_FINANCE}/${next.id}`}
+                className="text-primary text-sm font-medium underline-offset-4 hover:underline"
+              >
+                Pagar com PIX ou boleto
+              </Link>
+            </CardContent>
+          </Card>
+        ) : null}
         {summary ? (
           <Card>
             <CardHeader>

@@ -24,8 +24,9 @@ from apps.core.exceptions import DomainError, NotFoundError, PermissionDeniedErr
 from apps.curriculum.interfaces import curriculum_options, level_steps
 from apps.enrollment.interfaces import EnrollmentInfo, active_enrollments, any_enrollment_info, enrollment_infos
 from apps.finance import calc, discounts, installments, payments, plans
+from apps.finance.adapters import registry
 from apps.finance.api import serializers as s
-from apps.finance.models import DiscountGrant, DiscountType, EnrollmentAccount, Installment, PaymentPlan
+from apps.finance.models import Charge, DiscountGrant, DiscountType, EnrollmentAccount, Installment, PaymentPlan
 from apps.identity.interfaces import user_display
 from apps.institution.interfaces import PeriodInfo, active_units, period_names, unit_names, unit_periods
 from apps.people.interfaces import find_payers, person_names, student_infos
@@ -208,6 +209,18 @@ class PlanView(FinanceView):
 # ----------------------------------------------------------------------------------------- parcelas
 
 
+def _is_stale(charge: Charge, today: date) -> bool:
+    return charge.status == Charge.Status.ISSUED and charge.is_day_only and charge.due_date < today
+
+
+def _charge_row(charge: Charge) -> dict[str, Any]:
+    return {
+        "id": charge.id, "status": charge.status, "error": charge.last_error, "is_day_only": charge.is_day_only,
+        "can_simulate": charge.status == Charge.Status.ISSUED and charge.provider == registry.FAKE
+        and registry.FAKE in registry.providers(),
+    }  # fmt: skip
+
+
 def _installment_rows(request: Request, items: Iterable[Installment]) -> list[dict[str, Any]]:
     rows = list(items)
     accounts = [x.account for x in rows]
@@ -218,8 +231,14 @@ def _installment_rows(request: Request, items: Iterable[Installment]) -> list[di
     manageable = {uid for uid in unit_ids if can_access_unit(request, MANAGE, uid)}
     payable = {uid for uid in unit_ids if can_access_unit(request, RECEIVE, uid)}
     today = timezone.localdate()
+    live = {
+        c.installment_id: c
+        for c in Charge.objects.filter(installment__in=rows, status__in=[*Charge.CURRENT, Charge.Status.REVIEW])
+    }
+    has_gateway = registry.active_config() is not None
     result = []
     for x in rows:
+        charge = live.get(x.id)
         student = students.get(x.account.student_id)
         is_open = x.status == Installment.Status.OPEN
         result.append(
@@ -250,6 +269,11 @@ def _installment_rows(request: Request, items: Iterable[Installment]) -> list[di
                 "can_manage": is_open and x.account.unit_id in manageable,
                 "can_receive": is_open and x.account.unit_id in payable,
                 "can_reverse": x.status == Installment.Status.PAID and x.account.unit_id in payable,
+                "charge": _charge_row(charge) if charge else None,
+                "can_charge": is_open
+                and has_gateway
+                and x.account.unit_id in payable
+                and (charge is None or charge.status == Charge.Status.FAILED or _is_stale(charge, today)),
             }
         )
     return result

@@ -23,6 +23,7 @@ from rest_framework.views import APIView
 from apps.access.interfaces import ModuleEnabled
 from apps.core.api.request import actor_id, tenant_of, user_of
 from apps.core.exceptions import NotFoundError
+from apps.finance.interfaces import paid_by_user
 from apps.identity.interfaces import active_tenant_ids
 from apps.institution.interfaces import unit_names
 from apps.people.interfaces import PortalStudent, portal_students
@@ -41,8 +42,9 @@ def _students(request: Request) -> list[PortalStudent]:
     return portal_students(actor_id(request), timezone.localdate())
 
 
-def _student_rows(students: list[PortalStudent]) -> list[dict[str, Any]]:
+def _student_rows(request: Request, students: list[PortalStudent]) -> list[dict[str, Any]]:
     units = unit_names({st.unit_id for st in students})
+    paid = paid_by_user(actor_id(request))
     return [
         {
             "id": st.student_id,
@@ -52,6 +54,7 @@ def _student_rows(students: list[PortalStudent]) -> list[dict[str, Any]]:
             "status": st.status,
             "relationship": st.relationship,
             "is_financial": st.is_financial,
+            "is_payer": st.student_id in paid,
         }
         for st in students
     ]
@@ -70,7 +73,7 @@ class PortalContextView(PortalView):
         ]
         body = {
             "display_name": user_of(request).display_name,
-            "students": _student_rows(_students(request)),
+            "students": _student_rows(request, _students(request)),
             "institutions": institutions,
         }
         return Response(body, headers={"Cache-Control": "no-store"})
@@ -82,4 +85,4 @@ class PortalStudentView(PortalView):
         match = [st for st in _students(request) if st.student_id == student_id]
         if not match:
             raise NotFoundError("Aluno não encontrado.", code="student_not_found")
-        return Response(_student_rows(match)[0], headers={"Cache-Control": "no-store"})
+        return Response(_student_rows(request, match)[0], headers={"Cache-Control": "no-store"})

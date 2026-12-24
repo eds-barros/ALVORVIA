@@ -4908,6 +4908,93 @@ paths:
                 items:
                   $ref: '#/components/schemas/GuardianOption'
           description: ''
+  /api/v1/finance/charges/{charge_id}/resolution/:
+    post:
+      operationId: finance_charges_resolution_create
+      summary: Resolve o pagamento a conferir
+      parameters:
+      - in: path
+        name: charge_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChargeResolution'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChargeResolution'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChargeResolution'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Installment'
+          description: ''
+  /api/v1/finance/charges/{charge_id}/simulate/:
+    post:
+      operationId: finance_charges_simulate_create
+      description: Paga a cobrança no gateway falso. Só existe em desenvolvimento
+        e testes.
+      summary: Simula o pagamento (só demonstração)
+      parameters:
+      - in: path
+        name: charge_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChargeSimulate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChargeSimulate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChargeSimulate'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Installment'
+          description: ''
+  /api/v1/finance/charges/attention/:
+    get:
+      operationId: finance_charges_attention_list
+      description: Pagamentos a conferir e cobranças que não puderam ser emitidas.
+      summary: Cobranças que pedem ação
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ChargeAttention'
+          description: ''
   /api/v1/finance/discount-types/:
     get:
       operationId: finance_discount_types_list
@@ -5138,6 +5225,49 @@ paths:
               schema:
                 $ref: '#/components/schemas/DiscountGrant'
           description: ''
+  /api/v1/finance/gateway/:
+    get:
+      operationId: finance_gateway_retrieve
+      description: A chave de API entra e nunca volta (RN-FIN-010).
+      summary: Gateway de pagamento da escola
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gateway'
+          description: ''
+    put:
+      operationId: finance_gateway_update
+      description: A chave de API entra e nunca volta (RN-FIN-010).
+      summary: Configura o gateway
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GatewayInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GatewayInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GatewayInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gateway'
+          description: ''
   /api/v1/finance/generate/:
     post:
       operationId: finance_generate_create
@@ -5245,6 +5375,28 @@ paths:
             schema:
               $ref: '#/components/schemas/InstallmentCancel'
         required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Installment'
+          description: ''
+  /api/v1/finance/installments/{installment_id}/charge/:
+    post:
+      operationId: finance_installments_charge_create
+      summary: Emite boleto e PIX da parcela
+      parameters:
+      - in: path
+        name: installment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
       security:
       - jwtAuth: []
       responses:
@@ -5558,6 +5710,80 @@ paths:
                 items:
                   $ref: '#/components/schemas/PlanPreviewLine'
           description: ''
+  /api/v1/finance/portal/installments/{installment_id}/:
+    get:
+      operationId: finance_portal_installments_retrieve
+      description: 'Não há permissão de perfil: só quem paga a matrícula, e acompanha
+        o aluno, vê as parcelas (HU-POR-002).'
+      summary: Parcela com PIX e boleto
+      parameters:
+      - in: path
+        name: installment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalInstallmentDetail'
+          description: ''
+  /api/v1/finance/portal/installments/{installment_id}/charge/:
+    post:
+      operationId: finance_portal_installments_charge_create
+      description: 'Não há permissão de perfil: só quem paga a matrícula, e acompanha
+        o aluno, vê as parcelas (HU-POR-002).'
+      summary: Gera o PIX e o boleto
+      parameters:
+      - in: path
+        name: installment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalInstallmentDetail'
+          description: ''
+  /api/v1/finance/portal/students/{student_id}/installments/:
+    get:
+      operationId: finance_portal_students_installments_list
+      description: 'Não há permissão de perfil: só quem paga a matrícula, e acompanha
+        o aluno, vê as parcelas (HU-POR-002).'
+      summary: Parcelas do aluno, para quem paga
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PortalInstallment'
+          description: ''
   /api/v1/imports/jobs/:
     get:
       operationId: imports_jobs_list
@@ -5744,6 +5970,20 @@ paths:
               schema:
                 type: string
                 format: binary
+          description: ''
+  /api/v1/institution/branding/:
+    get:
+      operationId: institution_branding_retrieve
+      description: 'Cor da escola. Pública: a tela de entrada usa a marca antes do
+        login (HU-PLT-004).'
+      tags:
+      - institution
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Branding'
           description: ''
   /api/v1/institution/events/:
     get:
@@ -8218,6 +8458,48 @@ paths:
           description: No response body
         '404':
           description: No response body
+  /api/v1/webhooks/payments/{provider}/{token}/:
+    post:
+      operationId: payment_webhook
+      description: |-
+        Aviso do gateway: autentica, agenda a consulta e responde na hora.
+
+        Responde 200 mesmo para cobrança desconhecida: a conta da escola pode ter cobranças feitas fora do
+        ALVORVIA, e o Asaas suspende a fila de avisos depois de 15 respostas diferentes de 200.
+      parameters:
+      - in: path
+        name: provider
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - webhooks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      responses:
+        '200':
+          description: No response body
+        '401':
+          description: No response body
+        '404':
+          description: No response body
 components:
   schemas:
     AcademicDownload:
@@ -8909,6 +9191,14 @@ components:
     BlankEnum:
       enum:
       - ''
+    Branding:
+      type: object
+      properties:
+        primary_color:
+          type: string
+          nullable: true
+      required:
+      - primary_color
     CalendarEventKindEnum:
       enum:
       - holiday
@@ -9121,6 +9411,119 @@ components:
         * `cancel_future` - Cancelar as dos meses seguintes
         * `prorate` - Cancelar as seguintes e cobrar o mês pelos dias
         * `keep` - Manter todas
+    ChargeAttention:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/ChargeAttentionStatusEnum'
+        review_reason:
+          oneOf:
+          - $ref: '#/components/schemas/ReviewReasonEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        error:
+          type: string
+        enrollment_id:
+          type: string
+          format: uuid
+        installment_id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        payer_name:
+          type: string
+        unit_name:
+          type: string
+        sequence:
+          type: integer
+        due_date:
+          type: string
+          format: date
+        installment_status:
+          $ref: '#/components/schemas/InstallmentStatusEnum'
+        received_on:
+          type: string
+          format: date
+          nullable: true
+        received_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        expected_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+          description: Devido na data do pagamento; nulo se a parcela não está em
+            aberto
+        can_accept:
+          type: boolean
+      required:
+      - can_accept
+      - due_date
+      - enrollment_id
+      - error
+      - expected_amount
+      - id
+      - installment_id
+      - installment_status
+      - payer_name
+      - received_amount
+      - received_on
+      - review_reason
+      - sequence
+      - status
+      - student_name
+      - unit_name
+    ChargeAttentionStatusEnum:
+      enum:
+      - review
+      - failed
+      type: string
+      description: |-
+        * `review` - review
+        * `failed` - failed
+    ChargeResolution:
+      type: object
+      properties:
+        accept:
+          type: boolean
+          description: Dá baixa (ou estorna o devolvido); falso só encerra a conferência
+        reason:
+          type: string
+          maxLength: 1000
+      required:
+      - accept
+      - reason
+    ChargeSimulate:
+      type: object
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+    ChargeStateEnum:
+      enum:
+      - none
+      - available
+      - queued
+      - ready
+      - failed
+      - review
+      - unavailable
+      type: string
+      description: |-
+        * `none` - none
+        * `available` - available
+        * `queued` - queued
+        * `ready` - ready
+        * `failed` - failed
+        * `review` - review
+        * `unavailable` - unavailable
     ChoiceEnum:
       enum:
       - approve
@@ -10887,6 +11290,48 @@ components:
       required:
       - id
       - name
+    Gateway:
+      type: object
+      properties:
+        provider:
+          type: string
+          description: Vazio se não configurado
+        is_sandbox:
+          type: boolean
+        webhook_path:
+          type: string
+        webhook_secret:
+          type: string
+          description: Só na resposta em que foi criado
+        providers:
+          type: array
+          items:
+            type: string
+        production_allowed:
+          type: boolean
+      required:
+      - is_sandbox
+      - production_allowed
+      - provider
+      - providers
+      - webhook_path
+      - webhook_secret
+    GatewayInput:
+      type: object
+      properties:
+        provider:
+          type: string
+          maxLength: 60
+        is_sandbox:
+          type: boolean
+          default: true
+        api_key:
+          type: string
+          writeOnly: true
+          default: ''
+          maxLength: 500
+      required:
+      - provider
     GenerateInstallments:
       type: object
       properties:
@@ -11583,13 +12028,22 @@ components:
           type: boolean
         can_reverse:
           type: boolean
+        charge:
+          allOf:
+          - $ref: '#/components/schemas/InstallmentCharge'
+          nullable: true
+        can_charge:
+          type: boolean
+          description: Dá para emitir boleto e PIX agora
       required:
       - amount
+      - can_charge
       - can_manage
       - can_receive
       - can_reverse
       - cancel_label
       - cancel_reason
+      - charge
       - competence
       - discount_amount
       - due_date
@@ -11618,6 +12072,45 @@ components:
           maxLength: 1000
       required:
       - reason
+    InstallmentCharge:
+      type: object
+      description: Cobrança em vigor ou pagamento a conferir.
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/InstallmentChargeStatusEnum'
+        error:
+          type: string
+        is_day_only:
+          type: boolean
+        can_simulate:
+          type: boolean
+      required:
+      - can_simulate
+      - error
+      - id
+      - is_day_only
+      - status
+    InstallmentChargeStatusEnum:
+      enum:
+      - queued
+      - issued
+      - failed
+      - paid
+      - cancelled
+      - review
+      - dismissed
+      type: string
+      description: |-
+        * `queued` - Em emissão
+        * `issued` - Emitida
+        * `failed` - Falha na emissão
+        * `paid` - Paga
+        * `cancelled` - Cancelada
+        * `review` - Pagamento a conferir
+        * `dismissed` - Conferida sem baixa
     InstallmentDueDate:
       type: object
       properties:
@@ -12460,11 +12953,13 @@ components:
       - announcement
       - attendance
       - grades
+      - payments
       type: string
       description: |-
         * `announcement` - Comunicados
         * `attendance` - Alertas de frequência
         * `grades` - Correções de resultado
+        * `payments` - Pagamentos
     NotificationChannelEnum:
       enum:
       - email
@@ -14052,6 +14547,190 @@ components:
       - min_attendance_pct
       - period_name
       - subjects
+    PortalInstallment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        student_id:
+          type: string
+          format: uuid
+        period_name:
+          type: string
+        sequence:
+          type: integer
+        installments_count:
+          type: integer
+        competence:
+          type: string
+          format: date
+        due_date:
+          type: string
+          format: date
+        net_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        punctuality_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Desconto se pagar até o vencimento
+        charges_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Multa e juros até hoje
+        due_today:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        late_fee_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        late_interest_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        status:
+          $ref: '#/components/schemas/InstallmentStatusEnum'
+        is_overdue:
+          type: boolean
+        paid_on:
+          type: string
+          format: date
+          nullable: true
+        paid_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        charge_state:
+          $ref: '#/components/schemas/ChargeStateEnum'
+      required:
+      - charge_state
+      - charges_amount
+      - competence
+      - due_date
+      - due_today
+      - id
+      - installments_count
+      - is_overdue
+      - late_fee_pct
+      - late_interest_pct
+      - net_amount
+      - paid_amount
+      - paid_on
+      - period_name
+      - punctuality_amount
+      - sequence
+      - status
+      - student_id
+    PortalInstallmentDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        student_id:
+          type: string
+          format: uuid
+        period_name:
+          type: string
+        sequence:
+          type: integer
+        installments_count:
+          type: integer
+        competence:
+          type: string
+          format: date
+        due_date:
+          type: string
+          format: date
+        net_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        punctuality_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Desconto se pagar até o vencimento
+        charges_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Multa e juros até hoje
+        due_today:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        late_fee_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        late_interest_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        status:
+          $ref: '#/components/schemas/InstallmentStatusEnum'
+        is_overdue:
+          type: boolean
+        paid_on:
+          type: string
+          format: date
+          nullable: true
+        paid_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        charge_state:
+          $ref: '#/components/schemas/ChargeStateEnum'
+        charge_error:
+          type: string
+        pix_payload:
+          type: string
+        pix_qr:
+          type: string
+          description: Imagem SVG como data URI
+        digitable_line:
+          type: string
+        bank_slip_url:
+          type: string
+        is_day_only:
+          type: boolean
+          description: O PIX vale só hoje
+      required:
+      - bank_slip_url
+      - charge_error
+      - charge_state
+      - charges_amount
+      - competence
+      - digitable_line
+      - due_date
+      - due_today
+      - id
+      - installments_count
+      - is_day_only
+      - is_overdue
+      - late_fee_pct
+      - late_interest_pct
+      - net_amount
+      - paid_amount
+      - paid_on
+      - period_name
+      - pix_payload
+      - pix_qr
+      - punctuality_amount
+      - sequence
+      - status
+      - student_id
     PortalInstitution:
       type: object
       properties:
@@ -14167,9 +14846,13 @@ components:
           type: string
         is_financial:
           type: boolean
+        is_payer:
+          type: boolean
+          description: Tem parcelas deste aluno em nome do usuário (HU-POR-002)
       required:
       - id
       - is_financial
+      - is_payer
       - name
       - registration_number
       - relationship
@@ -15172,6 +15855,16 @@ components:
           default: prerequisite
       required:
       - required_id
+    ReviewReasonEnum:
+      enum:
+      - amount
+      - not_open
+      - refunded
+      type: string
+      description: |-
+        * `amount` - Valor pago diferente do devido
+        * `not_open` - A parcela não estava em aberto
+        * `refunded` - Pagamento devolvido no gateway
     Role:
       type: object
       properties:

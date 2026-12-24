@@ -46,6 +46,7 @@ Ciclo de vida: **Proposto** → **Aceito** → (**Substituído por ADR-XXXX** | 
 | [0038](0038-apuracao-do-resultado-final-conselho-e-documentos-escolares.md) | Apurar o resultado final por turma, aplicar o conselho sobre a apuração e emitir boletim e histórico a partir de dados congelados | Aceito | 2026-12-24 |
 | [0039](0039-planos-de-pagamento-e-parcelas-recalculadas-pelo-historico.md) | Gerar as parcelas na efetivação da matrícula e recalculá-las pelo histórico de movimentações | Aceito | 2026-12-24 |
 | [0040](0040-descontos-com-alcada-encargos-e-baixa-por-lancamento.md) | Conceder descontos com alçada sobre o total da matrícula, calcular encargos na data do pagamento e estornar por lançamento contrário | Aceito | 2026-12-24 |
+| [0041](0041-cobranca-no-gateway-acompanha-a-parcela.md) | Emitir uma cobrança por parcela no gateway, conferir o pagamento por consulta e baixar sozinho só o valor certo | Proposto | 2026-12-24 |
 
 ## ADRs previstos
 

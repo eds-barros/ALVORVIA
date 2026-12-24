@@ -1,4 +1,4 @@
-"""Planos, parcelas, descontos e pagamentos (RF-FIN-001 a 003, 005, 006, 014; ADR-0039 e ADR-0040).
+"""Planos, parcelas, descontos, cobranças e pagamentos (RF-FIN-001 a 006, 014; ADR-0039 a 0041).
 
 Referências a outros módulos são UUIDs, sem chave estrangeira (fronteira de módulo).
 """
@@ -270,6 +270,86 @@ class DiscountGrant(BaseModel):
         indexes = [models.Index(fields=["status", "unit_id"], name="discount_grant_status_idx")]
 
 
+class Charge(BaseModel):
+    """Cobrança no gateway: um boleto com PIX, ou só PIX, por parcela (RF-FIN-004, ADR-0041).
+
+    Os valores são uma cópia do que foi enviado. Se a parcela muda, a cobrança é cancelada e outra é emitida.
+    """
+
+    class Status(models.TextChoices):
+        QUEUED = "queued", "Em emissão"
+        ISSUED = "issued", "Emitida"
+        FAILED = "failed", "Falha na emissão"
+        PAID = "paid", "Paga"
+        CANCELLED = "cancelled", "Cancelada"
+        REVIEW = "review", "Pagamento a conferir"
+        DISMISSED = "dismissed", "Conferida sem baixa"
+
+    class ReviewReason(models.TextChoices):
+        AMOUNT = "amount", "Valor pago diferente do devido"
+        NOT_OPEN = "not_open", "A parcela não estava em aberto"
+        REFUNDED = "refunded", "Pagamento devolvido no gateway"
+
+    CURRENT = (Status.QUEUED, Status.ISSUED, Status.FAILED)
+
+    installment = models.ForeignKey(Installment, on_delete=models.PROTECT, related_name="charges", db_comment="Parcela")
+    provider = models.CharField(max_length=60, db_comment="Adaptador do gateway")
+    external_id = models.CharField(max_length=100, blank=True, db_comment="Identificador da cobrança no gateway")
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.QUEUED, db_comment="Situação")
+    amount = models.DecimalField(max_digits=12, decimal_places=2, db_comment="Valor enviado, até o vencimento")
+    due_date = models.DateField(db_comment="Vencimento enviado")
+    late_fee_pct = models.DecimalField(max_digits=5, decimal_places=2, db_comment="Multa enviada, em percentual")
+    late_interest_pct = models.DecimalField(max_digits=5, decimal_places=2, db_comment="Juros por mês enviados")
+    punctuality_pct = models.DecimalField(max_digits=5, decimal_places=2, db_comment="Pontualidade enviada")
+    is_day_only = models.BooleanField(
+        default=False, db_comment="PIX de parcela vencida, com os encargos do dia; vale só na data de vencimento"
+    )
+    pix_payload = models.TextField(blank=True, db_comment="PIX copia e cola")
+    digitable_line = models.CharField(max_length=80, blank=True, db_comment="Linha digitável do boleto")
+    bank_slip_url = models.URLField(max_length=500, blank=True, db_comment="PDF do boleto no gateway")
+    issued_at = models.DateTimeField(null=True, blank=True, db_comment="Data da emissão no gateway")
+    received_on = models.DateField(null=True, blank=True, db_comment="Data do pagamento informada pelo gateway")
+    received_amount = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True, db_comment="Valor pago informado pelo gateway"
+    )
+    received_method = models.CharField(max_length=10, blank=True, db_comment="Forma de pagamento usada")
+    review_reason = models.CharField(
+        max_length=10, choices=ReviewReason.choices, blank=True, db_comment="Por que precisa de conferência"
+    )
+    resolution = models.CharField(max_length=1000, blank=True, db_comment="Justificativa da conferência")
+    attempts = models.PositiveSmallIntegerField(default=0, db_comment="Tentativas seguidas com falha")
+    next_attempt_at = models.DateTimeField(null=True, blank=True, db_index=True, db_comment="Próxima ação da varredura")
+    provider_cancel_pending = models.BooleanField(default=False, db_comment="Falta cancelar no gateway")
+    last_error = models.CharField(max_length=60, blank=True, db_comment="Código do último erro, sem dados pessoais")
+
+    PERSONAL_DATA: ClassVar[dict[str, D]] = {
+        "installment": D.PERSONAL, "external_id": D.PERSONAL, "status": D.PERSONAL, "amount": D.PERSONAL,
+        "due_date": D.PERSONAL, "pix_payload": D.PERSONAL, "digitable_line": D.PERSONAL, "bank_slip_url": D.PERSONAL,
+        "issued_at": D.PERSONAL, "received_on": D.PERSONAL, "received_amount": D.PERSONAL,
+        "received_method": D.PERSONAL, "review_reason": D.PERSONAL, "resolution": D.PERSONAL,
+        "provider": D.PERSONAL, "late_fee_pct": D.PERSONAL, "late_interest_pct": D.PERSONAL,
+        "punctuality_pct": D.PERSONAL, "is_day_only": D.PERSONAL, "attempts": D.PERSONAL,
+        "next_attempt_at": D.PERSONAL, "provider_cancel_pending": D.PERSONAL, "last_error": D.PERSONAL,
+    }  # fmt: skip
+
+    class Meta:
+        db_table = "finance_charge"
+        db_table_comment = "Cobranças emitidas no gateway de pagamento"
+        verbose_name = "cobrança"
+        ordering = ["created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["provider", "external_id"], condition=~Q(external_id=""), name="charge_external_id_uniq"
+            ),
+            models.UniqueConstraint(
+                fields=["installment"], condition=Q(status__in=["queued", "issued", "failed"]),
+                name="charge_one_current_uniq",
+            ),
+            models.CheckConstraint(condition=Q(amount__gt=0), name="charge_amount_positive"),
+        ]  # fmt: skip
+        indexes = [models.Index(fields=["status"], name="charge_status_idx")]
+
+
 class Payment(BaseModel):
     """Baixa de uma parcela ou o estorno dela. Lançamentos nunca são alterados (RN-FIN-007)."""
 
@@ -288,6 +368,10 @@ class Payment(BaseModel):
         "self", on_delete=models.PROTECT, null=True, blank=True, related_name="reversal",
         db_comment="Pagamento estornado; vazio nas baixas",
     )  # fmt: skip
+    charge = models.OneToOneField(
+        Charge, on_delete=models.PROTECT, null=True, blank=True, related_name="payment",
+        db_comment="Cobrança paga no gateway; uma cobrança gera no máximo uma baixa (RN-FIN-006)",
+    )  # fmt: skip
     paid_on = models.DateField(db_comment="Data do pagamento ou do estorno")
     method = models.CharField(max_length=10, choices=Method.choices, db_comment="Forma de pagamento")
     net_amount = models.DecimalField(max_digits=12, decimal_places=2, db_comment="Parcela já com bolsas e descontos")
@@ -298,14 +382,17 @@ class Payment(BaseModel):
     waived_charges = models.DecimalField(
         max_digits=12, decimal_places=2, default=0, db_comment="Multa e juros dispensados"
     )
+    surplus_amount = models.DecimalField(
+        max_digits=12, decimal_places=2, default=0, db_comment="Recebido a mais no gateway, a devolver"
+    )
     note = models.CharField(max_length=1000, blank=True, db_comment="Observação, motivo da dispensa ou do estorno")
-    recorded_by = models.UUIDField(db_comment="identity.User que registrou")
+    recorded_by = models.UUIDField(null=True, blank=True, db_comment="identity.User; vazio na baixa automática")
 
     PERSONAL_DATA: ClassVar[dict[str, D]] = {
         "installment": D.PERSONAL, "reverses": D.PERSONAL, "paid_on": D.PERSONAL, "method": D.PERSONAL,
         "net_amount": D.PERSONAL, "punctuality_amount": D.PERSONAL, "fee_amount": D.PERSONAL,
         "interest_amount": D.PERSONAL, "amount": D.PERSONAL, "waived_charges": D.PERSONAL, "note": D.PERSONAL,
-        "recorded_by": D.PERSONAL,
+        "recorded_by": D.PERSONAL, "charge": D.PERSONAL, "surplus_amount": D.PERSONAL,
     }  # fmt: skip
 
     class Meta:

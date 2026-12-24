@@ -14,12 +14,20 @@ export type EnrollmentFinance = S["EnrollmentFinance"];
 export type DiscountGrant = S["DiscountGrant"];
 export type DiscountType = S["DiscountType"];
 export type PaymentQuote = S["PaymentQuote"];
+export type InstallmentCharge = S["InstallmentCharge"];
+export type ChargeAttention = S["ChargeAttention"];
+export type Gateway = S["Gateway"];
+export type PortalInstallment = S["PortalInstallment"];
+export type PortalInstallmentDetail = S["PortalInstallmentDetail"];
 
 export const FINANCE = "/app/financeiro";
 export const PLANS = `${FINANCE}/planos`;
 export const PENDING = `${FINANCE}/pendentes`;
 export const DISCOUNTS = `${FINANCE}/descontos`;
 export const DISCOUNT_TYPES = `${DISCOUNTS}/tipos`;
+export const CHARGES = `${FINANCE}/cobrancas`;
+export const GATEWAY = `${FINANCE}/gateway`;
+export const PORTAL_FINANCE = "/portal/financeiro";
 /** Mesmo teto do servidor (`GENERATE_LIMIT` e `PENDING_LIMIT`). */
 export const GENERATE_LIMIT = 200;
 export const MAX_INSTALLMENTS = 24;
@@ -73,6 +81,32 @@ const GRANT_STATUS: Record<DiscountGrant["status"], { tone: StatusTone; label: s
   revoked: { tone: "neutral", label: "Encerrado" },
 };
 export const grantStatus = (status: DiscountGrant["status"]) => GRANT_STATUS[status];
+
+const CHARGE_ERRORS: Record<string, string> = {
+  payer_without_cpf: "Falta o CPF do responsável financeiro no cadastro.",
+  gateway_rejected: "O gateway recusou os dados. Confira o CPF, o valor e a chave de API.",
+  gateway_unavailable: "O gateway não respondeu.",
+};
+export const chargeError = (code: string): string =>
+  CHARGE_ERRORS[code] ?? "Não foi possível emitir a cobrança.";
+
+/** Situação da cobrança para a equipe; vazio quando não há o que mostrar. */
+export function chargeLabel(charge: InstallmentCharge | null): string {
+  if (!charge) return "";
+  if (charge.status === "issued")
+    return charge.is_day_only ? "PIX do dia emitido" : "Boleto e PIX emitidos";
+  if (charge.status === "queued") return "Boleto e PIX em emissão";
+  if (charge.status === "failed") return "Falha ao emitir a cobrança";
+  return charge.status === "review" ? "Pagamento a conferir" : "";
+}
+
+export const REVIEW_REASONS: Record<string, string> = {
+  amount: "O valor pago é diferente do devido",
+  not_open: "A parcela já não estava em aberto",
+  refunded: "O pagamento foi devolvido no gateway",
+};
+
+export const GATEWAY_NAMES: Record<string, string> = { asaas: "Asaas", fake: "Demonstração" };
 
 /** `12.50` → `12,5%`. */
 export const formatPercent = (value: string | null | undefined): string =>

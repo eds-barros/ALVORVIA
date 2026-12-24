@@ -27,6 +27,7 @@ const JOAO: PortalStudent = {
   status: "active",
   relationship: "mother",
   is_financial: true,
+  is_payer: true,
 };
 const ANA: PortalStudent = { ...JOAO, id: "s2", name: "Ana Silva", is_financial: false };
 

@@ -79,4 +79,4 @@ Características, tarifas e limites dos fornecedores mudam com frequência. As a
 
 ## Resultado do spike
 
-_Pendente: preenchido ao fim do spike._
+_Parcial (2026-12-24):_ o adaptador do Asaas foi escrito a partir da documentação pública ([asaas.md](../arquitetura/integracoes/asaas.md)). A validação em sandbox e a pontuação dependem da conta a ser aberta pelo Product Owner. A produção está bloqueada até lá.

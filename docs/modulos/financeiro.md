@@ -1,6 +1,6 @@
 # Financeiro essencial (C6)
 
-Planos de pagamento, parcelas e cobrança. Decisões: [ADR-0039](../adr/0039-planos-de-pagamento-e-parcelas-recalculadas-pelo-historico.md) e [ADR-0040](../adr/0040-descontos-com-alcada-encargos-e-baixa-por-lancamento.md). Dados: [finance](../dados/modulos/finance.md).
+Planos de pagamento, parcelas e cobrança. Decisões: [ADR-0039](../adr/0039-planos-de-pagamento-e-parcelas-recalculadas-pelo-historico.md), [ADR-0040](../adr/0040-descontos-com-alcada-encargos-e-baixa-por-lancamento.md) e [ADR-0041](../adr/0041-cobranca-no-gateway-acompanha-a-parcela.md). Integração: [Asaas](../arquitetura/integracoes/asaas.md). Dados: [finance](../dados/modulos/finance.md).
 
 ## 1. Entregas do C6
 
@@ -8,7 +8,7 @@ Planos de pagamento, parcelas e cobrança. Decisões: [ADR-0039](../adr/0039-pla
 |---|---|---|
 | **C6.1** | App `finance`: planos, geração de parcelas e ajuste nas movimentações; telas | RF-FIN-001, RF-FIN-002, RF-FIN-014, RN-FIN-001, RN-FIN-002, RN-FIN-008, RN-MAT-005 — **Aprovado** |
 | **C6.2** | Descontos e bolsas com alçada, encargos de atraso, baixa manual e estorno; bloqueio da rematrícula por débito | RF-FIN-003, RF-FIN-006, RF-MAT-011, RN-FIN-003 a 005, RN-FIN-007, RN-MAT-003 — **Aprovado** |
-| **C6.3** | Gateway (boleto, PIX e webhook) e Financeiro no portal | RF-FIN-004, RF-FIN-005, RN-FIN-006, RN-FIN-010, ADR-0017 |
+| **C6.3** | Gateway (boleto, PIX e webhook) e Financeiro no portal | RF-FIN-004, RF-FIN-005, RN-FIN-006, RN-FIN-010, RF-POR-003, ADR-0017, ADR-0041 — **Em revisão** |
 | **C6.4** | Régua de cobrança, saldos em aberto importados e inadimplência no painel | RF-FIN-008, RF-IMP-003 |
 
 ## 2. Fluxo
@@ -62,6 +62,21 @@ sequenceDiagram
 
 Exemplo: parcela de R$ 1.000,00 paga 10 dias depois do vencimento, com multa de 2% e juros de 1% ao mês, custa R$ 1.023,33. Os percentuais são exemplo, e não limite legal (AV-08).
 
+### Cobrança no gateway (C6.3)
+
+| Situação | Comportamento |
+|---|---|
+| Emissão | Automática, `finance.charge_lead_days` dias antes do vencimento (10), ou a pedido do Financeiro e da família. |
+| A parcela muda | A cobrança antiga é cancelada no gateway e outra é emitida. |
+| Parcela vencida sem cobrança | Só PIX, com o valor de hoje. Vale no mesmo dia. |
+| Pagamento com o valor certo | Baixa automática e aviso a quem paga. |
+| Valor diferente, parcela fechada ou devolução | "Pagamento a conferir": o Financeiro aceita ou dispensa, com motivo. |
+| Valor menor que o devido | Não vira baixa parcial. |
+| Aviso perdido | A consulta diária ao gateway encontra o pagamento. |
+| Pagador sem CPF | A emissão falha e aparece em "Cobranças a resolver". |
+
+As rotinas `finance-process-charges` (60 s) e `finance-issue-charges` (1 h) rodam no Celery beat. O gateway "Demonstração" só existe fora de produção e permite simular o pagamento.
+
 ## 4. API (`/api/v1/finance/`)
 
 | Rota | Permissão | O que faz |
@@ -80,6 +95,11 @@ Exemplo: parcela de R$ 1.000,00 paga 10 dias depois do vencimento, com multa de 
 | `POST enrollments/{id}/discounts/`; `POST discounts/{id}/revoke/` | `finance.discount.grant` | Concede; encerra |
 | `GET discounts/` | `finance.installment.view` ou `finance.discount.approve` | Descontos, com filtro `status` |
 | `POST discounts/{id}/decision/` | `finance.discount.approve` | Aprova ou recusa |
+| `POST installments/{id}/charge/` | `finance.payment.manage` | Emite boleto e PIX |
+| `GET charges/attention/`; `POST charges/{id}/resolution/` | `finance.payment.manage` | Cobranças a resolver; aceita ou dispensa |
+| `POST charges/{id}/simulate/` | `finance.payment.manage` | Simula o pagamento (só no gateway de demonstração) |
+| `GET`, `PUT gateway/` | `finance.gateway.manage` | Conta do gateway. A chave nunca é devolvida |
+| `GET portal/students/{id}/installments/`; `GET portal/installments/{id}/`; `POST portal/installments/{id}/charge/` | Ser o responsável financeiro | Parcelas no portal; gera PIX e boleto |
 
 Tudo exige o módulo `finance` contratado e respeita as unidades do perfil.
 
@@ -94,5 +114,6 @@ Tudo exige o módulo `finance` contratado e respeita as unidades do perfil.
 | `/app/financeiro/pendentes` | Matrículas sem parcelas e geração em lote |
 | `/app/matriculas/{id}` | Quadros "Bolsas e descontos" e "Parcelas" |
 | `/app` | Pendências "matrículas sem parcelas" e "descontos aguardando aprovação" |
-
-O item Financeiro do portal volta ao menu na C6.3, junto com a tela.
+| `/app/financeiro/cobrancas` | Cobranças a resolver |
+| `/app/financeiro/gateway` | Conta do gateway |
+| `/portal/financeiro`, `/portal/financeiro/{id}` | Parcelas de quem paga; PIX e boleto com botão de copiar (T-410, T-411) |

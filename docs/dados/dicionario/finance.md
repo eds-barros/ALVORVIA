@@ -4,6 +4,48 @@
 
 Schema: **tenant** · App: `apps.finance`
 
+## `finance_charge` — Charge
+
+Cobranças emitidas no gateway de pagamento
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `installment` | `installment_id` | FK → finance.Installment | não | não | — | Pessoal | não | Parcela |
+| `provider` | `provider` | CharField(60) | não | não | — | Pessoal | não | Adaptador do gateway |
+| `external_id` | `external_id` | CharField(100) | não | não | — | Pessoal | não | Identificador da cobrança no gateway |
+| `status` | `status` | CharField(10) | não | não | `Charge.Status.QUEUED` | Pessoal | não | Situação |
+| `amount` | `amount` | DecimalField | não | não | — | Pessoal | não | Valor enviado, até o vencimento |
+| `due_date` | `due_date` | DateField | não | não | — | Pessoal | não | Vencimento enviado |
+| `late_fee_pct` | `late_fee_pct` | DecimalField | não | não | — | Pessoal | não | Multa enviada, em percentual |
+| `late_interest_pct` | `late_interest_pct` | DecimalField | não | não | — | Pessoal | não | Juros por mês enviados |
+| `punctuality_pct` | `punctuality_pct` | DecimalField | não | não | — | Pessoal | não | Pontualidade enviada |
+| `is_day_only` | `is_day_only` | BooleanField | não | não | `False` | Pessoal | não | PIX de parcela vencida, com os encargos do dia; vale só na data de vencimento |
+| `pix_payload` | `pix_payload` | TextField | não | não | — | Pessoal | não | PIX copia e cola |
+| `digitable_line` | `digitable_line` | CharField(80) | não | não | — | Pessoal | não | Linha digitável do boleto |
+| `bank_slip_url` | `bank_slip_url` | CharField(500) | não | não | — | Pessoal | não | PDF do boleto no gateway |
+| `issued_at` | `issued_at` | DateTimeField | sim | não | — | Pessoal | não | Data da emissão no gateway |
+| `received_on` | `received_on` | DateField | sim | não | — | Pessoal | não | Data do pagamento informada pelo gateway |
+| `received_amount` | `received_amount` | DecimalField | sim | não | — | Pessoal | não | Valor pago informado pelo gateway |
+| `received_method` | `received_method` | CharField(10) | não | não | — | Pessoal | não | Forma de pagamento usada |
+| `review_reason` | `review_reason` | CharField(10) | não | não | — | Pessoal | não | Por que precisa de conferência |
+| `resolution` | `resolution` | CharField(1000) | não | não | — | Pessoal | não | Justificativa da conferência |
+| `attempts` | `attempts` | PositiveSmallIntegerField | não | não | `0` | Pessoal | não | Tentativas seguidas com falha |
+| `next_attempt_at` | `next_attempt_at` | DateTimeField | sim | não | — | Pessoal | não | Próxima ação da varredura |
+| `provider_cancel_pending` | `provider_cancel_pending` | BooleanField | não | não | `False` | Pessoal | não | Falta cancelar no gateway |
+| `last_error` | `last_error` | CharField(60) | não | não | — | Pessoal | não | Código do último erro, sem dados pessoais |
+
+**Restrições e índices**
+
+- Restrição `charge_external_id_uniq` (UniqueConstraint): provider, external_id — condição: `(NOT (AND: ('external_id', '')))`
+- Restrição `charge_one_current_uniq` (UniqueConstraint): installment — condição: `(AND: ('status__in', ['queued', 'issued', 'failed']))`
+- Restrição `charge_amount_positive` (CheckConstraint):  — condição: `(AND: ('amount__gt', 0))`
+- Índice `charge_status_idx`: status
+
 ## `finance_discount_grant` — DiscountGrant
 
 Bolsas e descontos concedidos às matrículas
@@ -118,6 +160,7 @@ Pagamentos e estornos das parcelas
 | `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
 | `installment` | `installment_id` | FK → finance.Installment | não | não | — | Pessoal | não | Parcela |
 | `reverses` | `reverses_id` | FK → finance.Payment | sim | sim | — | Pessoal | não | Pagamento estornado; vazio nas baixas |
+| `charge` | `charge_id` | FK → finance.Charge | sim | sim | — | Pessoal | não | Cobrança paga no gateway; uma cobrança gera no máximo uma baixa (RN-FIN-006) |
 | `paid_on` | `paid_on` | DateField | não | não | — | Pessoal | não | Data do pagamento ou do estorno |
 | `method` | `method` | CharField(10) | não | não | — | Pessoal | não | Forma de pagamento |
 | `net_amount` | `net_amount` | DecimalField | não | não | — | Pessoal | não | Parcela já com bolsas e descontos |
@@ -126,8 +169,9 @@ Pagamentos e estornos das parcelas
 | `interest_amount` | `interest_amount` | DecimalField | não | não | — | Pessoal | não | Juros |
 | `amount` | `amount` | DecimalField | não | não | — | Pessoal | não | Total; negativo no estorno |
 | `waived_charges` | `waived_charges` | DecimalField | não | não | `0` | Pessoal | não | Multa e juros dispensados |
+| `surplus_amount` | `surplus_amount` | DecimalField | não | não | `0` | Pessoal | não | Recebido a mais no gateway, a devolver |
 | `note` | `note` | CharField(1000) | não | não | — | Pessoal | não | Observação, motivo da dispensa ou do estorno |
-| `recorded_by` | `recorded_by` | UUIDField | não | não | — | Pessoal | não | identity.User que registrou |
+| `recorded_by` | `recorded_by` | UUIDField | sim | não | — | Pessoal | não | identity.User; vazio na baixa automática |
 
 **Restrições e índices**
 

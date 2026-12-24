@@ -69,6 +69,8 @@ const installment = (over: Partial<Installment> = {}): Installment => ({
   can_manage: false,
   can_receive: true,
   can_reverse: false,
+  charge: null,
+  can_charge: false,
   ...over,
 });
 

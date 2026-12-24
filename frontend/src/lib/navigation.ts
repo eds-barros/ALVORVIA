@@ -287,6 +287,13 @@ export const PORTAL_NAV: readonly NavItem[] = [
     icon: "graduation",
     module: "academic",
   },
+  {
+    id: "finance",
+    label: "Financeiro",
+    href: "/portal/financeiro",
+    icon: "wallet",
+    module: "finance",
+  },
   { id: "notices", label: "Avisos", href: "/portal/avisos", icon: "bell", module: "communication" },
   { id: "more", label: "Mais", href: "/portal/mais", icon: "more" },
 ];

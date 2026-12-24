@@ -59,6 +59,8 @@ export interface DashboardInput {
   results?: { status: string; pending_total: number }[] | null;
   /** Descontos acima da alçada que este usuário pode decidir. */
   discountRequests?: { can_decide: boolean }[] | null;
+  /** Pagamentos a conferir e cobranças que falharam no gateway. */
+  charges?: { status: string }[] | null;
   /** Matrículas ativas sem parcelas geradas. */
   unbilled?: { total: number; ready_total: number } | null;
   attendanceAlerts?: { enrollment_id: string; created_at: string }[] | null;
@@ -387,6 +389,28 @@ export function buildDashboard(input: DashboardInput): Dashboard {
       detail: "Passam do limite que o Financeiro pode conceder sozinho.",
       href: "/app/financeiro/descontos?status=pending",
       cta: "Decidir",
+    });
+  }
+  const toReview = (input.charges ?? []).filter((c) => c.status === "review").length;
+  if (toReview > 0) {
+    actions.push({
+      key: "charges-review",
+      tone: "danger",
+      title: plural(toReview, "pagamento a conferir", "pagamentos a conferir"),
+      detail: "O dinheiro entrou no gateway, mas a parcela não teve baixa automática.",
+      href: "/app/financeiro/cobrancas",
+      cta: "Conferir",
+    });
+  }
+  const chargeFailures = (input.charges ?? []).filter((c) => c.status === "failed").length;
+  if (chargeFailures > 0) {
+    actions.push({
+      key: "charges-failed",
+      tone: "warning",
+      title: plural(chargeFailures, "cobrança não foi emitida", "cobranças não foram emitidas"),
+      detail: "A família ainda não tem boleto nem PIX para pagar.",
+      href: "/app/financeiro/cobrancas",
+      cta: "Resolver",
     });
   }
   if (input.unbilled && input.unbilled.total > 0) {

@@ -1,6 +1,6 @@
 # Módulo `finance` — Financeiro essencial (R1)
 
-Schema: **tenant**. Implementado na C6.1: `PaymentPlan`, `PaymentPlanLevel`, `EnrollmentAccount` e `Installment`; na C6.2: `DiscountType`, `DiscountGrant` e `Payment` (campos no [dicionário](../dicionario/finance.md)); o restante é desenho das próximas entregas. Requisitos: RF-FIN-001 a 006, RF-FIN-008, RF-FIN-014, RN-FIN-001 a 010.
+Schema: **tenant**. Implementado na C6.1: `PaymentPlan`, `PaymentPlanLevel`, `EnrollmentAccount` e `Installment`; na C6.2: `DiscountType`, `DiscountGrant` e `Payment`; na C6.3: `Charge` (campos no [dicionário](../dicionario/finance.md)); o restante é desenho das próximas entregas. Requisitos: RF-FIN-001 a 006, RF-FIN-008, RF-FIN-014, RN-FIN-001 a 010.
 
 ## ER
 
@@ -12,6 +12,7 @@ erDiagram
     DISCOUNT_TYPE ||--o{ DISCOUNT_GRANT : ""
     INSTALLMENT ||--o{ CHARGE : "cobrada por"
     INSTALLMENT ||--o{ PAYMENT : "paga por"
+    CHARGE |o--o| PAYMENT : "baixada por"
     PAYMENT |o--o| PAYMENT : "estorna"
     DUNNING_RULE ||--o{ DUNNING_STEP : ""
     DUNNING_STEP ||--o{ DUNNING_EXECUTION : ""
@@ -75,16 +76,21 @@ erDiagram
         uuid decided_by }
     CHARGE { uuid id PK
         uuid installment_id FK
-        string method
         string provider
         string external_id
-        text pix_payload
-        string barcode
         string status
-        date expires_on }
+        decimal amount
+        date due_date
+        bool is_day_only
+        text pix_payload
+        string digitable_line
+        decimal received_amount
+        date received_on
+        string review_reason }
     PAYMENT { uuid id PK
         uuid installment_id FK
         uuid reverses_id UK
+        uuid charge_id UK
         date paid_on
         string method
         decimal net_amount
@@ -92,7 +98,8 @@ erDiagram
         decimal fee_amount
         decimal interest_amount
         decimal amount
-        decimal waived_charges }
+        decimal waived_charges
+        decimal surplus_amount }
 ```
 
 ## Entidades
@@ -105,8 +112,8 @@ erDiagram
 | `Installment` | Título a receber (parcela) | Única por (`account`, `sequence`); índice `(status, due_date)`; "vencida" é calculada |
 | `DiscountType` | Tipo de desconto: bolsa, irmãos, convênio ou comercial, com percentual sugerido (RF-FIN-003) | Percentual entre 0 e 100 |
 | `DiscountGrant` | Desconto concedido a uma matrícula, com aprovação por alçada | Status `pending`, `approved`, `rejected`, `revoked`; percentual acima de 0 e até 100; justificativa obrigatória |
-| `Charge` | Boleto/PIX emitido no gateway (RF-FIN-004) | Única por (`provider`, `external_id`); apenas uma cobrança ativa por parcela e método |
-| `Payment` | Baixa manual (C6.2) e, na C6.3, por webhook (RF-FIN-005) | Baixa positiva e estorno negativo; um só estorno por baixa (`reverses` único, RN-FIN-007). O identificador externo único (RN-FIN-006) entra na C6.3 |
+| `Charge` | Boleto com PIX, ou só PIX, emitido no gateway (RF-FIN-004) | Única por (`provider`, `external_id`); uma só cobrança vigente por parcela |
+| `Payment` | Baixa manual (C6.2) ou pelo gateway (C6.3, RF-FIN-005) | Baixa positiva e estorno negativo; um só estorno por baixa (`reverses` único, RN-FIN-007); um pagamento por cobrança (`charge` único, RN-FIN-006). Sem usuário (`recorded_by` vazio) quando veio do gateway |
 | `DunningRule` / `DunningStep` / `DunningExecution` | Régua de cobrança (RF-FIN-008) | Única por (`step`, `installment`) — evita envio duplicado |
 
 ## Justificativas

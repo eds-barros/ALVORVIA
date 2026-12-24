@@ -68,8 +68,8 @@ Garantias e regras:
 | `FinalResultPublished` | academic | communication | Resultado final publicado ou corrigido. Um por aluno cuja situação mudou; não leva a situação. A rematrícula consulta o resultado pela porta `AcademicOutcomePort`, sem evento |
 | `StageGradesChanged` | academic | communication | Resultado alterado depois de reabrir uma etapa fechada: avisa o aluno e a família (RN-ACA-007). Um por aluno; leva disciplina e etapa, sem a nota |
 | `AttendanceThresholdReached` | academic | communication | Alerta de faltas à Direção e à família por e-mail e push (RN-ACA-009). Um por matrícula e percentual; leva IDs e o percentual, sem nomes |
-| `InstallmentsGenerated` | finance | communication | Envio de carnê/boletos. Entra na C6.3, com o gateway |
-| `PaymentReceived` | finance | communication, portal | Comprovante. Entra na C6.3 |
+| `InstallmentsGenerated` | finance | communication | Envio de carnê. Não implementado: as cobranças saem uma a uma, antes do vencimento (ADR-0041) |
+| `PaymentReceived` | finance | communication | Avisa quem paga que a parcela foi quitada (C6.3) |
 | `InstallmentOverdue` | finance | communication, enrollment | Régua de cobrança; bloqueio de rematrícula se parametrizado. Entra na C6.4; o bloqueio já consulta as parcelas pela porta `FinancialStandingPort` |
 | `DataSubjectRequestOpened` | privacy | communication | Notifica Encarregado |
 | `DataSubjectErasureApproved` | privacy | people, documents, communication | Anonimização (RN-LGPD-004) |

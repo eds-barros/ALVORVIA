@@ -14,7 +14,7 @@ flowchart LR
     WH[Webhook endpoint] --> VER[Verificação de assinatura] --> Q[Fila Celery] --> SV
 ```
 
-- **Porta** (`typing.Protocol`) definida no módulo de negócio dono (`apps/finance/adapters/ports.py`), com DTOs próprios — o domínio nunca vê tipos do fornecedor.
+- **Porta** (`typing.Protocol`) definida no módulo de negócio dono (`apps/finance/adapters/gateway.py`), com DTOs próprios — o domínio nunca vê tipos do fornecedor.
 - **Adaptador** por fornecedor, selecionado por tenant a partir de `IntegrationConfig` (provedor + credenciais criptografadas).
 - **Adaptador fake** obrigatório para testes, ambiente local e demonstrações.
 - **Chamadas de saída sempre em tarefas Celery** (fora da requisição), com timeout, retentativa com backoff, circuit breaker por fornecedor e registro da interação (sem dados sensíveis).
@@ -24,7 +24,7 @@ flowchart LR
 
 | Integração | Porta | Módulo | Release | Observações |
 |---|---|---|---|---|
-| Boleto registrado e PIX | `PaymentGateway` | finance | R1 | Credenciais por tenant (decisão Q-07); um gateway no MVP — critérios e candidatos em [ADR-0017](../adr/0017-gateway-de-pagamento-mvp.md) |
+| Boleto registrado e PIX | `PaymentGateway` | finance | R1 | Credenciais por tenant (decisão Q-07); um gateway no MVP — critérios e candidatos em [ADR-0017](../adr/0017-gateway-de-pagamento-mvp.md). Adaptador [Asaas](integracoes/asaas.md) escrito, homologação pendente |
 | Cartão recorrente / débito automático | `RecurringPaymentGateway` | finance | R2 | Tokenização no gateway; ALVORVIA não armazena dados de cartão (fora do escopo PCI DSS de armazenamento) |
 | Assinatura eletrônica | `SignatureProvider` | enrollment | R1 | Assinatura avançada (decisão Q-09); critérios e candidatos em [ADR-0018](../adr/0018-provedor-assinatura-eletronica.md). Fluxo e webhook prontos ([ADR-0033](../adr/0033-contrato-por-modelo-e-assinatura-assincrona.md)); adaptador real pendente |
 | E-mail transacional | `EmailSender` | communication | R1 | Amazon SES (mesma nuvem); domínio de envio por tenant na R2 |

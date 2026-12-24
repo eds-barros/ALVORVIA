@@ -10,6 +10,7 @@ from apps.finance.calc import ZERO
 from apps.finance.discounts import REASON_MAX
 from apps.finance.models import (
     ChangePolicy,
+    Charge,
     DiscountGrant,
     DiscountType,
     Installment,
@@ -103,6 +104,16 @@ class PlanPreviewLineSerializer(serializers.Serializer):  # type: ignore[type-ar
     amount = serializers.DecimalField(**MONEY)
 
 
+class InstallmentChargeSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    """Cobrança em vigor ou pagamento a conferir."""
+
+    id = serializers.UUIDField()
+    status = serializers.ChoiceField(Charge.Status.choices)
+    error = serializers.CharField(allow_blank=True)
+    is_day_only = serializers.BooleanField()
+    can_simulate = serializers.BooleanField()
+
+
 class InstallmentSerializer(serializers.Serializer):  # type: ignore[type-arg]
     id = serializers.UUIDField()
     enrollment_id = serializers.UUIDField()
@@ -132,6 +143,8 @@ class InstallmentSerializer(serializers.Serializer):  # type: ignore[type-arg]
     can_manage = serializers.BooleanField()
     can_receive = serializers.BooleanField()
     can_reverse = serializers.BooleanField()
+    charge = InstallmentChargeSerializer(allow_null=True)
+    can_charge = serializers.BooleanField(help_text="Dá para emitir boleto e PIX agora")
 
 
 class InstallmentTotalsSerializer(serializers.Serializer):  # type: ignore[type-arg]
@@ -263,6 +276,81 @@ class PaymentInputSerializer(serializers.Serializer):  # type: ignore[type-arg]
 
 class PaymentReversalSerializer(serializers.Serializer):  # type: ignore[type-arg]
     reason = serializers.CharField(max_length=REASON_MAX)
+
+
+class ChargeAttentionSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    id = serializers.UUIDField()
+    status = serializers.ChoiceField([Charge.Status.REVIEW.value, Charge.Status.FAILED.value])
+    review_reason = serializers.ChoiceField(Charge.ReviewReason.choices, allow_blank=True)
+    error = serializers.CharField(allow_blank=True)
+    enrollment_id = serializers.UUIDField()
+    installment_id = serializers.UUIDField()
+    student_name = serializers.CharField(allow_blank=True)
+    payer_name = serializers.CharField(allow_blank=True)
+    unit_name = serializers.CharField(allow_blank=True)
+    sequence = serializers.IntegerField()
+    due_date = serializers.DateField()
+    installment_status = serializers.ChoiceField(Installment.Status.choices)
+    received_on = serializers.DateField(allow_null=True)
+    received_amount = serializers.DecimalField(**MONEY, allow_null=True)
+    expected_amount = serializers.DecimalField(
+        **MONEY, allow_null=True, help_text="Devido na data do pagamento; nulo se a parcela não está em aberto"
+    )
+    can_accept = serializers.BooleanField()
+
+
+class ChargeResolutionSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    accept = serializers.BooleanField(help_text="Dá baixa (ou estorna o devolvido); falso só encerra a conferência")
+    reason = serializers.CharField(max_length=REASON_MAX)
+
+
+class ChargeSimulateSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    amount = serializers.DecimalField(**MONEY, min_value=0, required=False)
+
+
+class GatewayInputSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    provider = serializers.CharField(max_length=60)
+    is_sandbox = serializers.BooleanField(default=True)
+    api_key = serializers.CharField(max_length=500, allow_blank=True, default="", write_only=True)
+
+
+class GatewaySerializer(serializers.Serializer):  # type: ignore[type-arg]
+    provider = serializers.CharField(allow_blank=True, help_text="Vazio se não configurado")
+    is_sandbox = serializers.BooleanField()
+    webhook_path = serializers.CharField(allow_blank=True)
+    webhook_secret = serializers.CharField(allow_blank=True, help_text="Só na resposta em que foi criado")
+    providers = serializers.ListField(child=serializers.CharField())
+    production_allowed = serializers.BooleanField()
+
+
+class PortalInstallmentSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    id = serializers.UUIDField()
+    student_id = serializers.UUIDField()
+    period_name = serializers.CharField(allow_blank=True)
+    sequence = serializers.IntegerField()
+    installments_count = serializers.IntegerField()
+    competence = serializers.DateField()
+    due_date = serializers.DateField()
+    net_amount = serializers.DecimalField(**MONEY)
+    punctuality_amount = serializers.DecimalField(**MONEY, help_text="Desconto se pagar até o vencimento")
+    charges_amount = serializers.DecimalField(**MONEY, help_text="Multa e juros até hoje")
+    due_today = serializers.DecimalField(**MONEY, allow_null=True)
+    late_fee_pct = serializers.DecimalField(**PERCENT)
+    late_interest_pct = serializers.DecimalField(**PERCENT)
+    status = serializers.ChoiceField(Installment.Status.choices)
+    is_overdue = serializers.BooleanField()
+    paid_on = serializers.DateField(allow_null=True)
+    paid_amount = serializers.DecimalField(**MONEY, allow_null=True)
+    charge_state = serializers.ChoiceField(["none", "available", "queued", "ready", "failed", "review", "unavailable"])
+
+
+class PortalInstallmentDetailSerializer(PortalInstallmentSerializer):
+    charge_error = serializers.CharField(allow_blank=True)
+    pix_payload = serializers.CharField(allow_blank=True)
+    pix_qr = serializers.CharField(allow_blank=True, help_text="Imagem SVG como data URI")
+    digitable_line = serializers.CharField(allow_blank=True)
+    bank_slip_url = serializers.CharField(allow_blank=True)
+    is_day_only = serializers.BooleanField(help_text="O PIX vale só hoje")
 
 
 class EnrollmentFinanceSerializer(serializers.Serializer):  # type: ignore[type-arg]

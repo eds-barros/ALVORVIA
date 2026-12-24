@@ -4,6 +4,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C6.3 (2026-12-24)
+
+- Boleto com PIX emitido na conta da escola, dias antes do vencimento ou a pedido; PIX do dia para parcela vencida (RF-FIN-004, HU-FIN-002).
+- Baixa automática por webhook e consulta diária; "Cobranças a resolver" para o que não bate (RF-FIN-005, HU-FIN-003).
+- Financeiro no portal para quem paga, com PIX e boleto (RF-POR-003, HU-POR-002), e aviso de pagamento recebido.
+- Gateway de demonstração e adaptador do Asaas, **ainda não validado em sandbox** (produção bloqueada). Permissão `finance.gateway.manage`; parâmetro `finance.charge_lead_days`; ADR-0041 (proposto).
+
+### Alterado — identidade visual (2026-12-24)
+
+- Novo visual nos temas claro, escuro e automático: verde-lousa como cor padrão, fontes Besley e Atkinson Hyperlegible Next servidas pela aplicação, item ativo do menu em forma de divisória de fichário, cartões sem sombra e tabelas com cabeçalho mais firme. A estrutura do menu não mudou.
+- Menu "Cor da escola" no cabeçalho, para quem tem `institution.parameter.manage`: dez cores prontas ou qualquer outra, com prévia (HU-PLT-004, parcial: falta o logo). Parâmetro `appearance.brand_color` e rota pública `GET /api/v1/institution/branding/`.
+
 ### Adicionado — ciclo C6.2 (2026-12-24)
 
 - Bolsas e descontos por matrícula, com tipos, período, justificativa e aprovação da Direção acima do limite (RF-FIN-003, RF-MAT-011, HU-MAT-006).

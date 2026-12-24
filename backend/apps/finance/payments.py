@@ -1,4 +1,4 @@
-"""Baixa manual, encargos e estorno (RF-FIN-005, RF-FIN-006; RN-FIN-004, RN-FIN-005, RN-FIN-007; HU-FIN-004)."""
+"""Baixa, encargos e estorno (RF-FIN-005, RF-FIN-006; RN-FIN-004, RN-FIN-005, RN-FIN-007; HU-FIN-004)."""
 
 from __future__ import annotations
 
@@ -6,20 +6,35 @@ import uuid
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
+from typing import ClassVar
 
 from django.db import connection, transaction
 from django.utils import timezone
 
 from apps.audit.interfaces import AuditAction, record
+from apps.core.events import DomainEvent, publish
 from apps.core.exceptions import ConflictError, DomainError, NotFoundError
-from apps.finance import calc
+from apps.finance import calc, charges
 from apps.finance.discounts import check_reason
 from apps.finance.installments import locked, sync
-from apps.finance.models import EnrollmentAccount, Installment, Payment
+from apps.finance.models import Charge, EnrollmentAccount, Installment, Payment
 from apps.finance.plans import late_terms
 from apps.platform.interfaces import schema_has_module
 
 Status = Installment.Status
+
+
+@dataclass(frozen=True, kw_only=True)
+class PaymentReceived(DomainEvent):
+    """Parcela paga, no balcão ou pelo gateway. Leva só identificadores e o número da parcela."""
+
+    event_type: ClassVar[str] = "PaymentReceived"
+    aggregate_type: ClassVar[str] = "finance.Payment"
+
+    installment_id: uuid.UUID
+    student_id: uuid.UUID
+    payer_person_id: uuid.UUID
+    sequence: int
 
 
 def quote_for(item: Installment, on: date) -> calc.Quote:
@@ -37,10 +52,41 @@ class PaymentInput:
     note: str = ""
 
 
+def register(
+    item: Installment, due: calc.Quote, *, paid_on: date, method: str, actor_id: uuid.UUID | None,
+    waived: Decimal = calc.ZERO, surplus: Decimal = calc.ZERO, note: str = "", charge: Charge | None = None,
+) -> Payment:  # fmt: skip
+    """Grava a baixa de uma parcela em aberto e já travada."""
+    total = due.total + surplus
+    payment: Payment = Payment.objects.create(
+        installment=item, charge=charge, paid_on=paid_on, method=method, net_amount=due.net,
+        punctuality_amount=due.punctuality, fee_amount=due.fee, interest_amount=due.interest, amount=total,
+        waived_charges=waived, surplus_amount=surplus, note=note, recorded_by=actor_id,
+    )  # fmt: skip
+    item.status, item.paid_on, item.paid_amount, item.needs_review = Status.PAID, paid_on, total, surplus > 0
+    item.save(update_fields=["status", "paid_on", "paid_amount", "needs_review", "updated_at"])
+    record(
+        AuditAction.CREATE, entity_type=Payment._meta.label, entity_id=payment.id, unit_id=item.account.unit_id,
+        changes={"installment": [None, str(item.id)], "amount": [None, str(total)],
+                 "paid_on": [None, str(paid_on)], "method": [None, method],
+                 "waived_charges": [None, str(waived)], "charge": [None, str(charge.id) if charge else None]},
+        reason=note,
+    )  # fmt: skip
+    publish(
+        PaymentReceived(
+            aggregate_id=payment.id, installment_id=item.id, student_id=item.account.student_id,
+            payer_person_id=item.account.payer_person_id, sequence=item.sequence,
+        )
+    )  # fmt: skip
+    charges.follow(item)
+    return payment
+
+
 @transaction.atomic
 def receive(installment_id: uuid.UUID, data: PaymentInput, *, actor_id: uuid.UUID) -> Payment:
     """Registra o pagamento integral da parcela. Dispensar multa e juros exige motivo."""
     item = locked(installment_id)
+    charges.check_not_in_review(item)
     if data.paid_on > timezone.localdate():
         raise DomainError(
             "A data do pagamento não pode ser futura.", code="validation_error",
@@ -55,21 +101,7 @@ def receive(installment_id: uuid.UUID, data: PaymentInput, *, actor_id: uuid.UUI
         due = calc.Quote(due.net, punctuality=due.punctuality)
     if due.total != data.expected_total:
         raise ConflictError("O valor devido mudou. Confira o novo total.", code="amount_changed")
-    payment: Payment = Payment.objects.create(
-        installment=item, paid_on=data.paid_on, method=data.method, net_amount=due.net,
-        punctuality_amount=due.punctuality, fee_amount=due.fee, interest_amount=due.interest, amount=due.total,
-        waived_charges=waived, note=note, recorded_by=actor_id,
-    )  # fmt: skip
-    item.status, item.paid_on, item.paid_amount = Status.PAID, data.paid_on, due.total
-    item.save(update_fields=["status", "paid_on", "paid_amount", "updated_at"])
-    record(
-        AuditAction.CREATE, entity_type=Payment._meta.label, entity_id=payment.id, unit_id=item.account.unit_id,
-        changes={"installment": [None, str(item.id)], "amount": [None, str(due.total)],
-                 "paid_on": [None, str(data.paid_on)], "method": [None, data.method],
-                 "waived_charges": [None, str(waived)]},
-        reason=note,
-    )  # fmt: skip
-    return payment
+    return register(item, due, paid_on=data.paid_on, method=data.method, actor_id=actor_id, waived=waived, note=note)
 
 
 @transaction.atomic

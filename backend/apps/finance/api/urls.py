@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from apps.finance.api import views
+from apps.finance.api import charge_views, views
 
 urlpatterns = [
     path("options/", views.PlanOptionsView.as_view(), name="finance-options"),
@@ -23,6 +23,32 @@ urlpatterns = [
     path("installments/<uuid:installment_id>/quote/", views.PaymentQuoteView.as_view(), name="finance-quote"),
     path("installments/<uuid:installment_id>/payment/", views.PaymentCreateView.as_view(), name="finance-payment"),
     path("installments/<uuid:installment_id>/reversal/", views.PaymentReversalView.as_view(), name="finance-reversal"),
+    path("installments/<uuid:installment_id>/charge/", charge_views.ChargeCreateView.as_view(), name="finance-charge"),
+    path("charges/attention/", charge_views.ChargeAttentionView.as_view(), name="finance-charge-attention"),
+    path(
+        "charges/<uuid:charge_id>/resolution/",
+        charge_views.ChargeResolutionView.as_view(),
+        name="finance-charge-resolution",
+    ),
+    path(
+        "charges/<uuid:charge_id>/simulate/", charge_views.ChargeSimulateView.as_view(), name="finance-charge-simulate"
+    ),
+    path("gateway/", charge_views.GatewayView.as_view(), name="finance-gateway"),
+    path(
+        "portal/students/<uuid:student_id>/installments/",
+        charge_views.PortalInstallmentListView.as_view(),
+        name="finance-portal-installments",
+    ),
+    path(
+        "portal/installments/<uuid:installment_id>/",
+        charge_views.PortalInstallmentView.as_view(),
+        name="finance-portal-installment",
+    ),
+    path(
+        "portal/installments/<uuid:installment_id>/charge/",
+        charge_views.PortalChargeView.as_view(),
+        name="finance-portal-charge",
+    ),
     path("discount-types/", views.DiscountTypeListView.as_view(), name="finance-discount-types"),
     path("discount-types/<uuid:type_id>/", views.DiscountTypeView.as_view(), name="finance-discount-type"),
     path("discounts/", views.DiscountListView.as_view(), name="finance-discounts"),

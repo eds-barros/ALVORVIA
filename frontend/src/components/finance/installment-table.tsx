@@ -1,10 +1,17 @@
 import Link from "next/link";
 
+import { ChargeButtons } from "@/components/finance/charge-actions";
 import { InstallmentActions } from "@/components/finance/installment-actions";
 import { PaymentButton, ReversalButton } from "@/components/finance/payment-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Table, TBody, Td, Th, THead } from "@/components/ui/table";
-import { formatMonth, installmentStatus, type Installment } from "@/lib/finance";
+import {
+  chargeError,
+  chargeLabel,
+  formatMonth,
+  installmentStatus,
+  type Installment,
+} from "@/lib/finance";
 import { formatDate, formatMoney } from "@/lib/format";
 
 /** Parcelas. `showStudent` acrescenta aluno e responsável; na matrícula, eles já estão no título. */
@@ -17,7 +24,9 @@ export function InstallmentTable({
   showStudent?: boolean;
   linkEnrollment?: boolean;
 }) {
-  const hasActions = items.some((x) => x.can_manage || x.can_receive || x.can_reverse);
+  const hasActions = items.some(
+    (x) => x.can_manage || x.can_receive || x.can_reverse || x.can_charge || x.charge?.can_simulate,
+  );
   return (
     <Table caption="Parcelas">
       <THead>
@@ -79,6 +88,14 @@ export function InstallmentTable({
                     {formatMoney(x.paid_amount)} em {formatDate(x.paid_on)}
                   </span>
                 ) : null}
+                {x.charge ? (
+                  <span
+                    className="text-text-muted block text-xs"
+                    title={x.charge.error ? chargeError(x.charge.error) : undefined}
+                  >
+                    {chargeLabel(x.charge)}
+                  </span>
+                ) : null}
                 {x.needs_review ? (
                   <StatusBadge tone="warning" className="mt-1">
                     Revisar devolução
@@ -94,6 +111,7 @@ export function InstallmentTable({
                 <Td>
                   <div className="flex gap-1">
                     {x.can_receive ? <PaymentButton item={x} /> : null}
+                    <ChargeButtons item={x} />
                     {x.can_reverse ? <ReversalButton item={x} /> : null}
                     {x.can_manage ? <InstallmentActions item={x} /> : null}
                   </div>

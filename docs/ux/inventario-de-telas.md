@@ -47,6 +47,8 @@
 | T-152 | Planos de pagamento | Financeiro | HU-FIN-001 | 1 | M | [✓](wireframes/financeiro.md#t-152-plano-de-pagamento) |
 | T-153 | Baixa manual e estorno (janela em T-150 e na matrícula) | Financeiro | HU-FIN-003, HU-FIN-004 | 1 | M | — |
 | T-154 | Descontos, bolsas e aprovações por alçada | Financeiro, Direção | HU-FIN-004, HU-MAT-006 | 1 | M | — |
+| T-155 | Cobranças a resolver | Financeiro | HU-FIN-003 | 1 | M | — |
+| T-156 | Conta do gateway | Administrador | HU-FIN-002 | 1 | M | — |
 | T-160 | Comunicados (lista e criação) | Secretaria, Coordenação | HU-COM-001 | 1 | M | — |
 | T-161 | Acompanhamento de leitura | Secretaria, Coordenação | HU-COM-001 | 1 | M | — |
 | T-170 | Instituição, unidades, períodos e calendário | Administrador | HU-NUC-001..004 | 1 | M | — |
