@@ -45,6 +45,7 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-ACA-004 | Apurar resultado final | RF-ACA-007, RF-ACA-008, RN-ACA-001, RN-ACA-004 | `apps/academic/results.py`, `council.py` | `test_results_api.py` | Implementada (C5.3) |
 | HU-ACA-005 | Boletim | RF-ACA-009, RF-POR-002 | `apps/academic/report_cards.py` | `test_results_api.py` | Implementada (C5.3) |
 | HU-ACA-006 | Alerta de frequência | RF-ACA-018, RN-ACA-009 | `apps/academic/frequency.py` | `test_diary_api.py` | Implementada (C5.1) |
+| HU-ACA-007 | Calendário de provas | RF-ACA-019, RF-POR-002 | `apps/academic/exams.py`; telas `/app/calendario`, `/portal/academico` | `test_exams_api.py`; `exams.test.tsx` | Em revisão |
 | HU-FIN-001 | Planos de pagamento | RF-FIN-001, RN-FIN-001, RN-FIN-008 | `apps/finance/plans.py`, `calc.py` | `test_finance_api.py`, `test_calc.py` | Implementada (C6.1) |
 | HU-FIN-002 | Emitir boleto e PIX | RF-FIN-004, RN-FIN-010 | `apps/finance/charges.py`, `adapters/` | `test_charges_api.py`, `test_gateway.py` | Implementada (C6.3); sandbox pendente |
 | HU-FIN-003 | Baixa automática | RF-FIN-005, RN-FIN-006 | `apps/finance/settlement.py` | `test_charges_api.py` | Implementada (C6.3); sandbox pendente |
@@ -336,3 +337,12 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | Adaptador Asaas | `adapters/asaas.py` | `test_gateway.py` (respostas simuladas) |
 | RF-POR-003, HU-POR-002 (portal) | `api/charge_views.py` | `::test_portal_de_quem_paga`, `::test_portal_de_quem_nao_paga`, `::test_portal_mostra_falha_e_conferencia` |
 | Telas (T-150, T-155, T-156, T-410, T-411) | `/app/financeiro/cobrancas`, `/app/financeiro/gateway`, `/portal/financeiro` | `frontend/src/components/__tests__/finance-charges.test.tsx` |
+
+## 24. Calendário de provas
+
+| Requisito | Implementação | Testes (`apps/academic/tests/test_exams_api.py`) |
+|---|---|---|
+| RF-ACA-019, HU-ACA-007 (marcar, alterar e publicar) | `exams.create_exams`, `update_exam`, `publish_exams` | `::test_secretaria_monta_publica_e_altera`, `::test_data_precisa_ser_letiva_e_o_lote_e_atomico` |
+| Permissões e escopo | `api/exam_views.py` | `::test_quem_ve_e_quem_altera` |
+| RF-POR-002, RN-CAD-005 (portal) | `exams.student_exams` | `::test_responsavel_ve_so_as_provas_publicadas_do_aluno`, `::test_vinculo_restrito_nao_ve_provas` |
+| Telas (T-170, T-401, T-404) | `/app/calendario`, `/portal`, `/portal/academico` | `frontend/src/components/__tests__/exams.test.tsx`, `month-calendar.test.tsx` |

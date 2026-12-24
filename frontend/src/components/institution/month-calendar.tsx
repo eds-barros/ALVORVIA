@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { StatusBadge } from "@/components/ui/status-badge";
-import type { components } from "@/lib/api/schema";
 import {
   addMonths,
   eventsInMonth,
@@ -25,11 +24,10 @@ import {
 } from "@/lib/calendar";
 import { bff } from "@/lib/client/bff";
 import { formatDate } from "@/lib/format";
-import { EVENT_KINDS, eventKindLabel } from "@/lib/institution";
+import { examToCalendar, type CalendarItem, type Exam } from "@/lib/exams";
+import { CALENDAR_KINDS, EVENT_KINDS, EXAM_KIND, eventKindLabel } from "@/lib/institution";
 import { queryString } from "@/lib/server/params";
 import { cn } from "@/lib/utils";
-
-type CalendarEvent = components["schemas"]["Event"];
 
 /** Cor por tipo de evento; tokens com versão clara e escura. */
 export const KIND_STYLES: Record<string, string> = {
@@ -39,13 +37,15 @@ export const KIND_STYLES: Record<string, string> = {
   extra_school_day: "bg-success-surface text-success border-success/40",
   event: "bg-info-surface text-info border-info/40",
   deadline: "bg-surface text-link border-link/50",
+  // Preenchida com a cor da escola: é o que a família mais procura no mês.
+  exam: "bg-brand text-brand-foreground border-brand",
 };
 
 const MAX_PER_DAY = 3;
 
 export interface MonthCalendarProps {
   /** Eventos do intervalo filtrado (os mesmos da lista). */
-  events: readonly CalendarEvent[];
+  events: readonly CalendarItem[];
   /** Hoje (AAAA-MM-DD), calculado no servidor para não divergir na hidratação. */
   today: string;
   /** Intervalo do filtro. Fora dele, a grade busca os eventos do mês na API. */
@@ -54,9 +54,31 @@ export interface MonthCalendarProps {
   /** Filtros de unidade e tipo, repetidos na busca dos meses fora do intervalo. */
   unitId?: string;
   kind?: string;
+  /** Mostra as provas (módulo acadêmico), com a turma do filtro. */
+  withExams?: boolean;
+  classGroupId?: string;
 }
 
-function dateSpan(event: CalendarEvent): string {
+/** Eventos e provas de um mês fora do intervalo já carregado. `null` = falhou. */
+async function fetchMonth(
+  range: { from: string; to: string },
+  filters: { unitId: string; kind: string; withExams: boolean; classGroupId: string },
+): Promise<CalendarItem[] | null> {
+  const { unitId: unit_id, kind, withExams, classGroupId: class_group_id } = filters;
+  const dates = { date_from: range.from, date_to: range.to };
+  const [events, exams] = await Promise.all([
+    kind === EXAM_KIND
+      ? null
+      : bff<CalendarItem[]>("GET", `institution/events${queryString({ unit_id, kind, ...dates })}`),
+    withExams && (kind === "" || kind === EXAM_KIND)
+      ? bff<Exam[]>("GET", `academic/exams${queryString({ unit_id, class_group_id, ...dates })}`)
+      : null,
+  ]);
+  if ((events && !events.ok) || (exams && !exams.ok)) return null;
+  return [...(events?.data ?? []), ...(exams?.data ?? []).map(examToCalendar)];
+}
+
+function dateSpan(event: CalendarItem): string {
   return event.start_date === event.end_date
     ? formatDate(event.start_date)
     : `${formatDate(event.start_date)} a ${formatDate(event.end_date)}`;
@@ -70,9 +92,11 @@ export function MonthCalendar({
   to,
   unitId = "",
   kind = "",
+  withExams = false,
+  classGroupId = "",
 }: MonthCalendarProps) {
   const [month, setMonth] = useState<Month>(() => initialMonth(today, from, to, events));
-  const [fetched, setFetched] = useState<Record<number, CalendarEvent[]>>({});
+  const [fetched, setFetched] = useState<Record<number, CalendarItem[]>>({});
   const [failed, setFailed] = useState(false);
   const [openDay, setOpenDay] = useState<string | null>(null);
   const key = monthKey(month);
@@ -82,22 +106,18 @@ export function MonthCalendar({
   useEffect(() => {
     if (inRange || fetched[key]) return;
     let active = true;
-    void bff<CalendarEvent[]>(
-      "GET",
-      `institution/events${queryString({ unit_id: unitId, kind, date_from: range.from, date_to: range.to })}`,
-    ).then((result) => {
+    void fetchMonth(
+      { from: range.from, to: range.to },
+      { unitId, kind, withExams, classGroupId },
+    ).then((items) => {
       if (!active) return;
-      if (result.ok) {
-        setFailed(false);
-        setFetched((current) => ({ ...current, [key]: result.data }));
-      } else {
-        setFailed(true);
-      }
+      setFailed(items === null);
+      if (items) setFetched((current) => ({ ...current, [key]: items }));
     });
     return () => {
       active = false;
     };
-  }, [inRange, fetched, key, range.from, range.to, unitId, kind]);
+  }, [inRange, fetched, key, range.from, range.to, unitId, kind, withExams, classGroupId]);
 
   const loading = !inRange && !fetched[key] && !failed;
   const visible = inRange ? eventsInMonth(events, month) : (fetched[key] ?? []);
@@ -262,7 +282,7 @@ export function MonthCalendar({
         </table>
       </div>
       <ul aria-label="Legenda" className="border-border flex flex-wrap gap-2 border-t p-3 text-xs">
-        {EVENT_KINDS.map((k) => (
+        {(withExams ? CALENDAR_KINDS : EVENT_KINDS).map((k) => (
           <li key={k.value} className={cn("rounded border px-2 py-0.5", KIND_STYLES[k.value])}>
             {k.label}
           </li>
@@ -289,7 +309,16 @@ export function MonthCalendar({
                     </StatusBadge>
                   </p>
                 ) : null}
-                {e.description ? <p className="text-text mt-2 text-sm">{e.description}</p> : null}
+                {e.description ? (
+                  <p
+                    className={cn(
+                      "mt-2 text-sm whitespace-pre-line",
+                      e.kind !== EXAM_KIND && "text-text",
+                    )}
+                  >
+                    {e.description}
+                  </p>
+                ) : null}
               </li>
             ))}
           </ul>

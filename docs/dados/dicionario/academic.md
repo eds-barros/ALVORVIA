@@ -205,6 +205,32 @@ Resultado final por aluno
 | `attendance_pct` | `attendance_pct` | DecimalField | sim | não | — | Pessoal | não | Frequência; nulo = sem aulas |
 | `min_attendance_pct` | `min_attendance_pct` | DecimalField | não | não | — | Não pessoal | não | Frequência mínima aplicada |
 
+## `academic_exam` — Exam
+
+Calendário de provas das turmas-disciplina
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `section_id` | `section_id` | UUIDField | não | não | — | Não pessoal | não | curriculum.Section |
+| `class_group_id` | `class_group_id` | UUIDField | sim | não | — | Não pessoal | não | curriculum.ClassGroup; nulo = disciplina ofertada fora de turma |
+| `unit_id` | `unit_id` | UUIDField | não | não | — | Não pessoal | não | institution.Unit (escopo) |
+| `name` | `name` | CharField(60) | não | não | — | Não pessoal | não | Nome da prova |
+| `date` | `date` | DateField | não | não | — | Não pessoal | não | Data da prova |
+| `start_time` | `start_time` | TimeField | sim | não | — | Não pessoal | não | Horário de início; nulo = no horário da aula |
+| `content` | `content` | TextField | não | não | — | Não pessoal | não | Matéria da prova |
+| `is_published` | `is_published` | BooleanField | não | não | `False` | Não pessoal | não | Visível no portal e para os professores |
+
+**Restrições e índices**
+
+- Restrição `exam_section_date_name_uniq` (UniqueConstraint): section_id, date, name
+- Índice `exam_unit_date_idx`: unit_id, date
+- Índice `exam_class_date_idx`: class_group_id, date
+
 ## `academic_final_result` — FinalResult
 
 Resultado final por aluno e disciplina

@@ -51,7 +51,7 @@
 | T-156 | Conta do gateway | Administrador | HU-FIN-002 | 1 | M | — |
 | T-160 | Comunicados (lista e criação) | Secretaria, Coordenação | HU-COM-001 | 1 | M | — |
 | T-161 | Acompanhamento de leitura | Secretaria, Coordenação | HU-COM-001 | 1 | M | — |
-| T-170 | Instituição, unidades, períodos e calendário | Administrador | HU-NUC-001..004 | 1 | M | — |
+| T-170 | Instituição, unidades, períodos e calendário (com provas) | Administrador, Direção, Secretaria | HU-NUC-001..004, HU-ACA-007 | 1 | M | — |
 | T-171 | Sistema de avaliação | Administrador, Coordenação | HU-ACA-002 | 2 | M | [✓](wireframes/backoffice.md#t-171-sistema-de-avaliacao) |
 | T-172 | Usuários e perfis | Administrador | HU-IAM-005, 006 | 1 | M | — |
 | T-173 | Integrações (gateway, assinatura) | Administrador | ADR-0017, ADR-0018 | 1 | M | — |
@@ -80,7 +80,7 @@
 | T-401 | Início | Aluno, Responsável | HU-POR-001 | 1 | M | [✓](wireframes/portal.md#t-401-inicio) |
 | T-402 | Seletor de aluno | Responsável | HU-POR-001 | 1 | M | [✓](wireframes/portal.md#t-401-inicio) |
 | T-403 | Notas e boletim | Aluno, Responsável | HU-ACA-005, RF-POR-002 | 2 | M | [✓](wireframes/portal.md#t-403-notas-e-boletim) |
-| T-404 | Frequência e calendário | Aluno, Responsável | RF-POR-002, HU-ACA-006 | 2 | M | — |
+| T-404 | Frequência e calendário de provas | Aluno, Responsável | RF-POR-002, HU-ACA-006, HU-ACA-007 | 2 | M | — |
 | T-405 | Avisos | Aluno, Responsável | RF-POR-004 | 1 | M | — |
 | T-406 | Meus dados | Aluno, Responsável | HU-POR-003 | 1 | S | — |
 | T-407 | Preferências de notificação | Todos | RF-COM-003 | 1 | M | — |

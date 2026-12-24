@@ -116,6 +116,7 @@ Regras de negócio referenciadas estão em [regras-de-negocio.md](regras-de-nego
 | RF-ACA-016 | Diploma digital. | U | Épico separado (AV-05) |
 | RF-ACA-017 | Biblioteca: acervo, empréstimo, reserva, renovação e multas. | C | R3 |
 | RF-ACA-018 | Alerta de frequência abaixo do limite parametrizado para Coordenação e responsáveis. | C | R1 |
+| RF-ACA-019 | Calendário de provas por turma e disciplina, publicado no portal do aluno e do responsável. | C | R1 |
 
 ## 8. EAD e Pedagógico (EAD)
 

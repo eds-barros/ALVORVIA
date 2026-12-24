@@ -2,7 +2,7 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-24 · C6.3 em revisão, novo visual aprovado
+**Última atualização:** 2026-12-24 · C6.3 e novo visual no GitHub; menu por categoria e calendário de provas em revisão
 
 ## Etapas
 

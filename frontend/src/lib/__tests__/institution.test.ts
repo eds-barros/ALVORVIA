@@ -57,7 +57,7 @@ describe("núcleo da instituição", () => {
 
   it("menu: itens do núcleo seguem as permissões do catálogo", () => {
     const teacher = visibleNavItems(BACKOFFICE_NAV, accessContext(["institution.calendar.view"]));
-    expect(teacher.map((i) => i.id)).toEqual(["home", "periods", "calendar"]);
+    expect(teacher.map((i) => i.id)).toEqual(["home", "calendar", "periods"]);
     const director = visibleNavItems(
       BACKOFFICE_NAV,
       accessContext([
@@ -68,9 +68,9 @@ describe("núcleo da instituição", () => {
     );
     expect(director.map((i) => i.id)).toEqual([
       "home",
+      "calendar",
       "units",
       "periods",
-      "calendar",
       "parameters",
     ]);
   });

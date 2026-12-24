@@ -40,6 +40,8 @@ export interface NavItem {
   icon: NavIcon;
   module?: string;
   permission?: string;
+  /** Categoria do menu lateral. Sem grupo, o item fica solto no topo. */
+  group?: string;
   /** Outras rotas que pertencem a esta seção (ex.: a matriz, aberta a partir do curso). */
   aliases?: readonly string[];
 }
@@ -67,6 +69,24 @@ export function visibleNavItems(items: readonly NavItem[], access: AccessContext
   );
 }
 
+export interface NavGroup {
+  /** `null` = itens soltos, sem título. */
+  label: string | null;
+  items: NavItem[];
+}
+
+/** Agrupa por categoria na ordem do menu. Categoria sem item visível não aparece. */
+export function navGroups(items: readonly NavItem[]): NavGroup[] {
+  const groups: NavGroup[] = [];
+  for (const item of items) {
+    const label = item.group ?? null;
+    const group = groups.find((g) => g.label === label);
+    if (group) group.items.push(item);
+    else groups.push({ label, items: [item] });
+  }
+  return groups;
+}
+
 /** Item ativo: o de prefixo mais longo que casa com o caminho atual. */
 export function activeNavItemId(items: readonly NavItem[], pathname: string): string | null {
   let best: NavItem | null = null;
@@ -90,6 +110,7 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     label: "Pessoas",
     href: "/app/pessoas",
     icon: "users",
+    group: "Secretaria",
     permission: "people.person.view",
   },
   {
@@ -97,14 +118,16 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     label: "Matrículas",
     href: "/app/matriculas",
     icon: "clipboard",
+    group: "Secretaria",
     module: "enrollment",
     permission: "enrollment.enrollment.view",
   },
   {
     id: "academic",
-    label: "Acadêmico",
+    label: "Diários",
     href: "/app/academico",
     icon: "graduation",
+    group: "Pedagógico",
     module: "academic",
     permission: "academic.diary.view",
   },
@@ -113,14 +136,57 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     label: "Minhas aulas",
     href: "/app/professor",
     icon: "notebook",
+    group: "Pedagógico",
     module: "academic",
     permission: "academic.diary.edit",
   },
   {
+    id: "calendar",
+    label: "Calendário",
+    href: "/app/calendario",
+    icon: "calendar",
+    group: "Pedagógico",
+    permission: "institution.calendar.view",
+  },
+  {
+    id: "class-groups",
+    label: "Turmas",
+    href: "/app/turmas",
+    icon: "school",
+    group: "Pedagógico",
+    permission: "curriculum.class.view",
+  },
+  {
+    id: "offers",
+    label: "Ofertas",
+    href: "/app/ofertas",
+    icon: "notebook",
+    group: "Pedagógico",
+    permission: "curriculum.class.view",
+  },
+  {
+    id: "subjects",
+    label: "Disciplinas",
+    href: "/app/disciplinas",
+    icon: "book",
+    group: "Pedagógico",
+    permission: "curriculum.structure.view",
+  },
+  {
+    id: "programs",
+    label: "Cursos e matrizes",
+    href: "/app/cursos",
+    aliases: ["/app/matrizes"],
+    icon: "layers",
+    group: "Pedagógico",
+    permission: "curriculum.structure.view",
+  },
+  {
     id: "finance",
-    label: "Financeiro",
+    label: "Parcelas e cobranças",
     href: "/app/financeiro",
     icon: "wallet",
+    group: "Financeiro",
     module: "finance",
     permission: "finance.installment.view",
   },
@@ -130,14 +196,16 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     label: "Aprovar descontos",
     href: "/app/financeiro/descontos",
     icon: "wallet",
+    group: "Financeiro",
     module: "finance",
     permission: "finance.discount.approve",
   },
   {
     id: "communication",
-    label: "Comunicação",
+    label: "Comunicados",
     href: "/app/comunicacao",
     icon: "megaphone",
+    group: "Comunicação",
     module: "communication",
     permission: "communication.announcement.view",
   },
@@ -146,6 +214,7 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     label: "Meus comunicados",
     href: "/app/comunicados",
     icon: "bell",
+    group: "Comunicação",
     module: "communication",
   },
   {
@@ -153,63 +222,31 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     label: "Unidades",
     href: "/app/unidades",
     icon: "building",
+    group: "Escola",
     permission: "institution.unit.view",
-  },
-  {
-    id: "periods",
-    label: "Períodos letivos",
-    href: "/app/periodos",
-    icon: "calendarRange",
-    permission: "institution.calendar.view",
-  },
-  {
-    id: "calendar",
-    label: "Calendário",
-    href: "/app/calendario",
-    icon: "calendar",
-    permission: "institution.calendar.view",
-  },
-  {
-    id: "programs",
-    label: "Cursos e matrizes",
-    href: "/app/cursos",
-    aliases: ["/app/matrizes"],
-    icon: "layers",
-    permission: "curriculum.structure.view",
-  },
-  {
-    id: "subjects",
-    label: "Disciplinas",
-    href: "/app/disciplinas",
-    icon: "book",
-    permission: "curriculum.structure.view",
-  },
-  {
-    id: "class-groups",
-    label: "Turmas",
-    href: "/app/turmas",
-    icon: "school",
-    permission: "curriculum.class.view",
-  },
-  {
-    id: "offers",
-    label: "Ofertas",
-    href: "/app/ofertas",
-    icon: "notebook",
-    permission: "curriculum.class.view",
   },
   {
     id: "rooms",
     label: "Salas",
     href: "/app/salas",
     icon: "door",
+    group: "Escola",
     permission: "curriculum.room.view",
+  },
+  {
+    id: "periods",
+    label: "Períodos letivos",
+    href: "/app/periodos",
+    icon: "calendarRange",
+    group: "Escola",
+    permission: "institution.calendar.view",
   },
   {
     id: "parameters",
     label: "Parâmetros",
     href: "/app/parametros",
     icon: "settings",
+    group: "Escola",
     permission: "institution.parameter.view",
   },
   {
@@ -217,6 +254,7 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     label: "Importação",
     href: "/app/importacao",
     icon: "fileUp",
+    group: "Escola",
     module: "imports",
     permission: "imports.job.manage",
   },
@@ -225,6 +263,7 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     label: "Usuários",
     href: "/app/usuarios",
     icon: "userCog",
+    group: "Acesso e segurança",
     permission: "access.user.view",
   },
   {
@@ -232,6 +271,7 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     label: "Perfis",
     href: "/app/perfis",
     icon: "shield",
+    group: "Acesso e segurança",
     permission: "access.role.view",
   },
   {
@@ -239,6 +279,7 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     label: "Acesso do suporte",
     href: "/app/suporte",
     icon: "lifebuoy",
+    group: "Acesso e segurança",
     permission: "access.support_grant.manage",
   },
   {
@@ -246,6 +287,7 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     label: "Auditoria",
     href: "/app/auditoria",
     icon: "history",
+    group: "Acesso e segurança",
     permission: "audit.entry.view",
   },
 ];

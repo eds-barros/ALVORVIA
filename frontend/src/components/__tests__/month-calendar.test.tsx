@@ -178,6 +178,48 @@ describe("MonthCalendar", () => {
     expect(screen.getByRole("heading", { name: /Novembro de 2026/ })).toBeInTheDocument();
   });
 
+  it("mistura as provas aos eventos e as busca nos meses fora do intervalo", async () => {
+    const exam = {
+      id: "x1",
+      section_id: "s1",
+      class_group_id: "c1",
+      unit_id: "u1",
+      unit_name: "Centro",
+      class_group_name: "1º A",
+      subject_name: "Matemática",
+      name: "Prova bimestral",
+      date: "2027-01-20",
+      start_time: "08:00",
+      content: "Frações",
+      is_published: false,
+    };
+    const fetchMock = vi.fn(async (url: string) =>
+      jsonResponse(url.includes("academic/exams") ? [exam] : []),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    const props = { events: [], today: "2026-12-21", from: "2026-12-01", to: "2026-12-31" };
+    const { unmount } = render(<MonthCalendar {...props} withExams classGroupId="c1" />);
+    expect(screen.getByRole("list", { name: "Legenda" })).toHaveTextContent("Prova");
+    await user.click(screen.getByRole("button", { name: "Próximo mês" }));
+    await user.click(await screen.findByRole("button", { name: "1º A: Matemática" }));
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("Prova bimestral, às 08:00");
+    expect(dialog).toHaveTextContent("Matéria: Frações");
+    expect(dialog).toHaveTextContent("Rascunho");
+    expect(fetchMock.mock.calls.map((c) => c[0])).toEqual([
+      "/api/bff/institution/events?date_from=2027-01-01&date_to=2027-01-31",
+      "/api/bff/academic/exams?class_group_id=c1&date_from=2027-01-01&date_to=2027-01-31",
+    ]);
+    unmount();
+
+    fetchMock.mockClear();
+    render(<MonthCalendar {...props} withExams kind="exam" />);
+    await user.click(screen.getByRole("button", { name: "Próximo mês" }));
+    await screen.findByRole("button", { name: "1º A: Matemática" });
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
   it("avisa quando não consegue carregar o mês e usa os atalhos", async () => {
     vi.stubGlobal(
       "fetch",

@@ -245,6 +245,34 @@ class Assessment(BaseModel):
         ]
 
 
+class Exam(BaseModel):
+    """Prova do calendário, divulgada às famílias. Não é a avaliação do diário, que é do professor."""
+
+    section_id = models.UUIDField(db_comment="curriculum.Section")
+    class_group_id = models.UUIDField(
+        null=True, blank=True, db_comment="curriculum.ClassGroup; nulo = disciplina ofertada fora de turma"
+    )
+    unit_id = models.UUIDField(db_comment="institution.Unit (escopo)")
+    name = models.CharField(max_length=60, db_comment="Nome da prova")
+    date = models.DateField(db_comment="Data da prova")
+    start_time = models.TimeField(null=True, blank=True, db_comment="Horário de início; nulo = no horário da aula")
+    content = models.TextField(blank=True, db_comment="Matéria da prova")
+    is_published = models.BooleanField(default=False, db_comment="Visível no portal e para os professores")
+
+    class Meta:
+        db_table = "academic_exam"
+        db_table_comment = "Calendário de provas das turmas-disciplina"
+        verbose_name = "prova"
+        ordering = ["date", "start_time", "name"]
+        constraints = [
+            models.UniqueConstraint(fields=["section_id", "date", "name"], name="exam_section_date_name_uniq"),
+        ]
+        indexes = [
+            models.Index(fields=["unit_id", "date"], name="exam_unit_date_idx"),
+            models.Index(fields=["class_group_id", "date"], name="exam_class_date_idx"),
+        ]
+
+
 class Score(BaseModel):
     """Nota do aluno em uma avaliação, ou dispensa. Sem linha = não lançada."""
 

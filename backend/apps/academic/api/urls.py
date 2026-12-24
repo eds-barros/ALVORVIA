@@ -2,6 +2,7 @@
 
 from django.urls import path
 
+from apps.academic.api import exam_views as exams
 from apps.academic.api import grading_views as grading
 from apps.academic.api import result_views as results
 from apps.academic.api import views
@@ -26,6 +27,11 @@ urlpatterns = [
     path("grading-schemes/options/", grading.SchemeOptionsView.as_view(), name="academic-scheme-options"),
     path("grading-schemes/simulate/", grading.SchemeSimulationView.as_view(), name="academic-scheme-simulate"),
     path("grading-schemes/<uuid:scheme_id>/", grading.SchemeView.as_view(), name="academic-scheme"),
+    path("exams/", exams.ExamListView.as_view(), name="academic-exams"),
+    path("exams/options/", exams.ExamOptionsView.as_view(), name="academic-exam-options"),
+    path("exams/publish/", exams.ExamPublishView.as_view(), name="academic-exam-publish"),
+    path("exams/<uuid:exam_id>/", exams.ExamView.as_view(), name="academic-exam"),
+    path("portal/students/<uuid:student_id>/exams/", exams.PortalExamsView.as_view(), name="academic-portal-exams"),
     path("attendance-alerts/", views.AttendanceAlertListView.as_view(), name="academic-attendance-alerts"),
     path(
         "portal/students/<uuid:student_id>/frequency/",

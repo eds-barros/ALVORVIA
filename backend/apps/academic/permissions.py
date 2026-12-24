@@ -38,4 +38,9 @@ PERMISSIONS = [
         "Registrar o conselho de classe",
         roles=("director", "counselor"),
     ),
+    PermissionDef(
+        "academic.exam.manage",
+        "Montar e publicar o calendário de provas",
+        roles=("director", "secretary"),
+    ),
 ]

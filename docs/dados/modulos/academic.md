@@ -69,6 +69,15 @@ erDiagram
         decimal weight
         decimal max_score
         date date }
+    EXAM { uuid id PK
+        uuid section_id
+        uuid class_group_id
+        uuid unit_id
+        string name
+        date date
+        time start_time
+        text content
+        bool is_published }
     SCORE { uuid id PK
         uuid assessment_id FK
         uuid section_enrollment_id
@@ -145,6 +154,7 @@ erDiagram
 | `Attendance` | Frequência por aluno e aula | Única por (`lesson`, `section_enrollment_id`); `absent_hours` zero só para presente |
 | `AttendanceAlert` | Alerta de faltas já enviado (RN-ACA-009) | Única por (`enrollment_id`, `threshold_pct`) |
 | `Assessment` | Avaliação ou recuperação da etapa | Nome único por turma-disciplina e etapa; no máximo uma recuperação |
+| `Exam` | Prova do calendário, divulgada às famílias (RF-ACA-019); independente de `Assessment` | Única por (`section_id`, `date`, `name`); índices `(unit_id, date)` e `(class_group_id, date)` |
 | `Score` | Nota do aluno na avaliação, ou dispensa | Única por (`assessment`, `section_enrollment_id`); nota ou dispensa, nunca as duas |
 | `StageResult` | Conceito e parecer em lançamento; média e horas congeladas no fechamento | Única por (`section_enrollment_id`, `grading_period_id`) |
 | `ClassResult` | Apuração da turma: não apurada, apurada ou publicada (HU-ACA-004) | Única por `class_group_id` |

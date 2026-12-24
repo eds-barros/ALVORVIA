@@ -75,7 +75,13 @@ describe("AppShell", () => {
       </AppShell>,
     );
     const nav = screen.getByRole("navigation", { name: "Menu principal" });
-    expect(nav.querySelector('[aria-current="page"]')).toHaveTextContent("Financeiro");
+    expect(nav.querySelector('[aria-current="page"]')).toHaveTextContent("Parcelas e cobranças");
+    const group = screen.getByRole("button", { name: "Financeiro" });
+    expect(group).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(group);
+    expect(group).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("link", { name: "Parcelas e cobranças" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Pessoas" })).toBeInTheDocument();
     const toggle = screen.getByRole("button", { name: "Recolher menu" });
     await userEvent.click(toggle);
     expect(screen.getByRole("button", { name: "Expandir menu" })).toHaveAttribute(

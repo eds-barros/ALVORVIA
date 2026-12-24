@@ -42,6 +42,20 @@ flowchart TB
 
 Os itens aparecem conforme as permissões do perfil e os módulos contratados (HU-PLT-002). Por exemplo, a Secretaria não vê "Financeiro > Baixas", e o Financeiro não vê a aba "Saúde".
 
+**Categorias do menu lateral.** O mapa acima mostra o conteúdo; o menu agrupa os itens assim:
+
+| Categoria | Itens |
+|---|---|
+| (sem título) | Início |
+| Secretaria | Pessoas, Matrículas |
+| Pedagógico | Diários, Minhas aulas, Calendário, Turmas, Ofertas, Disciplinas, Cursos e matrizes |
+| Financeiro | Parcelas e cobranças, Aprovar descontos |
+| Comunicação | Comunicados, Meus comunicados |
+| Escola | Unidades, Salas, Períodos letivos, Parâmetros, Importação |
+| Acesso e segurança | Usuários, Perfis, Acesso do suporte, Auditoria |
+
+Categoria sem item visível para o perfil não aparece. Todas começam abertas e podem ser fechadas; ao recarregar a página, voltam abertas. A categoria fechada que contém a página atual fica em negrito.
+
 ### 2.2 Área do Professor
 
 ```mermaid

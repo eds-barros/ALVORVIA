@@ -59,6 +59,9 @@ sequenceDiagram
 | `POST sections/{id}/reopening/` | Direção | Reabre, com justificativa |
 | `GET closings/` | Coordenação | Situação e pendências de cada diário (`?unit_id=`, `?sequence=`) |
 | `grading-schemes/`, `options/`, `simulate/` | Direção (`academic.grading.manage`) | Sistemas de avaliação e simulador |
+| `GET`, `POST exams/`, `PUT`, `DELETE exams/{id}/` | Direção e Secretaria (`academic.exam.manage`); professor e Coordenação só consultam as publicadas | Calendário de provas; o cadastro é por turma, em lote |
+| `GET exams/options/`, `POST exams/publish/` | Direção e Secretaria | Turmas e disciplinas disponíveis; publica rascunhos |
+| `GET portal/students/{id}/exams/` | Aluno e responsável com vínculo | Provas publicadas do aluno |
 | `GET portal/students/{id}/frequency/` | Aluno e responsável com vínculo | Frequência no período em andamento |
 | `GET results/`, `GET results/{turma}/` | Coordenação | Situação das turmas; pendências e resultado por aluno |
 | `POST results/{turma}/compute/`, `publish/` | Direção e Secretaria (`academic.result.manage`) | Apura e publica |
@@ -177,3 +180,20 @@ Quem tem só o perfil Professor entra direto em "Hoje". O painel de início da D
 - Histórico emitido um aluno por vez; boletins saem por turma.
 - Dependência, progressão parcial, coeficiente de rendimento (RN-ACA-010) e regras do ensino superior não estão implementados.
 - O aluno que falta à recuperação final precisa receber uma nota do professor.
+
+## 10. Calendário de provas
+
+A gestão marca as provas em `/app/calendario`; as publicadas aparecem no portal (RF-ACA-019, HU-ACA-007).
+
+| Regra | Comportamento |
+|---|---|
+| Cadastro | Um nome e uma data por disciplina da turma. Ou entram todas, ou nenhuma. |
+| Data | Precisa ser letiva e estar em período não encerrado (`not_school_day`, `period_closed`). |
+| Repetição | Mesma disciplina, data e nome: `409 exam_duplicate`. |
+| Rascunho | Só quem tem `academic.exam.manage` vê. |
+| Portal | Só provas das turmas em que o aluno está na data da prova, com matrícula ativa. |
+| Auditoria | Cadastro, alteração, publicação e remoção. |
+
+**Decisão:** a prova (`Exam`) é separada da avaliação do diário (`Assessment`). A avaliação tem peso e nota, é do professor e pode nem ter data; a prova é um aviso da escola à família. Marcar a prova não cria a avaliação no diário.
+
+**Limites atuais:** a família não recebe e-mail nem push quando a prova é publicada ou muda de data. Se um feriado for cadastrado depois sobre o dia de uma prova, ela não muda sozinha.

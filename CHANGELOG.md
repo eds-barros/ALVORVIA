@@ -4,6 +4,21 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — calendário de provas (2026-12-24)
+
+- Provas por turma e disciplina no calendário acadêmico, com horário, matéria, rascunho e publicação (RF-ACA-019, HU-ACA-007).
+- Provas publicadas no portal: "Calendário de provas" em Acadêmico e "Próxima prova" no Início (RF-POR-002).
+- Tabela `academic_exam`, rotas `/api/v1/academic/exams/` e permissão `academic.exam.manage` (Direção e Secretaria, **A VALIDAR**).
+
+### Alterado — menu por categoria (2026-12-24)
+
+- Menu lateral do backoffice em seis categorias que podem ser fechadas: Secretaria, Pedagógico, Financeiro, Comunicação, Escola, e Acesso e segurança. Com o menu recolhido, um traço separa as categorias.
+- Itens renomeados para não repetir a categoria: "Acadêmico" virou "Diários", "Financeiro" virou "Parcelas e cobranças" e "Comunicação" virou "Comunicados". As rotas não mudaram.
+
+### Corrigido
+
+- Gaveta do menu no celular passa a rolar; antes, os últimos itens ficavam fora da tela.
+
 ### Adicionado — ciclo C6.3 (2026-12-24)
 
 - Boleto com PIX emitido na conta da escola, dias antes do vencimento ou a pedido; PIX do dia para parcela vencida (RF-FIN-004, HU-FIN-002).

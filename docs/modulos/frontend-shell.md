@@ -15,7 +15,7 @@
 | Proxy de segurança | `src/proxy.ts` | Tenant pelo host, áreas por tipo de host, sessão obrigatória, CSP com nonce, `X-Request-ID` |
 | BFF | `src/app/api/bff/[...path]`, `src/lib/bff/` | Encaminha para `/api/v1/`, com Bearer do cookie e `X-Tenant` |
 | Sessão | `src/lib/session.ts`, `src/app/api/auth/[action]` | Cookies `__Host-` httpOnly; login, MFA e renovação no C1B.2 ([frontend-acesso.md](frontend-acesso.md)) |
-| Áreas e navegação | `src/app/app/(backoffice)`, `app/app/professor`, `app/portal`, `app/console`; `src/lib/navigation.ts` | Menus por área, filtrados por módulo contratado e permissão |
+| Áreas e navegação | `src/app/app/(backoffice)`, `app/app/professor`, `app/portal`, `app/console`; `src/lib/navigation.ts` | Menus por área, filtrados por módulo contratado e permissão; no backoffice, agrupados por categoria (`group`, `navGroups`) |
 | Páginas de estado | `/login`, `/sem-permissao`, `/modulo-indisponivel`, 404, erro | Design system §5 |
 | Design system | `src/styles/globals.css` (tokens), `src/components/ui`, `src/components/layout` | Ver §4 |
 | Marca por tenant | `src/lib/brand.ts` | Contraste ≥ 4,5:1 garantido; cor recusada recebe sugestão |

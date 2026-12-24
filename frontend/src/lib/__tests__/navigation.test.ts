@@ -4,6 +4,7 @@ import {
   activeNavItemId,
   BACKOFFICE_NAV,
   EMPTY_ACCESS,
+  navGroups,
   PORTAL_NAV,
   visibleNavItems,
 } from "@/lib/navigation";
@@ -33,6 +34,31 @@ describe("visibleNavItems", () => {
       permissions: new Set(),
     });
     expect(items.map((i) => i.id)).toEqual(["home", "academic", "more"]);
+  });
+});
+
+describe("navGroups", () => {
+  it("agrupa por categoria, com o Início solto no topo", () => {
+    const groups = navGroups(BACKOFFICE_NAV);
+    expect(groups.map((g) => g.label)).toEqual([
+      null,
+      "Secretaria",
+      "Pedagógico",
+      "Financeiro",
+      "Comunicação",
+      "Escola",
+      "Acesso e segurança",
+    ]);
+    expect(groups.flatMap((g) => g.items)).toEqual(BACKOFFICE_NAV);
+  });
+
+  it("não cria categoria sem item visível nem agrupa menus curtos", () => {
+    const items = visibleNavItems(BACKOFFICE_NAV, {
+      modules: new Set(["finance"]),
+      permissions: new Set(["finance.discount.approve"]),
+    });
+    expect(navGroups(items).map((g) => g.label)).toEqual([null, "Financeiro"]);
+    expect(navGroups(PORTAL_NAV)).toHaveLength(1);
   });
 });
 

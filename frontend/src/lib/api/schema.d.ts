@@ -72,6 +72,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/academic/exams/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["academic_exams_list"];
+        put?: never;
+        post: operations["academic_exams_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/exams/{exam_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["academic_exams_update"];
+        post?: never;
+        delete: operations["academic_exams_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/exams/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Turmas e disciplinas dos períodos não encerrados, para marcar provas. */
+        get: operations["academic_exam_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/exams/publish/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["academic_exams_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/academic/grading-schemes/": {
         parameters: {
             query?: never;
@@ -181,6 +246,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["academic_my_sections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/portal/students/{student_id}/exams/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Provas publicadas do aluno, para ele e para os responsáveis sem restrição (RN-CAD-005). */
+        get: operations["portal_exams"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5217,11 +5299,66 @@ export interface components {
             /** @default true */
             is_public: boolean;
         };
+        Exam: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            section_id: string;
+            /** Format: uuid */
+            class_group_id: string | null;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            class_group_name: string;
+            subject_name: string;
+            name: string;
+            /** Format: date */
+            date: string;
+            /** Format: time */
+            start_time: string | null;
+            content: string;
+            is_published: boolean;
+        };
+        /** @description Provas de uma turma: mesmo nome, uma linha por disciplina. */
+        ExamBatchWrite: {
+            name: string;
+            /** @default false */
+            is_published: boolean;
+            items: components["schemas"]["ExamItemWrite"][];
+        };
+        /** @description Turma (ou disciplina ofertada fora de turma) com as disciplinas que podem ter prova. */
+        ExamClassOption: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            period_name: string;
+            is_class_group: boolean;
+            sections: components["schemas"]["ExamSectionOption"][];
+        };
         ExamEntry: {
             /** Format: uuid */
             id: string;
             /** Format: decimal */
             value?: string | null;
+        };
+        ExamItemWrite: {
+            /** Format: uuid */
+            section_id: string;
+            /** Format: date */
+            date: string;
+            /** Format: time */
+            start_time?: string | null;
+            /** @default  */
+            content: string;
+        };
+        ExamPublish: {
+            ids: string[];
+        };
+        ExamPublished: {
+            published: number;
         };
         ExamRow: {
             /** Format: uuid */
@@ -5235,6 +5372,11 @@ export interface components {
             /** Format: decimal */
             final_average: string | null;
             status: components["schemas"]["StudentOutcomeEnum"];
+        };
+        ExamSectionOption: {
+            /** Format: uuid */
+            id: string;
+            subject_name: string;
         };
         ExamSheet: {
             section: components["schemas"]["DiarySection"];
@@ -6605,6 +6747,18 @@ export interface components {
             students: components["schemas"]["PortalStudent"][];
             institutions: components["schemas"]["PortalInstitution"][];
         };
+        PortalExam: {
+            /** Format: uuid */
+            id: string;
+            subject_name: string;
+            class_group_name: string;
+            name: string;
+            /** Format: date */
+            date: string;
+            /** Format: time */
+            start_time: string | null;
+            content: string;
+        };
         PortalFrequency: {
             /** Format: uuid */
             enrollment_id: string;
@@ -7247,6 +7401,17 @@ export interface components {
             birth_date: string | null;
             unit_code: string;
             guardians: string[];
+        };
+        ScheduledExamWrite: {
+            name: string;
+            /** Format: date */
+            date: string;
+            /** Format: time */
+            start_time?: string | null;
+            /** @default  */
+            content: string;
+            /** @default false */
+            is_published: boolean;
         };
         Scheme: {
             name: string;
@@ -8253,6 +8418,146 @@ export interface operations {
             };
         };
     };
+    academic_exams_list: {
+        parameters: {
+            query?: {
+                class_group_id?: string;
+                date_from?: string;
+                date_to?: string;
+                unit_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Exam"][];
+                };
+            };
+        };
+    };
+    academic_exams_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamBatchWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExamBatchWrite"];
+                "multipart/form-data": components["schemas"]["ExamBatchWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Exam"][];
+                };
+            };
+        };
+    };
+    academic_exams_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduledExamWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScheduledExamWrite"];
+                "multipart/form-data": components["schemas"]["ScheduledExamWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Exam"];
+                };
+            };
+        };
+    };
+    academic_exams_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    academic_exam_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamClassOption"][];
+                };
+            };
+        };
+    };
+    academic_exams_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamPublish"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExamPublish"];
+                "multipart/form-data": components["schemas"]["ExamPublish"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPublished"];
+                };
+            };
+        };
+    };
     grading_schemes_list: {
         parameters: {
             query?: never;
@@ -8522,6 +8827,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DiarySection"][];
+                };
+            };
+        };
+    };
+    portal_exams: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalExam"][];
                 };
             };
         };

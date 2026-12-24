@@ -31,6 +31,10 @@ export const EVENT_KINDS = [
   { value: "deadline", label: "Prazo" },
 ] as const;
 
+/** Tipos exibidos no calendário: os eventos e as provas, que têm cadastro próprio. */
+export const EXAM_KIND = "exam";
+export const CALENDAR_KINDS = [...EVENT_KINDS, { value: EXAM_KIND, label: "Prova" }] as const;
+
 /** Dias da semana no padrão ISO (1 = segunda ... 7 = domingo). */
 export const WEEKDAYS = [
   { value: 1, short: "Seg", label: "Segunda-feira" },
@@ -70,7 +74,7 @@ function statusOf(table: Record<string, StatusLabel>, value: string): StatusLabe
 export const unitKindLabel = (value: string) => labelOf(UNIT_KINDS, value);
 export const levelLabel = (value: string) => labelOf(EDUCATION_LEVELS, value);
 export const periodKindLabel = (value: string) => labelOf(PERIOD_KINDS, value);
-export const eventKindLabel = (value: string) => labelOf(EVENT_KINDS, value);
+export const eventKindLabel = (value: string) => labelOf(CALENDAR_KINDS, value);
 export const periodStatus = (value: string) => statusOf(PERIOD_STATUS, value);
 export const gradingStatus = (value: string) => statusOf(GRADING_STATUS, value);
 export const parameterOrigin = (value: string) => statusOf(ORIGIN, value);

@@ -54,6 +54,7 @@ Situação em C3.1. Os documentos de pessoas não têm permissão própria: o la
 | `academic.grading.manage` |  | ● | ● | — | — | — | — | — | — | — | — |
 | `academic.result.manage` |  | ● | ● | ● | — | — | — | — | — | — | — |
 | `academic.council.manage` |  | ● | ● | — | — | — | ● | — | — | — | — |
+| `academic.exam.manage` |  | ● | ● | ● | — | — | — | — | — | — | — |
 
 ¹ O perfil **Suporte da plataforma** é oculto e só vale durante uma autorização temporária concedida pelo Administrador (HU-IAM-005). Mesmo com permissões de consulta, a sessão de suporte é **somente leitura**: o `HasPermission` recusa métodos de escrita (escopo a validar, marcado **A VALIDAR**).
 
@@ -90,6 +91,8 @@ O superusuário do Django (`is_superuser`) recebe todas as permissões da plataf
 **Descontos e pagamentos (`finance`, C6.2):** `finance.payment.manage` registra e estorna pagamentos; `finance.discount.grant` concede e encerra descontos (perfil Financeiro). `finance.discount.approve` decide os que passam do limite (perfil Direção) e dá acesso só à lista de descontos, sem as parcelas. Quem pediu não aprova, mesmo com as duas permissões, inclusive o Administrador. Distribuição **A VALIDAR**.
 
 **Financeiro (`finance`, C6.1):** `finance.plan.manage` configura os planos; `finance.installment.manage` gera e cancela parcelas e muda vencimentos (perfil Financeiro); `finance.installment.view` consulta (Financeiro e Secretaria). O Administrador recebe todas, porque ninguém concede uma permissão que não tem (RN-IAM-006), embora a matriz de perfis o descreva só como leitor do financeiro. Distribuição **A VALIDAR**.
+
+**Calendário de provas (`academic`):** `academic.exam.manage` marca, altera e publica. Quem tem `academic.diary.view` ou `academic.diary.edit` consulta só as publicadas, nas unidades do perfil. No portal, vale o vínculo vigente com o aluno. Distribuição **A VALIDAR**.
 
 **Resultados (`academic`, C5.3):** `academic.result.manage` apura, publica e emite boletins e históricos; `academic.council.manage` registra o conselho de classe. Consultar o resultado exige `academic.diary.view`; reabrir um resultado publicado exige `academic.diary.override`. A recuperação final é lançada pelo professor alocado. Distribuição **A VALIDAR**.
 

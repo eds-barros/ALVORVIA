@@ -555,6 +555,22 @@ Cenário: 80% do limite
   Então Coordenação e responsável recebem alerta
 ```
 
+### HU-ACA-007 — Calendário de provas · C · S
+**Como** Secretaria ou Direção, **quero** marcar as provas de cada turma no calendário, **para** que as famílias saibam com antecedência o dia e a matéria.
+Requisitos: RF-ACA-019, RF-POR-002.
+
+```gherkin
+Cenário: Prova publicada
+  Dado a prova de Matemática do 5º A marcada para um dia letivo e publicada
+  Quando o responsável por um aluno do 5º A abre o portal
+  Então vê a data, o horário e a matéria da prova
+
+Cenário: Rascunho
+  Dado uma prova em rascunho
+  Quando o responsável abre o portal
+  Então a prova não aparece
+```
+
 ## 8. Financeiro essencial (FIN)
 
 ### HU-FIN-001 — Planos de pagamento · C · M

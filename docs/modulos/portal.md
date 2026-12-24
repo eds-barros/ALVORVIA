@@ -77,7 +77,8 @@ sequenceDiagram
 
 | Rota | Conteúdo |
 |---|---|
-| `/portal` | Aluno selecionado (parentesco, RA, unidade) e resumo de avisos |
+| `/portal` | Aluno selecionado (parentesco, RA, unidade), próxima prova, próxima parcela e resumo de avisos |
+| `/portal/academico` | Calendário de provas, notas, boletim e frequência ([academico.md](academico.md)) |
 | `/portal/avisos` | Avisos com leitura e confirmação; ativar ou desativar notificações neste aparelho |
 | `/portal/mais` | Instituições do usuário e preferências de notificação |
 | `/portal/financeiro` | Parcelas, PIX e boleto. Só para o responsável financeiro (C6.3, [financeiro.md](financeiro.md)) |

@@ -34,7 +34,9 @@ export function MobileNav({ items, pathname }: { items: readonly NavItem[]; path
           <DialogPrimitive.Description className="sr-only">
             Navegação principal
           </DialogPrimitive.Description>
-          <SidebarNav items={items} pathname={pathname} onNavigate={() => setOpen(false)} />
+          <div className="-mb-4 min-h-0 flex-1 overflow-y-auto pb-4">
+            <SidebarNav items={items} pathname={pathname} onNavigate={() => setOpen(false)} />
+          </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

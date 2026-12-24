@@ -1,4 +1,4 @@
-import { Bell, GraduationCap, RefreshCw, Wallet } from "lucide-react";
+import { Bell, CalendarDays, GraduationCap, RefreshCw, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -8,8 +8,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { EmptyState } from "@/components/ui/empty-state";
 import type { components } from "@/lib/api/schema";
 import { renewalSituation } from "@/lib/enrollment";
+import { examDay, examTitle, nextExams, type PortalExam } from "@/lib/exams";
 import { PORTAL_FINANCE, type PortalInstallment } from "@/lib/finance";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatMoney, todayIso } from "@/lib/format";
 import {
   relationshipLabel,
   selectedStudent,
@@ -48,6 +49,15 @@ export default async function PortalHomePage() {
           )
         ).find((x) => x.status === "open")
       : undefined;
+
+  const today = todayIso();
+  const exams =
+    student && access.modules.includes("academic")
+      ? nextExams(
+          await loadOrRedirect<PortalExam[]>(`academic/portal/students/${student.id}/exams/`),
+          today,
+        )
+      : [];
 
   return (
     <>
@@ -91,7 +101,7 @@ export default async function PortalHomePage() {
                   href="/portal/academico"
                   className="text-primary font-medium underline-offset-4 hover:underline"
                 >
-                  Ver notas e frequência
+                  Ver provas, notas e frequência
                 </Link>
               ) : (
                 "Notas e frequência aparecem aqui quando os módulos forem liberados pela instituição."
@@ -105,6 +115,27 @@ export default async function PortalHomePage() {
             description="Procure a secretaria da instituição para vincular seu cadastro ao aluno."
           />
         )}
+        {exams[0] ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <CalendarDays aria-hidden="true" className="size-5" />
+                {exams.length > 1 ? "Próximas provas" : "Próxima prova"}
+              </CardTitle>
+              <CardDescription>
+                {examDay(exams[0].date, today)}: {exams.map(examTitle).join("; ")}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link
+                href="/portal/academico"
+                className="text-primary text-sm font-medium underline-offset-4 hover:underline"
+              >
+                Ver calendário de provas
+              </Link>
+            </CardContent>
+          </Card>
+        ) : null}
         {next ? (
           <Card>
             <CardHeader>
