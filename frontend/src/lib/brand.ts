@@ -72,11 +72,39 @@ export function evaluateBrandColor(value: string): BrandEvaluation {
 }
 
 /** Marca padrão da plataforma, usada quando o tenant não configurou a sua. */
-export const DEFAULT_BRAND = { primary: "#1d4ed8", foreground: LIGHT_FOREGROUND } as const;
+export const DEFAULT_BRAND = { primary: "#1f5b4a", foreground: LIGHT_FOREGROUND } as const;
 
-/** CSS que sobrescreve os tokens de marca; cores inválidas caem na marca padrão. */
-export function brandCss(primary: string | null | undefined): string {
-  const evaluation = primary ? evaluateBrandColor(primary) : null;
-  const brand = evaluation?.ok ? evaluation : DEFAULT_BRAND;
-  return `:root{--brand-primary:${brand.primary};--brand-primary-foreground:${brand.foreground};}`;
+/** Cores prontas do menu de cores. A primeira é a padrão. */
+export const BRAND_PRESETS = [
+  { name: "Verde-lousa", color: DEFAULT_BRAND.primary },
+  { name: "Petróleo", color: "#0f5e6b" },
+  { name: "Azul-caneta", color: "#1b4f9c" },
+  { name: "Azul-marinho", color: "#1e3a5f" },
+  { name: "Roxo", color: "#5b3a86" },
+  { name: "Magenta", color: "#a3265f" },
+  { name: "Vinho", color: "#7a2438" },
+  { name: "Tijolo", color: "#9c3d1f" },
+  { name: "Mostarda", color: "#e0a526" },
+  { name: "Grafite", color: "#3a4450" },
+] as const;
+
+/**
+ * Cor que pode ser usada de fato: se nem o branco nem o quase preto são legíveis sobre ela, vale o
+ * tom mais escuro sugerido. `null` quando o texto não é uma cor.
+ */
+export function usableBrand(value: string): { primary: string; foreground: string } | null {
+  let evaluation = evaluateBrandColor(value);
+  if (!evaluation.ok && evaluation.reason === "insufficient_contrast") {
+    evaluation = evaluateBrandColor(evaluation.suggestion);
+  }
+  return evaluation.ok ? { primary: evaluation.primary, foreground: evaluation.foreground } : null;
+}
+
+/** Tokens de marca para o `style` do `<html>`; cor ausente ou inválida usa a marca padrão. */
+export function brandVars(value: string | null | undefined): Record<string, string> {
+  const brand = (value ? usableBrand(value) : null) ?? DEFAULT_BRAND;
+  return {
+    "--brand-primary": brand.primary,
+    "--brand-primary-foreground": brand.foreground,
+  };
 }

@@ -173,6 +173,10 @@ class ParameterSerializer(serializers.Serializer):  # type: ignore[type-arg]
     has_unit_value = serializers.BooleanField()
 
 
+class BrandingSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    primary_color = serializers.CharField(allow_null=True)
+
+
 class ParameterWriteSerializer(serializers.Serializer):  # type: ignore[type-arg]
     unit_id = serializers.UUIDField(required=False, allow_null=True, default=None)
     value = serializers.JSONField(allow_null=True)

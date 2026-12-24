@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  brandCss,
+  BRAND_PRESETS,
+  brandVars,
   contrastRatio,
   DARK_FOREGROUND,
   evaluateBrandColor,
@@ -67,20 +68,27 @@ describe("evaluateBrandColor", () => {
   });
 });
 
-describe("brandCss", () => {
-  it("gera variáveis para cor válida", () => {
-    expect(brandCss("#047857")).toBe(
-      ":root{--brand-primary:#047857;--brand-primary-foreground:#ffffff;}",
-    );
+describe("brandVars", () => {
+  const primary = (value: string | null) => brandVars(value)["--brand-primary"];
+
+  it("usa a cor válida", () => {
+    expect(brandVars("#047857")).toEqual({
+      "--brand-primary": "#047857",
+      "--brand-primary-foreground": "#ffffff",
+    });
   });
 
-  it("nunca injeta valor arbitrário: cai na marca padrão", () => {
-    const css = brandCss("red;}body{display:none");
-    expect(css).toContain("--brand-primary:#1d4ed8");
-    expect(css).not.toContain("display");
+  it("sem cor, ou com texto que não é cor, usa a marca padrão", () => {
+    expect(primary(null)).toBe("#1f5b4a");
+    expect(primary("red;}body{display:none")).toBe("#1f5b4a");
   });
 
-  it("sem cor usa a marca padrão", () => {
-    expect(brandCss(null)).toContain("--brand-primary:#1d4ed8");
+  it("escurece a cor em que nenhum texto fica legível", () => {
+    expect(primary("#808080")).not.toBe("#808080");
+    expect(evaluateBrandColor(primary("#808080") as string).ok).toBe(true);
+  });
+
+  it.each(BRAND_PRESETS)("cor pronta $name é legível sem ajuste", ({ color }) => {
+    expect(primary(color)).toBe(color);
   });
 });

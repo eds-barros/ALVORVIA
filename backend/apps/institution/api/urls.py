@@ -22,6 +22,7 @@ urlpatterns = [
     path("grading-periods/<uuid:grading_id>/", views.GradingPeriodDetailView.as_view(), name="grading-period-detail"),
     path("events/", views.EventListView.as_view(), name="events"),
     path("events/<uuid:event_id>/", views.EventDetailView.as_view(), name="event-detail"),
+    path("branding/", views.BrandingView.as_view(), name="branding"),
     path("parameters/", views.ParameterListView.as_view(), name="parameters"),
     path("parameters/<str:code>/", views.ParameterDetailView.as_view(), name="parameter-detail"),
 ]

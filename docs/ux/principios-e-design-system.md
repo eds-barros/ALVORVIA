@@ -26,23 +26,23 @@ A base do design system está no [ADR-0020](../adr/0020-design-system-base.md):
 
 | Grupo | Tokens | Observação |
 |---|---|---|
-| Cor da marca | `--brand-primary`, `--brand-primary-foreground` | Definidos por tenant (HU-PLT-004) |
+| Cor da marca | `--brand-primary`, `--brand-primary-foreground` | Definidos por tenant no menu "Cor da escola" (HU-PLT-004). Padrão da plataforma: verde-lousa `#1f5b4a` |
 | Cor neutra e semântica | `--bg`, `--surface`, `--border`, `--text`, `--text-muted`, `--success`, `--warning`, `--danger`, `--info` | Fixos da plataforma, para que estados nunca dependam da marca do cliente |
-| Tipografia | Família sem serifa do sistema (`system-ui`) ou Inter; escala 12/14/16/20/24/32 | Corpo mínimo de 16 px no portal e 14 px no backoffice |
+| Tipografia | **Besley** (`--font-display`) em títulos de página, nome da escola e números do painel; **Atkinson Hyperlegible Next** (`--font-sans`) no restante; escala 12/14/16/20/24/32 e título de página com 28 px | Fontes livres (OFL) servidas pela própria aplicação, sem chamada a terceiros. A Atkinson distingue 0/O e 1/l/I, útil em RA, CPF e valores. Corpo mínimo de 16 px no portal e 14 px no backoffice |
 | Espaçamento | Escala de 4 px (4, 8, 12, 16, 24, 32, 48) | — |
-| Raio e sombra | `--radius-sm/md/lg`, duas elevações | — |
+| Raio e sombra | `--radius-sm/md/lg` (3, 5 e 8 px); `--shadow-2` | Sombra só no que flutua (menus e diálogos). Cartões usam borda, sem sombra |
 | Foco | `--focus-ring` com 2 px e contraste mínimo de 3:1 | Sempre visível na navegação por teclado |
-| Links e ação destrutiva | `--link`, `--danger-solid` | Links não usam a cor da marca, que pode ser clara demais sobre o fundo escuro |
-| Listas e tabelas | `--surface-stripe` (claro `#f1f5f9`, escuro `#172033`) | Zebrado leve nas linhas pares de toda tabela (`TBody`) e na lista de permissões, sempre sobre `--surface` para a listra aparecer nos dois temas. Toda mudança visual vale para os dois temas |
-| Menu lateral | `--sidebar-bg` (`#0e182c`), `--sidebar-text`, `--sidebar-label`, `--sidebar-hover`, `--sidebar-active` (`#1d65f1`, texto branco) | Escuro nos dois temas, inclusive na gaveta do celular |
+| Links e ação destrutiva | `--link`, `--danger-solid` | Azul e vermelho de caneta, como no boletim. Links não usam a cor da marca, que pode ser clara demais sobre o fundo escuro |
+| Listas e tabelas | `--surface-stripe` (neutro com 2% da cor da marca no claro e 8% no escuro) | Cabeçalho com linha firme embaixo e zebrado leve nas linhas pares de toda tabela (`TBody`) e na lista de permissões, sempre sobre `--surface`. Toda mudança visual vale para os dois temas |
+| Menu lateral | `--sidebar-bg` (30% da cor da marca sobre `#141616`), `--sidebar-text`, `--sidebar-hover` | Escuro nos dois temas, inclusive na gaveta do celular. O item ativo usa o fundo da página e se emenda a ela, como a divisória de um fichário. Contraste ≥ 4,5:1 mesmo com marca branca ou amarela (conferido por cálculo) |
 | Modo escuro | Mesmos tokens em `[data-theme=dark]` e em `prefers-color-scheme: dark` | Antecipado do R2 no C1B.2. Seletor no cabeçalho (Claro, Escuro, Automático); preferência no cookie `alv_theme`, lido pelo servidor para a página nascer no tema certo. Contrastes ≥ 4,5:1 conferidos por cálculo; falta conferir em navegador (DT-15) |
 
 ### 3.1 Marca por tenant
 
-1. O tenant envia o logo (SVG ou PNG) e escolhe **uma** cor primária.
+1. O Administrador escolhe **uma** cor primária em "Cor da escola", no cabeçalho: dez cores prontas ou qualquer outra, com prévia. O valor fica no parâmetro `appearance.brand_color` e é auditado. O envio do logo (SVG ou PNG) continua pendente.
 2. O sistema calcula `--brand-primary-foreground` (branco ou quase preto) para garantir **contraste mínimo de 4,5:1**.
-3. Se nenhuma das duas cores atinge o contraste, a cor é recusada e uma variante mais escura é sugerida.
-4. A marca é aplicada ao portal, aos e-mails e aos PDFs (boletim, contrato). O backoffice usa a marca apenas no cabeçalho, para não comprometer a leitura das tabelas.
+3. Se nenhuma das duas cores atinge o contraste, o menu avisa e usa a variante mais escura sugerida.
+4. A marca é aplicada ao portal, aos e-mails e aos PDFs (boletim, contrato). O backoffice usa a marca no cabeçalho, no tom do menu lateral e nos botões principais; tabelas e estados usam só as cores fixas.
 
 ## 4. Componentes base
 

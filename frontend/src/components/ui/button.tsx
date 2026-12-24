@@ -6,12 +6,12 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 rounded-md font-semibold whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-brand text-brand-foreground hover:brightness-95",
-        secondary: "border border-border bg-surface text-text hover:bg-surface-muted",
+        primary: "bg-brand text-brand-foreground hover:brightness-90",
+        secondary: "border border-text-muted/75 bg-surface text-text hover:bg-surface-muted",
         ghost: "text-text hover:bg-surface-muted",
         danger: "bg-danger-solid text-white hover:brightness-95",
       },

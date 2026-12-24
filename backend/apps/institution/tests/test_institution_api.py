@@ -312,9 +312,24 @@ def test_parameter_precedence_via_api(tenants: list[Any], admin: str, api: Any) 
         assert [e.action for e in history] == ["create", "create", "delete"]
 
 
+def test_branding_is_public_and_validated(tenants: list[Any], admin: str, api: Any) -> None:
+    url = f"{BASE}/parameters/appearance.brand_color/"
+    for bad in ("vinho", "#fff", "#7a2438;}", "url(x)"):
+        assert api.put(url, {"value": bad}, format="json", HTTP_HOST=admin).status_code == 422
+    unit = _unit(tenants[0], "MARCA")
+    scoped = api.put(url, {"value": "#7a2438", "unit_id": str(unit.id)}, format="json", HTTP_HOST=admin)
+    assert scoped.json()["code"] == "parameter_scope"
+    anonymous = type(api)()
+    assert anonymous.get(f"{BASE}/branding/", HTTP_HOST=admin).json() == {"primary_color": None}
+    assert api.put(url, {"value": "#7a2438"}, format="json", HTTP_HOST=admin).status_code == 200
+    assert anonymous.get(f"{BASE}/branding/", HTTP_HOST=admin).json() == {"primary_color": "#7a2438"}
+
+
 def test_director_cannot_change_parameters(director: str, api: Any) -> None:
     url = f"{BASE}/parameters/academic.min_attendance_pct/"
     assert api.put(url, {"value": 70}, format="json", HTTP_HOST=director).status_code == 403
+    color = f"{BASE}/parameters/appearance.brand_color/"
+    assert api.put(color, {"value": "#7a2438"}, format="json", HTTP_HOST=director).status_code == 403
     assert len(api.get(f"{BASE}/parameters/", HTTP_HOST=director).json()) > 0
 
 

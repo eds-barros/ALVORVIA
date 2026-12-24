@@ -20,6 +20,7 @@ import { formatParameterValue, parameterOrigin, parseParameterInput } from "@/li
 type Parameter = components["schemas"]["Parameter"];
 
 const GROUPS: Record<string, string> = {
+  appearance: "Aparência",
   academic: "Acadêmico",
   calendar: "Calendário",
   finance: "Financeiro",

@@ -117,7 +117,20 @@ def _validate_mask(definition: ParameterDef, value: str) -> None:
         raise _invalid(definition, "Máscara inválida.") from None
 
 
+BRAND_COLOR = "appearance.brand_color"
+
 REGISTRY: tuple[ParameterDef, ...] = (
+    ParameterDef(
+        BRAND_COLOR,
+        "Cor da escola",
+        "Cor do cabeçalho, do menu e dos botões, no formato #rrggbb. Vazio usa a cor do ALVORVIA (HU-PLT-004).",
+        STR,
+        None,
+        group="appearance",
+        nullable=True,
+        unit_scope=False,
+        pattern=r"#[0-9a-fA-F]{6}",
+    ),
     ParameterDef(
         "academic.min_attendance_pct",
         "Frequência mínima para aprovação (%)",
@@ -281,6 +294,17 @@ REGISTRY: tuple[ParameterDef, ...] = (
         min_value=0,
         max_value=100,
         pending_validation="Limite sugerido — A VALIDAR com a Direção.",
+    ),
+    ParameterDef(
+        "finance.charge_lead_days",
+        "Antecedência da emissão de boleto e PIX (dias)",
+        "Com o gateway configurado, a cobrança é emitida sozinha estes dias antes do vencimento (RF-FIN-004).",
+        INT,
+        10,
+        group="finance",
+        min_value=0,
+        max_value=60,
+        pending_validation="Prazo sugerido — A VALIDAR com o Financeiro.",
     ),
 )
 

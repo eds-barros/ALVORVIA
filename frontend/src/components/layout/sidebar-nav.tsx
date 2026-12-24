@@ -35,9 +35,10 @@ export function SidebarNav({
                 onClick={onNavigate}
                 title={collapsed ? item.label : undefined}
                 className={cn(
-                  "text-sidebar-text hover:bg-sidebar-hover flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium hover:text-white",
-                  isActive &&
-                    "bg-sidebar-active text-sidebar-active-text hover:bg-sidebar-active font-semibold",
+                  "flex h-10 items-center gap-3 rounded-l-md px-3 text-sm",
+                  isActive
+                    ? "bg-bg text-text font-bold"
+                    : "text-sidebar-text hover:bg-sidebar-hover font-medium hover:text-white",
                   collapsed && "justify-center px-0",
                 )}
               >

@@ -6,51 +6,50 @@
  * - Cores neutras e semânticas são fixas da plataforma: estados nunca dependem da marca.
  * - A marca do tenant sobrescreve apenas --brand-primary e --brand-primary-foreground em
  *   tempo de execução (src/lib/brand.ts), sem rebuild.
+ * - Os fundos neutros levam um toque da cor da escola, para combinar com qualquer escolha.
  * - Os valores foram escolhidos para contraste ≥ 4,5:1 do texto sobre --bg/--surface.
  */
 :root {
-    --brand-primary: #1d4ed8;
+    --brand-primary: #1f5b4a;
     --brand-primary-foreground: #ffffff;
 
-    --bg: #f8fafc;
+    --bg: color-mix(in srgb, var(--brand-primary) 3%, #f6f6f5);
     --surface: #ffffff;
-    --surface-muted: #f1f5f9;
-    --border: #cbd5e1;
-    --text: #0f172a;
-    --text-muted: #475569;
+    --surface-muted: color-mix(in srgb, var(--brand-primary) 7%, #f1f1f0);
+    --border: #c6c9c7;
+    --text: #1d201f;
+    --text-muted: #565b59;
 
-    --success: #15803d;
-    --success-surface: #f0fdf4;
-    --warning: #975a07; /* 5,07:1 sobre a listra clara; #a16207 dava 4,49:1 */
-    --warning-surface: #fefce8;
-    --danger: #b91c1c;
-    --danger-surface: #fef2f2;
-    --info: #1d4ed8;
-    --info-surface: #eff6ff;
+    --success: #1e6b3c;
+    --success-surface: #e6f3ea;
+    --warning: #80500a;
+    --warning-surface: #fbf1da;
+    --danger: #b0261e;
+    --danger-surface: #fbeae8;
+    --info: #1b4f9c;
+    --info-surface: #e9f0fa;
 
-    --focus-ring: #2563eb;
+    --focus-ring: #1b4f9c;
 
     /* Links: cor própria, com contraste garantido nos dois temas (a marca pode ser clara). */
-    --link: #1d4ed8;
+    --link: #1b4f9c;
     /* Fundo sólido de ações destrutivas, com texto branco. */
-    --danger-solid: #b91c1c;
+    --danger-solid: #b0261e;
     /* Linhas pares de tabelas e listas (zebrado leve), sobre --surface nos dois temas. */
-    --surface-stripe: #f1f5f9;
+    --surface-stripe: color-mix(in srgb, var(--brand-primary) 2%, #fafafa);
 
-    /* Menu lateral escuro nos dois temas (contrastes ≥ 4,5:1 conferidos). */
-    --sidebar-bg: #0e182c;
-    --sidebar-border: #1e293b;
-    --sidebar-text: #cbd5e1;
-    --sidebar-label: #94a3b8;
-    --sidebar-hover: #16233d;
-    --sidebar-active: #1d65f1;
-    --sidebar-active-text: #ffffff;
+    /*
+     * Menu lateral escuro nos dois temas, tingido pela cor da escola. O item ativo usa o fundo
+     * da página e se emenda a ela, como a divisória de um fichário.
+     */
+    --sidebar-bg: color-mix(in srgb, var(--brand-primary) 30%, #141616);
+    --sidebar-text: #dbe5df;
+    --sidebar-hover: rgb(255 255 255 / 0.08);
 
-    --radius-sm: 0.25rem;
-    --radius-md: 0.5rem;
-    --radius-lg: 0.75rem;
+    --radius-sm: 0.1875rem;
+    --radius-md: 0.3125rem;
+    --radius-lg: 0.5rem;
 
-    --shadow-1: 0 1px 2px rgb(15 23 42 / 0.08);
     --shadow-2: 0 8px 24px rgb(15 23 42 / 0.14);
 }
 
@@ -61,54 +60,52 @@
  * Os dois blocos abaixo têm os mesmos valores; contraste ≥ 4,5:1 conferido.
  */
 [data-theme="dark"] {
-    --bg: #0b1120;
-    --surface: #111827;
-    --surface-muted: #1f2937;
-    --surface-stripe: #172033;
-    --border: #374151;
-    --text: #f1f5f9;
-    --text-muted: #cbd5e1;
+    --bg: color-mix(in srgb, var(--brand-primary) 4%, #161717);
+    --surface: color-mix(in srgb, var(--brand-primary) 6%, #1d1f1f);
+    --surface-muted: color-mix(in srgb, var(--brand-primary) 8%, #2a2c2c);
+    --surface-stripe: color-mix(in srgb, var(--brand-primary) 8%, #212323);
+    --border: #454948;
+    --text: #eeefee;
+    --text-muted: #bcc0be;
 
-    --success: #4ade80;
-    --success-surface: #052e16;
-    --warning: #facc15;
-    --warning-surface: #422006;
-    --danger: #f87171;
-    --danger-surface: #450a0a;
-    --danger-solid: #dc2626;
-    --info: #93c5fd;
-    --info-surface: #172554;
+    --success: #7fd19b;
+    --success-surface: #173523;
+    --warning: #ecc566;
+    --warning-surface: #3a2d10;
+    --danger: #f59a90;
+    --danger-surface: #45201c;
+    --danger-solid: #c0392f;
+    --info: #a3c4f3;
+    --info-surface: #1b2f4d;
 
-    --link: #93c5fd;
-    --focus-ring: #93c5fd;
-    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --link: #a3c4f3;
+    --focus-ring: #a3c4f3;
     --shadow-2: 0 8px 24px rgb(0 0 0 / 0.5);
     color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-        --bg: #0b1120;
-        --surface: #111827;
-        --surface-muted: #1f2937;
-        --surface-stripe: #172033;
-        --border: #374151;
-        --text: #f1f5f9;
-        --text-muted: #cbd5e1;
+        --bg: color-mix(in srgb, var(--brand-primary) 4%, #161717);
+        --surface: color-mix(in srgb, var(--brand-primary) 6%, #1d1f1f);
+        --surface-muted: color-mix(in srgb, var(--brand-primary) 8%, #2a2c2c);
+        --surface-stripe: color-mix(in srgb, var(--brand-primary) 8%, #212323);
+        --border: #454948;
+        --text: #eeefee;
+        --text-muted: #bcc0be;
 
-        --success: #4ade80;
-        --success-surface: #052e16;
-        --warning: #facc15;
-        --warning-surface: #422006;
-        --danger: #f87171;
-        --danger-surface: #450a0a;
-        --danger-solid: #dc2626;
-        --info: #93c5fd;
-        --info-surface: #172554;
+        --success: #7fd19b;
+        --success-surface: #173523;
+        --warning: #ecc566;
+        --warning-surface: #3a2d10;
+        --danger: #f59a90;
+        --danger-surface: #45201c;
+        --danger-solid: #c0392f;
+        --info: #a3c4f3;
+        --info-surface: #1b2f4d;
 
-        --link: #93c5fd;
-        --focus-ring: #93c5fd;
-        --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+        --link: #a3c4f3;
+        --focus-ring: #a3c4f3;
         --shadow-2: 0 8px 24px rgb(0 0 0 / 0.5);
         color-scheme: dark;
     }
@@ -135,21 +132,18 @@
     --color-danger-solid: var(--danger-solid);
     --color-surface-stripe: var(--surface-stripe);
     --color-sidebar: var(--sidebar-bg);
-    --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-text: var(--sidebar-text);
-    --color-sidebar-label: var(--sidebar-label);
     --color-sidebar-hover: var(--sidebar-hover);
-    --color-sidebar-active: var(--sidebar-active);
-    --color-sidebar-active-text: var(--sidebar-active-text);
     --color-focus: var(--focus-ring);
 
     --radius-sm: var(--radius-sm);
     --radius-md: var(--radius-md);
     --radius-lg: var(--radius-lg);
-    --shadow-1: var(--shadow-1);
     --shadow-2: var(--shadow-2);
 
-    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, "Segoe UI", sans-serif;
+    /* Só títulos de página, nome da escola e números do painel. */
+    --font-display: "Besley Variable", Georgia, serif;
 
     /* Escala tipográfica 12/14/16/20/24/32 */
     --text-xs: 0.75rem;
@@ -170,6 +164,11 @@
         background: var(--bg);
         font-family: var(--font-sans);
         -webkit-text-size-adjust: 100%;
+    }
+
+    h1 {
+        font-family: var(--font-display);
+        text-wrap: balance;
     }
 
     /* Foco sempre visível na navegação por teclado (2 px, contraste ≥ 3:1). */

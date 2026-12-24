@@ -25,6 +25,8 @@ export interface AppShellProps {
    * - "responsive": área do professor (barra lateral no desktop e inferior no celular).
    */
   navigation?: "sidebar" | "bottom" | "responsive";
+  /** Ferramentas ao lado do seletor de tema (ex.: cor da escola, para quem administra). */
+  headerTools?: React.ReactNode;
   headerEnd?: React.ReactNode;
   /** Seletores de contexto (unidade e período), sempre visíveis (princípio P3). */
   contextBar?: React.ReactNode;
@@ -36,6 +38,7 @@ export function AppShell({
   navItems,
   pathname,
   navigation = "sidebar",
+  headerTools,
   headerEnd,
   contextBar,
   children,
@@ -47,7 +50,7 @@ export function AppShell({
   return (
     <div className="bg-bg flex min-h-dvh flex-col">
       <SkipLink />
-      <header className="border-border bg-brand text-brand-foreground sticky top-0 z-30 flex h-14 items-center gap-3 border-b px-4">
+      <header className="bg-brand text-brand-foreground sticky top-0 z-30 flex h-14 items-center gap-3 px-4">
         {navigation === "sidebar" ? <MobileNav items={navItems} pathname={pathname} /> : null}
         {withSidebar ? (
           <button
@@ -65,9 +68,12 @@ export function AppShell({
             )}
           </button>
         ) : null}
-        <p className="truncate font-semibold">{institutionName}</p>
-        <ThemeToggle className="ml-auto" />
-        <div className="bg-surface text-text flex items-center gap-2 rounded-md">{headerEnd}</div>
+        <p className="font-display truncate text-lg font-semibold">{institutionName}</p>
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          {headerTools}
+          <ThemeToggle />
+          {headerEnd}
+        </div>
       </header>
       {contextBar ? (
         <div className="border-border bg-surface border-b px-4 py-2">{contextBar}</div>
@@ -77,7 +83,7 @@ export function AppShell({
           <aside
             id="menu-lateral"
             className={cn(
-              "border-sidebar-border bg-sidebar hidden shrink-0 border-r p-3 md:block",
+              "bg-sidebar hidden shrink-0 py-4 pl-3 md:block",
               collapsed ? "w-16" : "w-60",
             )}
           >
@@ -93,7 +99,7 @@ export function AppShell({
             navigation === "responsive" && "md:pb-6",
           )}
         >
-          {children}
+          {navigation === "bottom" ? <div className="mx-auto max-w-4xl">{children}</div> : children}
         </main>
       </div>
       {withBottomNav ? (

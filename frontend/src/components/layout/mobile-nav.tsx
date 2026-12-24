@@ -21,8 +21,8 @@ export function MobileNav({ items, pathname }: { items: readonly NavItem[]; path
       </DialogPrimitive.Trigger>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/50" />
-        <DialogPrimitive.Content className="bg-sidebar shadow-2 fixed inset-y-0 left-0 z-50 flex w-72 flex-col gap-4 p-4">
-          <div className="flex items-center justify-between">
+        <DialogPrimitive.Content className="bg-sidebar shadow-2 fixed inset-y-0 left-0 z-50 flex w-72 flex-col gap-4 py-4 pl-4">
+          <div className="flex items-center justify-between pr-4">
             <DialogPrimitive.Title className="font-semibold text-white">Menu</DialogPrimitive.Title>
             <DialogPrimitive.Close
               aria-label="Fechar menu"

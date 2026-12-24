@@ -30,8 +30,8 @@ export function UserMenu({ displayName, accountHref, onSignedOut }: UserMenuProp
 
   return (
     <DropdownMenu.Root>
-      <DropdownMenu.Trigger className="text-text hover:bg-surface-muted inline-flex h-10 items-center gap-2 rounded-md px-3 text-sm font-medium">
-        <span>{displayName}</span>
+      <DropdownMenu.Trigger className="inline-flex h-10 items-center gap-2 rounded-md px-3 text-sm font-medium hover:bg-black/10">
+        <span className="max-w-28 truncate sm:max-w-60">{displayName}</span>
         <ChevronDown className="size-4" aria-hidden="true" />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>

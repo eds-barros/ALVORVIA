@@ -75,7 +75,7 @@ O `proxy.ts` não roda nas rotas `/api`, para que o corpo das requisições do B
 
 Os componentes DataTable, MaskedInput, DatePicker, Combobox, FileUpload, Stepper, Toast, SensitiveField, AttendanceGrid, GradeGrid, PaymentCard e OfflineBanner entram nos ciclos que os usam (C1B, C1C, C3, C5 e C6), conforme o [inventário de telas](../ux/inventario-de-telas.md).
 
-**Marca por tenant (§3.1 do design system).** `evaluateBrandColor` escolhe o texto (branco ou `#111827`) com o maior contraste. Abaixo de 4,5:1, a cor é recusada e uma variante mais escura é sugerida. `brandCss` só emite cores validadas, o que impede injeção de CSS. O tema é aplicado trocando `--brand-primary` em tempo de execução. A configuração por tenant chega com HU-PLT-004 (DT-10).
+**Marca por tenant (§3.1 do design system).** `evaluateBrandColor` escolhe o texto (branco ou `#111827`) com o maior contraste. Abaixo de 4,5:1, a cor é recusada e uma variante mais escura é sugerida. `brandVars` só emite cores validadas, aplicadas no `style` do `<html>` pelo servidor, o que impede injeção de CSS. A cor vem de `GET /api/v1/institution/branding/`, sem login; se a API falhar, vale a cor padrão.
 
 ## 5. Decisões de implementação deste ciclo
 

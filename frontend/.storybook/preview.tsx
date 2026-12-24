@@ -1,6 +1,8 @@
 import type { Decorator, Preview } from "@storybook/react-vite";
 
 import { brandCss } from "../src/lib/brand";
+import "@fontsource-variable/atkinson-hyperlegible-next";
+import "@fontsource-variable/besley";
 import "../src/styles/globals.css";
 
 /** Simula a marca do tenant trocando apenas as variáveis CSS (design system §3.1). */

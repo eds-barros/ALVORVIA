@@ -49,21 +49,23 @@ export const BrandValidation: Story = {
         </tr>
       </thead>
       <tbody>
-        {["#1d4ed8", "#047857", "#facc15", "#9ca3af", "#808080", "nao-e-cor"].map((color) => {
-          const result = evaluateBrandColor(color);
-          return (
-            <tr key={color}>
-              <td className="pr-4 font-mono">{color}</td>
-              <td>
-                {result.ok
-                  ? `Aceita, texto ${result.foreground}, contraste ${result.ratio.toFixed(2)}:1`
-                  : result.reason === "invalid_color"
-                    ? "Cor inválida"
-                    : `Recusada; sugestão ${result.suggestion}`}
-              </td>
-            </tr>
-          );
-        })}
+        {["#1f5b4a", "#1d4ed8", "#047857", "#facc15", "#9ca3af", "#808080", "nao-e-cor"].map(
+          (color) => {
+            const result = evaluateBrandColor(color);
+            return (
+              <tr key={color}>
+                <td className="pr-4 font-mono">{color}</td>
+                <td>
+                  {result.ok
+                    ? `Aceita, texto ${result.foreground}, contraste ${result.ratio.toFixed(2)}:1`
+                    : result.reason === "invalid_color"
+                      ? "Cor inválida"
+                      : `Recusada; sugestão ${result.suggestion}`}
+                </td>
+              </tr>
+            );
+          },
+        )}
       </tbody>
     </table>
   ),

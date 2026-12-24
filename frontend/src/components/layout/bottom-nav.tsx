@@ -32,7 +32,7 @@ export function BottomNav({ items, pathname, className }: BottomNavProps) {
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "text-text-muted flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs",
-                  isActive && "border-brand text-text border-t-2 font-semibold",
+                  isActive && "border-link text-text border-t-3 font-bold",
                 )}
               >
                 <NavIcon name={item.icon} className="size-5" />

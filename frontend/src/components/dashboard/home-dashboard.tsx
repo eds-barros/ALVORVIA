@@ -24,15 +24,18 @@ export function HomeDashboard({ dashboard, today, unavailable, showEvents }: Hom
   return (
     <div className="flex flex-col gap-6">
       {kpis.length > 0 && (
-        <ul aria-label="Indicadores" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <ul
+          aria-label="Indicadores"
+          className="border-border bg-border grid gap-px overflow-hidden rounded-lg border sm:grid-cols-2 xl:grid-cols-4"
+        >
           {kpis.map((kpi) => (
-            <li key={kpi.key}>
+            <li key={kpi.key} className="bg-surface">
               <Link
                 href={kpi.href}
-                className="border-border bg-surface hover:bg-surface-muted focus-visible:ring-brand block rounded-lg border p-4 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                className="hover:bg-surface-muted block h-full p-5 transition-colors focus-visible:-outline-offset-2"
               >
                 <span className="text-text-muted block text-sm">{kpi.label}</span>
-                <span className="text-text block text-3xl font-semibold tabular-nums">
+                <span className="text-text font-display block py-1 text-3xl font-semibold tabular-nums">
                   {kpi.value}
                 </span>
                 <span className="text-text-muted block text-xs">{kpi.hint}</span>

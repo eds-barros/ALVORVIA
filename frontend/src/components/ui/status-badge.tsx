@@ -5,11 +5,11 @@ import { cn } from "@/lib/utils";
 export type StatusTone = "success" | "warning" | "danger" | "info" | "neutral";
 
 const TONES: Record<StatusTone, { className: string; icon: LucideIcon | null }> = {
-  success: { className: "bg-success-surface text-success border-success/30", icon: CheckCircle2 },
-  warning: { className: "bg-warning-surface text-warning border-warning/30", icon: AlertTriangle },
-  danger: { className: "bg-danger-surface text-danger border-danger/30", icon: XCircle },
-  info: { className: "bg-info-surface text-info border-info/30", icon: Info },
-  neutral: { className: "bg-surface-muted text-text-muted border-border", icon: null },
+  success: { className: "bg-success-surface text-success", icon: CheckCircle2 },
+  warning: { className: "bg-warning-surface text-warning", icon: AlertTriangle },
+  danger: { className: "bg-danger-surface text-danger", icon: XCircle },
+  info: { className: "bg-info-surface text-info", icon: Info },
+  neutral: { className: "bg-surface-muted text-text-muted", icon: null },
 };
 
 export interface StatusBadgeProps {
@@ -24,7 +24,7 @@ export function StatusBadge({ tone, children, className }: StatusBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-xs font-semibold",
         toneClass,
         className,
       )}

@@ -15,7 +15,7 @@ from django.db.models import QuerySet
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -26,7 +26,8 @@ from apps.core.exceptions import DomainError, NotFoundError, PermissionDeniedErr
 from apps.institution import services
 from apps.institution.api import serializers as s
 from apps.institution.models import AcademicPeriod, CalendarEvent, GradingPeriod, Unit
-from apps.institution.selectors import resolve_parameters, school_days_summary
+from apps.institution.parameters import BRAND_COLOR
+from apps.institution.selectors import resolve_parameter, resolve_parameters, school_days_summary
 
 TAG = ["institution"]
 UNIT_VIEW = "institution.unit.view"
@@ -368,6 +369,22 @@ class EventDetailView(InstitutionView):
 
 
 # ------------------------------------------------------------------ parâmetros
+
+
+class BrandingView(APIView):
+    """Cor da escola. Pública: a tela de entrada usa a marca antes do login (HU-PLT-004)."""
+
+    authentication_classes: list[Any] = []
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        tags=["institution"],
+        responses={200: s.BrandingSerializer},
+        auth=[],
+        operation_id="institution_branding_retrieve",
+    )
+    def get(self, request: Request) -> Response:
+        return Response({"primary_color": resolve_parameter(BRAND_COLOR)})
 
 
 class ParameterListView(InstitutionView):
