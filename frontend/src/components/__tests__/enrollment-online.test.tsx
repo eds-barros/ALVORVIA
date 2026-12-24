@@ -70,7 +70,7 @@ const UNITS: S["OfferUnit"][] = [
 
 const DRAFT: S["PreEnrollmentCreated"] = {
   protocol: "ABCD2345",
-  access_code: "WXYZ23456789",
+  access_code: "AAAABBBBCCCC",
   status: "draft",
   student_first_name: "Nina",
   level_name: "1º ano",
@@ -94,7 +94,7 @@ describe("Pré-matrícula pública", () => {
     await userEvent.click(screen.getByRole("checkbox"));
     respond = () => jsonResponse(DRAFT, 201);
     await userEvent.click(next);
-    expect(await screen.findByText("WXYZ23456789")).toBeInTheDocument();
+    expect(await screen.findByText("AAAABBBBCCCC")).toBeInTheDocument();
     expect(json()).toMatchObject({
       unit_id: "u1",
       academic_period_id: "p1",
@@ -140,11 +140,11 @@ describe("Pré-matrícula pública", () => {
     render(<PreEnrollmentPortal units={[]} />);
     expect(screen.getByText("Pré-matrículas fechadas")).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText("Protocolo"), "ABCD2345");
-    await userEvent.type(screen.getByLabelText("Código de acesso"), "WXYZ23456789");
+    await userEvent.type(screen.getByLabelText("Código de acesso"), "AAAABBBBCCCC");
     respond = () => jsonResponse({ ...DRAFT, status, documents: [] });
     await userEvent.click(screen.getByRole("button", { name: "Consultar" }));
     expect(await screen.findByText(title)).toBeInTheDocument();
-    expect(screen.queryByText("WXYZ23456789")).toBeNull();
+    expect(screen.queryByText("AAAABBBBCCCC")).toBeNull();
   });
 
   it("explica o limite de tentativas", async () => {

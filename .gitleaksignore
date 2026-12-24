@@ -2,3 +2,5 @@
 # Senhas fictícias de teste na mesma linha que a palavra "token"; corrigidas no commit seguinte.
 ae1bd8452363373d2049cc2426070bdc7968137a:backend/apps/identity/tests/test_auth_flow.py:generic-api-key:310
 ae1bd8452363373d2049cc2426070bdc7968137a:backend/apps/identity/tests/test_auth_flow.py:generic-api-key:342
+# Código de acesso fictício do teste da pré-matrícula; trocado no commit seguinte.
+38f2326c9ffb525b67b54d6c80ace8cfa0f86203:frontend/src/components/__tests__/enrollment-online.test.tsx:generic-api-key:73
