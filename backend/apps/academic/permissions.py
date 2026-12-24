@@ -28,4 +28,14 @@ PERMISSIONS = [
         "Configurar os sistemas de avaliação",
         roles=("director",),
     ),
+    PermissionDef(
+        "academic.result.manage",
+        "Apurar e publicar resultados e emitir boletins e históricos",
+        roles=("director", "secretary"),
+    ),
+    PermissionDef(
+        "academic.council.manage",
+        "Registrar o conselho de classe",
+        roles=("director", "counselor"),
+    ),
 ]

@@ -142,6 +142,12 @@ class GradingScheme(BaseModel):
     stage_formula = models.CharField(max_length=10, choices=Formula.choices, db_comment="Cálculo da etapa")
     final_formula = models.CharField(max_length=10, choices=Formula.choices, db_comment="Cálculo do ano")
     recovery_policy = models.CharField(max_length=20, choices=Recovery.choices, db_comment="Recuperação da etapa")
+    final_recovery_policy = models.CharField(
+        max_length=20, choices=Recovery.choices, default=Recovery.NONE, db_comment="Recuperação final ou exame"
+    )
+    final_recovery_passing_grade = models.DecimalField(
+        max_digits=6, decimal_places=2, default=Decimal(6), db_comment="Nota mínima depois da recuperação final"
+    )
     is_active = models.BooleanField(default=True, db_comment="Disponível para uso")
 
     class Meta:
@@ -330,3 +336,197 @@ class DiaryClosure(BaseModel):
             models.UniqueConstraint(fields=["section_id", "grading_period_id"], name="diary_closure_uniq"),
         ]
         indexes = [models.Index(fields=["academic_period_id", "grading_period_id"], name="diary_closure_period_idx")]
+
+
+class ClassResult(BaseModel):
+    """Apuração do resultado final de uma turma (HU-ACA-004). A linha trava a apuração, o conselho e a publicação."""
+
+    class Status(models.TextChoices):
+        OPEN = "open", "Não apurado"
+        COMPUTED = "computed", "Apurado"
+        PUBLISHED = "published", "Publicado"
+
+    class_group_id = models.UUIDField(unique=True, db_comment="curriculum.ClassGroup")
+    unit_id = models.UUIDField(db_comment="institution.Unit (escopo)")
+    academic_period_id = models.UUIDField(db_index=True, db_comment="institution.AcademicPeriod")
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.OPEN, db_comment="Situação")
+    computed_at = models.DateTimeField(null=True, blank=True, db_comment="Última apuração")
+    published_at = models.DateTimeField(null=True, blank=True, db_comment="Última publicação")
+    reopened_at = models.DateTimeField(null=True, blank=True, db_comment="Última reabertura")
+    reopen_reason = models.CharField(max_length=1000, blank=True, db_comment="Justificativa da reabertura")
+
+    class Meta:
+        db_table = "academic_class_result"
+        db_table_comment = "Apuração do resultado final por turma"
+        verbose_name = "resultado da turma"
+
+
+class Outcome(models.TextChoices):
+    """Situação do aluno no ano (RF-ACA-007)."""
+
+    APPROVED = "approved", "Aprovado"
+    APPROVED_BY_COUNCIL = "approved_by_council", "Aprovado pelo conselho"
+    COMPLETED = "completed", "Concluiu o período"
+    IN_RECOVERY = "in_recovery", "Em recuperação final"
+    FAILED_GRADE = "failed_grade", "Reprovado por nota"
+    FAILED_ATTENDANCE = "failed_attendance", "Reprovado por frequência"
+    MISSING = "missing", "Sem notas suficientes"
+
+
+class EnrollmentResult(BaseModel):
+    """Resultado do aluno no período letivo."""
+
+    class_result = models.ForeignKey(
+        ClassResult, on_delete=models.CASCADE, related_name="students", db_comment="Apuração da turma"
+    )
+    enrollment_id = models.UUIDField(unique=True, db_comment="enrollment.Enrollment")
+    student_id = models.UUIDField(db_index=True, db_comment="people.Student")
+    base_status = models.CharField(
+        max_length=20, choices=Outcome.choices, db_comment="Situação apurada, antes do conselho"
+    )
+    status = models.CharField(max_length=20, choices=Outcome.choices, db_comment="Situação que vale")
+    notified_status = models.CharField(
+        max_length=20, choices=Outcome.choices, blank=True, db_comment="Situação já avisada à família"
+    )
+    given_hours = models.DecimalField(max_digits=7, decimal_places=2, db_comment="Horas-aula dadas no ano")
+    absent_hours = models.DecimalField(max_digits=7, decimal_places=2, db_comment="Faltas no ano")
+    attendance_pct = models.DecimalField(
+        max_digits=5, decimal_places=2, null=True, blank=True, db_comment="Frequência; nulo = sem aulas"
+    )
+    min_attendance_pct = models.DecimalField(max_digits=5, decimal_places=2, db_comment="Frequência mínima aplicada")
+
+    PERSONAL_DATA: ClassVar[dict[str, D]] = {
+        "class_result": D.PERSONAL, "enrollment_id": D.PERSONAL, "student_id": D.PERSONAL,
+        "base_status": D.PERSONAL, "status": D.PERSONAL, "notified_status": D.PERSONAL,
+        "given_hours": D.PERSONAL, "absent_hours": D.PERSONAL, "attendance_pct": D.PERSONAL,
+        "min_attendance_pct": D.NON_PERSONAL,
+    }  # fmt: skip
+
+    class Meta:
+        db_table = "academic_enrollment_result"
+        db_table_comment = "Resultado final por aluno"
+        verbose_name = "resultado do aluno"
+
+
+class FinalResult(BaseModel):
+    """Resultado do aluno em cada disciplina, somadas as turmas pelas quais ele passou."""
+
+    result = models.ForeignKey(
+        EnrollmentResult, on_delete=models.CASCADE, related_name="subjects", db_comment="Resultado do aluno"
+    )
+    component_id = models.UUIDField(db_comment="curriculum.CurriculumComponent")
+    section_id = models.UUIDField(db_comment="curriculum.Section atual do aluno")
+    subject_name = models.CharField(max_length=150, db_comment="Disciplina (cópia)")
+    workload_hours = models.DecimalField(max_digits=7, decimal_places=2, db_comment="Carga horária")
+    scheme = models.ForeignKey(
+        GradingScheme, on_delete=models.PROTECT, null=True, blank=True, related_name="final_results",
+        db_comment="Sistema aplicado; nulo = sem avaliação",
+    )  # fmt: skip
+    stages_count = models.PositiveSmallIntegerField(default=0, db_comment="Etapas com resultado")
+    year_average = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True, db_comment="Média do ano")
+    exam_score = models.DecimalField(
+        max_digits=8, decimal_places=2, null=True, blank=True, db_comment="Nota da recuperação final"
+    )
+    final_average = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True, db_comment="Nota final")
+    concept = models.CharField(max_length=10, blank=True, db_comment="Conceito final (o da última etapa)")
+    given_hours = models.DecimalField(max_digits=7, decimal_places=2, db_comment="Horas-aula dadas")
+    absent_hours = models.DecimalField(max_digits=7, decimal_places=2, db_comment="Faltas")
+    status = models.CharField(max_length=20, choices=Outcome.choices, db_comment="Situação na disciplina")
+
+    PERSONAL_DATA: ClassVar[dict[str, D]] = {
+        "result": D.PERSONAL, "component_id": D.PERSONAL, "section_id": D.PERSONAL, "subject_name": D.PERSONAL,
+        "workload_hours": D.NON_PERSONAL, "scheme": D.NON_PERSONAL, "stages_count": D.PERSONAL,
+        "year_average": D.PERSONAL, "exam_score": D.PERSONAL, "final_average": D.PERSONAL, "concept": D.PERSONAL,
+        "given_hours": D.PERSONAL, "absent_hours": D.PERSONAL, "status": D.PERSONAL,
+    }  # fmt: skip
+
+    class Meta:
+        db_table = "academic_final_result"
+        db_table_comment = "Resultado final por aluno e disciplina"
+        verbose_name = "resultado final"
+        ordering = ["subject_name"]
+        constraints = [models.UniqueConstraint(fields=["result", "component_id"], name="final_result_uniq")]
+        indexes = [models.Index(fields=["section_id"], name="final_result_section_idx")]
+
+
+class ClassCouncil(BaseModel):
+    """Conselho de classe final da turma e a ata gerada (RF-ACA-008)."""
+
+    class_result = models.OneToOneField(
+        ClassResult, on_delete=models.CASCADE, related_name="council", db_comment="Apuração da turma"
+    )
+    held_on = models.DateField(db_comment="Data da reunião")
+    participants = models.TextField(db_comment="Participantes")
+    notes = models.TextField(blank=True, db_comment="Registro da reunião")
+    document_id = models.UUIDField(null=True, blank=True, db_comment="documents.Document: ata")
+
+    PERSONAL_DATA: ClassVar[dict[str, D]] = {
+        "class_result": D.NON_PERSONAL, "held_on": D.NON_PERSONAL, "participants": D.PERSONAL,
+        "notes": D.SENSITIVE, "document_id": D.NON_PERSONAL,
+    }  # fmt: skip
+
+    class Meta:
+        db_table = "academic_class_council"
+        db_table_comment = "Conselhos de classe"
+        verbose_name = "conselho de classe"
+
+
+class CouncilDecision(BaseModel):
+    """Deliberação sobre um aluno. Só vale enquanto a situação apurada for a mesma da reunião."""
+
+    class Choice(models.TextChoices):
+        APPROVE = "approve", "Aprovar"
+        KEEP = "keep", "Manter o resultado"
+
+    council = models.ForeignKey(
+        ClassCouncil, on_delete=models.CASCADE, related_name="decisions", db_comment="Conselho"
+    )  # fmt: skip
+    enrollment_id = models.UUIDField(db_comment="enrollment.Enrollment")
+    previous_status = models.CharField(
+        max_length=20, choices=Outcome.choices, db_comment="Situação apurada no dia da reunião"
+    )
+    choice = models.CharField(max_length=10, choices=Choice.choices, db_comment="Deliberação")
+    reason = models.CharField(max_length=1000, blank=True, db_comment="Motivo")
+
+    PERSONAL_DATA: ClassVar[dict[str, D]] = {
+        "council": D.PERSONAL, "enrollment_id": D.PERSONAL, "previous_status": D.PERSONAL,
+        "choice": D.PERSONAL, "reason": D.SENSITIVE,
+    }  # fmt: skip
+
+    class Meta:
+        db_table = "academic_council_decision"
+        db_table_comment = "Deliberações do conselho de classe"
+        verbose_name = "deliberação do conselho"
+        constraints = [models.UniqueConstraint(fields=["council", "enrollment_id"], name="council_decision_uniq")]
+
+
+class PriorStudy(BaseModel):
+    """Ano cursado em outra escola, para compor o histórico escolar (RF-ACA-010)."""
+
+    student_id = models.UUIDField(db_index=True, db_comment="people.Student")
+    year = models.PositiveSmallIntegerField(db_comment="Ano letivo")
+    level_name = models.CharField(max_length=60, db_comment="Série ou ano")
+    school_name = models.CharField(max_length=150, db_comment="Escola")
+    city = models.CharField(max_length=100, db_comment="Cidade")
+    state = models.CharField(max_length=2, db_comment="UF")
+    outcome = models.CharField(max_length=60, db_comment="Resultado, como consta no documento")
+    total_hours = models.DecimalField(
+        max_digits=7, decimal_places=2, null=True, blank=True, db_comment="Carga horária do ano"
+    )
+    attendance_pct = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True, db_comment="Frequência")
+    subjects = models.JSONField(default=list, db_comment="Lista de {name, grade, hours}")
+
+    PERSONAL_DATA: ClassVar[dict[str, D]] = {
+        "student_id": D.PERSONAL, "year": D.PERSONAL, "level_name": D.PERSONAL, "school_name": D.PERSONAL,
+        "city": D.PERSONAL, "state": D.PERSONAL, "outcome": D.PERSONAL, "total_hours": D.PERSONAL,
+        "attendance_pct": D.PERSONAL, "subjects": D.PERSONAL,
+    }  # fmt: skip
+
+    class Meta:
+        db_table = "academic_prior_study"
+        db_table_comment = "Estudos anteriores em outras escolas"
+        verbose_name = "estudo anterior"
+        ordering = ["year"]
+        constraints = [
+            models.UniqueConstraint(fields=["student_id", "year", "level_name"], name="prior_study_uniq"),
+        ]

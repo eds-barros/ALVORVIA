@@ -44,7 +44,7 @@ def _scheme_row(x: GradingScheme) -> dict[str, Any]:
     row = {f: getattr(x, f) for f in ("id", *schemes.FIELDS)}
     return {
         **row, "weights": x.weights.all(), "concepts": x.concepts.all(), "assignments": x.assignments.all(),
-        "is_used": schemes.is_used(x),
+        "is_used": schemes.is_used(x), "is_final_locked": x.final_results.exists(),
     }  # fmt: skip
 
 
@@ -185,6 +185,9 @@ def _sheet_body(request: Request, section: SectionInfo, stage: StageInfo) -> dic
             "recovery_policy": scheme.recovery_policy, "concepts": scheme.concepts.all(),
         },
         "is_graded": section.assessment_type != "none",
+        "has_final_recovery": scheme is not None
+        and scheme.final_recovery_policy != "none"
+        and any(x.is_final_assessment for x in period_stages(section.academic_period_id)),
         "assessments": data.assessments,
         "rows": sorted(rows, key=lambda x: str(x["student_name"]).casefold()),
         "pending": data.pending,

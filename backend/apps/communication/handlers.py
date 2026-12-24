@@ -69,3 +69,48 @@ def stage_grades_changed(event: OutboxEvent) -> None:
             url="/portal/academico",
         ),
     )
+
+
+def _academic_notice(event: OutboxEvent, title: str, body: str, push: str) -> None:
+    notify(
+        portal_user_ids(uuid.UUID(event.payload["student_id"]), timezone.localdate()),
+        Notice(
+            category=Category.GRADES,
+            source_type=event.event_type,
+            source_id=event.id,
+            title=title,
+            body=body,
+            push_body=push,
+            url="/portal/academico",
+        ),
+    )
+
+
+@on_event("ReportCardAvailable")
+def report_card_available(event: OutboxEvent) -> None:
+    """Todas as disciplinas fecharam a etapa (HU-ACA-005)."""
+    student = student_info(uuid.UUID(event.payload["student_id"]))
+    if student is None:
+        return
+    stage = event.payload["stage_name"]
+    _academic_notice(
+        event,
+        "Boletim disponível",
+        f"O boletim de {student.name} ({stage}) está disponível.\n\nVeja e baixe o PDF no portal, em Acadêmico.",
+        "Um boletim novo está disponível. Abra o ALVORVIA para ver.",
+    )
+
+
+@on_event("FinalResultPublished")
+def final_result_published(event: OutboxEvent) -> None:
+    """A mensagem não traz a situação do aluno: ela só aparece no portal."""
+    student = student_info(uuid.UUID(event.payload["student_id"]))
+    if student is None:
+        return
+    verb = "foi corrigido" if event.payload["is_correction"] else "foi publicado"
+    _academic_notice(
+        event,
+        "Resultado final",
+        f"O resultado final de {student.name} {verb}.\n\nVeja no portal, em Acadêmico.",
+        f"Um resultado final {verb}. Abra o ALVORVIA para ver.",
+    )

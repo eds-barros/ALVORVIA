@@ -88,7 +88,7 @@ export function AppShell({
           id="conteudo"
           tabIndex={-1}
           className={cn(
-            "flex-1 p-4 md:p-6",
+            "min-w-0 flex-1 p-4 md:p-6",
             withBottomNav && "pb-24",
             navigation === "responsive" && "md:pb-6",
           )}

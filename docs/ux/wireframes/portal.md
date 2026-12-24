@@ -51,7 +51,7 @@ PWA instalável, a partir de 360 px.
 ```
 
 1. ⓵ O ícone de alerta vem sempre acompanhado de texto explicativo, nunca só de cor.
-2. ⓶ "—" indica etapa ainda não fechada. Notas parciais só aparecem se a instituição configurar assim (**A VALIDAR** com o piloto).
+2. ⓶ "—" indica etapa ainda não fechada. Na C5.3, notas parciais não aparecem no portal (padrão de UX-Q03, **A VALIDAR** com o piloto).
 
 ## T-410 Financeiro
 

@@ -31,7 +31,7 @@ Em todas as rodadas também são coletados a escala SUS (meta ≥ 75) e os comen
 |---|---|---|
 | UX-Q01 | A rematrícula online é confirmada automaticamente ou depende de aprovação da secretaria? | T-123, T-424 |
 | UX-Q02 | O responsável escolhe turma ou turno, ou a escola define? | T-422 |
-| UX-Q03 | Notas parciais (antes do fechamento da etapa) aparecem no portal? | T-403 |
+| UX-Q03 | Notas parciais (antes do fechamento da etapa) aparecem no portal? Implementado (C5.3): não | T-403 |
 | UX-Q04 | O aluno menor tem acesso próprio ao portal? A partir de qual idade ou série? | T-401, IAM |
 | UX-Q05 | A 1ª parcela é cobrada no ato da rematrícula? | T-152, T-423 |
 | UX-Q06 | Professores usam celular próprio em sala? É permitido pela escola? | T-301, T-302 (ADR-0019) |

@@ -18,10 +18,13 @@ from apps.curriculum.interfaces import SectionInfo, curriculum_options
 Kind = GradingScheme.Kind
 FIELDS = (
     "name", "kind", "max_value", "decimal_places", "rounding", "passing_grade", "final_passing_grade",
-    "stage_formula", "final_formula", "recovery_policy", "is_active",
+    "stage_formula", "final_formula", "recovery_policy", "final_recovery_policy", "final_recovery_passing_grade",
+    "is_active",
 )  # fmt: skip
 #: Só o nome e a disponibilidade mudam depois que um diário foi fechado com o sistema.
 FREE_FIELDS = {"name", "is_active"}
+#: Não afetam a etapa fechada: mudam até a primeira apuração de resultado com o sistema.
+FINAL_FIELDS = {"final_recovery_policy", "final_recovery_passing_grade"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,6 +39,8 @@ class SchemeInput:
     stage_formula: str = "weighted"
     final_formula: str = "arithmetic"
     recovery_policy: str = "replace_if_higher"
+    final_recovery_policy: str = "none"
+    final_recovery_passing_grade: Decimal = Decimal("6")
     is_active: bool = True
     weights: list[dict[str, Any]] = field(default_factory=list)
     concepts: list[dict[str, Any]] = field(default_factory=list)
@@ -75,6 +80,9 @@ def validate(data: SchemeInput) -> None:
             raise _invalid("final_passing_grade", "Informe uma nota igual ou maior que zero.")
         if data.final_formula != "sum" and data.final_passing_grade > data.max_value:
             raise _invalid("final_passing_grade", "A nota mínima do ano não pode passar da nota máxima.")
+        after_exam = data.final_recovery_passing_grade
+        if after_exam < 0 or (data.final_formula != "sum" and after_exam > data.max_value):
+            raise _invalid("final_recovery_passing_grade", "Informe uma nota entre zero e a nota máxima.")
     if data.kind == Kind.CONCEPT:
         codes = [c["code"].strip() for c in data.concepts]
         if len(codes) == 1 or not codes or not all(codes) or len(set(codes)) != len(codes):
@@ -141,7 +149,9 @@ def save_scheme(data: SchemeInput, scheme_id: uuid.UUID | None = None) -> Gradin
             changes["weights"] = [str(sorted(old_weights.items())), str(sorted(weights.items()))]
         if old_concepts != concepts:
             changes["concepts"] = [str(old_concepts), str(concepts)]
-        if changes.keys() - FREE_FIELDS and is_used(scheme):
+        is_final_locked = scheme.final_results.exists()
+        locked = changes.keys() - FREE_FIELDS - (set() if is_final_locked else FINAL_FIELDS)
+        if locked and (is_final_locked or is_used(scheme)):
             raise ConflictError(
                 "Há diários fechados com este sistema. Crie outro para mudar as regras.", code="grading_scheme_in_use"
             )

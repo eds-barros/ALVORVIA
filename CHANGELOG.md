@@ -4,6 +4,23 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C5.3 (2026-12-24)
+
+- Recuperação final configurável no sistema de avaliação e lançada pelo professor (RF-ACA-006).
+- Resultado final por turma: apuração, publicação e reabertura com justificativa (RF-ACA-007, HU-ACA-004).
+- Conselho de classe com ata em PDF (RF-ACA-008); parâmetro `academic.council_overrides_attendance`.
+- Boletim em PDF por aluno ou por turma e notas das etapas fechadas no portal (RF-ACA-009, RF-POR-002, HU-ACA-005).
+- Histórico escolar com estudos em outras escolas e versões arquivadas (RF-ACA-010).
+- Eventos `ReportCardAvailable` e `FinalResultPublished`, com aviso ao aluno e à família.
+- Permissões `academic.result.manage` e `academic.council.manage`; ADR-0038 (proposto).
+
+### Alterado — ciclo C5.3
+
+- ADR-0037 aceito.
+- A rematrícula propõe a mesma série ao aluno reprovado.
+- Etapa não pode ser reaberta enquanto o resultado da turma estiver publicado.
+- Backoffice no celular: tabelas largas rolam dentro do próprio quadro, sem empurrar a página.
+
 ### Adicionado — ciclo C5.2 (2026-12-24)
 
 - Sistemas de avaliação por matriz ou série, com nota, conceito ou parecer, fórmulas, arredondamento, recuperação e simulador (RF-ACA-003, RF-ACA-004, HU-ACA-002).

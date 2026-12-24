@@ -55,6 +55,8 @@ export interface DashboardInput {
   diaries?: { lessons_pending: number }[] | null;
   /** Situação dos diários na etapa em aberto. */
   closings?: { is_overdue: boolean }[] | null;
+  /** Apuração do resultado final por turma. */
+  results?: { status: string; pending_total: number }[] | null;
   attendanceAlerts?: { enrollment_id: string; created_at: string }[] | null;
 }
 
@@ -354,6 +356,33 @@ export function buildDashboard(input: DashboardInput): Dashboard {
       detail: "O prazo de lançamento da etapa terminou e o diário continua aberto.",
       href: "/app/academico/fechamento?situacao=abertos",
       cta: "Ver o que falta",
+    });
+  }
+
+  const toCompute = (input.results ?? []).filter((r) => r.status === "open" && !r.pending_total);
+  if (toCompute.length > 0) {
+    actions.push({
+      key: "results-compute",
+      tone: "info",
+      title: plural(
+        toCompute.length,
+        "turma pronta para apurar o resultado",
+        "turmas prontas para apurar o resultado",
+      ),
+      detail: "Todas as etapas estão fechadas.",
+      href: "/app/academico/resultados",
+      cta: "Ver resultados",
+    });
+  }
+  const toPublish = (input.results ?? []).filter((r) => r.status === "computed").length;
+  if (toPublish > 0) {
+    actions.push({
+      key: "results-publish",
+      tone: "warning",
+      title: plural(toPublish, "resultado por publicar", "resultados por publicar"),
+      detail: "As famílias só veem o resultado final depois da publicação.",
+      href: "/app/academico/resultados",
+      cta: "Ver resultados",
     });
   }
 

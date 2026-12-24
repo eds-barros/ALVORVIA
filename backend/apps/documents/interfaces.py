@@ -24,6 +24,16 @@ def document_owned_by(document_id: uuid.UUID, owner_type: str, owner_id: uuid.UU
     return Document.objects.filter(id=document_id, owner_type=owner_type, owner_id=owner_id).exists()
 
 
+def find_document(owner_type: str, owner_id: uuid.UUID, category: str) -> Document | None:
+    """Documento mais recente do dono na categoria."""
+    return (
+        Document.objects.filter(owner_type=owner_type, owner_id=owner_id, category=category)
+        .select_related("current_version")
+        .order_by("-created_at")
+        .first()
+    )
+
+
 def document_exists(document_id: uuid.UUID) -> bool:
     return Document.objects.filter(id=document_id).exists()
 
@@ -52,6 +62,7 @@ __all__ = [
     "document_exists",
     "document_owned_by",
     "download_url",
+    "find_document",
     "publish_template",
     "read_document",
     "transfer_document",

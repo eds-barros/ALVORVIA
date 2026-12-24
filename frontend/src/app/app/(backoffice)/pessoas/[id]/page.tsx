@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { PageHeader } from "@/components/layout/page-header";
@@ -107,6 +108,14 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
             <StatusBadge tone="warning">Menor de idade</StatusBadge>
           ) : null}
         </div>
+        {student && access.modules.includes("academic") && can("academic.result.manage") ? (
+          <Link
+            href={`/app/academico/historico/${student.id}`}
+            className="text-link text-sm font-medium underline-offset-2 hover:underline sm:ml-auto"
+          >
+            Histórico escolar
+          </Link>
+        ) : null}
       </div>
 
       <Tabs defaultValue="dados">

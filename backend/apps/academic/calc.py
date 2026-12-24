@@ -69,6 +69,33 @@ def with_recovery(rules: Rules, average: Decimal | None, recovery: Decimal | Non
     return max(average, round_grade(recovery, rules))
 
 
+def final_average(rules: Rules, year: Decimal, exam: Decimal | None, policy: str) -> Decimal:
+    """Nota final depois da recuperação final ou do exame."""
+    if exam is None or policy == "none":
+        return year
+    if policy == "replace":
+        return round_grade(exam, rules)
+    if policy == "average":
+        return round_grade((year + exam) / 2, rules)
+    return max(year, round_grade(exam, rules))
+
+
+def year_max(rules: Rules, stages: int) -> Decimal:
+    """Maior nota possível no ano: na soma, cada etapa acrescenta a sua."""
+    return rules.max_value * stages if rules.final_formula == "sum" else rules.max_value
+
+
+def full_year_average(rules: Rules, stages: Mapping[int, Decimal], total: int) -> Decimal | None:
+    """Média do ano de quem não cursou todas as etapas: vale só o que foi cursado.
+
+    Nas médias, a etapa ausente sai da conta. Na soma, os pontos são projetados para o ano inteiro.
+    """
+    average = year_average(rules, stages)
+    if average is None or rules.final_formula != "sum" or len(stages) >= total:
+        return average
+    return round_grade(average * total / len(stages), rules)
+
+
 def year_average(rules: Rules, stages: Mapping[int, Decimal]) -> Decimal | None:
     """Média do ano com as etapas informadas (ordem → média final da etapa)."""
     if not stages:

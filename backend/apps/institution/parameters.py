@@ -152,6 +152,15 @@ REGISTRY: tuple[ParameterDef, ...] = (
         pending_validation="Percentual sugerido — A VALIDAR com a Coordenação.",
     ),
     ParameterDef(
+        "academic.council_overrides_attendance",
+        "Conselho pode aprovar quem reprovou por frequência",
+        "Desligado, o conselho de classe só delibera sobre reprovação por nota (RN-ACA-004).",
+        BOOL,
+        False,
+        group="academic",
+        pending_validation="Depende do regimento e do sistema de ensino — A VALIDAR (AV-02).",
+    ),
+    ParameterDef(
         "calendar.basic_min_school_days",
         "Mínimo de dias letivos — educação básica",
         "Dias letivos anuais exigidos; abaixo disso o calendário mostra alerta (RN-NUC-003).",

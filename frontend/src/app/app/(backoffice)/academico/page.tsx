@@ -1,4 +1,10 @@
-import { AlertTriangle, BookOpen, ClipboardCheck, SlidersHorizontal } from "lucide-react";
+import {
+  AlertTriangle,
+  BookOpen,
+  ClipboardCheck,
+  GraduationCap,
+  SlidersHorizontal,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -71,6 +77,12 @@ export default async function DiariesPage({
               <Link href="/app/academico/fechamento">
                 <ClipboardCheck aria-hidden="true" />
                 Fechamento de etapa
+              </Link>
+            </Button>
+            <Button asChild variant="secondary">
+              <Link href="/app/academico/resultados">
+                <GraduationCap aria-hidden="true" />
+                Resultado final
               </Link>
             </Button>
           </>

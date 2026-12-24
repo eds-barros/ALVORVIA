@@ -80,7 +80,7 @@ export default async function PortalHomePage() {
                   href="/portal/academico"
                   className="text-primary font-medium underline-offset-4 hover:underline"
                 >
-                  Ver frequência
+                  Ver notas e frequência
                 </Link>
               ) : (
                 "Notas, frequência e financeiro aparecem aqui quando os módulos forem liberados pela instituição."

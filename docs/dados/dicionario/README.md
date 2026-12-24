@@ -4,7 +4,7 @@
 
 | App | Tabelas |
 |---|---|
-| [academic](academic.md) | `academic_assessment`, `academic_attendance`, `academic_attendance_alert`, `academic_concept_scale_item`, `academic_diary_closure`, `academic_grading_scheme`, `academic_grading_scheme_assignment`, `academic_grading_scheme_stage`, `academic_lesson`, `academic_score`, `academic_stage_result` |
+| [academic](academic.md) | `academic_assessment`, `academic_attendance`, `academic_attendance_alert`, `academic_class_council`, `academic_class_result`, `academic_concept_scale_item`, `academic_council_decision`, `academic_diary_closure`, `academic_enrollment_result`, `academic_final_result`, `academic_grading_scheme`, `academic_grading_scheme_assignment`, `academic_grading_scheme_stage`, `academic_lesson`, `academic_prior_study`, `academic_score`, `academic_stage_result` |
 | [access](access.md) | `access_permission`, `access_role`, `access_role_assignment`, `access_role_permission`, `access_user_access_state` |
 | [audit](audit.md) | `audit_entry` |
 | [communication](communication.md) | `communication_announcement`, `communication_announcement_recipient`, `communication_email_delivery`, `communication_message_template`, `communication_notification_preference`, `communication_push_delivery`, `communication_push_subscription` |

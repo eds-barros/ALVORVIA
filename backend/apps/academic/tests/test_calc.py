@@ -7,7 +7,17 @@ from decimal import Decimal
 
 import pytest
 
-from apps.academic.calc import Item, Rules, round_grade, stage_average, with_recovery, year_average
+from apps.academic.calc import (
+    Item,
+    Rules,
+    final_average,
+    full_year_average,
+    round_grade,
+    stage_average,
+    with_recovery,
+    year_average,
+    year_max,
+)
 
 RULES = Rules(
     Decimal(10),
@@ -55,3 +65,22 @@ def test_recuperacao(policy: str, recovery: Decimal | None, expected: Decimal) -
 )
 def test_arredondamento(mode: str, value: str, expected: str) -> None:
     assert round_grade(Decimal(value), replace(RULES, rounding=mode)) == Decimal(expected)
+
+
+@pytest.mark.parametrize(
+    ("policy", "exam", "expected"),
+    [("none", 9, "4"), ("replace_if_higher", 3, "4"), ("replace_if_higher", 7, "7"), ("average", 7, "5.5"),
+     ("replace", 3, "3")],
+)  # fmt: skip
+def test_recuperacao_final(policy: str, exam: int, expected: str) -> None:
+    assert final_average(RULES, Decimal(4), Decimal(exam), policy) == Decimal(expected)
+    assert final_average(RULES, Decimal(4), None, policy) == Decimal(4)
+
+
+def test_ano_incompleto() -> None:
+    points = replace(RULES, final_formula="sum")
+    assert (year_max(RULES, 4), year_max(points, 4)) == (Decimal(10), Decimal(40))
+    # Na média, a etapa que o aluno não cursou sai da conta; na soma, os pontos são projetados.
+    assert full_year_average(RULES, {3: Decimal(6), 4: Decimal(8)}, 4) == Decimal(7)
+    assert full_year_average(points, {3: Decimal(6), 4: Decimal(8)}, 4) == Decimal(28)
+    assert full_year_average(points, {}, 4) is None

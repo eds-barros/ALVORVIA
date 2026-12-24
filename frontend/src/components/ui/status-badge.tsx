@@ -29,7 +29,7 @@ export function StatusBadge({ tone, children, className }: StatusBadgeProps) {
         className,
       )}
     >
-      {Icon ? <Icon className="size-3.5" aria-hidden="true" /> : null}
+      {Icon ? <Icon className="size-3.5 shrink-0" aria-hidden="true" /> : null}
       {children}
     </span>
   );

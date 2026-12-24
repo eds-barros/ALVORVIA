@@ -1,6 +1,6 @@
 # Módulo `academic` — Diário, avaliação e resultados
 
-Schema: **tenant**. Implementado até a C5.2 (ver o [dicionário](../dicionario/academic.md)); `FinalResult` e `CouncilDecision` são ER e entram na C5.3. Requisitos: RF-ACA-001 a 010, RF-ACA-018, RN-ACA-001 a 010. Decisão: [ADR-0014](../../adr/0014-modelo-academico-unificado.md), [ADR-0036](../../adr/0036-diario-por-turma-disciplina-e-frequencia-em-horas-aula.md) e [ADR-0037](../../adr/0037-sistemas-de-avaliacao-e-fechamento-de-etapa.md).
+Schema: **tenant**. Implementado até a C5.3 (ver o [dicionário](../dicionario/academic.md)). Requisitos: RF-ACA-001 a 010, RF-ACA-018, RN-ACA-001 a 010. Decisão: [ADR-0014](../../adr/0014-modelo-academico-unificado.md), [ADR-0036](../../adr/0036-diario-por-turma-disciplina-e-frequencia-em-horas-aula.md), [ADR-0037](../../adr/0037-sistemas-de-avaliacao-e-fechamento-de-etapa.md) e [ADR-0038](../../adr/0038-apuracao-do-resultado-final-conselho-e-documentos-escolares.md).
 
 ## ER
 
@@ -13,7 +13,12 @@ erDiagram
     ASSESSMENT ||--o{ SCORE : ""
     GRADING_SCHEME ||--o{ DIARY_CLOSURE : "usado em"
     STAGE_RESULT
-    FINAL_RESULT ||--o| COUNCIL_DECISION : ""
+    CLASS_RESULT ||--o{ ENROLLMENT_RESULT : "alunos"
+    ENROLLMENT_RESULT ||--o{ FINAL_RESULT : "disciplinas"
+    GRADING_SCHEME ||--o{ FINAL_RESULT : "aplicado em"
+    CLASS_RESULT ||--o| CLASS_COUNCIL : ""
+    CLASS_COUNCIL ||--o{ COUNCIL_DECISION : ""
+    PRIOR_STUDY
 
     GRADING_SCHEME { uuid id PK
         string name
@@ -26,6 +31,8 @@ erDiagram
         string stage_formula
         string final_formula
         string recovery_policy
+        string final_recovery_policy
+        decimal final_recovery_passing_grade
         bool is_active }
     GRADING_SCHEME_ASSIGNMENT { uuid id PK
         uuid scheme_id FK
@@ -87,10 +94,43 @@ erDiagram
         datetime reopened_at
         string reopen_reason }
     FINAL_RESULT { uuid id PK
-        uuid section_enrollment_id UK
+        uuid result_id FK
+        uuid component_id
+        uuid scheme_id FK
+        decimal year_average
+        decimal exam_score
         decimal final_average
-        decimal attendance_pct
+        string concept
         string status }
+    CLASS_RESULT { uuid id PK
+        uuid class_group_id UK
+        string status
+        datetime published_at
+        string reopen_reason }
+    ENROLLMENT_RESULT { uuid id PK
+        uuid class_result_id FK
+        uuid enrollment_id UK
+        string base_status
+        string status
+        string notified_status
+        decimal attendance_pct }
+    CLASS_COUNCIL { uuid id PK
+        uuid class_result_id UK
+        date held_on
+        text participants
+        uuid document_id }
+    COUNCIL_DECISION { uuid id PK
+        uuid council_id FK
+        uuid enrollment_id
+        string previous_status
+        string choice
+        string reason }
+    PRIOR_STUDY { uuid id PK
+        uuid student_id
+        int year
+        string level_name
+        string school_name
+        json subjects }
 ```
 
 ## Entidades
@@ -107,9 +147,13 @@ erDiagram
 | `Assessment` | Avaliação ou recuperação da etapa | Nome único por turma-disciplina e etapa; no máximo uma recuperação |
 | `Score` | Nota do aluno na avaliação, ou dispensa | Única por (`assessment`, `section_enrollment_id`); nota ou dispensa, nunca as duas |
 | `StageResult` | Conceito e parecer em lançamento; média e horas congeladas no fechamento | Única por (`section_enrollment_id`, `grading_period_id`) |
-| `FinalResult` | Resultado final da turma-disciplina (RF-ACA-007) | Única por `section_enrollment_id`; status `in_progress`, `approved`, `failed_grade`, `failed_attendance`, `recovery`, `approved_by_council` |
+| `ClassResult` | Apuração da turma: não apurada, apurada ou publicada (HU-ACA-004) | Única por `class_group_id` |
+| `EnrollmentResult` | Situação do aluno no ano, antes e depois do conselho, e a última avisada à família | Única por `enrollment_id` |
+| `FinalResult` | Resultado do aluno em cada disciplina (RF-ACA-007) | Única por (`result`, `component_id`) |
 | `DiaryClosure` | Fechamento/reabertura de diário por etapa (RF-ACA-002) | Única por (`section_id`, `grading_period_id`); reabertura exige justificativa |
-| `ClassCouncil` / `CouncilDecision` | Conselho de classe e alterações de resultado (RF-ACA-008) | Decisão referencia ata (`document_id`) |
+| `ClassCouncil` | Conselho de classe final e a ata (`document_id`) (RF-ACA-008) | Um por turma |
+| `CouncilDecision` | Deliberação sobre um aluno | Única por (`council`, `enrollment_id`); vale enquanto a situação apurada for `previous_status` |
+| `PriorStudy` | Ano cursado em outra escola, para o histórico (RF-ACA-010) | Única por (`student_id`, `year`, `level_name`) |
 
 ## Justificativas
 

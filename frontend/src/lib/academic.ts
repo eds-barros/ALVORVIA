@@ -111,3 +111,47 @@ export const RECOVERIES: Options<Scheme["recovery_policy"]> = [
 ];
 export const optionLabel = (options: Options<string>, value: string): string =>
   options.find((o) => o.value === value)?.label ?? value;
+export const FINAL_RECOVERIES: Options<Scheme["recovery_policy"]> = [
+  { value: "none", label: "Sem recuperação final" },
+  { value: "replace_if_higher", label: "Substitui a média do ano se for maior" },
+  { value: "average", label: "Faz média com a média do ano" },
+  { value: "replace", label: "Sempre substitui a média do ano" },
+];
+
+// --------------------------------------------------------------------------- resultado final
+
+export const RESULTS_LIST = "/app/academico/resultados";
+
+export type ClassResult = S["ClassResult"];
+export type StudentResult = S["StudentResult"];
+export type ExamSheet = S["ExamSheet"];
+export type Transcript = S["Transcript"];
+export type ReportCard = S["PortalReportCard"];
+export type Outcome = S["StudentOutcomeEnum"];
+
+const OUTCOME: Record<Outcome, StatusLabel> = {
+  approved: { label: "Aprovado", tone: "success" },
+  approved_by_council: { label: "Aprovado pelo conselho", tone: "success" },
+  completed: { label: "Concluiu o período", tone: "success" },
+  in_recovery: { label: "Em recuperação final", tone: "warning" },
+  failed_grade: { label: "Reprovado por nota", tone: "danger" },
+  failed_attendance: { label: "Reprovado por frequência", tone: "danger" },
+  missing: { label: "Sem notas suficientes", tone: "warning" },
+};
+export const outcomeStatus = (value: Outcome): StatusLabel => OUTCOME[value];
+
+const RESULT: Record<string, StatusLabel> = {
+  open: { label: "Não apurado", tone: "neutral" },
+  computed: { label: "Apurado", tone: "info" },
+  published: { label: "Publicado", tone: "success" },
+};
+export const resultStatus = (value: string): StatusLabel =>
+  RESULT[value] ?? { label: value, tone: "neutral" };
+
+const grade = new Intl.NumberFormat("pt-BR", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 2,
+});
+/** Como no boletim: ao menos uma casa ("8,0"). */
+export const formatFinal = (value: string | null): string =>
+  value === null ? "—" : grade.format(Number(value));

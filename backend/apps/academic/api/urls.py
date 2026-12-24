@@ -3,6 +3,7 @@
 from django.urls import path
 
 from apps.academic.api import grading_views as grading
+from apps.academic.api import result_views as results
 from apps.academic.api import views
 
 urlpatterns = [
@@ -30,5 +31,48 @@ urlpatterns = [
         "portal/students/<uuid:student_id>/frequency/",
         views.PortalFrequencyView.as_view(),
         name="academic-portal-frequency",
+    ),
+    path("results/", results.ResultListView.as_view(), name="academic-results"),
+    path("results/<uuid:class_group_id>/", results.ResultView.as_view(), name="academic-result"),
+    path("results/<uuid:class_group_id>/compute/", results.ResultComputeView.as_view(), name="academic-compute"),
+    path("results/<uuid:class_group_id>/publish/", results.ResultPublishView.as_view(), name="academic-publish"),
+    path("results/<uuid:class_group_id>/reopen/", results.ResultReopenView.as_view(), name="academic-reopen"),
+    path("results/<uuid:class_group_id>/council/", results.CouncilView.as_view(), name="academic-council"),
+    path(
+        "results/<uuid:class_group_id>/council/document/",
+        results.CouncilDocumentView.as_view(),
+        name="academic-council-document",
+    ),
+    path(
+        "results/<uuid:class_group_id>/report-cards/",
+        results.ClassReportCardsView.as_view(),
+        name="academic-class-report-cards",
+    ),
+    path(
+        "enrollments/<uuid:enrollment_id>/report-card/",
+        results.EnrollmentReportCardView.as_view(),
+        name="academic-report-card",
+    ),
+    path(
+        "sections/<uuid:section_id>/final-recovery/",
+        results.FinalRecoveryView.as_view(),
+        name="academic-final-recovery",
+    ),
+    path("students/<uuid:student_id>/transcript/", results.TranscriptView.as_view(), name="academic-transcript"),
+    path(
+        "students/<uuid:student_id>/prior-studies/",
+        results.PriorStudyCreateView.as_view(),
+        name="academic-prior-studies",
+    ),
+    path("prior-studies/<uuid:prior_id>/", results.PriorStudyView.as_view(), name="academic-prior-study"),
+    path(
+        "portal/students/<uuid:student_id>/report-cards/",
+        results.PortalReportCardsView.as_view(),
+        name="academic-portal-report-cards",
+    ),
+    path(
+        "portal/students/<uuid:student_id>/report-cards/<uuid:enrollment_id>/",
+        results.PortalReportCardPdfView.as_view(),
+        name="academic-portal-report-card",
     ),
 ]

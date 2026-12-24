@@ -41,9 +41,9 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-MAT-006 | Bolsas e descontos na matrícula | RF-MAT-011, RF-FIN-003, RN-FIN-003 | _pendente_ | _pendente_ | Especificada |
 | HU-ACA-001 | Registrar aula e frequência | RF-ACA-001, RN-ACA-006, RN-ACA-008 | `apps/academic/diary.py` | `test_diary_api.py` | Implementada (C5.1) |
 | HU-ACA-002 | Configurar sistema de avaliação | RF-ACA-003, RF-ACA-004, RN-ACA-003 | `apps/academic/schemes.py`, `calc.py` | `test_grading_api.py`, `test_calc.py` | Implementada (C5.2) |
-| HU-ACA-003 | Lançar notas e recuperação | RF-ACA-005, RF-ACA-006, RN-ACA-005, RN-ACA-007 | `apps/academic/grading.py` | `test_grading_api.py` | Implementada (C5.2; recuperação final na C5.3) |
-| HU-ACA-004 | Apurar resultado final | RF-ACA-007, RF-ACA-008, RN-ACA-001, RN-ACA-004 | _pendente_ | _pendente_ | Especificada |
-| HU-ACA-005 | Boletim | RF-ACA-009, RF-POR-002 | _pendente_ | _pendente_ | Especificada |
+| HU-ACA-003 | Lançar notas e recuperação | RF-ACA-005, RF-ACA-006, RN-ACA-005, RN-ACA-007 | `apps/academic/grading.py` | `test_grading_api.py` | Implementada (C5.2 e C5.3) |
+| HU-ACA-004 | Apurar resultado final | RF-ACA-007, RF-ACA-008, RN-ACA-001, RN-ACA-004 | `apps/academic/results.py`, `council.py` | `test_results_api.py` | Implementada (C5.3) |
+| HU-ACA-005 | Boletim | RF-ACA-009, RF-POR-002 | `apps/academic/report_cards.py` | `test_results_api.py` | Implementada (C5.3) |
 | HU-ACA-006 | Alerta de frequência | RF-ACA-018, RN-ACA-009 | `apps/academic/frequency.py` | `test_diary_api.py` | Implementada (C5.1) |
 | HU-FIN-001 | Planos de pagamento | RF-FIN-001, RN-FIN-001, RN-FIN-008 | _pendente_ | _pendente_ | Especificada |
 | HU-FIN-002 | Emitir boleto e PIX | RF-FIN-004, RN-FIN-010 | _pendente_ | _pendente_ | Especificada |
@@ -61,7 +61,7 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 
 Requisitos de R1 que serão detalhados em histórias na Parte A do ciclo do respectivo módulo (RF-PLT-003, RF-PLT-010, RF-IAM-009, RF-IAM-010 e RF-AUD-003 foram atendidos no C1B.1, §6):
 
-RF-NUC-007, RF-CAD-008, RF-ACA-002, RF-ACA-010, RF-FIN-002, RF-POR-004, RF-POR-005, RF-BI-002, RF-IMP-003
+RF-NUC-007, RF-CAD-008, RF-FIN-002, RF-POR-004, RF-POR-005, RF-BI-002, RF-IMP-003
 
 ## 3. Regras transversais
 
@@ -288,3 +288,16 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | RF-ACA-002, RN-ACA-007 (fechamento, reabertura e aviso) | `grading.close_stage`, `reopen_stage`; `communication/handlers.py` | `test_grading_api.py::test_lancar_fechar_reabrir_e_avisar` |
 | RN-ACA-006 (prazo da etapa) e acompanhamento | `diary.authorize_stage`, `grading_views.ClosingListView` | `test_grading_api.py::test_prazo_vencido_e_acompanhamento` |
 | Telas (T-140, T-171, T-304, T-305) | `/app/professor/turmas/{id}/notas`, `/app/academico/fechamento`, `/app/academico/avaliacao` | `frontend/src/components/__tests__/grades.test.tsx` |
+
+## 20. Resultado final, conselho, boletim e histórico (ciclo C5.3)
+
+| Requisito | Implementação | Testes (`apps/academic/tests/test_results_api.py`) |
+|---|---|---|
+| RF-ACA-006 (recuperação final) | `results.save_exams`, `calc.py` | `test_calc.py::test_recuperacao_final`, `::test_recuperacao_final_muda_ate_a_primeira_apuracao` |
+| RF-ACA-007, HU-ACA-004 (apurar, publicar e reabrir) | `results.compute`, `publish_result`, `reopen_result` | `::test_apurar_recuperar_deliberar_e_publicar`, `::test_pendencias_e_acompanhamento` |
+| RN-ACA-001 (frequência mínima) | `results.compute` | `::test_frequencia_minima_nao_arredonda` |
+| RF-ACA-008, RN-ACA-004 (conselho e ata) | `council.save_council` | `::test_apurar_recuperar_deliberar_e_publicar`, `::test_quem_entrou_depois_infantil_e_conselho_por_frequencia` |
+| RF-ACA-009, RF-POR-002, HU-ACA-005 (boletim) | `report_cards.py`, `pdf.py` | `::test_boletim_no_portal_e_na_secretaria`, `::test_boletim_avisado_quando_a_ultima_disciplina_fecha` |
+| RF-ACA-010 (histórico escolar) | `transcripts.py` | `::test_historico_escolar` |
+| Reprovado repete a série na rematrícula | `enrollment/re_enrollments.py`, `core.ports.AcademicOutcomePort` | `apps/enrollment/tests/` `::test_reprovado_repete_a_serie` |
+| Telas (T-141, T-142, T-403) | `/app/academico/resultados`, `/app/academico/historico/{aluno}`, `/portal/academico` | `frontend/src/components/__tests__/results.test.tsx` |

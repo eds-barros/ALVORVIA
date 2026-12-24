@@ -12,6 +12,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 from django_tenants.utils import schema_context
 
+from apps.academic.models import ClassResult, EnrollmentResult
 from apps.core.ports import register_financial_standing
 from apps.curriculum import class_services
 from apps.curriculum import services as curriculum
@@ -119,6 +120,33 @@ def test_campanha_valida_periodos_prazo_e_unicidade(api: Any, campaign: dict[str
     assert api.get(CAMPAIGNS, HTTP_HOST=other).json() == []
     assert api.get(f"{CAMPAIGNS}{created['id']}/", HTTP_HOST=other).status_code == 404
     assert api.post(CAMPAIGNS, _payload(campaign), format="json", HTTP_HOST=other).status_code == 403
+
+
+def test_reprovado_repete_a_serie(api: Any, campaign: dict[str, Any], make_member: Any) -> None:
+    """Com reprovação publicada (RF-ACA-007), a oferta é a mesma série; antes disso, a seguinte."""
+    _open(api, campaign, make_member)
+    with schema_context(campaign["tenant"].schema_name):
+        origin = Enrollment.objects.get(academic_period_id=campaign["period"])
+        class_services.create_class_group(
+            class_services.ClassGroupInput(
+                unit_id=campaign["unit"], academic_period_id=campaign["next"], level_id=origin.level_id, name="1º A",
+                shift="morning", capacity=5,
+            ),
+            actor_id=ACTOR,
+        )  # fmt: skip
+        found = ClassResult.objects.create(
+            class_group_id=campaign["group"], unit_id=campaign["unit"], academic_period_id=campaign["period"],
+            status="computed",
+        )  # fmt: skip
+        EnrollmentResult.objects.create(
+            class_result=found, enrollment_id=origin.id, student_id=campaign["child"], base_status="failed_grade",
+            status="failed_grade", given_hours=10, absent_hours=0, min_attendance_pct=75,
+        )  # fmt: skip
+    host = _session(api, campaign["tenant"], campaign["user"])
+    assert [g["name"] for g in api.get(PORTAL, HTTP_HOST=host).json()[0]["class_groups"]] == ["2º A"]
+    with schema_context(campaign["tenant"].schema_name):
+        ClassResult.objects.update(status="published")
+    assert [g["name"] for g in api.get(PORTAL, HTTP_HOST=host).json()[0]["class_groups"]] == ["1º A"]
 
 
 def test_responsavel_rematricula_e_reserva_a_vaga(api: Any, campaign: dict[str, Any], make_member: Any) -> None:

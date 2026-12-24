@@ -40,6 +40,8 @@ class SchemeWriteSerializer(serializers.Serializer):  # type: ignore[type-arg]
     stage_formula = serializers.ChoiceField(choices=GradingScheme.Formula.choices, default="weighted")
     final_formula = serializers.ChoiceField(choices=GradingScheme.Formula.choices, default="arithmetic")
     recovery_policy = serializers.ChoiceField(choices=GradingScheme.Recovery.choices, default="replace_if_higher")
+    final_recovery_policy = serializers.ChoiceField(choices=GradingScheme.Recovery.choices, default="none")
+    final_recovery_passing_grade = serializers.DecimalField(**GRADE, default=Decimal(6))
     is_active = serializers.BooleanField(default=True)
     weights = SchemeWeightSerializer(many=True, default=list)
     concepts = SchemeConceptSerializer(many=True, default=list)
@@ -49,6 +51,7 @@ class SchemeWriteSerializer(serializers.Serializer):  # type: ignore[type-arg]
 class SchemeSerializer(SchemeWriteSerializer):
     id = serializers.UUIDField()
     is_used = serializers.BooleanField(help_text="Há diário fechado com o sistema: as regras não mudam")
+    is_final_locked = serializers.BooleanField(help_text="Há resultado apurado: a recuperação final não muda")
 
 
 class LevelOptionSerializer(serializers.Serializer):  # type: ignore[type-arg]
@@ -140,6 +143,7 @@ class GradeSheetSerializer(serializers.Serializer):  # type: ignore[type-arg]
     status = serializers.ChoiceField(choices=DiaryClosure.Status.choices)
     scheme = SchemeSummarySerializer(allow_null=True)
     is_graded = serializers.BooleanField(help_text="Falso quando a disciplina não tem avaliação")
+    has_final_recovery = serializers.BooleanField(help_text="O sistema e o período preveem recuperação final")
     assessments = AssessmentSerializer(many=True)
     rows = GradeRowSerializer(many=True)
     pending = serializers.ListField(child=serializers.CharField(), help_text="O que impede o fechamento")

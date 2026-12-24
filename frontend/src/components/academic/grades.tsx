@@ -187,6 +187,14 @@ export function GradesScreen({
               {s.name}
             </Link>
           ))}
+          {sheet.has_final_recovery ? (
+            <Link
+              href={`${base}/recuperacao-final`}
+              className="text-link inline-flex min-h-11 items-center px-2 text-sm font-medium underline-offset-2 hover:underline"
+            >
+              Recuperação final
+            </Link>
+          ) : null}
         </nav>
         <p className="flex flex-wrap items-center gap-2 text-sm">
           <StatusBadge tone={status.tone}>{status.label}</StatusBadge>

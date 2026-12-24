@@ -18,7 +18,7 @@ from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
 
-from apps.academic import calc, diary, schemes
+from apps.academic import calc, diary, results, schemes
 from apps.academic.diary import Author, _invalid
 from apps.academic.models import (
     Assessment,
@@ -32,8 +32,8 @@ from apps.academic.models import (
 from apps.audit.interfaces import AuditAction, record
 from apps.core.events import DomainEvent, publish
 from apps.core.exceptions import ConflictError, NotFoundError, PermissionDeniedError
-from apps.curriculum.interfaces import SectionInfo
-from apps.enrollment.interfaces import SectionMember, section_members
+from apps.curriculum.interfaces import SectionInfo, lock_class_group, sections_in
+from apps.enrollment.interfaces import SectionMember, class_enrollments, section_members
 from apps.institution.interfaces import StageInfo, period_info, period_stages
 
 ZERO = Decimal("0")
@@ -53,6 +53,17 @@ class StageGradesChanged(DomainEvent):
     student_id: uuid.UUID
     unit_id: uuid.UUID
     subject_name: str
+    stage_name: str
+
+
+@dataclass(frozen=True, kw_only=True)
+class ReportCardAvailable(DomainEvent):
+    """Todas as disciplinas da turma fecharam a etapa: o boletim está completo (HU-ACA-005)."""
+
+    event_type: ClassVar[str] = "ReportCardAvailable"
+    aggregate_type: ClassVar[str] = "enrollment.Enrollment"
+    student_id: uuid.UUID
+    unit_id: uuid.UUID
     stage_name: str
 
 
@@ -175,7 +186,7 @@ def sheets(sections: list[SectionInfo], stages: dict[uuid.UUID, StageInfo]) -> l
     for sc in Score.objects.filter(assessment_id__in=wanted):
         scores[sc.section_enrollment_id][sc.assessment_id] = sc
     everyone = [m.id for group in members.values() for m in group]
-    results = {
+    saved_results = {
         (r.section_enrollment_id, r.grading_period_id): r
         for r in StageResult.objects.filter(section_enrollment_id__in=everyone, grading_period_id__in=stage_ids)
     }
@@ -196,7 +207,7 @@ def sheets(sections: list[SectionInfo], stages: dict[uuid.UUID, StageInfo]) -> l
         rows = []
         for member, is_required in _stage_members(members[section.id], stage):
             row = Row(member, is_required, scores=scores.get(member.id, {}))
-            if saved := results.get((member.id, stage.id)):
+            if saved := saved_results.get((member.id, stage.id)):
                 row.concept, row.report = saved.concept, saved.report
             if scheme:
                 _fill(row, group, scheme, rules[scheme.id])
@@ -463,7 +474,27 @@ def close_stage(section: SectionInfo, stage: StageInfo, author: Author) -> Diary
     reason = reason or (closure.reopen_reason if was_closed_before else "")
     changes = {"status": [old, Status.CLOSED.value], **changed}
     _audit(AuditAction.UPDATE, DiaryClosure, closure.id, section.unit_id, changes, reason)
+    if not was_closed_before:
+        _announce_report_card(section, stage)
     return closure
+
+
+def _announce_report_card(section: SectionInfo, stage: StageInfo) -> None:
+    """Avisa uma única vez, quando a última disciplina da turma fecha a etapa."""
+    if section.class_group_id is None:
+        return
+    # Dois professores fechando ao mesmo tempo: o segundo espera e enxerga o fechamento do primeiro.
+    lock_class_group(section.class_group_id)
+    ids = {s.id for s in sections_in(None, class_group_id=section.class_group_id)}
+    closed = DiaryClosure.objects.filter(section_id__in=ids, grading_period_id=stage.id, closed_at__isnull=False)
+    if closed.count() < len(ids):
+        return
+    for e in class_enrollments([section.class_group_id]):
+        publish(
+            ReportCardAvailable(
+                aggregate_id=e.id, student_id=e.student_id, unit_id=section.unit_id, stage_name=stage.name
+            )
+        )
 
 
 @transaction.atomic
@@ -477,6 +508,7 @@ def reopen_stage(section: SectionInfo, stage: StageInfo, author: Author) -> Diar
     period = period_info(section.academic_period_id)
     if period is None or period.status == diary.CLOSED or stage.is_closed:
         raise ConflictError("A etapa ou o período letivo está encerrado.", code="stage_closed")
+    results.ensure_not_published(section)
     closure = diary.lock_closure(section, stage)
     if closure.status != Status.CLOSED:
         raise ConflictError("O diário não está fechado.", code="diary_not_closed")

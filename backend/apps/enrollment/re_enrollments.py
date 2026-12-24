@@ -18,7 +18,7 @@ from django.utils import timezone
 
 from apps.audit.interfaces import AuditAction, record
 from apps.core.exceptions import ConflictError, DomainError, NotFoundError
-from apps.core.ports import financial_standing
+from apps.core.ports import academic_outcome, financial_standing
 from apps.curriculum.interfaces import ClassGroupInfo, class_groups_for, level_steps
 from apps.documents.interfaces import Download, UploadedFile
 from apps.enrollment import contracts, requirements, services
@@ -166,11 +166,14 @@ def candidates(campaign: ReEnrollmentCampaign, student_ids: Iterable[uuid.UUID] 
     groups = class_groups_for(campaign.unit_id, campaign.to_period_id)
     levels = level_steps({e.level_id for e in rows})
     overdue = _overdue(campaign.unit_id, ids)
+    outcome = academic_outcome()
+    retained = outcome.retained_enrollments({e.id for e in rows}) if outcome else set()
     result = []
     for origin in rows:
         sequence, level_name = levels.get(origin.level_id, (0, ""))
-        # A série seguinte é uma proposta: não há resultado final no sistema até o módulo acadêmico (C5).
-        targets = [g for g in groups if g.program_id == origin.program_id and g.level_sequence == sequence + 1]
+        # Sem resultado publicado, a série seguinte é uma proposta. Com reprovação, o aluno repete a série.
+        target = sequence if origin.id in retained else sequence + 1
+        targets = [g for g in groups if g.program_id == origin.program_id and g.level_sequence == target]
         renewal = renewals.get(origin.student_id)
         if renewal is not None:
             situation = "requested" if renewal.status == Enrollment.Status.PENDING else "confirmed"

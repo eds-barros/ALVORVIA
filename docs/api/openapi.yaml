@@ -114,6 +114,34 @@ paths:
                 items:
                   $ref: '#/components/schemas/ClosingRow'
           description: ''
+  /api/v1/academic/enrollments/{enrollment_id}/report-card/:
+    get:
+      operationId: academic_report_card
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: stage_id
+        schema:
+          type: string
+          format: uuid
+        description: 'Até esta etapa; padrão: o ano'
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/academic/grading-schemes/:
     get:
       operationId: grading_schemes_list
@@ -422,6 +450,321 @@ paths:
                 items:
                   $ref: '#/components/schemas/PortalFrequency'
           description: ''
+  /api/v1/academic/portal/students/{student_id}/report-cards/:
+    get:
+      operationId: portal_report_cards
+      description: Notas e faltas das etapas fechadas, da matrícula mais recente à
+        mais antiga (T-403).
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PortalReportCard'
+          description: ''
+  /api/v1/academic/portal/students/{student_id}/report-cards/{enrollment_id}/:
+    get:
+      operationId: portal_report_card_pdf
+      description: 'Rotas do diário: a permissão depende da turma e é conferida em
+        ``_scope``.'
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: stage_id
+        schema:
+          type: string
+          format: uuid
+        description: 'Até esta etapa; padrão: o ano'
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/academic/prior-studies/{prior_id}/:
+    put:
+      operationId: academic_prior_studies_update
+      parameters:
+      - in: path
+        name: prior_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PriorStudyWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PriorStudyWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PriorStudyWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transcript'
+          description: ''
+    delete:
+      operationId: academic_prior_studies_destroy
+      parameters:
+      - in: path
+        name: prior_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/academic/results/:
+    get:
+      operationId: academic_results_list
+      description: Situação da apuração por turma, nos períodos em andamento.
+      parameters:
+      - in: query
+        name: unit_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClassResultRow'
+          description: ''
+  /api/v1/academic/results/{class_group_id}/:
+    get:
+      operationId: academic_results_retrieve
+      parameters:
+      - in: path
+        name: class_group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassResult'
+          description: ''
+  /api/v1/academic/results/{class_group_id}/compute/:
+    post:
+      operationId: academic_results_compute
+      description: 'Apura o resultado da turma: frequência, nota, recuperação final
+        e conselho (RN-ACA-004).'
+      parameters:
+      - in: path
+        name: class_group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassResult'
+          description: ''
+  /api/v1/academic/results/{class_group_id}/council/:
+    put:
+      operationId: academic_council_update
+      description: Registra o conselho de classe e gera a ata (T-141).
+      parameters:
+      - in: path
+        name: class_group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CouncilWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CouncilWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CouncilWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassResult'
+          description: ''
+  /api/v1/academic/results/{class_group_id}/council/document/:
+    get:
+      operationId: academic_council_document
+      parameters:
+      - in: path
+        name: class_group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicDownload'
+          description: ''
+  /api/v1/academic/results/{class_group_id}/publish/:
+    post:
+      operationId: academic_results_publish
+      description: Publica para as famílias. Depois disso, só a Direção reabre.
+      parameters:
+      - in: path
+        name: class_group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassResult'
+          description: ''
+  /api/v1/academic/results/{class_group_id}/reopen/:
+    post:
+      operationId: academic_results_reopen
+      parameters:
+      - in: path
+        name: class_group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reopen'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Reopen'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Reopen'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassResult'
+          description: ''
+  /api/v1/academic/results/{class_group_id}/report-cards/:
+    get:
+      operationId: academic_class_report_cards
+      description: Boletins da turma em um PDF, um aluno por página (T-142).
+      parameters:
+      - in: path
+        name: class_group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: stage_id
+        schema:
+          type: string
+          format: uuid
+        description: 'Até esta etapa; padrão: o ano'
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/academic/sections/:
     get:
       operationId: academic_sections
@@ -547,6 +890,63 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GradeSheet'
+          description: ''
+  /api/v1/academic/sections/{section_id}/final-recovery/:
+    get:
+      operationId: academic_final_recovery_retrieve
+      description: Notas da recuperação final ou do exame, só de quem ficou abaixo
+        da média do ano (RF-ACA-006).
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamSheet'
+          description: ''
+    put:
+      operationId: academic_final_recovery_update
+      description: Notas da recuperação final ou do exame, só de quem ficou abaixo
+        da média do ano (RF-ACA-006).
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExamWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExamWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamSheet'
           description: ''
   /api/v1/academic/sections/{section_id}/grades/:
     get:
@@ -677,6 +1077,83 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GradeSheet'
+          description: ''
+  /api/v1/academic/students/{student_id}/prior-studies/:
+    post:
+      operationId: academic_prior_studies_create
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PriorStudyWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PriorStudyWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PriorStudyWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transcript'
+          description: ''
+  /api/v1/academic/students/{student_id}/transcript/:
+    get:
+      operationId: academic_transcript_retrieve
+      description: Histórico escolar do aluno (T-142, RF-ACA-010).
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transcript'
+          description: ''
+    post:
+      operationId: academic_transcript_issue
+      description: Gera o PDF e o arquiva nos documentos do aluno; cada emissão é
+        uma versão.
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicDownload'
           description: ''
   /api/v1/academic/today/:
     get:
@@ -7093,6 +7570,19 @@ paths:
           description: No response body
 components:
   schemas:
+    AcademicDownload:
+      type: object
+      properties:
+        url:
+          type: string
+        expires_in:
+          type: integer
+        filename:
+          type: string
+      required:
+      - expires_in
+      - filename
+      - url
     AcademicPeriodKindEnum:
       enum:
       - annual
@@ -7971,6 +8461,14 @@ components:
         * `autism` - Transtorno do espectro autista
         * `gifted` - Altas habilidades/superdotação
         * `other` - Outra
+    ChoiceEnum:
+      enum:
+      - approve
+      - keep
+      type: string
+      description: |-
+        * `approve` - Aprovar
+        * `keep` - Manter o resultado
     ClassGroup:
       type: object
       properties:
@@ -8182,6 +8680,115 @@ components:
       - name
       - shift
       - unit_id
+    ClassResult:
+      type: object
+      properties:
+        class_group_id:
+          type: string
+          format: uuid
+        class_group_name:
+          type: string
+        level_name:
+          type: string
+        period_name:
+          type: string
+        status:
+          $ref: '#/components/schemas/ClassResultStatusEnum'
+        computed_at:
+          type: string
+          format: date-time
+          nullable: true
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        stages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Stage'
+        pending:
+          type: array
+          items:
+            type: string
+          description: O que impede a apuração
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentResult'
+        council:
+          allOf:
+          - $ref: '#/components/schemas/Council'
+          nullable: true
+          description: Só para quem registra o conselho
+        has_council:
+          type: boolean
+        can_manage:
+          type: boolean
+        can_council:
+          type: boolean
+        can_reopen:
+          type: boolean
+      required:
+      - can_council
+      - can_manage
+      - can_reopen
+      - class_group_id
+      - class_group_name
+      - computed_at
+      - council
+      - has_council
+      - level_name
+      - pending
+      - period_name
+      - published_at
+      - stages
+      - status
+      - students
+    ClassResultRow:
+      type: object
+      properties:
+        class_group_id:
+          type: string
+          format: uuid
+        class_group_name:
+          type: string
+        level_name:
+          type: string
+        unit_name:
+          type: string
+        period_name:
+          type: string
+        status:
+          $ref: '#/components/schemas/ClassResultStatusEnum'
+        pending_total:
+          type: integer
+          description: Itens que impedem a apuração
+        students_total:
+          type: integer
+        counts:
+          type: array
+          items:
+            $ref: '#/components/schemas/OutcomeCount'
+      required:
+      - class_group_id
+      - class_group_name
+      - counts
+      - level_name
+      - pending_total
+      - period_name
+      - status
+      - students_total
+      - unit_name
+    ClassResultStatusEnum:
+      enum:
+      - open
+      - computed
+      - published
+      type: string
+      description: |-
+        * `open` - Não apurado
+        * `computed` - Apurado
+        * `published` - Publicado
     ClosingRow:
       type: object
       properties:
@@ -8464,6 +9071,59 @@ components:
       - published_at
       - title
       - version
+    Council:
+      type: object
+      properties:
+        held_on:
+          type: string
+          format: date
+        participants:
+          type: string
+        notes:
+          type: string
+          default: ''
+        decisions:
+          type: array
+          items:
+            $ref: '#/components/schemas/CouncilDecision'
+        has_document:
+          type: boolean
+      required:
+      - has_document
+      - held_on
+      - participants
+    CouncilDecision:
+      type: object
+      properties:
+        enrollment_id:
+          type: string
+          format: uuid
+        choice:
+          $ref: '#/components/schemas/ChoiceEnum'
+        reason:
+          type: string
+          default: ''
+      required:
+      - choice
+      - enrollment_id
+    CouncilWrite:
+      type: object
+      properties:
+        held_on:
+          type: string
+          format: date
+        participants:
+          type: string
+        notes:
+          type: string
+          default: ''
+        decisions:
+          type: array
+          items:
+            $ref: '#/components/schemas/CouncilDecision'
+      required:
+      - held_on
+      - participants
     Curriculum:
       type: object
       properties:
@@ -9218,6 +9878,106 @@ components:
       - start_date
       - title
       - unit_id
+    ExamEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+      required:
+      - id
+    ExamRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        registration_number:
+          type: string
+        year_average:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        exam_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        final_average:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        status:
+          $ref: '#/components/schemas/StudentOutcomeEnum'
+      required:
+      - exam_score
+      - final_average
+      - id
+      - registration_number
+      - status
+      - student_name
+      - year_average
+    ExamSheet:
+      type: object
+      properties:
+        section:
+          $ref: '#/components/schemas/DiarySection'
+        stage:
+          allOf:
+          - $ref: '#/components/schemas/Stage'
+          nullable: true
+        result_status:
+          $ref: '#/components/schemas/ClassResultStatusEnum'
+        max_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        passing_grade:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamRow'
+        can_edit:
+          type: boolean
+        needs_reason:
+          type: boolean
+        locked_reason:
+          type: string
+      required:
+      - can_edit
+      - locked_reason
+      - max_value
+      - needs_reason
+      - passing_grade
+      - result_status
+      - rows
+      - section
+      - stage
+    ExamWrite:
+      type: object
+      properties:
+        scores:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamEntry'
+        reason:
+          type: string
+          default: ''
+      required:
+      - scores
     FileUpload:
       type: object
       properties:
@@ -9300,6 +10060,9 @@ components:
         is_graded:
           type: boolean
           description: Falso quando a disciplina não tem avaliação
+        has_final_recovery:
+          type: boolean
+          description: O sistema e o período preveem recuperação final
         assessments:
           type: array
           items:
@@ -9325,6 +10088,7 @@ components:
       - assessments
       - can_edit
       - can_reopen
+      - has_final_recovery
       - is_graded
       - locked_reason
       - needs_reason
@@ -10685,6 +11449,16 @@ components:
         * `unit` - unit
         * `institution` - institution
         * `default` - default
+    OutcomeCount:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/StudentOutcomeEnum'
+        total:
+          type: integer
+      required:
+      - status
+      - total
     OutcomeEnum:
       enum:
       - success
@@ -11801,6 +12575,56 @@ components:
       - situation
       - student_id
       - student_name
+    PortalReportCard:
+      type: object
+      properties:
+        enrollment_id:
+          type: string
+          format: uuid
+        period_name:
+          type: string
+        class_group_name:
+          type: string
+        stages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Stage'
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportCardLine'
+        has_content:
+          type: boolean
+          description: 'Há etapa fechada: o PDF pode ser baixado'
+        result:
+          nullable: true
+          description: |-
+            Nulo até a publicação
+
+            * `approved` - Aprovado
+            * `approved_by_council` - Aprovado pelo conselho
+            * `completed` - Concluiu o período
+            * `in_recovery` - Em recuperação final
+            * `failed_grade` - Reprovado por nota
+            * `failed_attendance` - Reprovado por frequência
+            * `missing` - Sem notas suficientes
+          oneOf:
+          - $ref: '#/components/schemas/StudentOutcomeEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        attendance_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+      required:
+      - attendance_pct
+      - class_group_name
+      - enrollment_id
+      - has_content
+      - period_name
+      - result
+      - stages
+      - subjects
     PortalStudent:
       type: object
       properties:
@@ -12231,6 +13055,48 @@ components:
       - category
       - channel
       - enabled
+    PriorStudyWrite:
+      type: object
+      properties:
+        year:
+          type: integer
+        level_name:
+          type: string
+          maxLength: 60
+        school_name:
+          type: string
+          maxLength: 150
+        city:
+          type: string
+          maxLength: 100
+        state:
+          type: string
+          description: UF
+          pattern: ^[A-Za-z]{2}$
+        outcome:
+          type: string
+          maxLength: 60
+        total_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+          nullable: true
+        attendance_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/TranscriptSubject'
+      required:
+      - city
+      - level_name
+      - outcome
+      - school_name
+      - state
+      - year
     Program:
       type: object
       properties:
@@ -12591,6 +13457,97 @@ components:
       required:
       - class_group_id
       - student_id
+    Reopen:
+      type: object
+      properties:
+        reason:
+          type: string
+          default: ''
+    ReportCardCell:
+      type: object
+      properties:
+        stage_id:
+          type: string
+          format: uuid
+        is_closed:
+          type: boolean
+        grade:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+        recovery_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+        concept:
+          type: string
+        report:
+          type: string
+        absent_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+          nullable: true
+      required:
+      - absent_hours
+      - concept
+      - grade
+      - is_closed
+      - recovery_score
+      - report
+      - stage_id
+    ReportCardFinal:
+      type: object
+      properties:
+        year_average:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        exam_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        final_average:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        concept:
+          type: string
+        absent_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+        status:
+          $ref: '#/components/schemas/StudentOutcomeEnum'
+      required:
+      - absent_hours
+      - concept
+      - exam_score
+      - final_average
+      - status
+      - year_average
+    ReportCardLine:
+      type: object
+      properties:
+        subject_name:
+          type: string
+        stages:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportCardCell'
+        final:
+          allOf:
+          - $ref: '#/components/schemas/ReportCardFinal'
+          nullable: true
+      required:
+      - final
+      - stages
+      - subject_name
     RequiredDocument:
       type: object
       properties:
@@ -12956,6 +13913,15 @@ components:
           allOf:
           - $ref: '#/components/schemas/RecoveryPolicyEnum'
           default: replace_if_higher
+        final_recovery_policy:
+          allOf:
+          - $ref: '#/components/schemas/RecoveryPolicyEnum'
+          default: none
+        final_recovery_passing_grade:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          default: '6.00'
         is_active:
           type: boolean
           default: true
@@ -12977,8 +13943,12 @@ components:
         is_used:
           type: boolean
           description: 'Há diário fechado com o sistema: as regras não mudam'
+        is_final_locked:
+          type: boolean
+          description: 'Há resultado apurado: a recuperação final não muda'
       required:
       - id
+      - is_final_locked
       - is_used
       - kind
       - name
@@ -13099,6 +14069,15 @@ components:
           allOf:
           - $ref: '#/components/schemas/RecoveryPolicyEnum'
           default: replace_if_higher
+        final_recovery_policy:
+          allOf:
+          - $ref: '#/components/schemas/RecoveryPolicyEnum'
+          default: none
+        final_recovery_passing_grade:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          default: '6.00'
         is_active:
           type: boolean
           default: true
@@ -13781,6 +14760,84 @@ components:
       - registration_number
       - status
       - unit_id
+    StudentOutcomeEnum:
+      enum:
+      - approved
+      - approved_by_council
+      - completed
+      - in_recovery
+      - failed_grade
+      - failed_attendance
+      - missing
+      type: string
+      description: |-
+        * `approved` - Aprovado
+        * `approved_by_council` - Aprovado pelo conselho
+        * `completed` - Concluiu o período
+        * `in_recovery` - Em recuperação final
+        * `failed_grade` - Reprovado por nota
+        * `failed_attendance` - Reprovado por frequência
+        * `missing` - Sem notas suficientes
+    StudentResult:
+      type: object
+      properties:
+        enrollment_id:
+          type: string
+          format: uuid
+        student_id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        registration_number:
+          type: string
+        status:
+          $ref: '#/components/schemas/StudentOutcomeEnum'
+        base_status:
+          allOf:
+          - $ref: '#/components/schemas/StudentOutcomeEnum'
+          description: |-
+            Antes do conselho
+
+            * `approved` - Aprovado
+            * `approved_by_council` - Aprovado pelo conselho
+            * `completed` - Concluiu o período
+            * `in_recovery` - Em recuperação final
+            * `failed_grade` - Reprovado por nota
+            * `failed_attendance` - Reprovado por frequência
+            * `missing` - Sem notas suficientes
+        can_deliberate:
+          type: boolean
+          description: O conselho pode mudar a situação
+        attendance_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        min_attendance_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        absent_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubjectResult'
+      required:
+      - absent_hours
+      - attendance_pct
+      - base_status
+      - can_deliberate
+      - enrollment_id
+      - min_attendance_pct
+      - registration_number
+      - status
+      - student_id
+      - student_name
+      - subjects
     StudentStatusEnum:
       enum:
       - prospect
@@ -13892,6 +14949,41 @@ components:
       - code
       - id
       - name
+    SubjectResult:
+      type: object
+      properties:
+        subject_name:
+          type: string
+        year_average:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        exam_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        final_average:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        concept:
+          type: string
+        stages_count:
+          type: integer
+          description: Etapas cursadas; menor que o total para quem entrou depois
+        status:
+          $ref: '#/components/schemas/StudentOutcomeEnum'
+      required:
+      - concept
+      - exam_score
+      - final_average
+      - stages_count
+      - status
+      - subject_name
+      - year_average
     SubjectWrite:
       type: object
       properties:
@@ -14373,6 +15465,96 @@ components:
       - access_expires_in
       - refresh
       - session
+    Transcript:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        registration_number:
+          type: string
+        years:
+          type: array
+          items:
+            $ref: '#/components/schemas/TranscriptYear'
+        issued_at:
+          type: string
+          format: date-time
+          nullable: true
+        issues_total:
+          type: integer
+      required:
+      - issued_at
+      - issues_total
+      - registration_number
+      - student_id
+      - student_name
+      - years
+    TranscriptSubject:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 150
+        grade:
+          type: string
+          default: ''
+          description: Nota ou conceito
+          maxLength: 20
+        hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+          nullable: true
+      required:
+      - name
+    TranscriptYear:
+      type: object
+      properties:
+        prior_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Preenchido quando é de outra escola
+        year:
+          type: integer
+        level_name:
+          type: string
+        school_name:
+          type: string
+        place:
+          type: string
+        outcome:
+          type: string
+        is_final:
+          type: boolean
+        total_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,2})?$
+          nullable: true
+        attendance_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/TranscriptSubject'
+      required:
+      - attendance_pct
+      - is_final
+      - level_name
+      - outcome
+      - place
+      - prior_id
+      - school_name
+      - subjects
+      - total_hours
+      - year
     TransferOption:
       type: object
       properties:

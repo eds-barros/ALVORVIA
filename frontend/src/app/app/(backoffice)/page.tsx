@@ -67,6 +67,7 @@ export default async function BackofficeHomePage() {
     diaries,
     alerts,
     closings,
+    results,
   ] = await Promise.all([
     load<DashboardPeriod[]>(calendar, { label: "períodos", path: "institution/periods/" }, failed),
     load<DashboardAnnouncement[]>(
@@ -117,6 +118,11 @@ export default async function BackofficeHomePage() {
       { label: "fechamento de etapa", path: "academic/closings/" },
       failed,
     ),
+    load<{ status: string; pending_total: number }[]>(
+      has("academic") && can("academic.diary.view"),
+      { label: "resultados finais", path: "academic/results/" },
+      failed,
+    ),
   ]);
 
   const dashboard = buildDashboard({
@@ -131,6 +137,7 @@ export default async function BackofficeHomePage() {
     diaries,
     attendanceAlerts: alerts,
     closings,
+    results,
   });
   const firstName = access.display_name.split(" ")[0] ?? "";
 

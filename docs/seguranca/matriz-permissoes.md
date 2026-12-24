@@ -52,6 +52,8 @@ Situação em C3.1. Os documentos de pessoas não têm permissão própria: o la
 | `academic.diary.edit` |  | ● | — | — | — | ● | — | — | — | — | — |
 | `academic.diary.override` |  | ● | ● | — | — | — | — | — | — | — | — |
 | `academic.grading.manage` |  | ● | ● | — | — | — | — | — | — | — | — |
+| `academic.result.manage` |  | ● | ● | ● | — | — | — | — | — | — | — |
+| `academic.council.manage` |  | ● | ● | — | — | — | ● | — | — | — | — |
 
 ¹ O perfil **Suporte da plataforma** é oculto e só vale durante uma autorização temporária concedida pelo Administrador (HU-IAM-005). Mesmo com permissões de consulta, a sessão de suporte é **somente leitura**: o `HasPermission` recusa métodos de escrita (escopo a validar, marcado **A VALIDAR**).
 
@@ -82,6 +84,8 @@ São `Group` do Django no schema public e são atribuídos pelo superusuário. T
 O superusuário do Django (`is_superuser`) recebe todas as permissões da plataforma.
 
 **Comunicação (`communication`, C3.1):** Direção e Secretaria redigem, publicam e acompanham comunicados, no escopo de unidade da atribuição: um comunicado só é visível a quem tem a permissão em todas as unidades do público, e o público "todas as unidades" exige escopo global. A Direção mantém os modelos de mensagem. A caixa de entrada (`/inbox/`) e as preferências (`/preferences/`) não exigem permissão: valem para o próprio usuário. Tudo exige o módulo `communication` contratado. Distribuição **A VALIDAR**.
+
+**Resultados (`academic`, C5.3):** `academic.result.manage` apura, publica e emite boletins e históricos; `academic.council.manage` registra o conselho de classe. Consultar o resultado exige `academic.diary.view`; reabrir um resultado publicado exige `academic.diary.override`. A recuperação final é lançada pelo professor alocado. Distribuição **A VALIDAR**.
 
 **Avaliação (`academic`, C5.2):** `academic.grading.manage` configura os sistemas de avaliação. Notas e fechamento usam as permissões do diário: o professor alocado lança e fecha; só quem tem `academic.diary.override` reabre. O texto do parecer só aparece a quem escreve no diário; os demais veem que ele existe. Distribuição **A VALIDAR**.
 

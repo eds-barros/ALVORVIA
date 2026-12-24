@@ -109,6 +109,8 @@ class ClassGroupInfo:
     shift_label: str
     capacity: int
     status: str
+    #: Etapa da educação básica (``early_childhood``...); vazio no superior.
+    stage: str
 
 
 def _class_group_info(group: ClassGroup) -> ClassGroupInfo:
@@ -130,6 +132,7 @@ def _class_group_info(group: ClassGroup) -> ClassGroupInfo:
         shift_label=group.get_shift_display(),
         capacity=group.capacity,
         status=group.status,
+        stage=curriculum.program.stage,
     )
 
 
@@ -151,6 +154,10 @@ def lock_class_group(class_group_id: uuid.UUID) -> ClassGroupInfo | None:
     if group is None:
         return None
     return class_group_info(group.id)
+
+
+def class_group_infos(class_group_ids: Any) -> dict[uuid.UUID, ClassGroupInfo]:
+    return {g.id: _class_group_info(g) for g in _class_groups().filter(id__in=list(class_group_ids))}
 
 
 def class_groups_for(unit_id: uuid.UUID, academic_period_id: uuid.UUID) -> list[ClassGroupInfo]:
@@ -198,6 +205,7 @@ class SectionInfo:
     level_id: uuid.UUID | None
     #: numeric, concept, descriptive ou none.
     assessment_type: str
+    component_id: uuid.UUID
 
 
 def _section_infos(qs: QuerySet[Section]) -> list[SectionInfo]:
@@ -218,6 +226,7 @@ def _section_infos(qs: QuerySet[Section]) -> list[SectionInfo]:
             curriculum_id=s.component.curriculum_id,
             level_id=s.component.level_id,
             assessment_type=s.component.assessment_type,
+            component_id=s.component_id,
         )
         for s in rows.order_by("class_group__name", "component__subject__name", "code")
     ]
@@ -277,6 +286,7 @@ __all__ = [
     "SectionInfo",
     "active_curricula",
     "class_group_info",
+    "class_group_infos",
     "class_group_names",
     "class_group_section_ids",
     "class_group_teacher_ids",

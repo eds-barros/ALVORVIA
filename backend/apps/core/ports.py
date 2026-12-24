@@ -59,6 +59,26 @@ def financial_standing() -> FinancialStandingPort | None:
     return _financial_standing
 
 
+class AcademicOutcomePort(Protocol):
+    """Resultado final publicado, fornecido pelo módulo Acadêmico (RF-ACA-007)."""
+
+    def retained_enrollments(self, enrollment_ids: set[uuid.UUID]) -> set[uuid.UUID]:
+        """Quais dessas matrículas terminaram com reprovação publicada."""
+
+
+_academic_outcome: AcademicOutcomePort | None = None
+
+
+def register_academic_outcome(implementation: AcademicOutcomePort | None) -> None:
+    """Registra a implementação da porta (chamado pelo app ``academic``)."""
+    global _academic_outcome  # noqa: PLW0603 (registro único na inicialização)
+    _academic_outcome = implementation
+
+
+def academic_outcome() -> AcademicOutcomePort | None:
+    return _academic_outcome
+
+
 _tenant_access: TenantAccessPort | None = None
 
 

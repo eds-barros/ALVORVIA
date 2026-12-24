@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { SchemeSimulator } from "@/components/academic/scheme-simulator";
 import {
+  FINAL_RECOVERIES,
   FORMULAS,
   formatGrade,
   RECOVERIES,
@@ -62,6 +63,8 @@ export function SchemeForm({
     stage_formula: scheme?.stage_formula ?? ("weighted" as const),
     final_formula: scheme?.final_formula ?? ("arithmetic" as const),
     recovery_policy: scheme?.recovery_policy ?? ("replace_if_higher" as const),
+    final_recovery_policy: scheme?.final_recovery_policy ?? ("none" as const),
+    final_recovery_passing_grade: formatGrade(scheme?.final_recovery_passing_grade ?? "6"),
     is_active: scheme?.is_active ?? true,
   }));
   const [weights, setWeights] = useState<string[]>(() => {
@@ -87,6 +90,7 @@ export function SchemeForm({
   );
   const [removing, setRemoving] = useState(false);
   const locked = scheme?.is_used ?? false;
+  const finalLocked = scheme?.is_final_locked ?? false;
   const numeric = form.kind === "numeric";
   const set = (change: Partial<typeof form>) => setForm((old) => ({ ...old, ...change }));
   const err = (name: string) => {
@@ -99,6 +103,7 @@ export function SchemeForm({
     max_value: dot(form.max_value),
     passing_grade: dot(form.passing_grade),
     final_passing_grade: dot(form.final_passing_grade),
+    final_recovery_passing_grade: dot(form.final_recovery_passing_grade),
     weights:
       form.final_formula === "weighted"
         ? weights.map((weight, i) => ({ sequence: i + 1, weight: dot(weight) }))
@@ -138,32 +143,43 @@ export function SchemeForm({
     });
   }
 
-  const grade = (name: "max_value" | "passing_grade" | "final_passing_grade", label: string) => (
+  const grade = (
+    name: "max_value" | "passing_grade" | "final_passing_grade" | "final_recovery_passing_grade",
+    label: string,
+    disabled = locked,
+  ) => (
     <Field id={`scheme-${name}`} label={label} {...err(name)}>
       {(c) => (
         <Input
           {...c}
           inputMode="decimal"
           value={form[name]}
-          disabled={locked}
+          disabled={disabled}
           onChange={(e) => set({ [name]: e.target.value })}
         />
       )}
     </Field>
   );
   const choice = <
-    K extends "kind" | "rounding" | "stage_formula" | "final_formula" | "recovery_policy",
+    K extends
+      | "kind"
+      | "rounding"
+      | "stage_formula"
+      | "final_formula"
+      | "recovery_policy"
+      | "final_recovery_policy",
   >(
     name: K,
     label: string,
     items: readonly { value: (typeof form)[K]; label: string }[],
+    disabled = locked,
   ) => (
     <Field id={`scheme-${name}`} label={label} {...err(name)}>
       {(c) => (
         <Select
           {...c}
           value={form[name]}
-          disabled={locked}
+          disabled={disabled}
           onChange={(e) => set({ [name]: e.target.value } as Partial<typeof form>)}
         >
           {items.map((o) => (
@@ -259,7 +275,26 @@ export function SchemeForm({
               <div className="grid gap-4 sm:grid-cols-2">
                 {choice("final_formula", "Como juntar as etapas", FORMULAS)}
                 {grade("final_passing_grade", "Nota mínima do ano")}
+                {choice(
+                  "final_recovery_policy",
+                  "Recuperação final ou exame",
+                  FINAL_RECOVERIES,
+                  finalLocked,
+                )}
+                {form.final_recovery_policy === "none"
+                  ? null
+                  : grade(
+                      "final_recovery_passing_grade",
+                      "Nota mínima depois da recuperação final",
+                      finalLocked,
+                    )}
               </div>
+              {form.final_recovery_policy === "none" ? null : (
+                <p className="text-text-muted text-sm">
+                  O período letivo precisa ter uma etapa marcada como recuperação final, em Períodos
+                  letivos.
+                </p>
+              )}
               {form.final_formula === "weighted" ? (
                 <div className="flex flex-wrap items-end gap-3">
                   {weights.map((value, i) => (

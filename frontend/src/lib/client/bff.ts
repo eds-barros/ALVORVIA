@@ -78,6 +78,27 @@ export function bff<T = unknown>(
   return send<T>(`/api/bff/${path.replace(/^\/+|\/+$/g, "")}`, method, body);
 }
 
+/** Baixa um arquivo gerado pela API. O erro volta no formato padrão, em vez de abrir uma página em branco. */
+export async function bffDownload(path: string, filename: string): Promise<BffResult<null>> {
+  try {
+    const response = await fetch(`/api/bff/${path}`, { credentials: "same-origin" });
+    if (!response.ok) return await toBffResult<null>(response);
+    const file = await response.blob();
+    // Gerenciadores de download (IDM) assumem o arquivo e devolvem uma resposta vazia.
+    if (file.size === 0) return { ok: true, status: response.status, data: null };
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.click();
+    // O navegador precisa do endereço até começar a gravar.
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    return { ok: true, status: response.status, data: null };
+  } catch {
+    return { ok: false, error: NETWORK_ERROR };
+  }
+}
+
 export function authAction<T = unknown>(action: string, body: unknown = {}): Promise<BffResult<T>> {
   return send<T>(`/api/auth/${action}`, "POST", body);
 }

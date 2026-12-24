@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito |
 | Data | 2026-12-24 |
 | Decisores | Arquitetura, Product Owner, Coordenação pedagógica |
 | Requisitos relacionados | RF-ACA-002 a RF-ACA-006, RN-ACA-003, RN-ACA-005, RN-ACA-006, RN-ACA-007, HU-ACA-002, HU-ACA-003, ADR-0014, ADR-0036 |

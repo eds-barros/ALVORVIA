@@ -45,6 +45,7 @@ stateDiagram-v2
 | Código | Tipo | Padrão | Observação |
 |---|---|---|---|
 | `academic.min_attendance_pct` | decimal | 75 | LDB, art. 24, VI (básica). Superior conforme o regimento: **A VALIDAR** |
+| `academic.council_overrides_attendance` | sim ou não | não | Conselho pode aprovar quem reprovou por frequência (RN-ACA-004). **A VALIDAR (AV-02)** |
 | `calendar.basic_min_school_days` | inteiro | 200 | **A VALIDAR (AV-02)** |
 | `calendar.basic_min_hours` | inteiro | 800 | **A VALIDAR (AV-02)**; Ensino Médio pode exigir mais |
 | `calendar.basic_daily_hours` | decimal | 4 | Estimativa da carga prevista. **A VALIDAR (AV-02)** |

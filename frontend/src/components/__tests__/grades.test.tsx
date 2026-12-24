@@ -88,6 +88,7 @@ const base: GradeSheet = {
     concepts: [],
   },
   is_graded: true,
+  has_final_recovery: false,
   assessments: [
     {
       id: "p",
@@ -382,6 +383,9 @@ describe("sistema de avaliação", () => {
     concepts: [],
     assignments: [{ curriculum_id: "c1", level_id: null }],
     is_used: true,
+    is_final_locked: false,
+    final_recovery_policy: "none",
+    final_recovery_passing_grade: "6.00",
   };
 
   it("simula e cria com as séries escolhidas", async () => {

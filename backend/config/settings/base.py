@@ -270,6 +270,8 @@ SPECTACULAR_SETTINGS = {
         "ImportJobStatusEnum": "apps.imports.models.ImportJob.Status",
         "ImportRowStatusEnum": "apps.imports.models.ImportRow.Status",
         "DiaryClosureStatusEnum": "apps.academic.models.DiaryClosure.Status",
+        "ClassResultStatusEnum": "apps.academic.models.ClassResult.Status",
+        "StudentOutcomeEnum": "apps.academic.models.Outcome",
         "GradingKindEnum": "apps.academic.models.GradingScheme.Kind",
         "GradingFormulaEnum": "apps.academic.models.GradingScheme.Formula",
         "GradingRoundingEnum": "apps.academic.models.GradingScheme.Rounding",

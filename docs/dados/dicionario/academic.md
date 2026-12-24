@@ -78,6 +78,43 @@ Alertas de frequência enviados
 - Restrição `attendance_alert_uniq` (UniqueConstraint): enrollment_id, threshold_pct
 - Índice `attendance_alert_unit_idx`: unit_id, -created_at
 
+## `academic_class_council` — ClassCouncil
+
+Conselhos de classe
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `class_result` | `class_result_id` | FK → academic.ClassResult | não | sim | — | Não pessoal | não | Apuração da turma |
+| `held_on` | `held_on` | DateField | não | não | — | Não pessoal | não | Data da reunião |
+| `participants` | `participants` | TextField | não | não | — | Pessoal | não | Participantes |
+| `notes` | `notes` | TextField | não | não | — | Pessoal sensível | não | Registro da reunião |
+| `document_id` | `document_id` | UUIDField | sim | não | — | Não pessoal | não | documents.Document: ata |
+
+## `academic_class_result` — ClassResult
+
+Apuração do resultado final por turma
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `class_group_id` | `class_group_id` | UUIDField | não | sim | — | Não pessoal | não | curriculum.ClassGroup |
+| `unit_id` | `unit_id` | UUIDField | não | não | — | Não pessoal | não | institution.Unit (escopo) |
+| `academic_period_id` | `academic_period_id` | UUIDField | não | não | — | Não pessoal | não | institution.AcademicPeriod |
+| `status` | `status` | CharField(10) | não | não | `ClassResult.Status.OPEN` | Não pessoal | não | Situação |
+| `computed_at` | `computed_at` | DateTimeField | sim | não | — | Não pessoal | não | Última apuração |
+| `published_at` | `published_at` | DateTimeField | sim | não | — | Não pessoal | não | Última publicação |
+| `reopened_at` | `reopened_at` | DateTimeField | sim | não | — | Não pessoal | não | Última reabertura |
+| `reopen_reason` | `reopen_reason` | CharField(1000) | não | não | — | Não pessoal | não | Justificativa da reabertura |
+
 ## `academic_concept_scale_item` — ConceptScaleItem
 
 Conceitos dos sistemas de avaliação
@@ -98,6 +135,27 @@ Conceitos dos sistemas de avaliação
 **Restrições e índices**
 
 - Restrição `concept_scale_code_uniq` (UniqueConstraint): scheme, code
+
+## `academic_council_decision` — CouncilDecision
+
+Deliberações do conselho de classe
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `council` | `council_id` | FK → academic.ClassCouncil | não | não | — | Pessoal | não | Conselho |
+| `enrollment_id` | `enrollment_id` | UUIDField | não | não | — | Pessoal | não | enrollment.Enrollment |
+| `previous_status` | `previous_status` | CharField(20) | não | não | — | Pessoal | não | Situação apurada no dia da reunião |
+| `choice` | `choice` | CharField(10) | não | não | — | Pessoal | não | Deliberação |
+| `reason` | `reason` | CharField(1000) | não | não | — | Pessoal sensível | não | Motivo |
+
+**Restrições e índices**
+
+- Restrição `council_decision_uniq` (UniqueConstraint): council, enrollment_id
 
 ## `academic_diary_closure` — DiaryClosure
 
@@ -125,6 +183,59 @@ Fechamento do diário por etapa
 - Restrição `diary_closure_uniq` (UniqueConstraint): section_id, grading_period_id
 - Índice `diary_closure_period_idx`: academic_period_id, grading_period_id
 
+## `academic_enrollment_result` — EnrollmentResult
+
+Resultado final por aluno
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `class_result` | `class_result_id` | FK → academic.ClassResult | não | não | — | Pessoal | não | Apuração da turma |
+| `enrollment_id` | `enrollment_id` | UUIDField | não | sim | — | Pessoal | não | enrollment.Enrollment |
+| `student_id` | `student_id` | UUIDField | não | não | — | Pessoal | não | people.Student |
+| `base_status` | `base_status` | CharField(20) | não | não | — | Pessoal | não | Situação apurada, antes do conselho |
+| `status` | `status` | CharField(20) | não | não | — | Pessoal | não | Situação que vale |
+| `notified_status` | `notified_status` | CharField(20) | não | não | — | Pessoal | não | Situação já avisada à família |
+| `given_hours` | `given_hours` | DecimalField | não | não | — | Pessoal | não | Horas-aula dadas no ano |
+| `absent_hours` | `absent_hours` | DecimalField | não | não | — | Pessoal | não | Faltas no ano |
+| `attendance_pct` | `attendance_pct` | DecimalField | sim | não | — | Pessoal | não | Frequência; nulo = sem aulas |
+| `min_attendance_pct` | `min_attendance_pct` | DecimalField | não | não | — | Não pessoal | não | Frequência mínima aplicada |
+
+## `academic_final_result` — FinalResult
+
+Resultado final por aluno e disciplina
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `result` | `result_id` | FK → academic.EnrollmentResult | não | não | — | Pessoal | não | Resultado do aluno |
+| `component_id` | `component_id` | UUIDField | não | não | — | Pessoal | não | curriculum.CurriculumComponent |
+| `section_id` | `section_id` | UUIDField | não | não | — | Pessoal | não | curriculum.Section atual do aluno |
+| `subject_name` | `subject_name` | CharField(150) | não | não | — | Pessoal | não | Disciplina (cópia) |
+| `workload_hours` | `workload_hours` | DecimalField | não | não | — | Não pessoal | não | Carga horária |
+| `scheme` | `scheme_id` | FK → academic.GradingScheme | sim | não | — | Não pessoal | não | Sistema aplicado; nulo = sem avaliação |
+| `stages_count` | `stages_count` | PositiveSmallIntegerField | não | não | `0` | Pessoal | não | Etapas com resultado |
+| `year_average` | `year_average` | DecimalField | sim | não | — | Pessoal | não | Média do ano |
+| `exam_score` | `exam_score` | DecimalField | sim | não | — | Pessoal | não | Nota da recuperação final |
+| `final_average` | `final_average` | DecimalField | sim | não | — | Pessoal | não | Nota final |
+| `concept` | `concept` | CharField(10) | não | não | — | Pessoal | não | Conceito final (o da última etapa) |
+| `given_hours` | `given_hours` | DecimalField | não | não | — | Pessoal | não | Horas-aula dadas |
+| `absent_hours` | `absent_hours` | DecimalField | não | não | — | Pessoal | não | Faltas |
+| `status` | `status` | CharField(20) | não | não | — | Pessoal | não | Situação na disciplina |
+
+**Restrições e índices**
+
+- Restrição `final_result_uniq` (UniqueConstraint): result, component_id
+- Índice `final_result_section_idx`: section_id
+
 ## `academic_grading_scheme` — GradingScheme
 
 Sistemas de avaliação
@@ -146,6 +257,8 @@ Sistemas de avaliação
 | `stage_formula` | `stage_formula` | CharField(10) | não | não | — | Não pessoal | não | Cálculo da etapa |
 | `final_formula` | `final_formula` | CharField(10) | não | não | — | Não pessoal | não | Cálculo do ano |
 | `recovery_policy` | `recovery_policy` | CharField(20) | não | não | — | Não pessoal | não | Recuperação da etapa |
+| `final_recovery_policy` | `final_recovery_policy` | CharField(20) | não | não | `GradingScheme.Recovery.NONE` | Não pessoal | não | Recuperação final ou exame |
+| `final_recovery_passing_grade` | `final_recovery_passing_grade` | DecimalField | não | não | `Decimal('6')` | Não pessoal | não | Nota mínima depois da recuperação final |
 | `is_active` | `is_active` | BooleanField | não | não | `True` | Não pessoal | não | Disponível para uso |
 
 **Restrições e índices**
@@ -219,6 +332,32 @@ Aulas registradas no diário de classe
 - Restrição `lesson_class_hours_positive` (CheckConstraint):  — condição: `(AND: ('class_hours__gt', 0))`
 - Índice `lesson_section_date_idx`: section_id, date
 - Índice `lesson_pending_idx`: unit_id, date — parcial: `(AND: ('attendance_taken_at__isnull', True))`
+
+## `academic_prior_study` — PriorStudy
+
+Estudos anteriores em outras escolas
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `student_id` | `student_id` | UUIDField | não | não | — | Pessoal | não | people.Student |
+| `year` | `year` | PositiveSmallIntegerField | não | não | — | Pessoal | não | Ano letivo |
+| `level_name` | `level_name` | CharField(60) | não | não | — | Pessoal | não | Série ou ano |
+| `school_name` | `school_name` | CharField(150) | não | não | — | Pessoal | não | Escola |
+| `city` | `city` | CharField(100) | não | não | — | Pessoal | não | Cidade |
+| `state` | `state` | CharField(2) | não | não | — | Pessoal | não | UF |
+| `outcome` | `outcome` | CharField(60) | não | não | — | Pessoal | não | Resultado, como consta no documento |
+| `total_hours` | `total_hours` | DecimalField | sim | não | — | Pessoal | não | Carga horária do ano |
+| `attendance_pct` | `attendance_pct` | DecimalField | sim | não | — | Pessoal | não | Frequência |
+| `subjects` | `subjects` | JSONField | não | não | `list()` | Pessoal | não | Lista de {name, grade, hours} |
+
+**Restrições e índices**
+
+- Restrição `prior_study_uniq` (UniqueConstraint): student_id, year, level_name
 
 ## `academic_score` — Score
 

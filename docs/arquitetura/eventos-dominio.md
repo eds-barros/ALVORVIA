@@ -64,8 +64,8 @@ Garantias e regras:
 | `EnrollmentCancelled` / `EnrollmentLocked` | enrollment | finance, academic, platform | Política de parcelas (RN-MAT-005), encerra diários |
 | `EnrollmentResumed` | enrollment | finance, academic, platform | Reingresso após trancamento: retoma parcelas e diários |
 | `ContractSigned` | enrollment | — (sem assinante até o momento) | O PDF assinado já é arquivado pela própria matrícula, antes do evento |
-| `GradingPeriodClosed` | academic | communication, portal | Boletim disponível |
-| `FinalResultComputed` | academic | enrollment, portal | Habilita rematrícula conforme resultado |
+| `ReportCardAvailable` | academic | communication | Boletim da etapa disponível, quando a última disciplina da turma fecha. Um por aluno, uma única vez |
+| `FinalResultPublished` | academic | communication | Resultado final publicado ou corrigido. Um por aluno cuja situação mudou; não leva a situação. A rematrícula consulta o resultado pela porta `AcademicOutcomePort`, sem evento |
 | `StageGradesChanged` | academic | communication | Resultado alterado depois de reabrir uma etapa fechada: avisa o aluno e a família (RN-ACA-007). Um por aluno; leva disciplina e etapa, sem a nota |
 | `AttendanceThresholdReached` | academic | communication | Alerta de faltas à Direção e à família por e-mail e push (RN-ACA-009). Um por matrícula e percentual; leva IDs e o percentual, sem nomes |
 | `InstallmentsGenerated` | finance | communication | Envio de carnê/boletos |

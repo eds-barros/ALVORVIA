@@ -71,6 +71,18 @@ def active_enrollments(period_ids: Iterable[uuid.UUID]) -> list[EnrollmentInfo]:
     return [_info(e) for e in qs]
 
 
+def class_enrollments(class_group_ids: Iterable[uuid.UUID]) -> list[EnrollmentInfo]:
+    """Matrículas ativas das turmas."""
+    qs = Enrollment.objects.filter(class_group_id__in=list(class_group_ids), status=Enrollment.Status.ACTIVE)
+    return [_info(e) for e in qs]
+
+
+def enrollment_info(enrollment_id: uuid.UUID) -> EnrollmentInfo | None:
+    """Matrícula efetivada, em qualquer situação posterior."""
+    e = Enrollment.objects.filter(id=enrollment_id, confirmed_at__isnull=False).first()
+    return _info(e) if e else None
+
+
 def student_enrollments(student_ids: Iterable[uuid.UUID]) -> list[EnrollmentInfo]:
     """Matrículas efetivadas dos alunos (inclusive as encerradas), da mais recente à mais antiga."""
     qs = Enrollment.objects.filter(student_id__in=list(student_ids), confirmed_at__isnull=False)
@@ -81,6 +93,8 @@ __all__ = [
     "EnrollmentInfo",
     "SectionMember",
     "active_enrollments",
+    "class_enrollments",
+    "enrollment_info",
     "enrollment_members",
     "section_members",
     "student_enrollments",
