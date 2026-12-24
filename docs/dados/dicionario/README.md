@@ -12,6 +12,7 @@
 | [curriculum](curriculum.md) | `curriculum_class_group`, `curriculum_component_requisite`, `curriculum_curriculum`, `curriculum_curriculum_component`, `curriculum_curriculum_level`, `curriculum_program`, `curriculum_program_unit`, `curriculum_room`, `curriculum_section`, `curriculum_subject`, `curriculum_teaching_assignment` |
 | [documents](documents.md) | `documents_document`, `documents_document_template`, `documents_document_version` |
 | [enrollment](enrollment.md) | `enrollment_contract`, `enrollment_document_check`, `enrollment_document_requirement`, `enrollment_enrollment`, `enrollment_movement`, `enrollment_pre_enrollment`, `enrollment_pre_enrollment_document`, `enrollment_re_enrollment_campaign`, `enrollment_section_enrollment` |
+| [finance](finance.md) | `finance_enrollment_account`, `finance_installment`, `finance_payment_plan`, `finance_payment_plan_level` |
 | [identity](identity.md) | `identity_recovery_code`, `identity_tenant_membership`, `identity_totp_device`, `identity_user` |
 | [imports](imports.md) | `imports_external_reference`, `imports_job`, `imports_row` |
 | [institution](institution.md) | `institution_academic_period`, `institution_calendar_event`, `institution_grading_period`, `institution_parameter_value`, `institution_registration_sequence`, `institution_unit` |

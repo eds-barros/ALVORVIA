@@ -37,6 +37,8 @@ O detalhe da parcela (drawer lateral) mostra a linha do tempo completa: gerada �
 
 ## T-152 Plano de pagamento
 
+Na C6.1, a tela traz também as regras de entrada e saída no meio do período. Encargos e descontos entram na C6.2.
+
 ```text
 │ Plano de pagamento · Anuidade 2028 — Fundamental II                                     │
 │ Aplica-se a   Unidade [Centro ▾]  Séries [6º, 7º, 8º, 9º ▾]  Período [2028 ▾]            │

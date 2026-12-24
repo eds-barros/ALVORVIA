@@ -24,7 +24,8 @@ Documentação técnica dos módulos entregues na Etapa 7 (Parte G de cada ciclo
 | Movimentações da matrícula (transferência, trancamento, reingresso, cancelamento) e declaração de transferência | C4.4 | Aprovado | [matricula.md](matricula.md#11-movimentacoes-c44) |
 | Diário de classe (`academic`: aulas, chamada, frequência, alertas de faltas) e telas do professor, da Coordenação e do portal | C5.1 | Aprovado | [academico.md](academico.md) |
 | Sistemas de avaliação, notas, recuperação e fechamento de etapa; telas do professor e da Direção | C5.2 | Aprovado | [academico.md](academico.md#5-avaliacao-e-fechamento-c52) |
-| Recuperação final, resultado final, conselho de classe, boletim e histórico escolar | C5.3 | Em revisão | [academico.md](academico.md#6-resultado-conselho-e-documentos-c53) |
+| Recuperação final, resultado final, conselho de classe, boletim e histórico escolar | C5.3 | Aprovado | [academico.md](academico.md#6-resultado-conselho-e-documentos-c53) |
+| Planos de pagamento, parcelas e ajuste nas movimentações (`finance`) e telas | C6.1 | Em revisão | [financeiro.md](financeiro.md) |
 
 \* No C1A.1, somente os models necessários à fundação; o restante entrou no C1B.1.
 

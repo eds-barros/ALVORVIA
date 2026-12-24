@@ -8,8 +8,9 @@ from dataclasses import dataclass
 from datetime import date
 
 from django.db.models import QuerySet
+from django.utils import timezone
 
-from apps.enrollment.models import Enrollment, SectionEnrollment
+from apps.enrollment.models import Enrollment, EnrollmentMovement, SectionEnrollment
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,6 +40,16 @@ class EnrollmentInfo:
     level_id: uuid.UUID
     class_group_id: uuid.UUID | None
     status: str
+    financial_guardian_id: uuid.UUID
+    confirmed_on: date | None
+
+
+@dataclass(frozen=True, slots=True)
+class MoveInfo:
+    """Movimentação já efetivada."""
+
+    kind: str
+    effective_date: date
 
 
 def _members(qs: QuerySet[SectionEnrollment]) -> list[SectionMember]:
@@ -61,7 +72,8 @@ def enrollment_members(enrollment_ids: Iterable[uuid.UUID]) -> list[SectionMembe
 
 def _info(e: Enrollment) -> EnrollmentInfo:
     return EnrollmentInfo(
-        e.id, e.student_id, e.unit_id, e.academic_period_id, e.level_id, e.class_group_id, e.status
+        e.id, e.student_id, e.unit_id, e.academic_period_id, e.level_id, e.class_group_id, e.status,
+        e.financial_guardian_id, timezone.localdate(e.confirmed_at) if e.confirmed_at else None,
     )  # fmt: skip
 
 
@@ -89,13 +101,28 @@ def student_enrollments(student_ids: Iterable[uuid.UUID]) -> list[EnrollmentInfo
     return [_info(e) for e in qs.order_by("-confirmed_at")]
 
 
+def enrollment_infos(enrollment_ids: Iterable[uuid.UUID]) -> dict[uuid.UUID, EnrollmentInfo]:
+    """Matrículas efetivadas, por identificador."""
+    qs = Enrollment.objects.filter(id__in=list(enrollment_ids), confirmed_at__isnull=False)
+    return {e.id: _info(e) for e in qs}
+
+
+def enrollment_moves(enrollment_id: uuid.UUID) -> list[MoveInfo]:
+    """Movimentações efetivadas da matrícula, na ordem em que valeram."""
+    qs = EnrollmentMovement.objects.filter(enrollment_id=enrollment_id, status=EnrollmentMovement.Status.APPLIED)
+    return [MoveInfo(m.kind, m.effective_date) for m in qs.order_by("effective_date", "applied_at")]
+
+
 __all__ = [
     "EnrollmentInfo",
+    "MoveInfo",
     "SectionMember",
     "active_enrollments",
     "class_enrollments",
     "enrollment_info",
+    "enrollment_infos",
     "enrollment_members",
+    "enrollment_moves",
     "section_members",
     "student_enrollments",
 ]

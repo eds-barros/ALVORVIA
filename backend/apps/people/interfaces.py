@@ -226,6 +226,17 @@ def search_students(query: str, unit_ids: list[uuid.UUID] | None, limit: int = 2
     return [_student_info(s) for s in qs.order_by("person__full_name")[:limit]]
 
 
+def find_payers(term: str, limit: int = 500) -> tuple[list[uuid.UUID], list[uuid.UUID]]:
+    """Alunos (nome, nome social ou RA) e pessoas (nome) que casam com o termo, para filtrar cobranças."""
+    students = Student.objects.filter(
+        Q(person__full_name__icontains=term)
+        | Q(person__social_name__icontains=term)
+        | Q(registration_number__icontains=term)
+    )
+    persons = Person.objects.filter(Q(full_name__icontains=term) | Q(social_name__icontains=term))
+    return list(students.values_list("id", flat=True)[:limit]), list(persons.values_list("id", flat=True)[:limit])
+
+
 @dataclass(frozen=True, slots=True)
 class FinancialGuardianOption:
     person_id: uuid.UUID

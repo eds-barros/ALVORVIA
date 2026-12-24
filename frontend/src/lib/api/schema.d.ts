@@ -2382,6 +2382,179 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/finance/enrollments/{enrollment_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Parcelas da matrícula */
+        get: operations["finance_enrollments_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/generate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gera as parcelas de matrículas ativas */
+        post: operations["finance_generate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/installments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Parcelas */
+        get: operations["finance_installments_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/installments/{installment_id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancela a parcela */
+        post: operations["finance_installments_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/installments/{installment_id}/due-date/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Muda o vencimento */
+        post: operations["finance_installments_due_date_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Opções do plano de pagamento */
+        get: operations["finance_options_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/pending/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Matrículas ativas sem parcelas */
+        get: operations["finance_pending_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/plans/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Planos de pagamento */
+        get: operations["finance_plans_list"];
+        put?: never;
+        /** Cria o plano */
+        post: operations["finance_plans_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/plans/{plan_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plano de pagamento */
+        get: operations["finance_plans_retrieve"];
+        /** Altera o plano */
+        put: operations["finance_plans_update"];
+        post?: never;
+        /** Exclui o plano sem uso */
+        delete: operations["finance_plans_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/plans/preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Simula as parcelas de quem entra no início do período */
+        post: operations["finance_plans_preview_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/imports/jobs/": {
         parameters: {
             query?: never;
@@ -3941,6 +4114,13 @@ export interface components {
          */
         CategoryEnum: "physical" | "visual" | "hearing" | "intellectual" | "multiple" | "autism" | "gifted" | "other";
         /**
+         * @description * `cancel_future` - Cancelar as dos meses seguintes
+         *     * `prorate` - Cancelar as seguintes e cobrar o mês pelos dias
+         *     * `keep` - Manter todas
+         * @enum {string}
+         */
+        ChangePolicyEnum: "cancel_future" | "prorate" | "keep";
+        /**
          * @description * `approve` - Aprovar
          *     * `keep` - Manter o resultado
          * @enum {string}
@@ -4452,6 +4632,13 @@ export interface components {
             cancel_reason: string;
             contract_status: (components["schemas"]["ContractStatusEnum"] | components["schemas"]["NullEnum"]) | null;
         };
+        /** @description Parcelas de uma matrícula. Sem plano aplicado, a lista vem vazia. */
+        EnrollmentFinance: {
+            plan_name: string;
+            payer_name: string;
+            can_manage: boolean;
+            installments: components["schemas"]["Installment"][];
+        };
         /**
          * @description * `new` - Matrícula
          *     * `re_enrollment` - Rematrícula
@@ -4560,6 +4747,23 @@ export interface components {
         FileUpload: {
             /** Format: uri */
             file: string;
+        };
+        FinanceOption: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        GenerateInstallments: {
+            enrollment_ids: string[];
+            /**
+             * Format: date
+             * @description Primeiro mês cobrado
+             */
+            start_month?: string | null;
+        };
+        GenerateInstallmentsResult: {
+            generated: number;
+            skipped: number;
         };
         GradeRow: {
             /** Format: uuid */
@@ -4812,6 +5016,65 @@ export interface components {
             unread: number;
             pending_ack: number;
         };
+        Installment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            enrollment_id: string;
+            student_name: string;
+            registration_number: string;
+            payer_name: string;
+            unit_name: string;
+            plan_name: string;
+            sequence: number;
+            installments_count: number;
+            /** Format: date */
+            competence: string;
+            /** Format: date */
+            due_date: string;
+            /** Format: decimal */
+            original_amount: string;
+            /** Format: decimal */
+            amount: string;
+            status: components["schemas"]["InstallmentStatusEnum"];
+            is_overdue: boolean;
+            cancel_label: string;
+            cancel_reason: string;
+            can_manage: boolean;
+        };
+        InstallmentCancel: {
+            reason: string;
+        };
+        InstallmentDueDate: {
+            /** Format: date */
+            due_date: string;
+            reason: string;
+        };
+        /** @description Página de parcelas, com os totais do filtro inteiro. */
+        InstallmentPage: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["Installment"][];
+            totals: components["schemas"]["InstallmentTotals"];
+            units: components["schemas"]["FinanceOption"][];
+        };
+        /**
+         * @description * `open` - Em aberto
+         *     * `cancelled` - Cancelada
+         * @enum {string}
+         */
+        InstallmentStatusEnum: "open" | "cancelled";
+        InstallmentTotals: {
+            open_count: number;
+            /** Format: decimal */
+            open_amount: string;
+            overdue_count: number;
+            /** Format: decimal */
+            overdue_amount: string;
+        };
         InvitationAccept: {
             token: string;
             password: string;
@@ -4870,6 +5133,12 @@ export interface components {
             value: string;
             label: string;
         };
+        /**
+         * @description * `remaining` - Só as parcelas a partir do mês da matrícula
+         *     * `full` - Todas as parcelas
+         * @enum {string}
+         */
+        LateEntryEnum: "remaining" | "full";
         Lesson: {
             /** Format: uuid */
             id: string;
@@ -5285,6 +5554,76 @@ export interface components {
             is_active?: boolean;
             readonly modules?: string[];
         };
+        PaymentPlan: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            /** Format: uuid */
+            academic_period_id: string;
+            period_name: string;
+            name: string;
+            /** Format: decimal */
+            total_amount: string;
+            installments_count: number;
+            /** Format: decimal */
+            installment_amount: string;
+            /** Format: date */
+            first_month: string;
+            due_day: number;
+            first_on_enrollment: boolean;
+            late_entry: components["schemas"]["LateEntryEnum"];
+            exit_policy: components["schemas"]["ChangePolicyEnum"];
+            lock_policy: components["schemas"]["ChangePolicyEnum"];
+            is_active: boolean;
+            is_in_use: boolean;
+            levels: components["schemas"]["FinanceOption"][];
+        };
+        /** @description Condições que definem o valor e o vencimento de cada parcela. */
+        PaymentPlanInput: {
+            /** Format: decimal */
+            total_amount: string;
+            installments_count: number;
+            /** Format: date */
+            first_month: string;
+            due_day: number;
+            /** Format: uuid */
+            unit_id: string;
+            /** Format: uuid */
+            academic_period_id: string;
+            name: string;
+            level_ids: string[];
+            /** @default false */
+            first_on_enrollment: boolean;
+            /** @default remaining */
+            late_entry: components["schemas"]["LateEntryEnum"];
+            /** @default cancel_future */
+            exit_policy: components["schemas"]["ChangePolicyEnum"];
+            /** @default cancel_future */
+            lock_policy: components["schemas"]["ChangePolicyEnum"];
+            /** @default true */
+            is_active: boolean;
+        };
+        /** @description Matrícula ativa sem parcelas. ``has_plan``: já dá para gerar. */
+        PendingEnrollment: {
+            /** Format: uuid */
+            enrollment_id: string;
+            student_name: string;
+            registration_number: string;
+            unit_name: string;
+            period_name: string;
+            level_name: string;
+            /** Format: date */
+            confirmed_on: string;
+            has_plan: boolean;
+        };
+        PendingList: {
+            total: number;
+            ready_total: number;
+            can_manage: boolean;
+            items: components["schemas"]["PendingEnrollment"][];
+        };
         Period: {
             /** Format: uuid */
             readonly id: string;
@@ -5574,8 +5913,46 @@ export interface components {
             is_active?: boolean;
             readonly modules: string[];
         };
+        PlanCurriculum: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            levels: components["schemas"]["FinanceOption"][];
+        };
         PlanModules: {
             modules: string[];
+        };
+        PlanOptions: {
+            units: components["schemas"]["FinanceOption"][];
+            periods: components["schemas"]["PlanPeriodOption"][];
+            curricula: components["schemas"]["PlanCurriculum"][];
+        };
+        PlanPeriodOption: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            unit_id: string;
+            /** Format: date */
+            start_date: string;
+        };
+        PlanPreviewLine: {
+            sequence: number;
+            /** Format: date */
+            competence: string;
+            /** Format: date */
+            due_date: string;
+            /** Format: decimal */
+            amount: string;
+        };
+        /** @description Condições que definem o valor e o vencimento de cada parcela. */
+        PlanTerms: {
+            /** Format: decimal */
+            total_amount: string;
+            installments_count: number;
+            /** Format: date */
+            first_month: string;
+            due_day: number;
         };
         PlatformMe: {
             /** Format: uuid */
@@ -11512,6 +11889,309 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GuardianOption"][];
+                };
+            };
+        };
+    };
+    finance_enrollments_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentFinance"];
+                };
+            };
+        };
+    };
+    finance_generate_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateInstallments"];
+                "application/x-www-form-urlencoded": components["schemas"]["GenerateInstallments"];
+                "multipart/form-data": components["schemas"]["GenerateInstallments"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerateInstallmentsResult"];
+                };
+            };
+        };
+    };
+    finance_installments_retrieve: {
+        parameters: {
+            query?: {
+                due_from?: string;
+                due_to?: string;
+                page?: number;
+                page_size?: number;
+                /** @description Aluno, RA ou responsável financeiro */
+                q?: string;
+                status?: "cancelled" | "due" | "overdue";
+                unit?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstallmentPage"];
+                };
+            };
+        };
+    };
+    finance_installments_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                installment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstallmentCancel"];
+                "application/x-www-form-urlencoded": components["schemas"]["InstallmentCancel"];
+                "multipart/form-data": components["schemas"]["InstallmentCancel"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Installment"];
+                };
+            };
+        };
+    };
+    finance_installments_due_date_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                installment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstallmentDueDate"];
+                "application/x-www-form-urlencoded": components["schemas"]["InstallmentDueDate"];
+                "multipart/form-data": components["schemas"]["InstallmentDueDate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Installment"];
+                };
+            };
+        };
+    };
+    finance_options_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOptions"];
+                };
+            };
+        };
+    };
+    finance_pending_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingList"];
+                };
+            };
+        };
+    };
+    finance_plans_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentPlan"][];
+                };
+            };
+        };
+    };
+    finance_plans_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentPlanInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PaymentPlanInput"];
+                "multipart/form-data": components["schemas"]["PaymentPlanInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentPlan"];
+                };
+            };
+        };
+    };
+    finance_plans_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentPlan"];
+                };
+            };
+        };
+    };
+    finance_plans_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentPlanInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PaymentPlanInput"];
+                "multipart/form-data": components["schemas"]["PaymentPlanInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentPlan"];
+                };
+            };
+        };
+    };
+    finance_plans_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    finance_plans_preview_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanTerms"];
+                "application/x-www-form-urlencoded": components["schemas"]["PlanTerms"];
+                "multipart/form-data": components["schemas"]["PlanTerms"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanPreviewLine"][];
                 };
             };
         };

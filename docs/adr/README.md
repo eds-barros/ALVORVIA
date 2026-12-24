@@ -43,7 +43,8 @@ Ciclo de vida: **Proposto** → **Aceito** → (**Substituído por ADR-XXXX** | 
 | [0035](0035-movimentacoes-da-matricula.md) | Registrar movimentações imutáveis com data de efetivação e manter a mesma matrícula na transferência interna | Aceito | 2026-12-24 |
 | [0036](0036-diario-por-turma-disciplina-e-frequencia-em-horas-aula.md) | Manter o diário por turma-disciplina e apurar a frequência em horas-aula sobre o período letivo | Aceito | 2026-12-24 |
 | [0037](0037-sistemas-de-avaliacao-e-fechamento-de-etapa.md) | Configurar a avaliação por matriz e série, calcular as médias no servidor e congelar o resultado no fechamento da etapa | Aceito | 2026-12-24 |
-| [0038](0038-apuracao-do-resultado-final-conselho-e-documentos-escolares.md) | Apurar o resultado final por turma, aplicar o conselho sobre a apuração e emitir boletim e histórico a partir de dados congelados | Proposto | 2026-12-24 |
+| [0038](0038-apuracao-do-resultado-final-conselho-e-documentos-escolares.md) | Apurar o resultado final por turma, aplicar o conselho sobre a apuração e emitir boletim e histórico a partir de dados congelados | Aceito | 2026-12-24 |
+| [0039](0039-planos-de-pagamento-e-parcelas-recalculadas-pelo-historico.md) | Gerar as parcelas na efetivação da matrícula e recalculá-las pelo histórico de movimentações | Proposto | 2026-12-24 |
 
 ## ADRs previstos
 

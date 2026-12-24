@@ -64,6 +64,12 @@ def is_module_enabled(tenant: Tenant, module_code: str) -> bool:
     return module_code in effective_module_codes(tenant)
 
 
+def schema_has_module(schema_name: str, module_code: str) -> bool:
+    """O módulo está habilitado para o tenant do schema? (tarefas e eventos, sem ``request.tenant``)"""
+    tenant = Tenant.objects.filter(schema_name=schema_name).first()
+    return tenant is not None and is_module_enabled(tenant, module_code)
+
+
 def enabled_modules(tenant: Tenant) -> frozenset[str]:
     """Códigos dos módulos efetivos do tenant."""
     return effective_module_codes(tenant)
@@ -147,6 +153,7 @@ __all__ = [
     "list_support_grants",
     "primary_domains",
     "revoke_support_grant",
+    "schema_has_module",
     "tenant_info",
     "tenant_legal",
     "tenants_by_ids",

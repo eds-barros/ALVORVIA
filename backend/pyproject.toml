@@ -111,7 +111,7 @@ root_package = "apps"
 name = "core não depende de nenhum módulo de negócio"
 type = "forbidden"
 source_modules = ["apps.core"]
-forbidden_modules = ["apps.platform", "apps.identity", "apps.audit", "apps.access", "apps.institution", "apps.people", "apps.documents", "apps.curriculum", "apps.communication", "apps.portal", "apps.imports", "apps.enrollment", "apps.academic"]
+forbidden_modules = ["apps.platform", "apps.identity", "apps.audit", "apps.access", "apps.institution", "apps.people", "apps.documents", "apps.curriculum", "apps.communication", "apps.portal", "apps.imports", "apps.enrollment", "apps.academic", "apps.finance"]
 
 [[tool.importlinter.contracts]]
 # Regra 3 (estrutura-apps §4). ``audit`` é compartilhado (public e tenants, DT-01) e pode ser usado.
@@ -119,13 +119,13 @@ forbidden_modules = ["apps.platform", "apps.identity", "apps.audit", "apps.acces
 name = "Apps do schema public não dependem de apps de tenant"
 type = "forbidden"
 source_modules = ["apps.platform", "apps.identity"]
-forbidden_modules = ["apps.access", "apps.institution", "apps.people", "apps.documents", "apps.curriculum", "apps.communication", "apps.portal", "apps.imports", "apps.enrollment", "apps.academic"]
+forbidden_modules = ["apps.access", "apps.institution", "apps.people", "apps.documents", "apps.curriculum", "apps.communication", "apps.portal", "apps.imports", "apps.enrollment", "apps.academic", "apps.finance"]
 ignored_imports = ["apps.*.tests.** -> apps.access.**"]
 
 [[tool.importlinter.contracts]]
 name = "Módulos só acessam interfaces e eventos de outros módulos"
 type = "independence"
-modules = ["apps.platform", "apps.identity", "apps.audit", "apps.access", "apps.institution", "apps.people", "apps.documents", "apps.curriculum", "apps.communication", "apps.portal", "apps.imports", "apps.enrollment", "apps.academic"]
+modules = ["apps.platform", "apps.identity", "apps.audit", "apps.access", "apps.institution", "apps.people", "apps.documents", "apps.curriculum", "apps.communication", "apps.portal", "apps.imports", "apps.enrollment", "apps.academic", "apps.finance"]
 ignored_imports = [
     "apps.** -> apps.*.interfaces",
     "apps.** -> apps.*.events.definitions",

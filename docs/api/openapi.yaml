@@ -4908,6 +4908,349 @@ paths:
                 items:
                   $ref: '#/components/schemas/GuardianOption'
           description: ''
+  /api/v1/finance/enrollments/{enrollment_id}/:
+    get:
+      operationId: finance_enrollments_retrieve
+      summary: Parcelas da matrícula
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentFinance'
+          description: ''
+  /api/v1/finance/generate/:
+    post:
+      operationId: finance_generate_create
+      summary: Gera as parcelas de matrículas ativas
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateInstallments'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GenerateInstallments'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GenerateInstallments'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenerateInstallmentsResult'
+          description: ''
+  /api/v1/finance/installments/:
+    get:
+      operationId: finance_installments_retrieve
+      summary: Parcelas
+      parameters:
+      - in: query
+        name: due_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: due_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Aluno, RA ou responsável financeiro
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - due
+          - overdue
+      - in: query
+        name: unit
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstallmentPage'
+          description: ''
+  /api/v1/finance/installments/{installment_id}/cancel/:
+    post:
+      operationId: finance_installments_cancel_create
+      summary: Cancela a parcela
+      parameters:
+      - in: path
+        name: installment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InstallmentCancel'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InstallmentCancel'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InstallmentCancel'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Installment'
+          description: ''
+  /api/v1/finance/installments/{installment_id}/due-date/:
+    post:
+      operationId: finance_installments_due_date_create
+      summary: Muda o vencimento
+      parameters:
+      - in: path
+        name: installment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InstallmentDueDate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InstallmentDueDate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InstallmentDueDate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Installment'
+          description: ''
+  /api/v1/finance/options/:
+    get:
+      operationId: finance_options_retrieve
+      summary: Opções do plano de pagamento
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanOptions'
+          description: ''
+  /api/v1/finance/pending/:
+    get:
+      operationId: finance_pending_retrieve
+      summary: Matrículas ativas sem parcelas
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PendingList'
+          description: ''
+  /api/v1/finance/plans/:
+    get:
+      operationId: finance_plans_list
+      summary: Planos de pagamento
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PaymentPlan'
+          description: ''
+    post:
+      operationId: finance_plans_create
+      summary: Cria o plano
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentPlanInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentPlanInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentPlanInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentPlan'
+          description: ''
+  /api/v1/finance/plans/{plan_id}/:
+    get:
+      operationId: finance_plans_retrieve
+      summary: Plano de pagamento
+      parameters:
+      - in: path
+        name: plan_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentPlan'
+          description: ''
+    put:
+      operationId: finance_plans_update
+      summary: Altera o plano
+      parameters:
+      - in: path
+        name: plan_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentPlanInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentPlanInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentPlanInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentPlan'
+          description: ''
+    delete:
+      operationId: finance_plans_destroy
+      summary: Exclui o plano sem uso
+      parameters:
+      - in: path
+        name: plan_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/finance/plans/preview/:
+    post:
+      operationId: finance_plans_preview_create
+      summary: Simula as parcelas de quem entra no início do período
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanTerms'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PlanTerms'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlanTerms'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlanPreviewLine'
+          description: ''
   /api/v1/imports/jobs/:
     get:
       operationId: imports_jobs_list
@@ -8461,6 +8804,16 @@ components:
         * `autism` - Transtorno do espectro autista
         * `gifted` - Altas habilidades/superdotação
         * `other` - Outra
+    ChangePolicyEnum:
+      enum:
+      - cancel_future
+      - prorate
+      - keep
+      type: string
+      description: |-
+        * `cancel_future` - Cancelar as dos meses seguintes
+        * `prorate` - Cancelar as seguintes e cobrar o mês pelos dias
+        * `keep` - Manter todas
     ChoiceEnum:
       enum:
       - approve
@@ -9731,6 +10084,25 @@ components:
       - student_name
       - unit_id
       - unit_name
+    EnrollmentFinance:
+      type: object
+      description: Parcelas de uma matrícula. Sem plano aplicado, a lista vem vazia.
+      properties:
+        plan_name:
+          type: string
+        payer_name:
+          type: string
+        can_manage:
+          type: boolean
+        installments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Installment'
+      required:
+      - can_manage
+      - installments
+      - payer_name
+      - plan_name
     EnrollmentKindEnum:
       enum:
       - new
@@ -9986,6 +10358,43 @@ components:
           format: uri
       required:
       - file
+    FinanceOption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+    GenerateInstallments:
+      type: object
+      properties:
+        enrollment_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 200
+        start_month:
+          type: string
+          format: date
+          nullable: true
+          description: Primeiro mês cobrado
+      required:
+      - enrollment_ids
+    GenerateInstallmentsResult:
+      type: object
+      properties:
+        generated:
+          type: integer
+        skipped:
+          type: integer
+      required:
+      - generated
+      - skipped
     GradeRow:
       type: object
       properties:
@@ -10578,6 +10987,151 @@ components:
       required:
       - pending_ack
       - unread
+    Installment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        enrollment_id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        registration_number:
+          type: string
+        payer_name:
+          type: string
+        unit_name:
+          type: string
+        plan_name:
+          type: string
+        sequence:
+          type: integer
+        installments_count:
+          type: integer
+        competence:
+          type: string
+          format: date
+        due_date:
+          type: string
+          format: date
+        original_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        status:
+          $ref: '#/components/schemas/InstallmentStatusEnum'
+        is_overdue:
+          type: boolean
+        cancel_label:
+          type: string
+        cancel_reason:
+          type: string
+        can_manage:
+          type: boolean
+      required:
+      - amount
+      - can_manage
+      - cancel_label
+      - cancel_reason
+      - competence
+      - due_date
+      - enrollment_id
+      - id
+      - installments_count
+      - is_overdue
+      - original_amount
+      - payer_name
+      - plan_name
+      - registration_number
+      - sequence
+      - status
+      - student_name
+      - unit_name
+    InstallmentCancel:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 1000
+      required:
+      - reason
+    InstallmentDueDate:
+      type: object
+      properties:
+        due_date:
+          type: string
+          format: date
+        reason:
+          type: string
+          maxLength: 1000
+      required:
+      - due_date
+      - reason
+    InstallmentPage:
+      type: object
+      description: Página de parcelas, com os totais do filtro inteiro.
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Installment'
+        totals:
+          $ref: '#/components/schemas/InstallmentTotals'
+        units:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinanceOption'
+      required:
+      - count
+      - next
+      - previous
+      - results
+      - totals
+      - units
+    InstallmentStatusEnum:
+      enum:
+      - open
+      - cancelled
+      type: string
+      description: |-
+        * `open` - Em aberto
+        * `cancelled` - Cancelada
+    InstallmentTotals:
+      type: object
+      properties:
+        open_count:
+          type: integer
+        open_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        overdue_count:
+          type: integer
+        overdue_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - open_amount
+      - open_count
+      - overdue_amount
+      - overdue_count
     InvitationAccept:
       type: object
       properties:
@@ -10717,6 +11271,14 @@ components:
       required:
       - label
       - value
+    LateEntryEnum:
+      enum:
+      - remaining
+      - full
+      type: string
+      description: |-
+        * `remaining` - Só as parcelas a partir do mês da matrícula
+        * `full` - Todas as parcelas
     Lesson:
       type: object
       properties:
@@ -11674,6 +12236,184 @@ components:
           items:
             type: string
           readOnly: true
+    PaymentPlan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        unit_id:
+          type: string
+          format: uuid
+        unit_name:
+          type: string
+        academic_period_id:
+          type: string
+          format: uuid
+        period_name:
+          type: string
+        name:
+          type: string
+        total_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        installments_count:
+          type: integer
+        installment_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        first_month:
+          type: string
+          format: date
+        due_day:
+          type: integer
+        first_on_enrollment:
+          type: boolean
+        late_entry:
+          $ref: '#/components/schemas/LateEntryEnum'
+        exit_policy:
+          $ref: '#/components/schemas/ChangePolicyEnum'
+        lock_policy:
+          $ref: '#/components/schemas/ChangePolicyEnum'
+        is_active:
+          type: boolean
+        is_in_use:
+          type: boolean
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinanceOption'
+      required:
+      - academic_period_id
+      - due_day
+      - exit_policy
+      - first_month
+      - first_on_enrollment
+      - id
+      - installment_amount
+      - installments_count
+      - is_active
+      - is_in_use
+      - late_entry
+      - levels
+      - lock_policy
+      - name
+      - period_name
+      - total_amount
+      - unit_id
+      - unit_name
+    PaymentPlanInput:
+      type: object
+      description: Condições que definem o valor e o vencimento de cada parcela.
+      properties:
+        total_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        installments_count:
+          type: integer
+          maximum: 24
+          minimum: 1
+        first_month:
+          type: string
+          format: date
+        due_day:
+          type: integer
+          maximum: 31
+          minimum: 1
+        unit_id:
+          type: string
+          format: uuid
+        academic_period_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 100
+        level_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 100
+        first_on_enrollment:
+          type: boolean
+          default: false
+        late_entry:
+          allOf:
+          - $ref: '#/components/schemas/LateEntryEnum'
+          default: remaining
+        exit_policy:
+          allOf:
+          - $ref: '#/components/schemas/ChangePolicyEnum'
+          default: cancel_future
+        lock_policy:
+          allOf:
+          - $ref: '#/components/schemas/ChangePolicyEnum'
+          default: cancel_future
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - academic_period_id
+      - due_day
+      - first_month
+      - installments_count
+      - level_ids
+      - name
+      - total_amount
+      - unit_id
+    PendingEnrollment:
+      type: object
+      description: 'Matrícula ativa sem parcelas. ``has_plan``: já dá para gerar.'
+      properties:
+        enrollment_id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        registration_number:
+          type: string
+        unit_name:
+          type: string
+        period_name:
+          type: string
+        level_name:
+          type: string
+        confirmed_on:
+          type: string
+          format: date
+        has_plan:
+          type: boolean
+      required:
+      - confirmed_on
+      - enrollment_id
+      - has_plan
+      - level_name
+      - period_name
+      - registration_number
+      - student_name
+      - unit_name
+    PendingList:
+      type: object
+      properties:
+        total:
+          type: integer
+        ready_total:
+          type: integer
+        can_manage:
+          type: boolean
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PendingEnrollment'
+      required:
+      - can_manage
+      - items
+      - ready_total
+      - total
     Period:
       type: object
       properties:
@@ -12435,6 +13175,22 @@ components:
       - modules
       - monthly_price
       - name
+    PlanCurriculum:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinanceOption'
+      required:
+      - id
+      - levels
+      - name
     PlanModules:
       type: object
       properties:
@@ -12445,6 +13201,88 @@ components:
             maxLength: 40
       required:
       - modules
+    PlanOptions:
+      type: object
+      properties:
+        units:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinanceOption'
+        periods:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanPeriodOption'
+        curricula:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanCurriculum'
+      required:
+      - curricula
+      - periods
+      - units
+    PlanPeriodOption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        unit_id:
+          type: string
+          format: uuid
+        start_date:
+          type: string
+          format: date
+      required:
+      - id
+      - name
+      - start_date
+      - unit_id
+    PlanPreviewLine:
+      type: object
+      properties:
+        sequence:
+          type: integer
+        competence:
+          type: string
+          format: date
+        due_date:
+          type: string
+          format: date
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - amount
+      - competence
+      - due_date
+      - sequence
+    PlanTerms:
+      type: object
+      description: Condições que definem o valor e o vencimento de cada parcela.
+      properties:
+        total_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        installments_count:
+          type: integer
+          maximum: 24
+          minimum: 1
+        first_month:
+          type: string
+          format: date
+        due_day:
+          type: integer
+          maximum: 31
+          minimum: 1
+      required:
+      - due_day
+      - first_month
+      - installments_count
+      - total_amount
     PlatformMe:
       type: object
       properties:

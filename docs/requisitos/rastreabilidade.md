@@ -37,7 +37,7 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-MAT-002 | Efetivar matrícula | RF-MAT-005, RF-MAT-012, RN-MAT-001, RN-MAT-006, RN-MAT-008 | `apps/enrollment` (C4.1; RN-MAT-006 na C4.2) | `apps/enrollment/tests/test_enrollment_api.py`, `test_contracts_api.py`, `test_review_c41.py` | Em revisão |
 | HU-MAT-003 | Contrato com assinatura eletrônica | RF-MAT-006 | `apps/enrollment/contracts.py` (C4.2) | `apps/enrollment/tests/test_contracts_api.py` | Em revisão; parcial (falta o adaptador real) |
 | HU-MAT-004 | Rematrícula online | RF-MAT-007, RN-MAT-003, RN-MAT-004 | _pendente_ | _pendente_ | Especificada |
-| HU-MAT-005 | Transferência, trancamento e cancelamento | RF-MAT-009, RF-MAT-010, RF-FIN-014, RN-MAT-005 | _pendente_ | _pendente_ | Especificada |
+| HU-MAT-005 | Transferência, trancamento e cancelamento | RF-MAT-009, RF-MAT-010, RF-FIN-014, RN-MAT-005 | `apps/enrollment/movements.py`, `apps/finance/installments.py` | `test_movements_api.py`, `test_finance_api.py` | Implementada (C4.4 e C6.1) |
 | HU-MAT-006 | Bolsas e descontos na matrícula | RF-MAT-011, RF-FIN-003, RN-FIN-003 | _pendente_ | _pendente_ | Especificada |
 | HU-ACA-001 | Registrar aula e frequência | RF-ACA-001, RN-ACA-006, RN-ACA-008 | `apps/academic/diary.py` | `test_diary_api.py` | Implementada (C5.1) |
 | HU-ACA-002 | Configurar sistema de avaliação | RF-ACA-003, RF-ACA-004, RN-ACA-003 | `apps/academic/schemes.py`, `calc.py` | `test_grading_api.py`, `test_calc.py` | Implementada (C5.2) |
@@ -45,7 +45,7 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-ACA-004 | Apurar resultado final | RF-ACA-007, RF-ACA-008, RN-ACA-001, RN-ACA-004 | `apps/academic/results.py`, `council.py` | `test_results_api.py` | Implementada (C5.3) |
 | HU-ACA-005 | Boletim | RF-ACA-009, RF-POR-002 | `apps/academic/report_cards.py` | `test_results_api.py` | Implementada (C5.3) |
 | HU-ACA-006 | Alerta de frequência | RF-ACA-018, RN-ACA-009 | `apps/academic/frequency.py` | `test_diary_api.py` | Implementada (C5.1) |
-| HU-FIN-001 | Planos de pagamento | RF-FIN-001, RN-FIN-001, RN-FIN-008 | _pendente_ | _pendente_ | Especificada |
+| HU-FIN-001 | Planos de pagamento | RF-FIN-001, RN-FIN-001, RN-FIN-008 | `apps/finance/plans.py`, `calc.py` | `test_finance_api.py`, `test_calc.py` | Implementada (C6.1) |
 | HU-FIN-002 | Emitir boleto e PIX | RF-FIN-004, RN-FIN-010 | _pendente_ | _pendente_ | Especificada |
 | HU-FIN-003 | Baixa automática | RF-FIN-005, RN-FIN-006 | _pendente_ | _pendente_ | Especificada |
 | HU-FIN-004 | Encargos e descontos | RF-FIN-003, RF-FIN-006, RN-FIN-004, RN-FIN-005 | _pendente_ | _pendente_ | Especificada |
@@ -61,7 +61,7 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 
 Requisitos de R1 que serão detalhados em histórias na Parte A do ciclo do respectivo módulo (RF-PLT-003, RF-PLT-010, RF-IAM-009, RF-IAM-010 e RF-AUD-003 foram atendidos no C1B.1, §6):
 
-RF-NUC-007, RF-CAD-008, RF-FIN-002, RF-POR-004, RF-POR-005, RF-BI-002, RF-IMP-003
+RF-NUC-007, RF-CAD-008, RF-POR-004, RF-POR-005, RF-BI-002, RF-IMP-003
 
 ## 3. Regras transversais
 
@@ -263,7 +263,7 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | RF-MAT-009 (transferência externa e documento) | `movements.transfer_statement` | `::test_transferencia_externa_emite_declaracao_e_guarda_contrato` |
 | RF-MAT-010 (trancamento e reingresso) | `movements.register` | `::test_trancar_mantem_a_vaga_e_reingressar` |
 | HU-MAT-005 "Cancelamento" com data futura | `movements.apply_due`, `tasks.apply_movements_all_tenants` | `::test_cancelamento_agendado_aplica_na_data`, `::test_falha_em_uma_movimentacao_nao_impede_as_demais` |
-| RN-MAT-005 (evento com data de efetivação) | `EnrollmentTransferred`, `EnrollmentLocked`, `EnrollmentResumed`, `EnrollmentCancelled`; política de parcelas no C6 | os testes acima |
+| RN-MAT-005 (evento com data de efetivação) | `EnrollmentTransferred`, `EnrollmentLocked`, `EnrollmentResumed`, `EnrollmentCancelled`; política de parcelas no plano de pagamento (§21) | os testes acima |
 | Telas (T-125) | `/app/matriculas/movimentacoes`, `/app/matriculas/{id}` | `frontend/src/components/__tests__/enrollment-movements.test.tsx` |
 
 ## 18. Diário e frequência (ciclo C5.1)
@@ -301,3 +301,14 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | RF-ACA-010 (histórico escolar) | `transcripts.py` | `::test_historico_escolar` |
 | Reprovado repete a série na rematrícula | `enrollment/re_enrollments.py`, `core.ports.AcademicOutcomePort` | `apps/enrollment/tests/` `::test_reprovado_repete_a_serie` |
 | Telas (T-141, T-142, T-403) | `/app/academico/resultados`, `/app/academico/historico/{aluno}`, `/portal/academico` | `frontend/src/components/__tests__/results.test.tsx` |
+
+## 21. Planos de pagamento e parcelas (ciclo C6.1)
+
+| Requisito | Implementação | Testes (`apps/finance/tests/test_finance_api.py`) |
+|---|---|---|
+| RF-FIN-001, RN-FIN-001, HU-FIN-001 (planos) | `plans.save_plan`, `delete_plan` | `::test_plano_criar_simular_editar_e_excluir`, `::test_plano_invalido`, `::test_banco_garante_um_plano_ativo_por_serie` |
+| RN-FIN-008 (divisão com resto) | `calc.split` | `test_calc.py::test_divisao_leva_a_diferenca_para_a_ultima`, `::test_soma_das_parcelas_e_sempre_o_total` |
+| RF-FIN-002, RN-FIN-002 (geração idempotente) | `handlers.generate_installments`, `installments.generate` | `::test_matricula_efetivada_gera_as_parcelas_uma_vez`, `::test_sem_plano_fica_pendente_e_gera_depois`, `::test_modulo_desligado_nao_gera` |
+| RF-FIN-014, RN-MAT-005 (ajuste nas movimentações) | `calc.after_moves`, `installments.sync` | `test_calc.py::test_saida_conforme_a_politica`, `::test_trancamento_e_retorno`; `::test_cancelamento_da_matricula_cancela_as_seguintes`, `::test_trancamento_proporcional`, `::test_transferencia_interna_leva_a_conta` |
+| Consulta, vencimento, cancelamento e escopo | `api/views.py`, `installments.change_due_date`, `cancel` | `::test_lista_filtros_totais_e_vencimento`, `::test_permissoes_e_escopo` |
+| Telas (T-150, T-152) | `/app/financeiro`, `/app/financeiro/planos`, `/app/financeiro/pendentes` | `frontend/src/components/__tests__/finance.test.tsx` |

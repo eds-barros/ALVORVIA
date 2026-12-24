@@ -56,6 +56,7 @@ TENANT_APPS = [
     "apps.imports",
     "apps.enrollment",
     "apps.academic",
+    "apps.finance",
 ]
 
 INSTALLED_APPS = SHARED_APPS + [app for app in TENANT_APPS if app not in SHARED_APPS]
@@ -278,6 +279,9 @@ SPECTACULAR_SETTINGS = {
         "RecoveryPolicyEnum": "apps.academic.models.GradingScheme.Recovery",
         "AssessmentKindEnum": "apps.academic.models.Assessment.Kind",
         "AttendanceStatusEnum": "apps.academic.models.Attendance.Status",
+        "InstallmentStatusEnum": "apps.finance.models.Installment.Status",
+        "ChangePolicyEnum": "apps.finance.models.ChangePolicy",
+        "LateEntryEnum": "apps.finance.models.PaymentPlan.LateEntry",
         "EnrollmentStatusEnum": "apps.enrollment.models.Enrollment.Status",
         "MovementKindEnum": "apps.enrollment.models.EnrollmentMovement.Kind",
         "MovementStatusEnum": "apps.enrollment.models.EnrollmentMovement.Status",

@@ -1,12 +1,14 @@
 # Módulo `finance` — Financeiro essencial (R1)
 
-Schema: **tenant**. Nível de detalhe: ER (código na Parte B do ciclo do módulo). Requisitos: RF-FIN-001 a 006, RF-FIN-008, RF-FIN-014, RN-FIN-001 a 010.
+Schema: **tenant**. Implementado na C6.1: `PaymentPlan`, `PaymentPlanLevel`, `EnrollmentAccount` e `Installment` (campos no [dicionário](../dicionario/finance.md)); o restante é desenho das próximas entregas. Requisitos: RF-FIN-001 a 006, RF-FIN-008, RF-FIN-014, RN-FIN-001 a 010.
 
 ## ER
 
 ```mermaid
 erDiagram
-    PAYMENT_PLAN ||--o{ PAYMENT_PLAN_INSTALLMENT : "modelo de parcelas"
+    PAYMENT_PLAN ||--o{ PAYMENT_PLAN_LEVEL : "séries"
+    PAYMENT_PLAN ||--o{ ENROLLMENT_ACCOUNT : "aplicado em"
+    ENROLLMENT_ACCOUNT ||--o{ INSTALLMENT : ""
     DISCOUNT_POLICY ||--o{ DISCOUNT_GRANT : ""
     INSTALLMENT ||--o{ INSTALLMENT_DISCOUNT : ""
     DISCOUNT_GRANT ||--o{ INSTALLMENT_DISCOUNT : ""
@@ -16,24 +18,38 @@ erDiagram
     DUNNING_STEP ||--o{ DUNNING_EXECUTION : ""
 
     PAYMENT_PLAN { uuid id PK
-        uuid unit_id FK
+        uuid unit_id
         uuid academic_period_id
-        uuid level_id
         string name
         decimal total_amount
         int installments_count
-        int due_day }
-    INSTALLMENT { uuid id PK
-        uuid enrollment_id
+        date first_month
+        int due_day
+        bool first_on_enrollment
+        string late_entry
+        string exit_policy
+        string lock_policy
+        bool is_active }
+    PAYMENT_PLAN_LEVEL { uuid id PK
+        uuid plan_id FK
+        uuid level_id
+        bool is_active }
+    ENROLLMENT_ACCOUNT { uuid id PK
+        uuid enrollment_id UK
         uuid student_id
         uuid payer_person_id
+        uuid unit_id
+        uuid plan_id FK
+        decimal total_amount }
+    INSTALLMENT { uuid id PK
+        uuid account_id FK
         int sequence
         date competence
         date due_date
         decimal original_amount
-        decimal discount_amount
-        decimal paid_amount
-        string status }
+        decimal amount
+        string status
+        string cancel_source }
     DISCOUNT_GRANT { uuid id PK
         uuid enrollment_id
         uuid policy_id FK
@@ -63,8 +79,10 @@ erDiagram
 
 | Entidade | Finalidade | Constraints e índices principais |
 |---|---|---|
-| `PaymentPlan` / `PaymentPlanInstallment` | Plano por série/curso e período com valores e vencimentos (RF-FIN-001) | Soma das parcelas modelo = `total_amount` (validado no service) |
-| `Installment` | Título a receber (parcela) | Única por (`enrollment_id`, `sequence`) — garante idempotência da geração (RN-FIN-002); índices `(payer_person_id, status)`, `(due_date, status)` |
+| `PaymentPlan` | Plano por unidade e período, com valor, vencimento e regras de entrada e saída (RF-FIN-001) | Nome único por unidade e período; valores positivos; dia de 1 a 31 |
+| `PaymentPlanLevel` | Séries do plano; repete unidade, período e situação para o banco garantir a regra | Um só plano ativo por (`unit_id`, `academic_period_id`, `level_id`) |
+| `EnrollmentAccount` | Conta da matrícula: plano aplicado e quem paga | `enrollment_id` único — garante a geração única (RN-FIN-002) |
+| `Installment` | Título a receber (parcela) | Única por (`account`, `sequence`); índice `(status, due_date)`; "vencida" é calculada |
 | `DiscountPolicy` | Tipo de desconto: pontualidade, irmãos, convênio, bolsa, comercial; ordem e acumulação (RN-FIN-003) | `percent` entre 0 e 100 |
 | `DiscountGrant` | Desconto concedido a uma matrícula, com aprovação por alçada | Status `pending_approval`, `approved`, `rejected`, `revoked` |
 | `InstallmentDiscount` | Desconto aplicado a uma parcela (materializado) | `amount >= 0`; condicional (pontualidade) marcado como `conditional=True` (RN-FIN-004) |
@@ -74,7 +92,7 @@ erDiagram
 
 ## Justificativas
 
-- `Installment.payer_person_id` copia o responsável financeiro da matrícula no momento da geração, preservando o histórico se o responsável mudar.
+- `EnrollmentAccount.payer_person_id` copia o responsável financeiro da matrícula no momento da geração, preservando o histórico se o responsável mudar.
 - Valores em `Decimal(12,2)`; divisão com resto na última parcela (RN-FIN-008, HU-FIN-001).
 - **Encargos não são persistidos antecipadamente**: multa e juros são calculados na data do pagamento a partir dos parâmetros vigentes no contrato (RN-FIN-005); o valor efetivamente cobrado fica em `Payment` (`fine_amount`, `interest_amount`).
 - Estorno por lançamento compensatório (nunca `UPDATE` destrutivo em `Payment`), para trilha contábil.

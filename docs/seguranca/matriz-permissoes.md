@@ -85,6 +85,8 @@ O superusuário do Django (`is_superuser`) recebe todas as permissões da plataf
 
 **Comunicação (`communication`, C3.1):** Direção e Secretaria redigem, publicam e acompanham comunicados, no escopo de unidade da atribuição: um comunicado só é visível a quem tem a permissão em todas as unidades do público, e o público "todas as unidades" exige escopo global. A Direção mantém os modelos de mensagem. A caixa de entrada (`/inbox/`) e as preferências (`/preferences/`) não exigem permissão: valem para o próprio usuário. Tudo exige o módulo `communication` contratado. Distribuição **A VALIDAR**.
 
+**Financeiro (`finance`, C6.1):** `finance.plan.manage` configura os planos; `finance.installment.manage` gera e cancela parcelas e muda vencimentos (perfil Financeiro); `finance.installment.view` consulta (Financeiro e Secretaria). O Administrador recebe todas, porque ninguém concede uma permissão que não tem (RN-IAM-006), embora a matriz de perfis o descreva só como leitor do financeiro. Distribuição **A VALIDAR**.
+
 **Resultados (`academic`, C5.3):** `academic.result.manage` apura, publica e emite boletins e históricos; `academic.council.manage` registra o conselho de classe. Consultar o resultado exige `academic.diary.view`; reabrir um resultado publicado exige `academic.diary.override`. A recuperação final é lançada pelo professor alocado. Distribuição **A VALIDAR**.
 
 **Avaliação (`academic`, C5.2):** `academic.grading.manage` configura os sistemas de avaliação. Notas e fechamento usam as permissões do diário: o professor alocado lança e fecha; só quem tem `academic.diary.override` reabre. O texto do parecer só aparece a quem escreve no diário; os demais veem que ele existe. Distribuição **A VALIDAR**.

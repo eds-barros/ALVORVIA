@@ -29,10 +29,10 @@ describe("visibleNavItems", () => {
 
   it("portal depende só de módulos", () => {
     const items = visibleNavItems(PORTAL_NAV, {
-      modules: new Set(["finance"]),
+      modules: new Set(["academic"]),
       permissions: new Set(),
     });
-    expect(items.map((i) => i.id)).toEqual(["home", "finance", "more"]);
+    expect(items.map((i) => i.id)).toEqual(["home", "academic", "more"]);
   });
 });
 

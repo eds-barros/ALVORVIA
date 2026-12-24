@@ -81,4 +81,4 @@ sequenceDiagram
 | `/portal/avisos` | Avisos com leitura e confirmação; ativar ou desativar notificações neste aparelho |
 | `/portal/mais` | Instituições do usuário e preferências de notificação |
 
-As áreas Acadêmico e Financeiro aparecem no menu quando os módulos forem contratados e entregues (C5 e C6).
+A área Acadêmico aparece no menu quando o módulo está contratado. A área Financeiro entra na C6.3.

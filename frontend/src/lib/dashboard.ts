@@ -57,6 +57,8 @@ export interface DashboardInput {
   closings?: { is_overdue: boolean }[] | null;
   /** Apuração do resultado final por turma. */
   results?: { status: string; pending_total: number }[] | null;
+  /** Matrículas ativas sem parcelas geradas. */
+  unbilled?: { total: number; ready_total: number } | null;
   attendanceAlerts?: { enrollment_id: string; created_at: string }[] | null;
 }
 
@@ -372,6 +374,20 @@ export function buildDashboard(input: DashboardInput): Dashboard {
       detail: "Todas as etapas estão fechadas.",
       href: "/app/academico/resultados",
       cta: "Ver resultados",
+    });
+  }
+  if (input.unbilled && input.unbilled.total > 0) {
+    const { total, ready_total: ready } = input.unbilled;
+    actions.push({
+      key: "finance-unbilled",
+      tone: "warning",
+      title: plural(total, "matrícula sem parcelas", "matrículas sem parcelas"),
+      detail:
+        ready > 0
+          ? `${plural(ready, "já tem plano e pode", "já têm plano e podem")} gerar a cobrança.`
+          : "Falta criar o plano de pagamento da série.",
+      href: "/app/financeiro/pendentes",
+      cta: "Ver matrículas",
     });
   }
   const toPublish = (input.results ?? []).filter((r) => r.status === "computed").length;

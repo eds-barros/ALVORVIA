@@ -37,5 +37,5 @@ export const Teacher: Story = {
   args: { navItems: TEACHER_NAV, pathname: "/app/professor", navigation: "responsive" },
 };
 export const Portal: Story = {
-  args: { navItems: PORTAL_NAV, pathname: "/portal/financeiro", navigation: "bottom" },
+  args: { navItems: PORTAL_NAV, pathname: "/portal/academico", navigation: "bottom" },
 };

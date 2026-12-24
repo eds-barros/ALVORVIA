@@ -8,7 +8,7 @@ Diário de classe, frequência, avaliação e resultados. Decisões: [ADR-0036](
 |---|---|---|
 | **C5.1** | App `academic`: aulas, chamada, frequência, alertas de faltas; telas do professor, da Coordenação e do portal | RF-ACA-001, RF-ACA-018, RN-ACA-006, RN-ACA-008, RN-ACA-009 — **Aprovado** |
 | **C5.2** | Sistema de avaliação, notas, recuperação e fechamento de etapa | RF-ACA-002 a RF-ACA-006, RN-ACA-003, RN-ACA-005, RN-ACA-007 — **Aprovado** |
-| **C5.3** | Recuperação final, resultado final, conselho de classe, boletim e histórico escolar | RF-ACA-006 a RF-ACA-010, RF-POR-002, RN-ACA-001, RN-ACA-002, RN-ACA-004 — **Em revisão** |
+| **C5.3** | Recuperação final, resultado final, conselho de classe, boletim e histórico escolar | RF-ACA-006 a RF-ACA-010, RF-POR-002, RN-ACA-001, RN-ACA-002, RN-ACA-004 — **Aprovado** |
 
 ## 2. Fluxo da chamada
 

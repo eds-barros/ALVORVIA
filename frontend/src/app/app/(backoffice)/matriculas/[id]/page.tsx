@@ -4,12 +4,14 @@ import { EnrollmentActions } from "@/components/enrollment/enrollment-actions";
 import { ContractPanel } from "@/components/enrollment/contract-panel";
 import { DocumentsChecklist } from "@/components/enrollment/documents-checklist";
 import { MovementDialog, MovementHistory } from "@/components/enrollment/movements";
+import { InstallmentTable } from "@/components/finance/installment-table";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { components } from "@/lib/api/schema";
 import { enrollmentKind, enrollmentStatus } from "@/lib/enrollment";
+import type { EnrollmentFinance } from "@/lib/finance";
 import { formatDateTime } from "@/lib/format";
 import {
   getTenantAccess,
@@ -38,11 +40,17 @@ export default async function EnrollmentPage({ params }: { params: Promise<{ id:
   const [access, { id }] = await Promise.all([getTenantAccess(), params]);
   requireModule(access, "enrollment");
   requirePermission(access, "enrollment.enrollment.view");
+  const showFinance =
+    access.modules.includes("finance") && access.permissions.includes("finance.installment.view");
   const [e, req, moves] = await Promise.all([
     loadOrRedirect<Enrollment>(`enrollment/enrollments/${id}/`),
     loadOrRedirect<Requirements>(`enrollment/enrollments/${id}/requirements/`),
     loadOrRedirect<Movements>(`enrollment/enrollments/${id}/movements/`),
   ]);
+  const finance =
+    showFinance && e.confirmed_at
+      ? await loadOrRedirect<EnrollmentFinance>(`finance/enrollments/${id}/`)
+      : null;
   const st = enrollmentStatus(e.status);
   const isPending = e.status === "pending";
   const canManage = access.permissions.includes("enrollment.enrollment.manage");
@@ -121,6 +129,25 @@ export default async function EnrollmentPage({ params }: { params: Promise<{ id:
             </CardHeader>
             <CardContent>
               <MovementHistory items={moves.movements} canManage={canManage} />
+            </CardContent>
+          </Card>
+        ) : null}
+        {finance ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>Parcelas</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {finance.installments.length > 0 ? (
+                <>
+                  <p className="text-text-muted mb-3 text-sm">
+                    {finance.plan_name} · Responsável financeiro: {finance.payer_name}
+                  </p>
+                  <InstallmentTable items={finance.installments} />
+                </>
+              ) : (
+                <p className="text-text-muted text-sm">Esta matrícula não tem parcelas geradas.</p>
+              )}
             </CardContent>
           </Card>
         ) : null}

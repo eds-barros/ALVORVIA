@@ -4,6 +4,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C6.1 (2026-12-24)
+
+- App `finance`: planos de pagamento por unidade, período e série, com simulação das parcelas (RF-FIN-001, HU-FIN-001).
+- Parcelas geradas na efetivação da matrícula (RF-FIN-002) e recalculadas em transferência, trancamento, reingresso e cancelamento (RF-FIN-014, HU-MAT-005).
+- Telas "Financeiro", "Planos de pagamento" e "Matrículas sem parcelas"; quadro de parcelas na matrícula; pendência no painel de início.
+- Permissões `finance.plan.manage`, `finance.installment.view` e `finance.installment.manage`; ADR-0039 (proposto).
+
+### Alterado — ciclo C6.1
+
+- ADR-0038 aceito.
+- O item Financeiro sai do menu do portal até a tela existir (C6.3).
+
 ### Adicionado — ciclo C5.3 (2026-12-24)
 
 - Recuperação final configurável no sistema de avaliação e lançada pelo professor (RF-ACA-006).

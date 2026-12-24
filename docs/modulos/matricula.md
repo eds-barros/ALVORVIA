@@ -244,7 +244,7 @@ sequenceDiagram
 | Outra unidade | Exige `enrollment.enrollment.manage` nas duas. A unidade principal do aluno acompanha a mudança. |
 | Outra matrícula vigente | A tela avisa (ex.: rematrícula já pedida); nada é cancelado sozinho. |
 | Contrato | O assinado é preservado; o que está em andamento é cancelado nas saídas definitivas. |
-| Financeiro | Recebe os eventos e aplica a política de parcelas no C6 (RN-MAT-005). Até lá, não há efeito em cobrança. |
+| Financeiro | Recebe os eventos e ajusta as parcelas conforme o plano de pagamento (RN-MAT-005): ver [financeiro.md](financeiro.md). |
 | Declaração | PDF factual da transferência externa, gerado na primeira abertura e guardado nos documentos do aluno. Não depende de débito (RN-MAT-004). |
 
 | Rota (`/api/v1/enrollment/`) | Permissão |
