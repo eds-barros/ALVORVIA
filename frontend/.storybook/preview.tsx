@@ -1,9 +1,14 @@
 import type { Decorator, Preview } from "@storybook/react-vite";
 
-import { brandCss } from "../src/lib/brand";
+import { brandVars } from "../src/lib/brand";
 import "@fontsource-variable/atkinson-hyperlegible-next";
 import "@fontsource-variable/besley";
 import "../src/styles/globals.css";
+
+function brandCss(brand: string | null): string {
+  const vars = Object.entries(brandVars(brand)).map(([name, value]) => `${name}:${value}`);
+  return `:root{${vars.join(";")}}`;
+}
 
 /** Simula a marca do tenant trocando apenas as variáveis CSS (design system §3.1). */
 const withBrand: Decorator = (Story, context) => {

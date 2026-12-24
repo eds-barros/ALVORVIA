@@ -125,6 +125,18 @@ def _clear_caches() -> Any:
     connection.set_schema_to_public()  # type: ignore[attr-defined]
 
 
+@pytest.fixture(autouse=True)
+def _keep_event_handlers() -> Any:
+    """Devolve os handlers de eventos ao fim do teste: os do outbox esvaziam o registro, que é global."""
+    from apps.core.events import registry
+
+    saved = {event: dict(handlers) for event, handlers in registry._registry.items()}
+    yield
+    registry.clear_registry()
+    for event, handlers in saved.items():
+        registry._registry[event].update(handlers)
+
+
 def tenant_host(tenant: Any) -> str:
     """Host do tenant criado pela fixture ``tenants``."""
     return f"{tenant.slug}.alvorvia.test"
