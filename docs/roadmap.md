@@ -33,7 +33,7 @@ As premissas marcadas **A CONFIRMAR** sustentam as datas. Se uma delas mudar, o 
 | **R1 — MVP** | Operar uma escola de educação básica do cadastro ao boletim e à mensalidade | Fundação, Plataforma (onboarding), IAM, Auditoria, Núcleo, Cadastros, Currículo, Matrícula, Acadêmico básico, Financeiro essencial, Portal (consulta), Comunicação (e-mail/push), Importação, LGPD (direitos do titular) | jan/2027 – dez/2027 (piloto em produção) |
 | **R2** | Escalar a venda para escolas e atender o **primeiro cliente de ensino superior** | Financeiro completo (cartão recorrente, NFS-e, negociação, contas a pagar, conciliação), Secretaria/GED, captação online (CRM, processo seletivo e admissão), Acadêmico superior, Pedagógico (ocorrências, PEI), Comunicação ampliada (SMS/WhatsApp), domínio próprio | 1º e 2º trimestres de 2028 |
 | **R3** | Completar o ERP administrativo e o regulatório | Suprimentos e Patrimônio, RH, BI e censos (AV-07), EAD/LTI, biblioteca, portaria por QR Code, SSO institucional | 2º semestre de 2028 – 1º trimestre de 2029 |
-| **R4** | Diferenciação e automação | IA (evasão, inadimplência, assistentes), cobrança automatizada da assinatura, app white label | 2029 |
+| **R4** | Diferenciação e automação | IA (evasão, inadimplência; o assistente interno de consulta foi pedido para depois do C6, em 2026-12-24), cobrança automatizada da assinatura, app white label | 2029 |
 
 Os períodos de R2 a R4 são **indicativos**. Eles serão reestimados ao fim da R1, com a velocidade medida da equipe.
 

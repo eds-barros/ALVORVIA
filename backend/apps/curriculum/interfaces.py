@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 from datetime import date
+from decimal import Decimal
 from typing import Any
 
 from django.db.models import QuerySet
@@ -159,8 +160,95 @@ def class_group_section_ids(class_group_id: uuid.UUID) -> list[uuid.UUID]:
     )
 
 
+@dataclass(frozen=True, slots=True)
+class SectionInfo:
+    """Turma-disciplina como o diário precisa dela."""
+
+    id: uuid.UUID
+    code: str
+    unit_id: uuid.UUID
+    academic_period_id: uuid.UUID
+    class_group_id: uuid.UUID | None
+    class_group_name: str
+    subject_name: str
+    shift_label: str
+    workload_hours: Decimal
+    counts_for_attendance: bool
+    status: str
+
+
+def _section_infos(qs: QuerySet[Section]) -> list[SectionInfo]:
+    rows = qs.exclude(status=Section.Status.CANCELLED).select_related("class_group", "component__subject")
+    return [
+        SectionInfo(
+            id=s.id,
+            code=s.code,
+            unit_id=s.unit_id,
+            academic_period_id=s.academic_period_id,
+            class_group_id=s.class_group_id,
+            class_group_name=s.class_group.name if s.class_group else "",
+            subject_name=s.component.subject.name,
+            shift_label=s.get_shift_display(),
+            workload_hours=s.component.workload_hours,
+            counts_for_attendance=s.component.counts_for_attendance,
+            status=s.status,
+        )
+        for s in rows.order_by("class_group__name", "component__subject__name", "code")
+    ]
+
+
+def section_infos(section_ids: Any) -> dict[uuid.UUID, SectionInfo]:
+    """Turmas-disciplina não canceladas, por id."""
+    return {s.id: s for s in _section_infos(Section.objects.filter(id__in=list(section_ids)))}
+
+
+def sections_in(
+    unit_ids: list[uuid.UUID] | None,
+    academic_period_ids: list[uuid.UUID] | None = None,
+    class_group_id: uuid.UUID | None = None,
+) -> list[SectionInfo]:
+    """Turmas-disciplina das unidades (``None`` = todas), por turma e disciplina."""
+    qs = Section.objects.all()
+    if unit_ids is not None:
+        qs = qs.filter(unit_id__in=unit_ids)
+    if academic_period_ids is not None:
+        qs = qs.filter(academic_period_id__in=academic_period_ids)
+    if class_group_id is not None:
+        qs = qs.filter(class_group_id=class_group_id)
+    return _section_infos(qs)
+
+
+@dataclass(frozen=True, slots=True)
+class Allocation:
+    """Intervalo em que o professor responde pela turma-disciplina (datas inclusivas)."""
+
+    section_id: uuid.UUID
+    teacher_id: uuid.UUID
+    valid_from: date
+    valid_until: date | None
+
+    def covers(self, on: date) -> bool:
+        return self.valid_from <= on and (self.valid_until is None or on <= self.valid_until)
+
+
+def _allocations(qs: QuerySet[TeachingAssignment]) -> list[Allocation]:
+    rows = qs.exclude(section__status=Section.Status.CANCELLED).order_by("valid_from")
+    return [Allocation(a.section_id, a.teacher_id, a.valid_from, a.valid_until) for a in rows]
+
+
+def teacher_allocations(teacher_id: uuid.UUID) -> list[Allocation]:
+    """Todas as alocações do professor, inclusive as encerradas e as futuras."""
+    return _allocations(TeachingAssignment.objects.filter(teacher_id=teacher_id))
+
+
+def section_allocations(section_ids: Any) -> list[Allocation]:
+    return _allocations(TeachingAssignment.objects.filter(section_id__in=list(section_ids)))
+
+
 __all__ = [
+    "Allocation",
     "ClassGroupInfo",
+    "SectionInfo",
     "active_curricula",
     "class_group_info",
     "class_group_names",
@@ -174,6 +262,10 @@ __all__ = [
     "program_exists",
     "program_names",
     "program_offered_in",
+    "section_allocations",
     "section_exists",
+    "section_infos",
+    "sections_in",
+    "teacher_allocations",
     "teacher_section_ids",
 ]

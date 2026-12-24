@@ -55,6 +55,7 @@ TENANT_APPS = [
     "apps.portal",
     "apps.imports",
     "apps.enrollment",
+    "apps.academic",
 ]
 
 INSTALLED_APPS = SHARED_APPS + [app for app in TENANT_APPS if app not in SHARED_APPS]
@@ -212,6 +213,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.enrollment.tasks.apply_movements_all_tenants",
         "schedule": 60 * 60.0,
     },
+    "academic-attendance-alerts": {
+        "task": "apps.academic.tasks.attendance_alerts_all_tenants",
+        "schedule": 24 * 60 * 60.0,
+    },
     "enrollment-purge-pre-enrollments": {
         "task": "apps.enrollment.tasks.purge_pre_enrollments_all_tenants",
         "schedule": 24 * 60 * 60.0,
@@ -264,6 +269,7 @@ SPECTACULAR_SETTINGS = {
         "EmailDeliveryStatusEnum": "apps.communication.models.EmailDelivery.Status",
         "ImportJobStatusEnum": "apps.imports.models.ImportJob.Status",
         "ImportRowStatusEnum": "apps.imports.models.ImportRow.Status",
+        "AttendanceStatusEnum": "apps.academic.models.Attendance.Status",
         "EnrollmentStatusEnum": "apps.enrollment.models.Enrollment.Status",
         "MovementKindEnum": "apps.enrollment.models.EnrollmentMovement.Kind",
         "MovementStatusEnum": "apps.enrollment.models.EnrollmentMovement.Status",

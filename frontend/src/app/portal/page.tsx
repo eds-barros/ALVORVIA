@@ -75,8 +75,16 @@ export default async function PortalHomePage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="text-text-muted text-sm">
-              Notas, frequência e financeiro aparecem aqui quando os módulos forem liberados pela
-              instituição.
+              {access.modules.includes("academic") ? (
+                <Link
+                  href="/portal/academico"
+                  className="text-primary font-medium underline-offset-4 hover:underline"
+                >
+                  Ver frequência
+                </Link>
+              ) : (
+                "Notas, frequência e financeiro aparecem aqui quando os módulos forem liberados pela instituição."
+              )}
             </CardContent>
           </Card>
         ) : (

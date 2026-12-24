@@ -4,6 +4,19 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C5.1 (2026-12-24)
+
+- Diário de classe: aulas com plano e conteúdo, e chamada com todos presentes por padrão (RF-ACA-001, HU-ACA-001).
+- Área do professor: Hoje, Minhas turmas, diário, aula e avisos. Quem só tem o perfil Professor entra direto em "Hoje".
+- Acompanhamento dos diários em `/app/academico` e frequência do aluno em `/portal/academico`.
+- Alertas de faltas à Direção e à família em 50% e 80% do limite (RF-ACA-018, HU-ACA-006), com evento `AttendanceThresholdReached` e a categoria de notificação "Alertas de frequência".
+- Alunos perto do limite de faltas e aulas sem chamada no painel de início.
+- Permissões `academic.diary.view`, `academic.diary.edit` e `academic.diary.override`; parâmetros `academic.attendance_first_alert_pct` e `academic.attendance_second_alert_pct`; ADR-0036 (proposto).
+
+### Alterado — ciclo C5.1
+
+- ADR-0035 aceito.
+
 ### Adicionado — ciclo C4.4 (2026-12-24)
 
 - Movimentações da matrícula efetivada: transferência interna e externa, trancamento, reingresso e cancelamento, com motivo e data de efetivação (RF-MAT-009, RF-MAT-010, HU-MAT-005).

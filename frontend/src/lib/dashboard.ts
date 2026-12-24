@@ -51,6 +51,9 @@ export interface DashboardInput {
   pendingEnrollments?: { id: string; contract_status?: string | null }[] | null;
   /** Pré-matrículas online aguardando análise. */
   preEnrollments?: { id: string }[] | null;
+  /** Diários com a contagem de aulas sem chamada. */
+  diaries?: { lessons_pending: number }[] | null;
+  attendanceAlerts?: { enrollment_id: string; created_at: string }[] | null;
 }
 
 export interface ActionItem {
@@ -79,6 +82,8 @@ export interface Dashboard {
 /** Janela de antecedência para avisar o fim de um período e para listar eventos. */
 export const PERIOD_ENDING_DAYS = 15;
 export const UPCOMING_DAYS = 30;
+/** Alertas de faltas mais antigos que isto saem das pendências (continuam na lista). */
+export const ALERT_DAYS = 7;
 /** Comunicados com confirmação abaixo deste percentual entram nas pendências. */
 export const ACK_ALERT_RATIO = 0.8;
 
@@ -307,6 +312,34 @@ export function buildDashboard(input: DashboardInput): Dashboard {
       detail: "As vagas estão reservadas; confira os dados e efetive ou cancele.",
       href: "/app/matriculas?status=pending",
       cta: "Ver matrículas",
+    });
+  }
+
+  const since = addDays(today, -ALERT_DAYS);
+  const flagged = new Set(
+    (input.attendanceAlerts ?? [])
+      .filter((a) => a.created_at.slice(0, 10) >= since)
+      .map((a) => a.enrollment_id),
+  ).size;
+  if (flagged > 0) {
+    actions.push({
+      key: "attendance-alerts",
+      tone: "danger",
+      title: plural(flagged, "aluno perto do limite de faltas", "alunos perto do limite de faltas"),
+      detail: `Alertas dos últimos ${ALERT_DAYS} dias. Procure a família.`,
+      href: "/app/academico/alertas",
+      cta: "Ver alunos",
+    });
+  }
+  const missing = (input.diaries ?? []).reduce((sum, s) => sum + s.lessons_pending, 0);
+  if (missing > 0) {
+    actions.push({
+      key: "attendance-missing",
+      tone: "warning",
+      title: plural(missing, "aula sem chamada", "aulas sem chamada"),
+      detail: "O professor registrou a aula, mas não salvou a chamada.",
+      href: "/app/academico",
+      cta: "Ver diários",
     });
   }
 

@@ -21,7 +21,8 @@ Documentação técnica dos módulos entregues na Etapa 7 (Parte G de cada ciclo
 | Matrícula (`enrollment`: vagas, responsável financeiro, efetivação com turmas-disciplina e evento) e telas | C4.1 | Aprovado | [matricula.md](matricula.md) |
 | Documentos exigidos, contrato por modelo e assinatura (adaptador falso e papel); bloqueio da efetivação | C4.2 | Aprovado | [matricula.md](matricula.md) |
 | Pré-matrícula online (página pública e fila da Secretaria) e rematrícula por campanha no portal | C4.3 | Aprovado | [matricula.md](matricula.md#8-pre-matricula-online-c43) |
-| Movimentações da matrícula (transferência, trancamento, reingresso, cancelamento) e declaração de transferência | C4.4 | Em revisão | [matricula.md](matricula.md#11-movimentacoes-c44) |
+| Movimentações da matrícula (transferência, trancamento, reingresso, cancelamento) e declaração de transferência | C4.4 | Aprovado | [matricula.md](matricula.md#11-movimentacoes-c44) |
+| Diário de classe (`academic`: aulas, chamada, frequência, alertas de faltas) e telas do professor, da Coordenação e do portal | C5.1 | Em revisão | [academico.md](academico.md) |
 
 \* No C1A.1, somente os models necessários à fundação; o restante entrou no C1B.1.
 

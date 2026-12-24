@@ -366,6 +366,53 @@ def set_preference(user_id: uuid.UUID, category: str, channel: str, *, enabled: 
     )
 
 
+# ------------------------------------------------------------------ avisos automáticos
+
+
+@dataclass(frozen=True)
+class Notice:
+    """Aviso gerado pelo sistema. ``push_body`` aparece na tela bloqueada: sem dados do aluno."""
+
+    category: str
+    source_type: str
+    source_id: uuid.UUID
+    title: str
+    body: str
+    push_body: str
+    url: str
+
+
+def notify(user_ids: set[uuid.UUID], notice: Notice) -> int:
+    """Enfileira e-mail e push aos membros ativos, conforme as preferências. Retorna quantos envios."""
+    contacts = active_member_contacts(current_tenant_id(), sorted(user_ids))
+    users = set(contacts)
+    source = {"category": notice.category, "source_type": notice.source_type, "source_id": notice.source_id}
+    by_email = users - disabled_users(notice.category, Channel.EMAIL, users)
+    EmailDelivery.objects.bulk_create(
+        EmailDelivery(
+            user_id=user_id,
+            subject=notice.title[:200],
+            body=f"Olá, {contacts[user_id].display_name}.\n\n{notice.body}",
+            **source,
+        )
+        for user_id in sorted(by_email)
+    )
+    subscribed = set(PushSubscription.objects.filter(user_id__in=users).values_list("user_id", flat=True))
+    by_push = subscribed - disabled_users(notice.category, Channel.PUSH, subscribed)
+    PushDelivery.objects.bulk_create(
+        PushDelivery(
+            user_id=user_id, title=notice.title[:120], body=notice.push_body[:240], url=notice.url, **source
+        )
+        for user_id in sorted(by_push)
+    )  # fmt: skip
+    queued = len(by_email) + len(by_push)
+    if queued:
+        from apps.communication.tasks import send_pending_emails
+
+        transaction.on_commit(send_pending_emails.delay)
+    return queued
+
+
 # ------------------------------------------------------------------ modelos de mensagem
 
 

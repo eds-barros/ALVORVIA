@@ -7,8 +7,8 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from apps.institution.models import AcademicPeriod, EducationLevel, Unit
-from apps.institution.selectors import resolve_parameter
+from apps.institution.models import AcademicPeriod, EducationLevel, GradingPeriod, Unit
+from apps.institution.selectors import resolve_parameter, school_dates
 from apps.institution.services import next_registration_number
 
 
@@ -43,6 +43,45 @@ def unit_periods(unit_id: uuid.UUID) -> list[PeriodInfo]:
         PeriodInfo(p.id, p.unit_id, p.education_level, p.name, p.status, p.start_date, p.end_date)
         for p in rows.order_by("-start_date")
     ]
+
+
+def running_periods() -> list[PeriodInfo]:
+    """Períodos letivos em andamento, de todas as unidades."""
+    return [
+        PeriodInfo(p.id, p.unit_id, p.education_level, p.name, p.status, p.start_date, p.end_date)
+        for p in AcademicPeriod.objects.filter(status=AcademicPeriod.Status.IN_PROGRESS)
+    ]
+
+
+@dataclass(frozen=True, slots=True)
+class StageInfo:
+    """Etapa avaliativa (bimestre, trimestre) do período letivo."""
+
+    id: uuid.UUID
+    sequence: int
+    name: str
+    start_date: date
+    end_date: date
+    entry_deadline: date
+    is_closed: bool
+    is_final_assessment: bool
+
+
+def period_stages(period_id: uuid.UUID) -> list[StageInfo]:
+    """Etapas do período, em ordem."""
+    return [
+        StageInfo(
+            g.id, g.sequence, g.name, g.start_date, g.end_date, g.entry_deadline,
+            g.status == GradingPeriod.Status.CLOSED, g.is_final_assessment,
+        )
+        for g in GradingPeriod.objects.filter(academic_period_id=period_id).order_by("sequence")
+    ]  # fmt: skip
+
+
+def period_school_dates(period_id: uuid.UUID) -> set[date]:
+    """Datas letivas do período, conforme o calendário da unidade (RN-NUC-002)."""
+    period = AcademicPeriod.objects.filter(id=period_id).first()
+    return school_dates(period) if period else set()
 
 
 def period_names(period_ids: Any) -> dict[uuid.UUID, str]:
@@ -85,11 +124,15 @@ def unit_ids_by_code() -> dict[str, uuid.UUID]:
 __all__ = [
     "EducationLevel",
     "PeriodInfo",
+    "StageInfo",
     "active_units",
     "next_registration_number",
     "period_info",
     "period_names",
+    "period_school_dates",
+    "period_stages",
     "resolve_parameter",
+    "running_periods",
     "unit_cnpj",
     "unit_exists",
     "unit_ids_by_code",

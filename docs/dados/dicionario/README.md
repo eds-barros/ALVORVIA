@@ -4,6 +4,7 @@
 
 | App | Tabelas |
 |---|---|
+| [academic](academic.md) | `academic_attendance`, `academic_attendance_alert`, `academic_lesson` |
 | [access](access.md) | `access_permission`, `access_role`, `access_role_assignment`, `access_role_permission`, `access_user_access_state` |
 | [audit](audit.md) | `audit_entry` |
 | [communication](communication.md) | `communication_announcement`, `communication_announcement_recipient`, `communication_email_delivery`, `communication_message_template`, `communication_notification_preference`, `communication_push_delivery`, `communication_push_subscription` |

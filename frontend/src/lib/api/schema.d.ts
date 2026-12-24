@@ -4,6 +4,160 @@
  */
 
 export interface paths {
+    "/api/v1/academic/attendance-alerts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Alunos que atingiram um percentual do limite de faltas (HU-ACA-006). */
+        get: operations["academic_attendance_alerts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/lessons/{lesson_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Rotas do diário: a permissão depende da turma e é conferida em ``_scope``. */
+        get: operations["academic_lessons_retrieve"];
+        /** @description Rotas do diário: a permissão depende da turma e é conferida em ``_scope``. */
+        put: operations["academic_lessons_update"];
+        post?: never;
+        /** @description Rotas do diário: a permissão depende da turma e é conferida em ``_scope``. */
+        delete: operations["academic_lessons_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/lessons/{lesson_id}/attendance/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Chamada da aula inteira, em uma gravação (T-302). */
+        put: operations["academic_attendance_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/my-sections/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["academic_my_sections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/portal/students/{student_id}/frequency/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Frequência do aluno para ele e para os responsáveis sem restrição (RF-POR-002, RN-CAD-005). */
+        get: operations["portal_frequency"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/sections/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Acompanhamento dos diários pela Coordenação (T-140). Sem período, traz os que estão em andamento. */
+        get: operations["academic_sections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/sections/{section_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Diário da turma-disciplina: aulas, etapas e frequência dos alunos (T-303). */
+        get: operations["academic_diary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/sections/{section_id}/lessons/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Rotas do diário: a permissão depende da turma e é conferida em ``_scope``. */
+        post: operations["academic_lessons_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/today/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Turmas do professor hoje, aulas do dia e aulas passadas sem chamada (T-301). */
+        get: operations["academic_today"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/access/me/": {
         parameters: {
             query?: never;
@@ -3147,6 +3301,43 @@ export interface components {
             /** Format: date */
             valid_until?: string | null;
         };
+        AttendanceAlert: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            enrollment_id: string;
+            student_name: string;
+            registration_number: string;
+            unit_name: string;
+            class_group_name: string;
+            period_name: string;
+            threshold_pct: number;
+            /** Format: decimal */
+            absent_hours: string;
+            /** Format: decimal */
+            limit_hours: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        AttendanceEntry: {
+            /** Format: uuid */
+            section_enrollment_id: string;
+            status: components["schemas"]["AttendanceStatusEnum"];
+            /** @default  */
+            justification: string;
+        };
+        /**
+         * @description * `present` - Presente
+         *     * `absent` - Falta
+         *     * `justified` - Falta justificada
+         * @enum {string}
+         */
+        AttendanceStatusEnum: "present" | "absent" | "justified";
+        AttendanceWrite: {
+            entries: components["schemas"]["AttendanceEntry"][];
+            /** @default  */
+            reason: string;
+        };
         AudienceClassGroup: {
             /** Format: uuid */
             id: string;
@@ -3564,6 +3755,33 @@ export interface components {
          * @enum {string}
          */
         DegreeTypeEnum: "bachelor" | "licentiate" | "technologist" | "specialization" | "master" | "doctorate" | "extension";
+        Diary: {
+            section: components["schemas"]["DiarySection"];
+            stages: components["schemas"]["Stage"][];
+            lessons: components["schemas"]["Lesson"][];
+            students: components["schemas"]["StudentFrequency"][];
+            /** @description Professor alocado hoje */
+            can_edit: boolean;
+            /** @description Direção: corrige com justificativa */
+            can_override: boolean;
+        };
+        /** @description Turma-disciplina com o andamento do diário. */
+        DiarySection: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            subject_name: string;
+            class_group_name: string;
+            shift_label: string;
+            unit_name: string;
+            period_name: string;
+            teacher_names: string[];
+            students_total: number;
+            lessons_total: number;
+            lessons_pending: number;
+            /** Format: date */
+            last_lesson_date: string | null;
+        };
         /**
          * @description * `student` - Aluno
          *     * `financial_guardian` - Responsável financeiro
@@ -3986,6 +4204,46 @@ export interface components {
             value: string;
             label: string;
         };
+        Lesson: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            section_id: string;
+            /** Format: date */
+            date: string;
+            /** Format: decimal */
+            class_hours: string;
+            plan: string;
+            content: string;
+            /** Format: date-time */
+            attendance_taken_at: string | null;
+            absent_total: number;
+        };
+        LessonDetail: {
+            lesson: components["schemas"]["Lesson"];
+            section: components["schemas"]["DiarySection"];
+            roster: components["schemas"]["RosterEntry"][];
+            can_edit: boolean;
+            /** @description A gravação exige justificativa (Direção em exceção) */
+            needs_reason: boolean;
+            /** @description Por que a aula não pode ser alterada */
+            locked_reason: string;
+        };
+        LessonWrite: {
+            /** Format: date */
+            date: string;
+            /**
+             * Format: decimal
+             * @default 1.00
+             */
+            class_hours: string;
+            /** @default  */
+            plan: string;
+            /** @default  */
+            content: string;
+            /** @default  */
+            reason: string;
+        };
         Level: {
             /** Format: uuid */
             readonly id: string;
@@ -4213,9 +4471,10 @@ export interface components {
         };
         /**
          * @description * `announcement` - Comunicados
+         *     * `attendance` - Alertas de frequência
          * @enum {string}
          */
-        NotificationCategoryEnum: "announcement";
+        NotificationCategoryEnum: "announcement" | "attendance";
         /**
          * @description * `email` - E-mail
          *     * `push` - Push
@@ -4654,6 +4913,23 @@ export interface components {
             students: components["schemas"]["PortalStudent"][];
             institutions: components["schemas"]["PortalInstitution"][];
         };
+        PortalFrequency: {
+            /** Format: uuid */
+            enrollment_id: string;
+            period_name: string;
+            class_group_name: string;
+            /** Format: decimal */
+            given_hours: string;
+            /** Format: decimal */
+            absent_hours: string;
+            /** Format: decimal */
+            attendance_pct: string | null;
+            /** Format: decimal */
+            limit_hours: string;
+            /** Format: decimal */
+            min_attendance_pct: string;
+            subjects: components["schemas"]["PortalSubjectFrequency"][];
+        };
         PortalInstitution: {
             name: string;
             domain: string;
@@ -4680,6 +4956,17 @@ export interface components {
             status: string;
             relationship: string;
             is_financial: boolean;
+        };
+        PortalSubjectFrequency: {
+            subject_name: string;
+            /** Format: decimal */
+            given_hours: string;
+            /** Format: decimal */
+            absent_hours: string;
+            /** Format: decimal */
+            justified_hours: string;
+            /** Format: decimal */
+            attendance_pct: string | null;
         };
         PreEnrollmentAccess: {
             protocol: string;
@@ -5071,6 +5358,17 @@ export interface components {
             /** @default true */
             is_active: boolean;
         };
+        RosterEntry: {
+            /** Format: uuid */
+            section_enrollment_id: string;
+            student_name: string;
+            registration_number: string;
+            /** @description Adaptações em sala, sem diagnóstico; exige people.accommodation.view */
+            accommodations: string[];
+            status: components["schemas"]["AttendanceStatusEnum"];
+            /** @description Vazio para quem só consulta */
+            justification: string;
+        };
         RowPreview: {
             student_name: string;
             birth_date: string | null;
@@ -5254,6 +5552,16 @@ export interface components {
             /** @default true */
             is_active: boolean;
         };
+        Stage: {
+            name: string;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            /** Format: date */
+            entry_deadline: string;
+            is_closed: boolean;
+        };
         /**
          * @description * `early_childhood` - Educação Infantil
          *     * `elementary_early` - Ensino Fundamental — Anos Iniciais
@@ -5285,6 +5593,21 @@ export interface components {
             readonly created_at: string;
             /** Format: date-time */
             readonly updated_at: string;
+        };
+        StudentFrequency: {
+            /** Format: uuid */
+            section_enrollment_id: string;
+            student_name: string;
+            registration_number: string;
+            is_current: boolean;
+            /** Format: decimal */
+            given_hours: string;
+            /** Format: decimal */
+            absent_hours: string;
+            /** Format: decimal */
+            justified_hours: string;
+            /** Format: decimal */
+            attendance_pct: string | null;
         };
         StudentOption: {
             /** Format: uuid */
@@ -5533,6 +5856,13 @@ export interface components {
          * @enum {string}
          */
         TenantStatusStatusEnum: "active" | "suspended" | "cancelled";
+        Today: {
+            /** Format: date */
+            date: string;
+            sections: components["schemas"]["DiarySection"][];
+            lessons: components["schemas"]["Lesson"][];
+            pending: components["schemas"]["Lesson"][];
+        };
         TokenPair: {
             access: string;
             refresh: string;
@@ -5673,6 +6003,255 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    academic_attendance_alerts: {
+        parameters: {
+            query?: {
+                unit_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceAlert"][];
+                };
+            };
+        };
+    };
+    academic_lessons_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonDetail"];
+                };
+            };
+        };
+    };
+    academic_lessons_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["LessonWrite"];
+                "multipart/form-data": components["schemas"]["LessonWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonDetail"];
+                };
+            };
+        };
+    };
+    academic_lessons_destroy: {
+        parameters: {
+            query?: {
+                /** @description Justificativa da Direção */
+                reason?: string;
+            };
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    academic_attendance_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["AttendanceWrite"];
+                "multipart/form-data": components["schemas"]["AttendanceWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonDetail"];
+                };
+            };
+        };
+    };
+    academic_my_sections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiarySection"][];
+                };
+            };
+        };
+    };
+    portal_frequency: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalFrequency"][];
+                };
+            };
+        };
+    };
+    academic_sections: {
+        parameters: {
+            query?: {
+                academic_period_id?: string;
+                class_group_id?: string;
+                unit_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiarySection"][];
+                };
+            };
+        };
+    };
+    academic_diary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Diary"];
+                };
+            };
+        };
+    };
+    academic_lessons_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["LessonWrite"];
+                "multipart/form-data": components["schemas"]["LessonWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonDetail"];
+                };
+            };
+        };
+    };
+    academic_today: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Today"];
+                };
+            };
+        };
+    };
     access_me: {
         parameters: {
             query?: never;

@@ -12,7 +12,7 @@ from django.db.models import Q
 
 from apps.documents.interfaces import UploadedFile
 from apps.people import services
-from apps.people.models import GuardianshipLink, Person, PersonDocument, Student, Teacher
+from apps.people.models import GuardianshipLink, PedagogicalAccommodation, Person, PersonDocument, Student, Teacher
 from apps.people.selectors import mask_document
 from apps.people.services import StudentReachedMajority, is_minor
 
@@ -272,6 +272,27 @@ def financial_guardian_options(student_id: uuid.UUID, on: date) -> list[Financia
     return options
 
 
+def classroom_accommodations(student_ids: Any) -> dict[uuid.UUID, list[str]]:
+    """Adaptações vigentes em sala, redigidas sem diagnóstico (perfis.md, nota 3)."""
+    found: dict[uuid.UUID, list[str]] = {}
+    rows = PedagogicalAccommodation.objects.filter(student_id__in=list(student_ids), is_active=True).exclude(
+        applies_to=PedagogicalAccommodation.AppliesTo.ASSESSMENT
+    )
+    for student_id, text in rows.order_by("created_at").values_list("student_id", "description"):
+        found.setdefault(student_id, []).append(text)
+    return found
+
+
+def portal_user_ids(student_id: uuid.UUID, on: date) -> set[uuid.UUID]:
+    """Usuários que acompanham o aluno no portal: ele próprio e os responsáveis sem restrição (RN-CAD-005)."""
+    own = Student.objects.filter(id=student_id).values_list("person__user_id", flat=True)
+    links = GuardianshipLink.objects.filter(student_id=student_id, access_restricted=False).filter(
+        Q(valid_from__isnull=True) | Q(valid_from__lte=on), Q(valid_until__isnull=True) | Q(valid_until__gte=on)
+    )
+    users = [*own, *links.values_list("guardian__user_id", flat=True)]
+    return {u for u in users if u is not None}
+
+
 def person_names(person_ids: Any) -> dict[uuid.UUID, str]:
     return {p.id: _display(p) for p in Person.objects.filter(id__in=list(person_ids))}
 
@@ -433,6 +454,7 @@ __all__ = [
     "StudentReachedMajority",
     "active_teachers",
     "adopt_document",
+    "classroom_accommodations",
     "contract_party",
     "document_situations",
     "financial_guardian_options",
@@ -450,6 +472,7 @@ __all__ = [
     "person_names",
     "persons_by_cpf",
     "portal_students",
+    "portal_user_ids",
     "search_students",
     "set_student_status",
     "student_info",

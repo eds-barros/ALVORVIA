@@ -1,0 +1,26 @@
+"""Permissões do módulo academic (matriz em docs/seguranca/matriz-permissoes.md).
+
+O Professor só alcança as turmas-disciplina em que está alocado (RN-ACA-006); a permissão sozinha não
+basta. O Administrador tem as três porque só pode convidar professores e diretores quem
+possui as permissões deles (RN-IAM-006): sem alocação ele não lança, e corrigir exige justificativa auditada.
+"""
+
+from apps.core.permissions_catalog import PermissionDef
+
+PERMISSIONS = [
+    PermissionDef(
+        "academic.diary.view",
+        "Consultar diários e a frequência das unidades",
+        roles=("director", "secretary", "counselor"),
+    ),
+    PermissionDef(
+        "academic.diary.edit",
+        "Registrar aulas e frequência nas próprias turmas",
+        roles=("teacher",),
+    ),
+    PermissionDef(
+        "academic.diary.override",
+        "Corrigir o diário em exceção, com justificativa",
+        roles=("director",),
+    ),
+]

@@ -2,14 +2,14 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-24 · C4.4 em revisão
+**Última atualização:** 2026-12-24 · C5.1 em revisão
 
 ## Etapas
 
 | Etapa | Situação |
 |---|---|
 | 1 Descoberta · 2 Requisitos · 3 Arquitetura · 4 Dados · 5 Roadmap · 6 Protótipos | Aprovadas (ADRs 0001–0020 aceitos) |
-| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3, C3.4, C4.1, C4.2 e C4.3 aprovados (ADRs 0021 a 0034 aceitos); C4.4 em revisão (ADR-0035 proposto) |
+| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3, C3.4, C4.1, C4.2, C4.3 e C4.4 aprovados (ADRs 0021 a 0035 aceitos); C5.1 em revisão (ADR-0036 proposto) |
 | 8 Qualidade e implantação | Não iniciada |
 
 ## Ciclo C1A dividido em duas entregas
@@ -68,9 +68,19 @@ RF-IMP-003 (saldos financeiros em aberto) foi movido para o C6, junto com o fina
 | **C4.1** | App `enrollment`: matrícula na educação básica com vagas, responsável financeiro, efetivação com turmas-disciplina e evento `EnrollmentConfirmed`; telas | RF-MAT-005, RF-MAT-012, RN-MAT-001, RN-MAT-008; ADR-0032 — **Aprovado** ([matricula.md](docs/modulos/matricula.md)) |
 | **C4.2** | Documentos exigidos e conferência; contrato por modelo com `SignatureProvider` (adaptador falso e papel; o real depende de sandbox); bloqueio da efetivação | RF-MAT-006, RN-MAT-006; ADR-0033 — **Aprovado** ([matricula.md](docs/modulos/matricula.md)) |
 | **C4.3** | Pré-matrícula online em página pública e rematrícula por campanha no portal | RF-MAT-004, RF-MAT-007, RN-MAT-003, RN-MAT-004; ADR-0034 — **Aprovado** ([matricula.md](docs/modulos/matricula.md)) |
-| **C4.4** | Movimentações (transferência, trancamento, cancelamento, reingresso) e declaração de transferência | RF-MAT-009, RF-MAT-010, RN-MAT-005; ADR-0035 — **Em revisão** ([matricula.md](docs/modulos/matricula.md)) |
+| **C4.4** | Movimentações (transferência, trancamento, cancelamento, reingresso) e declaração de transferência | RF-MAT-009, RF-MAT-010, RN-MAT-005; ADR-0035 — **Aprovado** ([matricula.md](docs/modulos/matricula.md)) |
 
 Bolsas e descontos (RF-MAT-011) e o spike do gateway (ADR-0017) passaram para junto do C6, onde fica o app `finance`.
+
+## Ciclo C5 dividido em três entregas (divisão A VALIDAR)
+
+| Entrega | Escopo | Requisitos |
+|---|---|---|
+| **C5.1** | App `academic`: diário, chamada, frequência e alertas de faltas; telas do professor, da Coordenação e do portal | RF-ACA-001, RF-ACA-018, RN-ACA-006, RN-ACA-008, RN-ACA-009; ADR-0036 — **Em revisão** ([academico.md](docs/modulos/academico.md)) |
+| **C5.2** | Sistema de avaliação, notas, recuperação e fechamento de etapa | RF-ACA-002 a RF-ACA-006 |
+| **C5.3** | Resultado final, conselho, boletim e histórico escolar | RF-ACA-007 a RF-ACA-010 |
+
+Depois do C6, o Product Owner quer um **assistente de IA** no sistema (o roadmap previa a R4). Proposta: só consulta, uso interno, com as permissões do próprio usuário. Exige ADR próprio e avaliação do DPO antes de enviar dados a um provedor.
 
 Isso confirma a proposta do C1C: RF-CAD-013 e RF-CAD-015 entram no C2.1, no app `curriculum`.
 
@@ -202,6 +212,16 @@ Resultado do C1B.2 em 2026-12-18:
 - Dependências entre módulos.
 - Tag da imagem `axllent/mailpit:v1.29` (não conferida sem Docker).
 
+## A VALIDAR (C5.1)
+
+- ADR-0036 e a divisão do C5 em três entregas.
+- AV-02: frequência mínima e equivalência entre hora e hora-aula (especialista pedagógico).
+- Alertas em 50% e 80% do limite de faltas; destinatários (Direção e família).
+- Aula só em dia letivo: reposição exige evento letivo no calendário.
+- Falta justificada conta como falta, sem abono automático, inclusive nos casos previstos em lei (Jurídico).
+- Quem pode ler o motivo da falta (DPO); prazo de lançamento do professor.
+- O Administrador corrige diários com justificativa, por causa da RN-IAM-006. Pelo mesmo motivo, ele **não consegue** atribuir o perfil Orientação (falta `people.health.manage`): decidir entre dar essa permissão ao Administrador ou abrir exceção na regra.
+
 ## A VALIDAR (C4.4)
 
 - ADR-0035: mesma matrícula na transferência interna; saídas agendáveis; evento só na aplicação.
@@ -318,5 +338,5 @@ Resultado do C1B.2 em 2026-12-18:
 ## Próximos passos
 
 1. Respostas aos itens A VALIDAR pendentes.
-2. Aprovar a C4.4, que encerra o C4; em seguida, C5 (acadêmico básico).
+2. Revisar a C5.1; em seguida, C5.2 (avaliação e notas), C5.3 (resultados) e C6 (financeiro).
 3. Abrir as contas de sandbox da Clicksign e da ZapSign (Product Owner), para escrever o adaptador real.

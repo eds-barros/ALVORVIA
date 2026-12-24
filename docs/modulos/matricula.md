@@ -9,7 +9,7 @@ Vínculo do aluno com unidade, período letivo e turma, com controle de vagas, d
 | **C4.1** | App `enrollment`: matrícula na educação básica, vagas, responsável financeiro, efetivação com turmas-disciplina e evento `EnrollmentConfirmed`; telas | RF-MAT-005, RF-MAT-012, RN-MAT-001, RN-MAT-008 — **Aprovado** |
 | **C4.2** | Documentos exigidos e conferência; contrato por modelo com `SignatureProvider`; bloqueio da efetivação. O adaptador real depende do sandbox | RF-MAT-006, RN-MAT-006 — **Aprovado** |
 | **C4.3** | Pré-matrícula online em página pública e rematrícula por campanha no portal | RF-MAT-004, RF-MAT-007, RN-MAT-003, RN-MAT-004 — **Aprovado** |
-| **C4.4** | Movimentações (transferência, trancamento, cancelamento, reingresso) e declaração de transferência | RF-MAT-009, RF-MAT-010, RN-MAT-005 — **Em revisão** |
+| **C4.4** | Movimentações (transferência, trancamento, cancelamento, reingresso) e declaração de transferência | RF-MAT-009, RF-MAT-010, RN-MAT-005 — **Aprovado** |
 
 Bolsas e descontos (RF-MAT-011) e o spike do gateway (ADR-0017) passaram para junto do Financeiro (C6), onde fica o app `finance`.
 

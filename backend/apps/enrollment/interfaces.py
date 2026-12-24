@@ -1,0 +1,87 @@
+"""Contrato público do módulo enrollment para os demais módulos."""
+
+from __future__ import annotations
+
+import uuid
+from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import date
+
+from django.db.models import QuerySet
+
+from apps.enrollment.models import Enrollment, SectionEnrollment
+
+
+@dataclass(frozen=True, slots=True)
+class SectionMember:
+    """Aluno em uma turma-disciplina, no intervalo ``[start_date, end_date)``.
+
+    A data de saída não conta: na troca de turma, o aluno já está na turma nova nesse dia.
+    """
+
+    id: uuid.UUID
+    section_id: uuid.UUID
+    enrollment_id: uuid.UUID
+    student_id: uuid.UUID
+    start_date: date
+    end_date: date | None
+
+    def is_member_on(self, on: date) -> bool:
+        return self.start_date <= on and (self.end_date is None or on < self.end_date)
+
+
+@dataclass(frozen=True, slots=True)
+class EnrollmentInfo:
+    id: uuid.UUID
+    student_id: uuid.UUID
+    unit_id: uuid.UUID
+    academic_period_id: uuid.UUID
+    level_id: uuid.UUID
+    class_group_id: uuid.UUID | None
+    status: str
+
+
+def _members(qs: QuerySet[SectionEnrollment]) -> list[SectionMember]:
+    rows = qs.exclude(status=SectionEnrollment.Status.CANCELLED).select_related("enrollment")
+    return [
+        SectionMember(r.id, r.section_id, r.enrollment_id, r.enrollment.student_id, r.start_date, r.end_date)
+        for r in rows
+    ]
+
+
+def section_members(section_ids: Iterable[uuid.UUID]) -> list[SectionMember]:
+    """Todos os vínculos das turmas-disciplina, inclusive os encerrados."""
+    return _members(SectionEnrollment.objects.filter(section_id__in=list(section_ids)))
+
+
+def enrollment_members(enrollment_ids: Iterable[uuid.UUID]) -> list[SectionMember]:
+    """Todos os vínculos das matrículas, inclusive os das turmas de onde o aluno já saiu."""
+    return _members(SectionEnrollment.objects.filter(enrollment_id__in=list(enrollment_ids)))
+
+
+def _info(e: Enrollment) -> EnrollmentInfo:
+    return EnrollmentInfo(
+        e.id, e.student_id, e.unit_id, e.academic_period_id, e.level_id, e.class_group_id, e.status
+    )  # fmt: skip
+
+
+def active_enrollments(period_ids: Iterable[uuid.UUID]) -> list[EnrollmentInfo]:
+    """Matrículas ativas dos períodos letivos."""
+    qs = Enrollment.objects.filter(academic_period_id__in=list(period_ids), status=Enrollment.Status.ACTIVE)
+    return [_info(e) for e in qs]
+
+
+def student_enrollments(student_ids: Iterable[uuid.UUID]) -> list[EnrollmentInfo]:
+    """Matrículas efetivadas dos alunos (inclusive as encerradas), da mais recente à mais antiga."""
+    qs = Enrollment.objects.filter(student_id__in=list(student_ids), confirmed_at__isnull=False)
+    return [_info(e) for e in qs.order_by("-confirmed_at")]
+
+
+__all__ = [
+    "EnrollmentInfo",
+    "SectionMember",
+    "active_enrollments",
+    "enrollment_members",
+    "section_members",
+    "student_enrollments",
+]

@@ -4,6 +4,292 @@ info:
   version: 0.1.0
   description: API da plataforma ALVORVIA Gestão Educacional.
 paths:
+  /api/v1/academic/attendance-alerts/:
+    get:
+      operationId: academic_attendance_alerts
+      description: Alunos que atingiram um percentual do limite de faltas (HU-ACA-006).
+      parameters:
+      - in: query
+        name: unit_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AttendanceAlert'
+          description: ''
+  /api/v1/academic/lessons/{lesson_id}/:
+    get:
+      operationId: academic_lessons_retrieve
+      description: 'Rotas do diário: a permissão depende da turma e é conferida em
+        ``_scope``.'
+      parameters:
+      - in: path
+        name: lesson_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonDetail'
+          description: ''
+    put:
+      operationId: academic_lessons_update
+      description: 'Rotas do diário: a permissão depende da turma e é conferida em
+        ``_scope``.'
+      parameters:
+      - in: path
+        name: lesson_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LessonWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LessonWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LessonWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonDetail'
+          description: ''
+    delete:
+      operationId: academic_lessons_destroy
+      description: 'Rotas do diário: a permissão depende da turma e é conferida em
+        ``_scope``.'
+      parameters:
+      - in: path
+        name: lesson_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: reason
+        schema:
+          type: string
+        description: Justificativa da Direção
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/academic/lessons/{lesson_id}/attendance/:
+    put:
+      operationId: academic_attendance_update
+      description: Chamada da aula inteira, em uma gravação (T-302).
+      parameters:
+      - in: path
+        name: lesson_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttendanceWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AttendanceWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AttendanceWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonDetail'
+          description: ''
+  /api/v1/academic/my-sections/:
+    get:
+      operationId: academic_my_sections
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DiarySection'
+          description: ''
+  /api/v1/academic/portal/students/{student_id}/frequency/:
+    get:
+      operationId: portal_frequency
+      description: Frequência do aluno para ele e para os responsáveis sem restrição
+        (RF-POR-002, RN-CAD-005).
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PortalFrequency'
+          description: ''
+  /api/v1/academic/sections/:
+    get:
+      operationId: academic_sections
+      description: Acompanhamento dos diários pela Coordenação (T-140). Sem período,
+        traz os que estão em andamento.
+      parameters:
+      - in: query
+        name: academic_period_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: class_group_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: unit_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DiarySection'
+          description: ''
+  /api/v1/academic/sections/{section_id}/:
+    get:
+      operationId: academic_diary
+      description: 'Diário da turma-disciplina: aulas, etapas e frequência dos alunos
+        (T-303).'
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diary'
+          description: ''
+  /api/v1/academic/sections/{section_id}/lessons/:
+    post:
+      operationId: academic_lessons_create
+      description: 'Rotas do diário: a permissão depende da turma e é conferida em
+        ``_scope``.'
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LessonWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LessonWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LessonWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonDetail'
+          description: ''
+  /api/v1/academic/today/:
+    get:
+      operationId: academic_today
+      description: Turmas do professor hoje, aulas do dia e aulas passadas sem chamada
+        (T-301).
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Today'
+          description: ''
   /api/v1/access/me/:
     get:
       operationId: access_me
@@ -6812,6 +7098,87 @@ components:
       - id
       - role
       - role_name
+    AttendanceAlert:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        enrollment_id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        registration_number:
+          type: string
+        unit_name:
+          type: string
+        class_group_name:
+          type: string
+        period_name:
+          type: string
+        threshold_pct:
+          type: integer
+        absent_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,2})?$
+        limit_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,2})?$
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - absent_hours
+      - class_group_name
+      - created_at
+      - enrollment_id
+      - id
+      - limit_hours
+      - period_name
+      - registration_number
+      - student_name
+      - threshold_pct
+      - unit_name
+    AttendanceEntry:
+      type: object
+      properties:
+        section_enrollment_id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/AttendanceStatusEnum'
+        justification:
+          type: string
+          default: ''
+          maxLength: 300
+      required:
+      - section_enrollment_id
+      - status
+    AttendanceStatusEnum:
+      enum:
+      - present
+      - absent
+      - justified
+      type: string
+      description: |-
+        * `present` - Presente
+        * `absent` - Falta
+        * `justified` - Falta justificada
+    AttendanceWrite:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttendanceEntry'
+        reason:
+          type: string
+          default: ''
+      required:
+      - entries
     AudienceClassGroup:
       type: object
       properties:
@@ -7829,6 +8196,82 @@ components:
         * `master` - Mestrado
         * `doctorate` - Doutorado
         * `extension` - Extensão
+    Diary:
+      type: object
+      properties:
+        section:
+          $ref: '#/components/schemas/DiarySection'
+        stages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Stage'
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lesson'
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentFrequency'
+        can_edit:
+          type: boolean
+          description: Professor alocado hoje
+        can_override:
+          type: boolean
+          description: 'Direção: corrige com justificativa'
+      required:
+      - can_edit
+      - can_override
+      - lessons
+      - section
+      - stages
+      - students
+    DiarySection:
+      type: object
+      description: Turma-disciplina com o andamento do diário.
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        subject_name:
+          type: string
+        class_group_name:
+          type: string
+        shift_label:
+          type: string
+        unit_name:
+          type: string
+        period_name:
+          type: string
+        teacher_names:
+          type: array
+          items:
+            type: string
+        students_total:
+          type: integer
+        lessons_total:
+          type: integer
+        lessons_pending:
+          type: integer
+        last_lesson_date:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - class_group_name
+      - code
+      - id
+      - last_lesson_date
+      - lessons_pending
+      - lessons_total
+      - period_name
+      - shift_label
+      - students_total
+      - subject_name
+      - teacher_names
+      - unit_name
     DocumentHolderEnum:
       enum:
       - student
@@ -8829,6 +9272,89 @@ components:
       required:
       - label
       - value
+    Lesson:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        section_id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        class_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+        plan:
+          type: string
+        content:
+          type: string
+        attendance_taken_at:
+          type: string
+          format: date-time
+          nullable: true
+        absent_total:
+          type: integer
+      required:
+      - absent_total
+      - attendance_taken_at
+      - class_hours
+      - content
+      - date
+      - id
+      - plan
+      - section_id
+    LessonDetail:
+      type: object
+      properties:
+        lesson:
+          $ref: '#/components/schemas/Lesson'
+        section:
+          $ref: '#/components/schemas/DiarySection'
+        roster:
+          type: array
+          items:
+            $ref: '#/components/schemas/RosterEntry'
+        can_edit:
+          type: boolean
+        needs_reason:
+          type: boolean
+          description: A gravação exige justificativa (Direção em exceção)
+        locked_reason:
+          type: string
+          description: Por que a aula não pode ser alterada
+      required:
+      - can_edit
+      - lesson
+      - locked_reason
+      - needs_reason
+      - roster
+      - section
+    LessonWrite:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        class_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          default: '1.00'
+        plan:
+          type: string
+          default: ''
+        content:
+          type: string
+          default: ''
+        reason:
+          type: string
+          default: ''
+      required:
+      - date
     Level:
       type: object
       properties:
@@ -9342,8 +9868,11 @@ components:
     NotificationCategoryEnum:
       enum:
       - announcement
+      - attendance
       type: string
-      description: '* `announcement` - Comunicados'
+      description: |-
+        * `announcement` - Comunicados
+        * `attendance` - Alertas de frequência
     NotificationChannelEnum:
       enum:
       - email
@@ -10486,6 +11015,51 @@ components:
       - display_name
       - institutions
       - students
+    PortalFrequency:
+      type: object
+      properties:
+        enrollment_id:
+          type: string
+          format: uuid
+        period_name:
+          type: string
+        class_group_name:
+          type: string
+        given_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,2})?$
+        absent_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,2})?$
+        attendance_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,1})?$
+          nullable: true
+        limit_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,2})?$
+        min_attendance_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/PortalSubjectFrequency'
+      required:
+      - absent_hours
+      - attendance_pct
+      - class_group_name
+      - enrollment_id
+      - given_hours
+      - limit_hours
+      - min_attendance_pct
+      - period_name
+      - subjects
     PortalInstitution:
       type: object
       properties:
@@ -10559,6 +11133,34 @@ components:
       - relationship
       - status
       - unit_name
+    PortalSubjectFrequency:
+      type: object
+      properties:
+        subject_name:
+          type: string
+        given_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,2})?$
+        absent_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,2})?$
+        justified_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,2})?$
+        attendance_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,1})?$
+          nullable: true
+      required:
+      - absent_hours
+      - attendance_pct
+      - given_hours
+      - justified_hours
+      - subject_name
     PreEnrollmentAccess:
       type: object
       properties:
@@ -11543,6 +12145,33 @@ components:
       - code
       - name
       - unit_id
+    RosterEntry:
+      type: object
+      properties:
+        section_enrollment_id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        registration_number:
+          type: string
+        accommodations:
+          type: array
+          items:
+            type: string
+          description: Adaptações em sala, sem diagnóstico; exige people.accommodation.view
+        status:
+          $ref: '#/components/schemas/AttendanceStatusEnum'
+        justification:
+          type: string
+          description: Vazio para quem só consulta
+      required:
+      - accommodations
+      - justification
+      - registration_number
+      - section_enrollment_id
+      - status
+      - student_name
     RowPreview:
       type: object
       properties:
@@ -11960,6 +12589,28 @@ components:
       required:
       - job_title
       - unit_id
+    Stage:
+      type: object
+      properties:
+        name:
+          type: string
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        entry_deadline:
+          type: string
+          format: date
+        is_closed:
+          type: boolean
+      required:
+      - end_date
+      - entry_deadline
+      - is_closed
+      - name
+      - start_date
     StageEnum:
       enum:
       - early_childhood
@@ -12031,6 +12682,44 @@ components:
       - status
       - unit_id
       - updated_at
+    StudentFrequency:
+      type: object
+      properties:
+        section_enrollment_id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        registration_number:
+          type: string
+        is_current:
+          type: boolean
+        given_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,2})?$
+        absent_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,2})?$
+        justified_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,2})?$
+        attendance_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,1})?$
+          nullable: true
+      required:
+      - absent_hours
+      - attendance_pct
+      - given_hours
+      - is_current
+      - justified_hours
+      - registration_number
+      - section_enrollment_id
+      - student_name
     StudentOption:
       type: object
       properties:
@@ -12608,6 +13297,29 @@ components:
         * `active` - active
         * `suspended` - suspended
         * `cancelled` - cancelled
+    Today:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiarySection'
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lesson'
+        pending:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lesson'
+      required:
+      - date
+      - lessons
+      - pending
+      - sections
     TokenPair:
       type: object
       properties:

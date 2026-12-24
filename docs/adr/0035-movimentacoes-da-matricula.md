@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito |
 | Data | 2026-12-24 |
 | Decisores | Arquitetura, Product Owner, Secretaria, Financeiro |
 | Requisitos relacionados | RF-MAT-009, RF-MAT-010, RF-FIN-014, RN-MAT-001, RN-MAT-004, RN-MAT-005, HU-MAT-005, ADR-0005, ADR-0032 |

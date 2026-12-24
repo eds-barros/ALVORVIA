@@ -39,12 +39,12 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-MAT-004 | Rematrícula online | RF-MAT-007, RN-MAT-003, RN-MAT-004 | _pendente_ | _pendente_ | Especificada |
 | HU-MAT-005 | Transferência, trancamento e cancelamento | RF-MAT-009, RF-MAT-010, RF-FIN-014, RN-MAT-005 | _pendente_ | _pendente_ | Especificada |
 | HU-MAT-006 | Bolsas e descontos na matrícula | RF-MAT-011, RF-FIN-003, RN-FIN-003 | _pendente_ | _pendente_ | Especificada |
-| HU-ACA-001 | Registrar aula e frequência | RF-ACA-001, RN-ACA-006, RN-ACA-008 | _pendente_ | _pendente_ | Especificada |
+| HU-ACA-001 | Registrar aula e frequência | RF-ACA-001, RN-ACA-006, RN-ACA-008 | `apps/academic/diary.py` | `test_diary_api.py` | Implementada (C5.1) |
 | HU-ACA-002 | Configurar sistema de avaliação | RF-ACA-003, RF-ACA-004, RN-ACA-003 | _pendente_ | _pendente_ | Especificada |
 | HU-ACA-003 | Lançar notas e recuperação | RF-ACA-005, RF-ACA-006, RN-ACA-005, RN-ACA-007 | _pendente_ | _pendente_ | Especificada |
 | HU-ACA-004 | Apurar resultado final | RF-ACA-007, RF-ACA-008, RN-ACA-001, RN-ACA-004 | _pendente_ | _pendente_ | Especificada |
 | HU-ACA-005 | Boletim | RF-ACA-009, RF-POR-002 | _pendente_ | _pendente_ | Especificada |
-| HU-ACA-006 | Alerta de frequência | RF-ACA-018, RN-ACA-009 | _pendente_ | _pendente_ | Especificada |
+| HU-ACA-006 | Alerta de frequência | RF-ACA-018, RN-ACA-009 | `apps/academic/frequency.py` | `test_diary_api.py` | Implementada (C5.1) |
 | HU-FIN-001 | Planos de pagamento | RF-FIN-001, RN-FIN-001, RN-FIN-008 | _pendente_ | _pendente_ | Especificada |
 | HU-FIN-002 | Emitir boleto e PIX | RF-FIN-004, RN-FIN-010 | _pendente_ | _pendente_ | Especificada |
 | HU-FIN-003 | Baixa automática | RF-FIN-005, RN-FIN-006 | _pendente_ | _pendente_ | Especificada |
@@ -265,3 +265,13 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | HU-MAT-005 "Cancelamento" com data futura | `movements.apply_due`, `tasks.apply_movements_all_tenants` | `::test_cancelamento_agendado_aplica_na_data`, `::test_falha_em_uma_movimentacao_nao_impede_as_demais` |
 | RN-MAT-005 (evento com data de efetivação) | `EnrollmentTransferred`, `EnrollmentLocked`, `EnrollmentResumed`, `EnrollmentCancelled`; política de parcelas no C6 | os testes acima |
 | Telas (T-125) | `/app/matriculas/movimentacoes`, `/app/matriculas/{id}` | `frontend/src/components/__tests__/enrollment-movements.test.tsx` |
+
+## 18. Diário e frequência (ciclo C5.1)
+
+| Requisito | Implementação | Testes (`apps/academic/tests/test_diary_api.py`) |
+|---|---|---|
+| RF-ACA-001, HU-ACA-001 (aula e chamada) | `diary.create_lesson`, `diary.take_attendance` | `::test_chamada_com_todos_presentes_por_padrao`, `::test_mudar_a_carga_ajusta_as_faltas_e_data_fica_travada` |
+| RN-ACA-006 (escopo do professor, prazo e exceção) | `diary._authorize` | `::test_professor_so_alcanca_as_proprias_turmas`, `::test_datas_prazo_e_calendario`, `::test_direcao_corrige_com_justificativa_e_secretaria_so_consulta` |
+| Aluno na turma conforme a movimentação (ADR-0035) | `enrollment.interfaces.section_members` | `::test_aluno_transferido_nao_aparece_depois_da_saida` |
+| RF-ACA-018, RN-ACA-009, HU-ACA-006 (alerta) | `frequency.raise_alerts`, `communication/handlers.py` | `::test_alerta_de_faltas_avisa_familia_e_direcao_uma_vez` |
+| Telas (T-301, T-302, T-303, T-140 parcial, T-404 parcial) | `/app/professor`, `/app/academico`, `/portal/academico` | `frontend/src/components/__tests__/academic.test.tsx` |

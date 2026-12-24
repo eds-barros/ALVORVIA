@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 import { HomeDashboard } from "@/components/dashboard/home-dashboard";
 import { PageHeader } from "@/components/layout/page-header";
+import { isTeacherOnly } from "@/lib/academic";
 import {
   addDays,
   buildDashboard,
@@ -47,52 +49,69 @@ export default async function BackofficeHomePage() {
   const access = await getTenantAccess();
   const can = (permission: string) => access.permissions.includes(permission);
   const has = (module: string) => access.modules.includes(module);
+  if (has("academic") && can("academic.diary.edit") && isTeacherOnly(access.roles))
+    redirect("/app/professor");
   const today = todayIso();
   const failed: string[] = [];
   const calendar = can("institution.calendar.view");
   const communication = has("communication");
 
-  const [periods, announcements, inbox, imports, events, pendingEnrollments, preEnrollments] =
-    await Promise.all([
-      load<DashboardPeriod[]>(
-        calendar,
-        { label: "períodos", path: "institution/periods/" },
-        failed,
-      ),
-      load<DashboardAnnouncement[]>(
-        communication && can("communication.announcement.view"),
-        { label: "comunicados publicados", path: "communication/announcements/" },
-        failed,
-      ),
-      load<{ unread: number; pending_ack: number }>(
-        communication,
-        { label: "caixa de entrada", path: "communication/inbox/summary/" },
-        failed,
-      ),
-      load<DashboardImportJob[]>(
-        has("imports") && can("imports.job.manage"),
-        { label: "importações", path: "imports/jobs/" },
-        failed,
-      ),
-      load<DashboardEvent[]>(
-        calendar,
-        {
-          label: "calendário",
-          path: `institution/events/${queryString({ date_from: today, date_to: addDays(today, UPCOMING_DAYS) })}`,
-        },
-        failed,
-      ),
-      load<{ id: string; contract_status: string | null }[]>(
-        has("enrollment") && can("enrollment.enrollment.view"),
-        { label: "matrículas", path: "enrollment/enrollments/?status=pending" },
-        failed,
-      ),
-      load<{ id: string }[]>(
-        has("enrollment") && can("enrollment.enrollment.manage"),
-        { label: "pré-matrículas", path: "enrollment/pre-enrollments/?status=submitted" },
-        failed,
-      ),
-    ]);
+  const [
+    periods,
+    announcements,
+    inbox,
+    imports,
+    events,
+    pendingEnrollments,
+    preEnrollments,
+    diaries,
+    alerts,
+  ] = await Promise.all([
+    load<DashboardPeriod[]>(calendar, { label: "períodos", path: "institution/periods/" }, failed),
+    load<DashboardAnnouncement[]>(
+      communication && can("communication.announcement.view"),
+      { label: "comunicados publicados", path: "communication/announcements/" },
+      failed,
+    ),
+    load<{ unread: number; pending_ack: number }>(
+      communication,
+      { label: "caixa de entrada", path: "communication/inbox/summary/" },
+      failed,
+    ),
+    load<DashboardImportJob[]>(
+      has("imports") && can("imports.job.manage"),
+      { label: "importações", path: "imports/jobs/" },
+      failed,
+    ),
+    load<DashboardEvent[]>(
+      calendar,
+      {
+        label: "calendário",
+        path: `institution/events/${queryString({ date_from: today, date_to: addDays(today, UPCOMING_DAYS) })}`,
+      },
+      failed,
+    ),
+    load<{ id: string; contract_status: string | null }[]>(
+      has("enrollment") && can("enrollment.enrollment.view"),
+      { label: "matrículas", path: "enrollment/enrollments/?status=pending" },
+      failed,
+    ),
+    load<{ id: string }[]>(
+      has("enrollment") && can("enrollment.enrollment.manage"),
+      { label: "pré-matrículas", path: "enrollment/pre-enrollments/?status=submitted" },
+      failed,
+    ),
+    load<{ lessons_pending: number }[]>(
+      has("academic") && can("academic.diary.view"),
+      { label: "diários", path: "academic/sections/" },
+      failed,
+    ),
+    load<{ enrollment_id: string; created_at: string }[]>(
+      has("academic") && can("academic.diary.view"),
+      { label: "alertas de faltas", path: "academic/attendance-alerts/" },
+      failed,
+    ),
+  ]);
 
   const dashboard = buildDashboard({
     today,
@@ -103,6 +122,8 @@ export default async function BackofficeHomePage() {
     events,
     pendingEnrollments,
     preEnrollments,
+    diaries,
+    attendanceAlerts: alerts,
   });
   const firstName = access.display_name.split(" ")[0] ?? "";
 

@@ -10,3 +10,6 @@ class CommunicationConfig(AppConfig):
     label = "communication"
     verbose_name = "Comunicação"
     default_auto_field = "django.db.models.BigAutoField"
+
+    def ready(self) -> None:
+        from apps.communication import handlers  # noqa: F401 (registra os handlers de eventos)

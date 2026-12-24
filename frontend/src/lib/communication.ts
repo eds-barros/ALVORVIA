@@ -19,7 +19,10 @@ export const ANNOUNCEMENT_FILTERS = [
 ] as const;
 
 const CHANNELS: Record<string, string> = { email: "E-mail", push: "Notificação no celular" };
-const CATEGORIES: Record<string, string> = { announcement: "Comunicados" };
+const CATEGORIES: Record<string, string> = {
+  announcement: "Comunicados",
+  attendance: "Alertas de frequência",
+};
 
 export const channelLabel = (value: string) => CHANNELS[value] ?? value;
 export const categoryLabel = (value: string) => CATEGORIES[value] ?? value;

@@ -106,7 +106,15 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     href: "/app/academico",
     icon: "graduation",
     module: "academic",
-    permission: "academic.section.view",
+    permission: "academic.diary.view",
+  },
+  {
+    id: "teacher",
+    label: "Minhas aulas",
+    href: "/app/professor",
+    icon: "notebook",
+    module: "academic",
+    permission: "academic.diary.edit",
   },
   {
     id: "finance",
@@ -249,6 +257,15 @@ export const TEACHER_NAV: readonly NavItem[] = [
     href: "/app/professor/avisos",
     icon: "bell",
     module: "communication",
+  },
+  {
+    // Quem também gere a escola volta por aqui; o professor não vê este item.
+    id: "management",
+    label: "Gestão",
+    href: "/app",
+    icon: "home",
+    module: "academic",
+    permission: "academic.diary.view",
   },
 ];
 

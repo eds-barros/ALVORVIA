@@ -40,7 +40,8 @@ Ciclo de vida: **Proposto** → **Aceito** → (**Substituído por ADR-XXXX** | 
 | [0032](0032-vagas-e-ciclo-da-matricula.md) | Reservar vaga na matrícula pendente e efetivar com evento de domínio | Aceito | 2026-12-21 |
 | [0033](0033-contrato-por-modelo-e-assinatura-assincrona.md) | Gerar o contrato de um modelo de texto versionado e tratar a assinatura de forma assíncrona | Aceito | 2026-12-23 |
 | [0034](0034-pre-matricula-publica-e-rematricula-por-campanha.md) | Receber a pré-matrícula em página pública com protocolo e código, e a rematrícula por campanha no portal | Aceito | 2026-12-24 |
-| [0035](0035-movimentacoes-da-matricula.md) | Registrar movimentações imutáveis com data de efetivação e manter a mesma matrícula na transferência interna | Proposto | 2026-12-24 |
+| [0035](0035-movimentacoes-da-matricula.md) | Registrar movimentações imutáveis com data de efetivação e manter a mesma matrícula na transferência interna | Aceito | 2026-12-24 |
+| [0036](0036-diario-por-turma-disciplina-e-frequencia-em-horas-aula.md) | Manter o diário por turma-disciplina e apurar a frequência em horas-aula sobre o período letivo | Proposto | 2026-12-24 |
 
 ## ADRs previstos
 

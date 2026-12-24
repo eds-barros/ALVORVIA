@@ -11,10 +11,13 @@ import { getTenantAccess } from "@/lib/server/session";
 export default async function BackofficeLayout({ children }: { children: ReactNode }) {
   const access = await getTenantAccess();
   if (isPortalOnly(access.roles)) redirect("/portal");
+  // O Administrador tem a permissão do professor só para poder concedê-la (RN-IAM-006).
+  const hidesTeaching = access.roles.includes("admin") && !access.roles.includes("teacher");
+  const items = visibleNavItems(BACKOFFICE_NAV, accessContext(access.permissions, access.modules));
   return (
     <RoutedShell
       institutionName={access.tenant.display_name}
-      navItems={visibleNavItems(BACKOFFICE_NAV, accessContext(access.permissions, access.modules))}
+      navItems={items.filter((item) => !(hidesTeaching && item.id === "teacher"))}
       headerEnd={<UserMenu displayName={access.display_name} accountHref="/app/conta" />}
     >
       {access.context === "support" ? <SupportBanner /> : null}

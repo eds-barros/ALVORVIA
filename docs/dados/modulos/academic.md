@@ -1,6 +1,6 @@
 # Módulo `academic` — Diário, avaliação e resultados
 
-Schema: **tenant**. Nível de detalhe: ER (código na Parte B do ciclo do módulo). Requisitos: RF-ACA-001 a 010, RF-ACA-018, RN-ACA-001 a 010. Decisão: [ADR-0014](../../adr/0014-modelo-academico-unificado.md).
+Schema: **tenant**. `Lesson`, `Attendance` e `AttendanceAlert` estão implementados (C5.1; ver o [dicionário](../dicionario/academic.md)); o restante é ER e entra na C5.2 e na C5.3. Requisitos: RF-ACA-001 a 010, RF-ACA-018, RN-ACA-001 a 010. Decisão: [ADR-0014](../../adr/0014-modelo-academico-unificado.md) e [ADR-0036](../../adr/0036-diario-por-turma-disciplina-e-frequencia-em-horas-aula.md).
 
 ## ER
 
@@ -35,16 +35,26 @@ erDiagram
         uuid academic_period_id }
     LESSON { uuid id PK
         uuid section_id
+        uuid unit_id
+        uuid academic_period_id
         date date
         decimal class_hours
+        text plan
         text content
         uuid teacher_id
-        string status }
+        datetime attendance_taken_at }
+    ATTENDANCE_ALERT { uuid id PK
+        uuid enrollment_id
+        uuid student_id
+        int threshold_pct
+        decimal absent_hours
+        decimal limit_hours }
     ATTENDANCE { uuid id PK
         uuid lesson_id FK
         uuid section_enrollment_id
         string status
-        decimal absent_hours }
+        decimal absent_hours
+        string justification }
     ASSESSMENT { uuid id PK
         uuid section_id
         uuid grading_period_id
@@ -80,9 +90,9 @@ erDiagram
 | `GradingSchemeStage` | Peso de cada etapa no cálculo da média | Única por (`scheme`, `stage_sequence`) |
 | `ConceptScaleItem` | Conceitos (A, B, C…) e faixas equivalentes | Única por (`scheme`, `code`) |
 | `GradingSchemeAssignment` | Aplica um sistema a matriz/nível/período | Resolução do mais específico ao mais geral (nível → matriz) |
-| `LessonPlan` | Plano de aula do professor | — |
-| `Lesson` | Aula registrada no diário (RF-ACA-001) | Índice `(section_id, date)` |
-| `Attendance` | Frequência por aluno e aula | Única por (`lesson`, `section_enrollment_id`); `absent_hours <= lesson.class_hours` |
+| `Lesson` | Aula do diário, com plano e conteúdo (RF-ACA-001) | Índice `(section_id, date)`; `class_hours > 0` |
+| `Attendance` | Frequência por aluno e aula | Única por (`lesson`, `section_enrollment_id`); `absent_hours` zero só para presente |
+| `AttendanceAlert` | Alerta de faltas já enviado (RN-ACA-009) | Única por (`enrollment_id`, `threshold_pct`) |
 | `Assessment` | Avaliação aplicada em uma etapa | Índice `(section_id, grading_period_id)` |
 | `Score` | Nota/conceito/parecer do aluno na avaliação | Única por (`assessment`, `section_enrollment_id`); `ETag` na API |
 | `StageResult` | Média consolidada por etapa (materializada pelo service) | Única por (`section_enrollment_id`, `grading_period_id`) |
