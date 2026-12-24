@@ -53,6 +53,8 @@ export interface DashboardInput {
   preEnrollments?: { id: string }[] | null;
   /** Diários com a contagem de aulas sem chamada. */
   diaries?: { lessons_pending: number }[] | null;
+  /** Situação dos diários na etapa em aberto. */
+  closings?: { is_overdue: boolean }[] | null;
   attendanceAlerts?: { enrollment_id: string; created_at: string }[] | null;
 }
 
@@ -340,6 +342,18 @@ export function buildDashboard(input: DashboardInput): Dashboard {
       detail: "O professor registrou a aula, mas não salvou a chamada.",
       href: "/app/academico",
       cta: "Ver diários",
+    });
+  }
+
+  const overdue = (input.closings ?? []).filter((c) => c.is_overdue).length;
+  if (overdue > 0) {
+    actions.push({
+      key: "closings-overdue",
+      tone: "danger",
+      title: plural(overdue, "diário com fechamento atrasado", "diários com fechamento atrasado"),
+      detail: "O prazo de lançamento da etapa terminou e o diário continua aberto.",
+      href: "/app/academico/fechamento?situacao=abertos",
+      cta: "Ver o que falta",
     });
   }
 

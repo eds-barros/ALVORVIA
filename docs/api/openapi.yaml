@@ -4,6 +4,64 @@ info:
   version: 0.1.0
   description: API da plataforma ALVORVIA Gestão Educacional.
 paths:
+  /api/v1/academic/assessments/{assessment_id}/:
+    put:
+      operationId: academic_assessments_update
+      description: 'Rotas do diário: a permissão depende da turma e é conferida em
+        ``_scope``.'
+      parameters:
+      - in: path
+        name: assessment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssessmentWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AssessmentWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AssessmentWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeSheet'
+          description: ''
+    delete:
+      operationId: academic_assessments_destroy
+      description: 'Rotas do diário: a permissão depende da turma e é conferida em
+        ``_scope``.'
+      parameters:
+      - in: path
+        name: assessment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: reason
+        schema:
+          type: string
+        description: Justificativa da Direção
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/academic/attendance-alerts/:
     get:
       operationId: academic_attendance_alerts
@@ -26,6 +84,188 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/AttendanceAlert'
+          description: ''
+  /api/v1/academic/closings/:
+    get:
+      operationId: academic_closings
+      description: Acompanhamento do fechamento por turma (T-140), nos períodos em
+        andamento.
+      parameters:
+      - in: query
+        name: sequence
+        schema:
+          type: integer
+        description: 'Ordem da etapa; padrão: a em aberto'
+      - in: query
+        name: unit_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClosingRow'
+          description: ''
+  /api/v1/academic/grading-schemes/:
+    get:
+      operationId: grading_schemes_list
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Scheme'
+          description: ''
+    post:
+      operationId: grading_schemes_create
+      tags:
+      - academic
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SchemeWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SchemeWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SchemeWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Scheme'
+          description: ''
+  /api/v1/academic/grading-schemes/{scheme_id}/:
+    get:
+      operationId: grading_schemes_retrieve
+      parameters:
+      - in: path
+        name: scheme_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Scheme'
+          description: ''
+    put:
+      operationId: grading_schemes_update
+      parameters:
+      - in: path
+        name: scheme_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SchemeWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SchemeWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SchemeWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Scheme'
+          description: ''
+    delete:
+      operationId: grading_schemes_destroy
+      parameters:
+      - in: path
+        name: scheme_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/academic/grading-schemes/options/:
+    get:
+      operationId: grading_scheme_options
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CurriculumOption'
+          description: ''
+  /api/v1/academic/grading-schemes/simulate/:
+    post:
+      operationId: grading_schemes_simulate
+      description: Testa as regras com notas fictícias, sem gravar (T-171).
+      tags:
+      - academic
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimulationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SimulationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SimulationRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Simulation'
           description: ''
   /api/v1/academic/lessons/{lesson_id}/:
     get:
@@ -239,6 +479,136 @@ paths:
               schema:
                 $ref: '#/components/schemas/Diary'
           description: ''
+  /api/v1/academic/sections/{section_id}/assessments/:
+    post:
+      operationId: academic_assessments_create
+      description: 'Rotas do diário: a permissão depende da turma e é conferida em
+        ``_scope``.'
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssessmentWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AssessmentWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AssessmentWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeSheet'
+          description: ''
+  /api/v1/academic/sections/{section_id}/closing/:
+    post:
+      operationId: academic_stage_close
+      description: Fecha o diário da etapa (T-305).
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StageAction'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StageAction'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StageAction'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeSheet'
+          description: ''
+  /api/v1/academic/sections/{section_id}/grades/:
+    get:
+      operationId: academic_grades_retrieve
+      description: Grade de notas da etapa, com as médias calculadas (T-304).
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: stage_id
+        schema:
+          type: string
+          format: uuid
+        description: 'Padrão: etapa em aberto'
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeSheet'
+          description: ''
+    put:
+      operationId: academic_grades_update
+      description: Grade de notas da etapa, com as médias calculadas (T-304).
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GradesWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GradesWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GradesWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeSheet'
+          description: ''
   /api/v1/academic/sections/{section_id}/lessons/:
     post:
       operationId: academic_lessons_create
@@ -273,6 +643,40 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LessonDetail'
+          description: ''
+  /api/v1/academic/sections/{section_id}/reopening/:
+    post:
+      operationId: academic_stage_reopen
+      description: Reabre o diário da etapa, com justificativa (RF-ACA-002).
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StageAction'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StageAction'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StageAction'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeSheet'
           description: ''
   /api/v1/academic/today/:
     get:
@@ -7059,6 +7463,43 @@ components:
         * `assessment` - Avaliações
         * `classroom` - Sala de aula
         * `both` - Ambos
+    Assessment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        kind:
+          $ref: '#/components/schemas/AssessmentKindEnum'
+        weight:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        max_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        date:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - date
+      - id
+      - kind
+      - max_score
+      - name
+      - weight
+    AssessmentKindEnum:
+      enum:
+      - regular
+      - recovery
+      type: string
+      description: |-
+        * `regular` - Avaliação
+        * `recovery` - Recuperação
     AssessmentTypeEnum:
       enum:
       - numeric
@@ -7071,6 +7512,40 @@ components:
         * `concept` - Conceito
         * `descriptive` - Parecer descritivo
         * `none` - Sem avaliação
+    AssessmentWrite:
+      type: object
+      properties:
+        stage_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          default: ''
+          maxLength: 60
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/AssessmentKindEnum'
+          default: regular
+        weight:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          default: '1.00'
+        max_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+          description: Vazio = nota máxima
+        date:
+          type: string
+          format: date
+          nullable: true
+        reason:
+          type: string
+          default: ''
+      required:
+      - stage_id
     Assignment:
       type: object
       properties:
@@ -7707,6 +8182,28 @@ components:
       - name
       - shift
       - unit_id
+    ClosingRow:
+      type: object
+      properties:
+        section:
+          $ref: '#/components/schemas/DiarySection'
+        stage:
+          $ref: '#/components/schemas/Stage'
+        status:
+          $ref: '#/components/schemas/DiaryClosureStatusEnum'
+        is_overdue:
+          type: boolean
+          description: Passou do prazo e não está fechado
+        pending:
+          type: array
+          items:
+            type: string
+      required:
+      - is_overdue
+      - pending
+      - section
+      - stage
+      - status
     Component:
       type: object
       properties:
@@ -8148,6 +8645,22 @@ components:
       - updated_at
       - valid_from_year
       - version
+    CurriculumOption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        label:
+          type: string
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/LevelOption'
+      required:
+      - id
+      - label
+      - levels
     CurriculumStatusEnum:
       enum:
       - draft
@@ -8226,6 +8739,16 @@ components:
       - section
       - stages
       - students
+    DiaryClosureStatusEnum:
+      enum:
+      - open
+      - closed
+      - reopened
+      type: string
+      description: |-
+        * `open` - Aberto
+        * `closed` - Fechado
+        * `reopened` - Reaberto
     DiarySection:
       type: object
       description: Turma-disciplina com o andamento do diário.
@@ -8703,6 +9226,154 @@ components:
           format: uri
       required:
       - file
+    GradeRow:
+      type: object
+      properties:
+        section_enrollment_id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        registration_number:
+          type: string
+        is_current:
+          type: boolean
+          description: Está na turma na data de referência da etapa
+        scores:
+          type: array
+          items:
+            $ref: '#/components/schemas/Score'
+        absent_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+          description: Faltas na etapa, em horas-aula
+        average:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+        final_average:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+        is_below:
+          type: boolean
+        concept:
+          type: string
+        report:
+          type: string
+          description: Vazio para quem só consulta
+        has_report:
+          type: boolean
+      required:
+      - absent_hours
+      - average
+      - concept
+      - final_average
+      - has_report
+      - is_below
+      - is_current
+      - registration_number
+      - report
+      - scores
+      - section_enrollment_id
+      - student_name
+    GradeSheet:
+      type: object
+      properties:
+        section:
+          $ref: '#/components/schemas/DiarySection'
+        stages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Stage'
+        stage:
+          $ref: '#/components/schemas/Stage'
+        status:
+          $ref: '#/components/schemas/DiaryClosureStatusEnum'
+        scheme:
+          allOf:
+          - $ref: '#/components/schemas/SchemeSummary'
+          nullable: true
+        is_graded:
+          type: boolean
+          description: Falso quando a disciplina não tem avaliação
+        assessments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Assessment'
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/GradeRow'
+        pending:
+          type: array
+          items:
+            type: string
+          description: O que impede o fechamento
+        can_edit:
+          type: boolean
+        needs_reason:
+          type: boolean
+        can_reopen:
+          type: boolean
+        locked_reason:
+          type: string
+      required:
+      - assessments
+      - can_edit
+      - can_reopen
+      - is_graded
+      - locked_reason
+      - needs_reason
+      - pending
+      - rows
+      - scheme
+      - section
+      - stage
+      - stages
+      - status
+    GradesWrite:
+      type: object
+      properties:
+        stage_id:
+          type: string
+          format: uuid
+        scores:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScoreWrite'
+        records:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecordWrite'
+        reason:
+          type: string
+          default: ''
+      required:
+      - stage_id
+    GradingFormulaEnum:
+      enum:
+      - weighted
+      - arithmetic
+      - sum
+      type: string
+      description: |-
+        * `weighted` - Média ponderada
+        * `arithmetic` - Média aritmética
+        * `sum` - Soma de pontos
+    GradingKindEnum:
+      enum:
+      - numeric
+      - concept
+      - descriptive
+      type: string
+      description: |-
+        * `numeric` - Nota
+        * `concept` - Conceito
+        * `descriptive` - Parecer descritivo
     GradingPeriod:
       type: object
       properties:
@@ -8779,6 +9450,16 @@ components:
       - name
       - sequence
       - start_date
+    GradingRoundingEnum:
+      enum:
+      - half_up
+      - truncate
+      - half_step
+      type: string
+      description: |-
+        * `half_up` - Arredonda 5 para cima
+        * `truncate` - Corta as casas excedentes
+        * `half_step` - Aproxima para o meio ponto
     GuardianOption:
       type: object
       properties:
@@ -9379,6 +10060,17 @@ components:
       - name
       - reference_age
       - sequence
+    LevelOption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
     LevelWrite:
       type: object
       properties:
@@ -9869,10 +10561,12 @@ components:
       enum:
       - announcement
       - attendance
+      - grades
       type: string
       description: |-
         * `announcement` - Comunicados
         * `attendance` - Alertas de frequência
+        * `grades` - Correções de resultado
     NotificationChannelEnum:
       enum:
       - email
@@ -11771,6 +12465,33 @@ components:
       - display_name
       - read_at
       - user_id
+    RecordWrite:
+      type: object
+      properties:
+        section_enrollment_id:
+          type: string
+          format: uuid
+        concept:
+          type: string
+          default: ''
+          maxLength: 10
+        report:
+          type: string
+          default: ''
+      required:
+      - section_enrollment_id
+    RecoveryPolicyEnum:
+      enum:
+      - none
+      - replace_if_higher
+      - average
+      - replace
+      type: string
+      description: |-
+        * `none` - Sem recuperação na etapa
+        * `replace_if_higher` - Substitui se for maior
+        * `average` - Média entre as duas
+        * `replace` - Substitui sempre
     Refresh:
       type: object
       properties:
@@ -12191,6 +12912,211 @@ components:
       - guardians
       - student_name
       - unit_code
+    Scheme:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/GradingKindEnum'
+        max_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          default: '10.00'
+        decimal_places:
+          type: integer
+          maximum: 2
+          minimum: 0
+          default: 1
+        rounding:
+          allOf:
+          - $ref: '#/components/schemas/GradingRoundingEnum'
+          default: half_up
+        passing_grade:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          default: '6.00'
+        final_passing_grade:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          default: '6.00'
+        stage_formula:
+          allOf:
+          - $ref: '#/components/schemas/GradingFormulaEnum'
+          default: weighted
+        final_formula:
+          allOf:
+          - $ref: '#/components/schemas/GradingFormulaEnum'
+          default: arithmetic
+        recovery_policy:
+          allOf:
+          - $ref: '#/components/schemas/RecoveryPolicyEnum'
+          default: replace_if_higher
+        is_active:
+          type: boolean
+          default: true
+        weights:
+          type: array
+          items:
+            $ref: '#/components/schemas/SchemeWeight'
+        concepts:
+          type: array
+          items:
+            $ref: '#/components/schemas/SchemeConcept'
+        assignments:
+          type: array
+          items:
+            $ref: '#/components/schemas/SchemeAssignment'
+        id:
+          type: string
+          format: uuid
+        is_used:
+          type: boolean
+          description: 'Há diário fechado com o sistema: as regras não mudam'
+      required:
+      - id
+      - is_used
+      - kind
+      - name
+    SchemeAssignment:
+      type: object
+      properties:
+        curriculum_id:
+          type: string
+          format: uuid
+        level_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Nulo = todas as séries da matriz
+      required:
+      - curriculum_id
+    SchemeConcept:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 10
+        label:
+          type: string
+          default: ''
+          maxLength: 80
+        is_passing:
+          type: boolean
+          default: true
+      required:
+      - code
+    SchemeSummary:
+      type: object
+      properties:
+        name:
+          type: string
+        kind:
+          $ref: '#/components/schemas/GradingKindEnum'
+        max_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        passing_grade:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        stage_formula:
+          $ref: '#/components/schemas/GradingFormulaEnum'
+        recovery_policy:
+          $ref: '#/components/schemas/RecoveryPolicyEnum'
+        concepts:
+          type: array
+          items:
+            $ref: '#/components/schemas/SchemeConcept'
+      required:
+      - concepts
+      - kind
+      - max_value
+      - name
+      - passing_grade
+      - recovery_policy
+      - stage_formula
+    SchemeWeight:
+      type: object
+      properties:
+        sequence:
+          type: integer
+          maximum: 12
+          minimum: 1
+        weight:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+      required:
+      - sequence
+      - weight
+    SchemeWrite:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/GradingKindEnum'
+        max_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          default: '10.00'
+        decimal_places:
+          type: integer
+          maximum: 2
+          minimum: 0
+          default: 1
+        rounding:
+          allOf:
+          - $ref: '#/components/schemas/GradingRoundingEnum'
+          default: half_up
+        passing_grade:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          default: '6.00'
+        final_passing_grade:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          default: '6.00'
+        stage_formula:
+          allOf:
+          - $ref: '#/components/schemas/GradingFormulaEnum'
+          default: weighted
+        final_formula:
+          allOf:
+          - $ref: '#/components/schemas/GradingFormulaEnum'
+          default: arithmetic
+        recovery_policy:
+          allOf:
+          - $ref: '#/components/schemas/RecoveryPolicyEnum'
+          default: replace_if_higher
+        is_active:
+          type: boolean
+          default: true
+        weights:
+          type: array
+          items:
+            $ref: '#/components/schemas/SchemeWeight'
+        concepts:
+          type: array
+          items:
+            $ref: '#/components/schemas/SchemeConcept'
+        assignments:
+          type: array
+          items:
+            $ref: '#/components/schemas/SchemeAssignment'
+      required:
+      - kind
+      - name
     SchoolDays:
       type: object
       properties:
@@ -12227,6 +13153,43 @@ components:
       - min_hours
       - min_school_days
       - school_days
+    Score:
+      type: object
+      properties:
+        assessment_id:
+          type: string
+          format: uuid
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+        is_exempt:
+          type: boolean
+      required:
+      - assessment_id
+      - is_exempt
+      - value
+    ScoreWrite:
+      type: object
+      properties:
+        assessment_id:
+          type: string
+          format: uuid
+        section_enrollment_id:
+          type: string
+          format: uuid
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+        is_exempt:
+          type: boolean
+          default: false
+      required:
+      - assessment_id
+      - section_enrollment_id
     Section:
       type: object
       properties:
@@ -12472,6 +13435,62 @@ components:
         refuse:
           type: boolean
           default: false
+    SimulatedStage:
+      type: object
+      properties:
+        result:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        is_passing:
+          type: boolean
+      required:
+      - is_passing
+      - result
+    SimulatedStageInput:
+      type: object
+      properties:
+        average:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        recovery:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+      required:
+      - average
+    Simulation:
+      type: object
+      properties:
+        stages:
+          type: array
+          items:
+            $ref: '#/components/schemas/SimulatedStage'
+        year_average:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        is_passing:
+          type: boolean
+      required:
+      - is_passing
+      - stages
+      - year_average
+    SimulationRequest:
+      type: object
+      properties:
+        scheme:
+          $ref: '#/components/schemas/SchemeWrite'
+        stages:
+          type: array
+          items:
+            $ref: '#/components/schemas/SimulatedStageInput'
+      required:
+      - scheme
+      - stages
     SituationEnum:
       enum:
       - not_started
@@ -12592,6 +13611,11 @@ components:
     Stage:
       type: object
       properties:
+        id:
+          type: string
+          format: uuid
+        sequence:
+          type: integer
         name:
           type: string
         start_date:
@@ -12608,9 +13632,22 @@ components:
       required:
       - end_date
       - entry_deadline
+      - id
       - is_closed
       - name
+      - sequence
       - start_date
+    StageAction:
+      type: object
+      properties:
+        stage_id:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          default: ''
+      required:
+      - stage_id
     StageEnum:
       enum:
       - early_childhood

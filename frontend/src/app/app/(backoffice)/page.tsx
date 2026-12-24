@@ -66,6 +66,7 @@ export default async function BackofficeHomePage() {
     preEnrollments,
     diaries,
     alerts,
+    closings,
   ] = await Promise.all([
     load<DashboardPeriod[]>(calendar, { label: "períodos", path: "institution/periods/" }, failed),
     load<DashboardAnnouncement[]>(
@@ -111,6 +112,11 @@ export default async function BackofficeHomePage() {
       { label: "alertas de faltas", path: "academic/attendance-alerts/" },
       failed,
     ),
+    load<{ is_overdue: boolean }[]>(
+      has("academic") && can("academic.diary.view"),
+      { label: "fechamento de etapa", path: "academic/closings/" },
+      failed,
+    ),
   ]);
 
   const dashboard = buildDashboard({
@@ -124,6 +130,7 @@ export default async function BackofficeHomePage() {
     preEnrollments,
     diaries,
     attendanceAlerts: alerts,
+    closings,
   });
   const firstName = access.display_name.split(" ")[0] ?? "";
 

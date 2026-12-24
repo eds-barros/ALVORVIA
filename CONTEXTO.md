@@ -2,14 +2,14 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-24 · C5.1 em revisão
+**Última atualização:** 2026-12-24 · C5.2 em revisão
 
 ## Etapas
 
 | Etapa | Situação |
 |---|---|
 | 1 Descoberta · 2 Requisitos · 3 Arquitetura · 4 Dados · 5 Roadmap · 6 Protótipos | Aprovadas (ADRs 0001–0020 aceitos) |
-| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3, C3.4, C4.1, C4.2, C4.3 e C4.4 aprovados (ADRs 0021 a 0035 aceitos); C5.1 em revisão (ADR-0036 proposto) |
+| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3, C3.4, C4.1, C4.2, C4.3, C4.4 e C5.1 aprovados (ADRs 0021 a 0036 aceitos); C5.2 em revisão (ADR-0037 proposto) |
 | 8 Qualidade e implantação | Não iniciada |
 
 ## Ciclo C1A dividido em duas entregas
@@ -72,12 +72,12 @@ RF-IMP-003 (saldos financeiros em aberto) foi movido para o C6, junto com o fina
 
 Bolsas e descontos (RF-MAT-011) e o spike do gateway (ADR-0017) passaram para junto do C6, onde fica o app `finance`.
 
-## Ciclo C5 dividido em três entregas (divisão A VALIDAR)
+## Ciclo C5 dividido em três entregas
 
 | Entrega | Escopo | Requisitos |
 |---|---|---|
-| **C5.1** | App `academic`: diário, chamada, frequência e alertas de faltas; telas do professor, da Coordenação e do portal | RF-ACA-001, RF-ACA-018, RN-ACA-006, RN-ACA-008, RN-ACA-009; ADR-0036 — **Em revisão** ([academico.md](docs/modulos/academico.md)) |
-| **C5.2** | Sistema de avaliação, notas, recuperação e fechamento de etapa | RF-ACA-002 a RF-ACA-006 |
+| **C5.1** | App `academic`: diário, chamada, frequência e alertas de faltas; telas do professor, da Coordenação e do portal | RF-ACA-001, RF-ACA-018, RN-ACA-006, RN-ACA-008, RN-ACA-009; ADR-0036 — **Aprovado** ([academico.md](docs/modulos/academico.md)) |
+| **C5.2** | Sistema de avaliação, notas, recuperação da etapa, fechamento e reabertura; telas do professor e da Direção | RF-ACA-002 a RF-ACA-006, RN-ACA-003, RN-ACA-005, RN-ACA-007; ADR-0037 — **Em revisão** ([academico.md](docs/modulos/academico.md)) |
 | **C5.3** | Resultado final, conselho, boletim e histórico escolar | RF-ACA-007 a RF-ACA-010 |
 
 Depois do C6, o Product Owner quer um **assistente de IA** no sistema (o roadmap previa a R4). Proposta: só consulta, uso interno, com as permissões do próprio usuário. Exige ADR próprio e avaliação do DPO antes de enviar dados a um provedor.
@@ -212,9 +212,17 @@ Resultado do C1B.2 em 2026-12-18:
 - Dependências entre módulos.
 - Tag da imagem `axllent/mailpit:v1.29` (não conferida sem Docker).
 
+## A VALIDAR (C5.2)
+
+- ADR-0037.
+- AV-02: escala, nota mínima da etapa e do ano, fórmula, arredondamento e recuperação do piloto. Os valores iniciais da tela (0 a 10, mínimo 6) são só sugestão.
+- Quem fecha a etapa: hoje o professor alocado ou a Direção.
+- Reabertura só pelo perfil Direção; a RN-ACA-007 cita a Coordenação.
+- Recuperação aberta a qualquer aluno, e não só a quem ficou abaixo da nota mínima.
+- Quem pode ler o parecer descritivo (DPO); texto do aviso de correção à família.
+
 ## A VALIDAR (C5.1)
 
-- ADR-0036 e a divisão do C5 em três entregas.
 - AV-02: frequência mínima e equivalência entre hora e hora-aula (especialista pedagógico).
 - Alertas em 50% e 80% do limite de faltas; destinatários (Direção e família).
 - Aula só em dia letivo: reposição exige evento letivo no calendário.
@@ -338,5 +346,5 @@ Resultado do C1B.2 em 2026-12-18:
 ## Próximos passos
 
 1. Respostas aos itens A VALIDAR pendentes.
-2. Revisar a C5.1; em seguida, C5.2 (avaliação e notas), C5.3 (resultados) e C6 (financeiro).
+2. Revisar a C5.2; em seguida, C5.3 (resultados, boletim e histórico) e C6 (financeiro).
 3. Abrir as contas de sandbox da Clicksign e da ZapSign (Product Owner), para escrever o adaptador real.

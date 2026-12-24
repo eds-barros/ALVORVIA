@@ -51,6 +51,7 @@ Situação em C3.1. Os documentos de pessoas não têm permissão própria: o la
 | `academic.diary.view` |  | ● | ● | ● | — | — | ● | — | — | — | — |
 | `academic.diary.edit` |  | ● | — | — | — | ● | — | — | — | — | — |
 | `academic.diary.override` |  | ● | ● | — | — | — | — | — | — | — | — |
+| `academic.grading.manage` |  | ● | ● | — | — | — | — | — | — | — | — |
 
 ¹ O perfil **Suporte da plataforma** é oculto e só vale durante uma autorização temporária concedida pelo Administrador (HU-IAM-005). Mesmo com permissões de consulta, a sessão de suporte é **somente leitura**: o `HasPermission` recusa métodos de escrita (escopo a validar, marcado **A VALIDAR**).
 
@@ -81,6 +82,8 @@ São `Group` do Django no schema public e são atribuídos pelo superusuário. T
 O superusuário do Django (`is_superuser`) recebe todas as permissões da plataforma.
 
 **Comunicação (`communication`, C3.1):** Direção e Secretaria redigem, publicam e acompanham comunicados, no escopo de unidade da atribuição: um comunicado só é visível a quem tem a permissão em todas as unidades do público, e o público "todas as unidades" exige escopo global. A Direção mantém os modelos de mensagem. A caixa de entrada (`/inbox/`) e as preferências (`/preferences/`) não exigem permissão: valem para o próprio usuário. Tudo exige o módulo `communication` contratado. Distribuição **A VALIDAR**.
+
+**Avaliação (`academic`, C5.2):** `academic.grading.manage` configura os sistemas de avaliação. Notas e fechamento usam as permissões do diário: o professor alocado lança e fecha; só quem tem `academic.diary.override` reabre. O texto do parecer só aparece a quem escreve no diário; os demais veem que ele existe. Distribuição **A VALIDAR**.
 
 **Acadêmico (`academic`, C5.1):** o professor escreve só nas turmas em que está alocado na data da aula e até o prazo da etapa; a permissão sozinha não basta. A Direção corrige em exceção, com justificativa auditada. Secretaria e Orientação consultam, sem ver o motivo das faltas justificadas. O Administrador tem as três permissões porque a RN-IAM-006 só deixa conceder o que se possui; sem alocação ele não lança, e corrigir exige a mesma justificativa da Direção. No portal, a autorização é o vínculo vigente com o aluno. Exige o módulo `academic` contratado. Distribuição **A VALIDAR**.
 

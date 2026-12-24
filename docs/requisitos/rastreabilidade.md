@@ -40,8 +40,8 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-MAT-005 | Transferência, trancamento e cancelamento | RF-MAT-009, RF-MAT-010, RF-FIN-014, RN-MAT-005 | _pendente_ | _pendente_ | Especificada |
 | HU-MAT-006 | Bolsas e descontos na matrícula | RF-MAT-011, RF-FIN-003, RN-FIN-003 | _pendente_ | _pendente_ | Especificada |
 | HU-ACA-001 | Registrar aula e frequência | RF-ACA-001, RN-ACA-006, RN-ACA-008 | `apps/academic/diary.py` | `test_diary_api.py` | Implementada (C5.1) |
-| HU-ACA-002 | Configurar sistema de avaliação | RF-ACA-003, RF-ACA-004, RN-ACA-003 | _pendente_ | _pendente_ | Especificada |
-| HU-ACA-003 | Lançar notas e recuperação | RF-ACA-005, RF-ACA-006, RN-ACA-005, RN-ACA-007 | _pendente_ | _pendente_ | Especificada |
+| HU-ACA-002 | Configurar sistema de avaliação | RF-ACA-003, RF-ACA-004, RN-ACA-003 | `apps/academic/schemes.py`, `calc.py` | `test_grading_api.py`, `test_calc.py` | Implementada (C5.2) |
+| HU-ACA-003 | Lançar notas e recuperação | RF-ACA-005, RF-ACA-006, RN-ACA-005, RN-ACA-007 | `apps/academic/grading.py` | `test_grading_api.py` | Implementada (C5.2; recuperação final na C5.3) |
 | HU-ACA-004 | Apurar resultado final | RF-ACA-007, RF-ACA-008, RN-ACA-001, RN-ACA-004 | _pendente_ | _pendente_ | Especificada |
 | HU-ACA-005 | Boletim | RF-ACA-009, RF-POR-002 | _pendente_ | _pendente_ | Especificada |
 | HU-ACA-006 | Alerta de frequência | RF-ACA-018, RN-ACA-009 | `apps/academic/frequency.py` | `test_diary_api.py` | Implementada (C5.1) |
@@ -275,3 +275,16 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | Aluno na turma conforme a movimentação (ADR-0035) | `enrollment.interfaces.section_members` | `::test_aluno_transferido_nao_aparece_depois_da_saida` |
 | RF-ACA-018, RN-ACA-009, HU-ACA-006 (alerta) | `frequency.raise_alerts`, `communication/handlers.py` | `::test_alerta_de_faltas_avisa_familia_e_direcao_uma_vez` |
 | Telas (T-301, T-302, T-303, T-140 parcial, T-404 parcial) | `/app/professor`, `/app/academico`, `/portal/academico` | `frontend/src/components/__tests__/academic.test.tsx` |
+
+## 19. Avaliação, notas e fechamento (ciclo C5.2)
+
+| Requisito | Implementação | Testes (`apps/academic/tests/`) |
+|---|---|---|
+| RF-ACA-003, HU-ACA-002 (sistema por matriz e série) | `schemes.save_scheme`, `schemes.schemes_for` | `test_grading_api.py::test_sistema_por_serie_conflito_e_simulador` |
+| RN-ACA-003 (fórmulas e arredondamento) | `calc.py` | `test_calc.py::test_media_da_etapa`, `::test_media_ponderada_do_ano`, `::test_arredondamento` |
+| RF-ACA-004 (parecer) e conceitos | `grading._save_records` | `test_grading_api.py::test_parecer_e_conceito` |
+| RF-ACA-005, HU-ACA-003 (notas e médias) | `grading.save_grades`, `grading.sheets` | `test_grading_api.py::test_lancar_fechar_reabrir_e_avisar` |
+| RF-ACA-006, RN-ACA-005 (recuperação da etapa) | `calc.with_recovery` | `test_calc.py::test_recuperacao` |
+| RF-ACA-002, RN-ACA-007 (fechamento, reabertura e aviso) | `grading.close_stage`, `reopen_stage`; `communication/handlers.py` | `test_grading_api.py::test_lancar_fechar_reabrir_e_avisar` |
+| RN-ACA-006 (prazo da etapa) e acompanhamento | `diary.authorize_stage`, `grading_views.ClosingListView` | `test_grading_api.py::test_prazo_vencido_e_acompanhamento` |
+| Telas (T-140, T-171, T-304, T-305) | `/app/professor/turmas/{id}/notas`, `/app/academico/fechamento`, `/app/academico/avaliacao` | `frontend/src/components/__tests__/grades.test.tsx` |

@@ -66,6 +66,7 @@ Garantias e regras:
 | `ContractSigned` | enrollment | — (sem assinante até o momento) | O PDF assinado já é arquivado pela própria matrícula, antes do evento |
 | `GradingPeriodClosed` | academic | communication, portal | Boletim disponível |
 | `FinalResultComputed` | academic | enrollment, portal | Habilita rematrícula conforme resultado |
+| `StageGradesChanged` | academic | communication | Resultado alterado depois de reabrir uma etapa fechada: avisa o aluno e a família (RN-ACA-007). Um por aluno; leva disciplina e etapa, sem a nota |
 | `AttendanceThresholdReached` | academic | communication | Alerta de faltas à Direção e à família por e-mail e push (RN-ACA-009). Um por matrícula e percentual; leva IDs e o percentual, sem nomes |
 | `InstallmentsGenerated` | finance | communication | Envio de carnê/boletos |
 | `PaymentReceived` | finance | communication, portal | Comprovante |

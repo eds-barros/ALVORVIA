@@ -4,6 +4,19 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C5.2 (2026-12-24)
+
+- Sistemas de avaliação por matriz ou série, com nota, conceito ou parecer, fórmulas, arredondamento, recuperação e simulador (RF-ACA-003, RF-ACA-004, HU-ACA-002).
+- Avaliações, notas, conceitos e pareceres por etapa, com médias calculadas no servidor (RF-ACA-005, RF-ACA-006, HU-ACA-003).
+- Fechamento e reabertura da etapa, com pendências, auditoria e aviso à família quando um resultado muda (RF-ACA-002, RN-ACA-007): evento `StageGradesChanged` e categoria de notificação "Correções de resultado".
+- Telas "Notas e fechamento", "Fechamento de etapa" e "Sistemas de avaliação"; diários com fechamento atrasado no painel de início.
+- Permissão `academic.grading.manage`; ADR-0037 (proposto).
+
+### Alterado — ciclo C5.2
+
+- ADR-0036 aceito.
+- Etapa com diário fechado bloqueia aulas e chamadas daquela turma-disciplina.
+
 ### Adicionado — ciclo C5.1 (2026-12-24)
 
 - Diário de classe: aulas com plano e conteúdo, e chamada com todos presentes por padrão (RF-ACA-001, HU-ACA-001).

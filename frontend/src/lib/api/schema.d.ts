@@ -4,6 +4,24 @@
  */
 
 export interface paths {
+    "/api/v1/academic/assessments/{assessment_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Rotas do diário: a permissão depende da turma e é conferida em ``_scope``. */
+        put: operations["academic_assessments_update"];
+        post?: never;
+        /** @description Rotas do diário: a permissão depende da turma e é conferida em ``_scope``. */
+        delete: operations["academic_assessments_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/academic/attendance-alerts/": {
         parameters: {
             query?: never;
@@ -15,6 +33,88 @@ export interface paths {
         get: operations["academic_attendance_alerts"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/closings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Acompanhamento do fechamento por turma (T-140), nos períodos em andamento. */
+        get: operations["academic_closings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/grading-schemes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["grading_schemes_list"];
+        put?: never;
+        post: operations["grading_schemes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/grading-schemes/{scheme_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["grading_schemes_retrieve"];
+        put: operations["grading_schemes_update"];
+        post?: never;
+        delete: operations["grading_schemes_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/grading-schemes/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["grading_scheme_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/grading-schemes/simulate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Testa as regras com notas fictícias, sem gravar (T-171). */
+        post: operations["grading_schemes_simulate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -124,6 +224,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/academic/sections/{section_id}/assessments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Rotas do diário: a permissão depende da turma e é conferida em ``_scope``. */
+        post: operations["academic_assessments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/sections/{section_id}/closing/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Fecha o diário da etapa (T-305). */
+        post: operations["academic_stage_close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/sections/{section_id}/grades/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Grade de notas da etapa, com as médias calculadas (T-304). */
+        get: operations["academic_grades_retrieve"];
+        /** @description Grade de notas da etapa, com as médias calculadas (T-304). */
+        put: operations["academic_grades_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/academic/sections/{section_id}/lessons/": {
         parameters: {
             query?: never;
@@ -135,6 +287,23 @@ export interface paths {
         put?: never;
         /** @description Rotas do diário: a permissão depende da turma e é conferida em ``_scope``. */
         post: operations["academic_lessons_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/sections/{section_id}/reopening/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Reabre o diário da etapa, com justificativa (RF-ACA-002). */
+        post: operations["academic_stage_reopen"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3281,6 +3450,24 @@ export interface components {
          * @enum {string}
          */
         AppliesToEnum: "assessment" | "classroom" | "both";
+        Assessment: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            kind: components["schemas"]["AssessmentKindEnum"];
+            /** Format: decimal */
+            weight: string;
+            /** Format: decimal */
+            max_score: string;
+            /** Format: date */
+            date: string | null;
+        };
+        /**
+         * @description * `regular` - Avaliação
+         *     * `recovery` - Recuperação
+         * @enum {string}
+         */
+        AssessmentKindEnum: "regular" | "recovery";
         /**
          * @description * `numeric` - Nota numérica
          *     * `concept` - Conceito
@@ -3289,6 +3476,28 @@ export interface components {
          * @enum {string}
          */
         AssessmentTypeEnum: "numeric" | "concept" | "descriptive" | "none";
+        AssessmentWrite: {
+            /** Format: uuid */
+            stage_id: string;
+            /** @default  */
+            name: string;
+            /** @default regular */
+            kind: components["schemas"]["AssessmentKindEnum"];
+            /**
+             * Format: decimal
+             * @default 1.00
+             */
+            weight: string;
+            /**
+             * Format: decimal
+             * @description Vazio = nota máxima
+             */
+            max_score?: string | null;
+            /** Format: date */
+            date?: string | null;
+            /** @default  */
+            reason: string;
+        };
         Assignment: {
             /** Format: uuid */
             readonly id: string;
@@ -3562,6 +3771,14 @@ export interface components {
             /** Format: uuid */
             default_room_id?: string | null;
         };
+        ClosingRow: {
+            section: components["schemas"]["DiarySection"];
+            stage: components["schemas"]["Stage"];
+            status: components["schemas"]["DiaryClosureStatusEnum"];
+            /** @description Passou do prazo e não está fechado */
+            is_overdue: boolean;
+            pending: string[];
+        };
         Component: {
             /** Format: uuid */
             readonly id: string;
@@ -3729,6 +3946,12 @@ export interface components {
             components: components["schemas"]["Component"][];
             readonly activation_issues: string[];
         };
+        CurriculumOption: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            levels: components["schemas"]["LevelOption"][];
+        };
         /**
          * @description * `draft` - Rascunho
          *     * `active` - Vigente
@@ -3765,6 +3988,13 @@ export interface components {
             /** @description Direção: corrige com justificativa */
             can_override: boolean;
         };
+        /**
+         * @description * `open` - Aberto
+         *     * `closed` - Fechado
+         *     * `reopened` - Reaberto
+         * @enum {string}
+         */
+        DiaryClosureStatusEnum: "open" | "closed" | "reopened";
         /** @description Turma-disciplina com o andamento do diário. */
         DiarySection: {
             /** Format: uuid */
@@ -3966,6 +4196,68 @@ export interface components {
             /** Format: uri */
             file: string;
         };
+        GradeRow: {
+            /** Format: uuid */
+            section_enrollment_id: string;
+            student_name: string;
+            registration_number: string;
+            /** @description Está na turma na data de referência da etapa */
+            is_current: boolean;
+            scores: components["schemas"]["Score"][];
+            /**
+             * Format: decimal
+             * @description Faltas na etapa, em horas-aula
+             */
+            absent_hours: string;
+            /** Format: decimal */
+            average: string | null;
+            /** Format: decimal */
+            final_average: string | null;
+            is_below: boolean;
+            concept: string;
+            /** @description Vazio para quem só consulta */
+            report: string;
+            has_report: boolean;
+        };
+        GradeSheet: {
+            section: components["schemas"]["DiarySection"];
+            stages: components["schemas"]["Stage"][];
+            stage: components["schemas"]["Stage"];
+            status: components["schemas"]["DiaryClosureStatusEnum"];
+            scheme: components["schemas"]["SchemeSummary"] | null;
+            /** @description Falso quando a disciplina não tem avaliação */
+            is_graded: boolean;
+            assessments: components["schemas"]["Assessment"][];
+            rows: components["schemas"]["GradeRow"][];
+            /** @description O que impede o fechamento */
+            pending: string[];
+            can_edit: boolean;
+            needs_reason: boolean;
+            can_reopen: boolean;
+            locked_reason: string;
+        };
+        GradesWrite: {
+            /** Format: uuid */
+            stage_id: string;
+            scores?: components["schemas"]["ScoreWrite"][];
+            records?: components["schemas"]["RecordWrite"][];
+            /** @default  */
+            reason: string;
+        };
+        /**
+         * @description * `weighted` - Média ponderada
+         *     * `arithmetic` - Média aritmética
+         *     * `sum` - Soma de pontos
+         * @enum {string}
+         */
+        GradingFormulaEnum: "weighted" | "arithmetic" | "sum";
+        /**
+         * @description * `numeric` - Nota
+         *     * `concept` - Conceito
+         *     * `descriptive` - Parecer descritivo
+         * @enum {string}
+         */
+        GradingKindEnum: "numeric" | "concept" | "descriptive";
         GradingPeriod: {
             /** Format: uuid */
             readonly id: string;
@@ -4000,6 +4292,13 @@ export interface components {
             /** @default open */
             status: components["schemas"]["GradingPeriodStatusEnum"];
         };
+        /**
+         * @description * `half_up` - Arredonda 5 para cima
+         *     * `truncate` - Corta as casas excedentes
+         *     * `half_step` - Aproxima para o meio ponto
+         * @enum {string}
+         */
+        GradingRoundingEnum: "half_up" | "truncate" | "half_step";
         GuardianOption: {
             /** Format: uuid */
             person_id: string;
@@ -4251,6 +4550,11 @@ export interface components {
             name: string;
             reference_age: number | null;
         };
+        LevelOption: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         LevelWrite: {
             sequence: number;
             name: string;
@@ -4472,9 +4776,10 @@ export interface components {
         /**
          * @description * `announcement` - Comunicados
          *     * `attendance` - Alertas de frequência
+         *     * `grades` - Correções de resultado
          * @enum {string}
          */
-        NotificationCategoryEnum: "announcement" | "attendance";
+        NotificationCategoryEnum: "announcement" | "attendance" | "grades";
         /**
          * @description * `email` - E-mail
          *     * `push` - Push
@@ -5209,6 +5514,22 @@ export interface components {
             /** Format: date-time */
             acknowledged_at: string | null;
         };
+        RecordWrite: {
+            /** Format: uuid */
+            section_enrollment_id: string;
+            /** @default  */
+            concept: string;
+            /** @default  */
+            report: string;
+        };
+        /**
+         * @description * `none` - Sem recuperação na etapa
+         *     * `replace_if_higher` - Substitui se for maior
+         *     * `average` - Média entre as duas
+         *     * `replace` - Substitui sempre
+         * @enum {string}
+         */
+        RecoveryPolicyEnum: "none" | "replace_if_higher" | "average" | "replace";
         Refresh: {
             refresh: string;
         };
@@ -5375,6 +5696,110 @@ export interface components {
             unit_code: string;
             guardians: string[];
         };
+        Scheme: {
+            name: string;
+            kind: components["schemas"]["GradingKindEnum"];
+            /**
+             * Format: decimal
+             * @default 10.00
+             */
+            max_value: string;
+            /** @default 1 */
+            decimal_places: number;
+            /** @default half_up */
+            rounding: components["schemas"]["GradingRoundingEnum"];
+            /**
+             * Format: decimal
+             * @default 6.00
+             */
+            passing_grade: string;
+            /**
+             * Format: decimal
+             * @default 6.00
+             */
+            final_passing_grade: string;
+            /** @default weighted */
+            stage_formula: components["schemas"]["GradingFormulaEnum"];
+            /** @default arithmetic */
+            final_formula: components["schemas"]["GradingFormulaEnum"];
+            /** @default replace_if_higher */
+            recovery_policy: components["schemas"]["RecoveryPolicyEnum"];
+            /** @default true */
+            is_active: boolean;
+            weights?: components["schemas"]["SchemeWeight"][];
+            concepts?: components["schemas"]["SchemeConcept"][];
+            assignments?: components["schemas"]["SchemeAssignment"][];
+            /** Format: uuid */
+            id: string;
+            /** @description Há diário fechado com o sistema: as regras não mudam */
+            is_used: boolean;
+        };
+        SchemeAssignment: {
+            /** Format: uuid */
+            curriculum_id: string;
+            /**
+             * Format: uuid
+             * @description Nulo = todas as séries da matriz
+             */
+            level_id?: string | null;
+        };
+        SchemeConcept: {
+            code: string;
+            /** @default  */
+            label: string;
+            /** @default true */
+            is_passing: boolean;
+        };
+        SchemeSummary: {
+            name: string;
+            kind: components["schemas"]["GradingKindEnum"];
+            /** Format: decimal */
+            max_value: string;
+            /** Format: decimal */
+            passing_grade: string;
+            stage_formula: components["schemas"]["GradingFormulaEnum"];
+            recovery_policy: components["schemas"]["RecoveryPolicyEnum"];
+            concepts: components["schemas"]["SchemeConcept"][];
+        };
+        SchemeWeight: {
+            sequence: number;
+            /** Format: decimal */
+            weight: string;
+        };
+        SchemeWrite: {
+            name: string;
+            kind: components["schemas"]["GradingKindEnum"];
+            /**
+             * Format: decimal
+             * @default 10.00
+             */
+            max_value: string;
+            /** @default 1 */
+            decimal_places: number;
+            /** @default half_up */
+            rounding: components["schemas"]["GradingRoundingEnum"];
+            /**
+             * Format: decimal
+             * @default 6.00
+             */
+            passing_grade: string;
+            /**
+             * Format: decimal
+             * @default 6.00
+             */
+            final_passing_grade: string;
+            /** @default weighted */
+            stage_formula: components["schemas"]["GradingFormulaEnum"];
+            /** @default arithmetic */
+            final_formula: components["schemas"]["GradingFormulaEnum"];
+            /** @default replace_if_higher */
+            recovery_policy: components["schemas"]["RecoveryPolicyEnum"];
+            /** @default true */
+            is_active: boolean;
+            weights?: components["schemas"]["SchemeWeight"][];
+            concepts?: components["schemas"]["SchemeConcept"][];
+            assignments?: components["schemas"]["SchemeAssignment"][];
+        };
         SchoolDays: {
             school_days: number;
             /** Format: decimal */
@@ -5387,6 +5812,23 @@ export interface components {
             /** Format: decimal */
             deficit_hours: string;
             below_minimum: boolean;
+        };
+        Score: {
+            /** Format: uuid */
+            assessment_id: string;
+            /** Format: decimal */
+            value: string | null;
+            is_exempt: boolean;
+        };
+        ScoreWrite: {
+            /** Format: uuid */
+            assessment_id: string;
+            /** Format: uuid */
+            section_enrollment_id: string;
+            /** Format: decimal */
+            value?: string | null;
+            /** @default false */
+            is_exempt: boolean;
         };
         Section: {
             /** Format: uuid */
@@ -5499,6 +5941,27 @@ export interface components {
             /** @default false */
             refuse: boolean;
         };
+        SimulatedStage: {
+            /** Format: decimal */
+            result: string;
+            is_passing: boolean;
+        };
+        SimulatedStageInput: {
+            /** Format: decimal */
+            average: string;
+            /** Format: decimal */
+            recovery?: string | null;
+        };
+        Simulation: {
+            stages: components["schemas"]["SimulatedStage"][];
+            /** Format: decimal */
+            year_average: string | null;
+            is_passing: boolean;
+        };
+        SimulationRequest: {
+            scheme: components["schemas"]["SchemeWrite"];
+            stages: components["schemas"]["SimulatedStageInput"][];
+        };
         /**
          * @description * `not_started` - not_started
          *     * `requested` - requested
@@ -5553,6 +6016,9 @@ export interface components {
             is_active: boolean;
         };
         Stage: {
+            /** Format: uuid */
+            id: string;
+            sequence: number;
             name: string;
             /** Format: date */
             start_date: string;
@@ -5561,6 +6027,12 @@ export interface components {
             /** Format: date */
             entry_deadline: string;
             is_closed: boolean;
+        };
+        StageAction: {
+            /** Format: uuid */
+            stage_id: string;
+            /** @default  */
+            reason: string;
         };
         /**
          * @description * `early_childhood` - Educação Infantil
@@ -6003,6 +6475,56 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    academic_assessments_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assessment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssessmentWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssessmentWrite"];
+                "multipart/form-data": components["schemas"]["AssessmentWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeSheet"];
+                };
+            };
+        };
+    };
+    academic_assessments_destroy: {
+        parameters: {
+            query?: {
+                /** @description Justificativa da Direção */
+                reason?: string;
+            };
+            header?: never;
+            path: {
+                assessment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     academic_attendance_alerts: {
         parameters: {
             query?: {
@@ -6020,6 +6542,185 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AttendanceAlert"][];
+                };
+            };
+        };
+    };
+    academic_closings: {
+        parameters: {
+            query?: {
+                /** @description Ordem da etapa; padrão: a em aberto */
+                sequence?: number;
+                unit_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosingRow"][];
+                };
+            };
+        };
+    };
+    grading_schemes_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Scheme"][];
+                };
+            };
+        };
+    };
+    grading_schemes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchemeWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["SchemeWrite"];
+                "multipart/form-data": components["schemas"]["SchemeWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Scheme"];
+                };
+            };
+        };
+    };
+    grading_schemes_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scheme_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Scheme"];
+                };
+            };
+        };
+    };
+    grading_schemes_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scheme_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchemeWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["SchemeWrite"];
+                "multipart/form-data": components["schemas"]["SchemeWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Scheme"];
+                };
+            };
+        };
+    };
+    grading_schemes_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scheme_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    grading_scheme_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumOption"][];
+                };
+            };
+        };
+    };
+    grading_schemes_simulate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimulationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SimulationRequest"];
+                "multipart/form-data": components["schemas"]["SimulationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Simulation"];
                 };
             };
         };
@@ -6206,6 +6907,111 @@ export interface operations {
             };
         };
     };
+    academic_assessments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssessmentWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssessmentWrite"];
+                "multipart/form-data": components["schemas"]["AssessmentWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeSheet"];
+                };
+            };
+        };
+    };
+    academic_stage_close: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StageAction"];
+                "application/x-www-form-urlencoded": components["schemas"]["StageAction"];
+                "multipart/form-data": components["schemas"]["StageAction"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeSheet"];
+                };
+            };
+        };
+    };
+    academic_grades_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Padrão: etapa em aberto */
+                stage_id?: string;
+            };
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeSheet"];
+                };
+            };
+        };
+    };
+    academic_grades_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradesWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["GradesWrite"];
+                "multipart/form-data": components["schemas"]["GradesWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeSheet"];
+                };
+            };
+        };
+    };
     academic_lessons_create: {
         parameters: {
             query?: never;
@@ -6229,6 +7035,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LessonDetail"];
+                };
+            };
+        };
+    };
+    academic_stage_reopen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StageAction"];
+                "application/x-www-form-urlencoded": components["schemas"]["StageAction"];
+                "multipart/form-data": components["schemas"]["StageAction"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeSheet"];
                 };
             };
         };

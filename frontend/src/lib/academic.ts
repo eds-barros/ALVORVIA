@@ -49,3 +49,65 @@ export function absenceUsage(absent: string, limit: string): { pct: number; tone
 /** Usuário só professor: a tela de início dele é "Hoje". */
 export const isTeacherOnly = (roles: readonly string[]): boolean =>
   roles.length > 0 && roles.every((role) => role === "teacher");
+
+// --------------------------------------------------------------------------- notas e fechamento
+
+export type GradeSheet = S["GradeSheet"];
+export type Scheme = S["SchemeWrite"];
+
+/** Dispensado: a avaliação sai da conta do aluno. */
+export const EXEMPT = "D";
+
+export const formatGrade = (value: string | null): string =>
+  value === null ? "—" : number.format(Number(value));
+
+/** Texto da célula: nota com vírgula, `D` ou vazio. */
+export const gradeText = (score?: { value: string | null; is_exempt: boolean }): string =>
+  !score ? "" : score.is_exempt ? EXEMPT : score.value === null ? "" : formatGrade(score.value);
+
+/** Lê a célula; `null` quando o texto não é nota válida para a avaliação. */
+export function parseGrade(
+  text: string,
+  max: string,
+): { value: string | null; is_exempt: boolean } | null {
+  const raw = text.trim();
+  if (!raw) return { value: null, is_exempt: false };
+  if (raw.toUpperCase() === EXEMPT) return { value: null, is_exempt: true };
+  if (!/^\d{1,4}([.,]\d{1,2})?$/.test(raw)) return null;
+  const value = raw.replace(",", ".");
+  return Number(value) <= Number(max) ? { value, is_exempt: false } : null;
+}
+
+const CLOSURE: Record<string, StatusLabel> = {
+  open: { label: "Em aberto", tone: "neutral" },
+  closed: { label: "Fechado", tone: "success" },
+  reopened: { label: "Reaberto", tone: "warning" },
+};
+export const closureStatus = (value: string): StatusLabel =>
+  CLOSURE[value] ?? { label: value, tone: "neutral" };
+
+type Options<T extends string> = readonly { value: T; label: string }[];
+
+export const SCHEME_KINDS: Options<Scheme["kind"]> = [
+  { value: "numeric", label: "Nota" },
+  { value: "concept", label: "Conceito" },
+  { value: "descriptive", label: "Parecer descritivo" },
+];
+export const ROUNDINGS: Options<Scheme["rounding"]> = [
+  { value: "half_up", label: "Mais próximo (metade sobe)" },
+  { value: "truncate", label: "Sem arredondar (corta as casas)" },
+  { value: "half_step", label: "De meio em meio ponto" },
+];
+export const FORMULAS: Options<Scheme["stage_formula"]> = [
+  { value: "weighted", label: "Média ponderada" },
+  { value: "arithmetic", label: "Média simples" },
+  { value: "sum", label: "Soma dos pontos" },
+];
+export const RECOVERIES: Options<Scheme["recovery_policy"]> = [
+  { value: "none", label: "Sem recuperação na etapa" },
+  { value: "replace_if_higher", label: "Substitui a média se for maior" },
+  { value: "average", label: "Faz média com a nota da etapa" },
+  { value: "replace", label: "Sempre substitui a média" },
+];
+export const optionLabel = (options: Options<string>, value: string): string =>
+  options.find((o) => o.value === value)?.label ?? value;

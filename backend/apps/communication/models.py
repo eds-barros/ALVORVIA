@@ -28,6 +28,7 @@ class Channel(models.TextChoices):
 class Category(models.TextChoices):
     ANNOUNCEMENT = "announcement", "Comunicados"
     ATTENDANCE = "attendance", "Alertas de frequência"
+    GRADES = "grades", "Correções de resultado"
 
 
 class MessageTemplate(BaseModel):

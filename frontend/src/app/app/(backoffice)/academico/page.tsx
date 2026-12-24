@@ -1,4 +1,4 @@
-import { AlertTriangle, BookOpen } from "lucide-react";
+import { AlertTriangle, BookOpen, ClipboardCheck, SlidersHorizontal } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -26,7 +26,7 @@ export const metadata: Metadata = { title: "Diários" };
 type UnitOption = components["schemas"]["UnitOption"];
 type Period = components["schemas"]["Period"];
 
-/** Acompanhamento dos diários pela Coordenação (T-140). O fechamento de etapa entra na C5.2. */
+/** Acompanhamento dos diários pela Coordenação (T-140). */
 export default async function DiariesPage({
   searchParams,
 }: {
@@ -52,12 +52,28 @@ export default async function DiariesPage({
         title="Diários"
         description="Aulas registradas e chamadas pendentes por turma e disciplina."
         actions={
-          <Button asChild variant="secondary">
-            <Link href="/app/academico/alertas">
-              <AlertTriangle aria-hidden="true" />
-              Alertas de faltas
-            </Link>
-          </Button>
+          <>
+            <Button asChild variant="secondary">
+              <Link href="/app/academico/alertas">
+                <AlertTriangle aria-hidden="true" />
+                Alertas de faltas
+              </Link>
+            </Button>
+            {access.permissions.includes("academic.grading.manage") ? (
+              <Button asChild variant="secondary">
+                <Link href="/app/academico/avaliacao">
+                  <SlidersHorizontal aria-hidden="true" />
+                  Sistemas de avaliação
+                </Link>
+              </Button>
+            ) : null}
+            <Button asChild variant="secondary">
+              <Link href="/app/academico/fechamento">
+                <ClipboardCheck aria-hidden="true" />
+                Fechamento de etapa
+              </Link>
+            </Button>
+          </>
         }
       />
       <FilterBar clearHref="/app/academico">

@@ -36,6 +36,25 @@ def active_curricula(program_id: uuid.UUID) -> list[uuid.UUID]:
     )
 
 
+@dataclass(frozen=True, slots=True)
+class CurriculumOption:
+    """Matriz não arquivada com as séries, para configurações por série."""
+
+    id: uuid.UUID
+    label: str
+    levels: list[tuple[uuid.UUID, str]]
+
+
+def curriculum_options() -> list[CurriculumOption]:
+    rows = Curriculum.objects.filter(status=Curriculum.Status.ACTIVE).select_related("program")
+    return [
+        CurriculumOption(
+            c.id, f"{c.program.name} · versão {c.version}", [(lv.id, lv.name) for lv in c.levels.order_by("sequence")]
+        )
+        for c in rows.prefetch_related("levels").order_by("program__name", "-version")
+    ]
+
+
 def teacher_section_ids(teacher_id: uuid.UUID, on: date) -> list[uuid.UUID]:
     """Turmas-disciplina em que o professor tem alocação vigente na data (RN-ACA-006)."""
     return list(teacher_sections(teacher_id, on).values_list("id", flat=True))
@@ -175,6 +194,10 @@ class SectionInfo:
     workload_hours: Decimal
     counts_for_attendance: bool
     status: str
+    curriculum_id: uuid.UUID
+    level_id: uuid.UUID | None
+    #: numeric, concept, descriptive ou none.
+    assessment_type: str
 
 
 def _section_infos(qs: QuerySet[Section]) -> list[SectionInfo]:
@@ -192,6 +215,9 @@ def _section_infos(qs: QuerySet[Section]) -> list[SectionInfo]:
             workload_hours=s.component.workload_hours,
             counts_for_attendance=s.component.counts_for_attendance,
             status=s.status,
+            curriculum_id=s.component.curriculum_id,
+            level_id=s.component.level_id,
+            assessment_type=s.component.assessment_type,
         )
         for s in rows.order_by("class_group__name", "component__subject__name", "code")
     ]

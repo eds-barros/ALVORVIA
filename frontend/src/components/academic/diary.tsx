@@ -1,9 +1,10 @@
-import { BookOpen, ChevronRight, Users } from "lucide-react";
+import { BookOpen, ChevronRight, ClipboardList, Users } from "lucide-react";
 import Link from "next/link";
 
 import { AttendanceSheet } from "@/components/academic/attendance-sheet";
 import { DeleteLessonDialog, LessonDialog } from "@/components/academic/lesson-dialog";
 import { PageHeader } from "@/components/layout/page-header";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { InlineAlert } from "@/components/ui/inline-alert";
@@ -125,12 +126,22 @@ export function SectionCards({ sections, today }: { sections: DiarySection[]; to
                   {`${s.lessons_pending} sem chamada`}
                 </StatusBadge>
               ) : null}
-              <LessonDialog
-                sectionId={s.id}
-                lessonBase={TEACHER_AREA.lessons}
-                today={today}
-                size="lg"
-              />
+              <div className="flex flex-wrap gap-2">
+                <LessonDialog
+                  sectionId={s.id}
+                  lessonBase={TEACHER_AREA.lessons}
+                  today={today}
+                  size="lg"
+                />
+                <Button asChild size="lg" variant="secondary">
+                  <Link
+                    href={`${TEACHER_AREA.sections}/${s.id}/notas`}
+                    aria-label={`Notas de ${sectionTitle(s)}`}
+                  >
+                    Notas
+                  </Link>
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </li>
@@ -162,14 +173,22 @@ export function DiaryScreen({
         ].join(" · ")}
         breadcrumbs={[area.list, { label: sectionTitle(section) }]}
         actions={
-          diary.can_edit || diary.can_override ? (
-            <LessonDialog
-              sectionId={section.id}
-              lessonBase={area.lessons}
-              today={today}
-              asksReason={!diary.can_edit}
-            />
-          ) : null
+          <>
+            <Button asChild variant="secondary">
+              <Link href={`${area.sections}/${section.id}/notas`}>
+                <ClipboardList aria-hidden="true" />
+                Notas e fechamento
+              </Link>
+            </Button>
+            {diary.can_edit || diary.can_override ? (
+              <LessonDialog
+                sectionId={section.id}
+                lessonBase={area.lessons}
+                today={today}
+                asksReason={!diary.can_edit}
+              />
+            ) : null}
+          </>
         }
       />
       {stage ? (

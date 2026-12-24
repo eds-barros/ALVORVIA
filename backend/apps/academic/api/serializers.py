@@ -41,6 +41,8 @@ class LessonSerializer(serializers.Serializer):  # type: ignore[type-arg]
 
 
 class StageSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    id = serializers.UUIDField()
+    sequence = serializers.IntegerField()
     name = serializers.CharField()
     start_date = serializers.DateField()
     end_date = serializers.DateField()

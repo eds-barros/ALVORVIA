@@ -1,6 +1,6 @@
 # Módulo `academic` — Diário, avaliação e resultados
 
-Schema: **tenant**. `Lesson`, `Attendance` e `AttendanceAlert` estão implementados (C5.1; ver o [dicionário](../dicionario/academic.md)); o restante é ER e entra na C5.2 e na C5.3. Requisitos: RF-ACA-001 a 010, RF-ACA-018, RN-ACA-001 a 010. Decisão: [ADR-0014](../../adr/0014-modelo-academico-unificado.md) e [ADR-0036](../../adr/0036-diario-por-turma-disciplina-e-frequencia-em-horas-aula.md).
+Schema: **tenant**. Implementado até a C5.2 (ver o [dicionário](../dicionario/academic.md)); `FinalResult` e `CouncilDecision` são ER e entram na C5.3. Requisitos: RF-ACA-001 a 010, RF-ACA-018, RN-ACA-001 a 010. Decisão: [ADR-0014](../../adr/0014-modelo-academico-unificado.md), [ADR-0036](../../adr/0036-diario-por-turma-disciplina-e-frequencia-em-horas-aula.md) e [ADR-0037](../../adr/0037-sistemas-de-avaliacao-e-fechamento-de-etapa.md).
 
 ## ER
 
@@ -11,28 +11,27 @@ erDiagram
     GRADING_SCHEME ||--o{ GRADING_SCHEME_ASSIGNMENT : "aplicado a"
     LESSON ||--o{ ATTENDANCE : ""
     ASSESSMENT ||--o{ SCORE : ""
-    DIARY_CLOSURE
+    GRADING_SCHEME ||--o{ DIARY_CLOSURE : "usado em"
     STAGE_RESULT
     FINAL_RESULT ||--o| COUNCIL_DECISION : ""
 
     GRADING_SCHEME { uuid id PK
         string name
-        string scale_type
-        decimal min_value
+        string kind
         decimal max_value
         int decimal_places
         string rounding
         decimal passing_grade
-        string average_formula
+        decimal final_passing_grade
+        string stage_formula
+        string final_formula
         string recovery_policy
-        decimal min_attendance_pct
-        bool has_final_exam
-        jsonb final_exam_rule }
+        bool is_active }
     GRADING_SCHEME_ASSIGNMENT { uuid id PK
         uuid scheme_id FK
+        string kind
         uuid curriculum_id
-        uuid level_id
-        uuid academic_period_id }
+        uuid level_id }
     LESSON { uuid id PK
         uuid section_id
         uuid unit_id
@@ -61,20 +60,32 @@ erDiagram
         string name
         string kind
         decimal weight
-        decimal max_score }
+        decimal max_score
+        date date }
     SCORE { uuid id PK
         uuid assessment_id FK
         uuid section_enrollment_id
         decimal value
-        string concept
-        text descriptive_report }
+        bool is_exempt }
     STAGE_RESULT { uuid id PK
         uuid section_enrollment_id
         uuid grading_period_id
         decimal average
         decimal recovery_score
-        decimal final_stage_average
-        decimal absent_hours }
+        decimal final_average
+        string concept
+        text report
+        decimal given_hours
+        decimal absent_hours
+        datetime closed_at }
+    DIARY_CLOSURE { uuid id PK
+        uuid section_id
+        uuid grading_period_id
+        string status
+        uuid scheme_id FK
+        datetime closed_at
+        datetime reopened_at
+        string reopen_reason }
     FINAL_RESULT { uuid id PK
         uuid section_enrollment_id UK
         decimal final_average
@@ -86,25 +97,25 @@ erDiagram
 
 | Entidade | Finalidade | Constraints e índices principais |
 |---|---|---|
-| `GradingScheme` | Sistema de avaliação parametrizável (RF-ACA-003, RN-ACA-003/005) | `scale_type` em `numeric`, `concept`, `descriptive`; `max_value > min_value` |
-| `GradingSchemeStage` | Peso de cada etapa no cálculo da média | Única por (`scheme`, `stage_sequence`) |
-| `ConceptScaleItem` | Conceitos (A, B, C…) e faixas equivalentes | Única por (`scheme`, `code`) |
-| `GradingSchemeAssignment` | Aplica um sistema a matriz/nível/período | Resolução do mais específico ao mais geral (nível → matriz) |
+| `GradingScheme` | Sistema de avaliação parametrizável (RF-ACA-003, RN-ACA-003/005) | `kind` em `numeric`, `concept`, `descriptive`; nota máxima maior que zero e mínima dentro da escala |
+| `GradingSchemeStage` | Peso de cada etapa na média do ano | Única por (`scheme`, `sequence`) |
+| `ConceptScaleItem` | Conceitos e quais são suficientes | Única por (`scheme`, `code`) |
+| `GradingSchemeAssignment` | Aplica um sistema a uma matriz ou série | Única por (`curriculum_id`, `level_id`, `kind`), com nulo igual a nulo; a série prevalece |
 | `Lesson` | Aula do diário, com plano e conteúdo (RF-ACA-001) | Índice `(section_id, date)`; `class_hours > 0` |
 | `Attendance` | Frequência por aluno e aula | Única por (`lesson`, `section_enrollment_id`); `absent_hours` zero só para presente |
 | `AttendanceAlert` | Alerta de faltas já enviado (RN-ACA-009) | Única por (`enrollment_id`, `threshold_pct`) |
-| `Assessment` | Avaliação aplicada em uma etapa | Índice `(section_id, grading_period_id)` |
-| `Score` | Nota/conceito/parecer do aluno na avaliação | Única por (`assessment`, `section_enrollment_id`); `ETag` na API |
-| `StageResult` | Média consolidada por etapa (materializada pelo service) | Única por (`section_enrollment_id`, `grading_period_id`) |
+| `Assessment` | Avaliação ou recuperação da etapa | Nome único por turma-disciplina e etapa; no máximo uma recuperação |
+| `Score` | Nota do aluno na avaliação, ou dispensa | Única por (`assessment`, `section_enrollment_id`); nota ou dispensa, nunca as duas |
+| `StageResult` | Conceito e parecer em lançamento; média e horas congeladas no fechamento | Única por (`section_enrollment_id`, `grading_period_id`) |
 | `FinalResult` | Resultado final da turma-disciplina (RF-ACA-007) | Única por `section_enrollment_id`; status `in_progress`, `approved`, `failed_grade`, `failed_attendance`, `recovery`, `approved_by_council` |
 | `DiaryClosure` | Fechamento/reabertura de diário por etapa (RF-ACA-002) | Única por (`section_id`, `grading_period_id`); reabertura exige justificativa |
 | `ClassCouncil` / `CouncilDecision` | Conselho de classe e alterações de resultado (RF-ACA-008) | Decisão referencia ata (`document_id`) |
 
 ## Justificativas
 
-- **Resultados materializados** (`StageResult`, `FinalResult`) em vez de cálculo em tempo de leitura: o boletim e o portal ficam rápidos e o valor fica congelado após fechamento; os services recalculam a cada lançamento enquanto a etapa estiver aberta.
+- **Resultados materializados** (`StageResult`, `FinalResult`) em vez de cálculo em tempo de leitura: o boletim e o portal ficam rápidos e o valor fica congelado no fechamento. Com a etapa aberta, a média é calculada na leitura.
 - **Frequência em horas** (`absent_hours`) em vez de contagem de faltas: suporta aulas de carga variável e aproveita o mesmo cálculo para escola e superior (RN-ACA-001, RN-ACA-008).
 - Notas como `Decimal(6,2)`; arredondamento e casas decimais pelo `GradingScheme` (RN-ACA-003).
 - Alteração de nota após fechamento (RN-ACA-007) é auditada com valor anterior e justificativa; a trilha fica no `audit`, não em tabela de histórico própria.
-- Parecer descritivo (Educação Infantil — RF-ACA-004) usa `Score.descriptive_report` com `scale_type=descriptive`, sem média.
+- Parecer descritivo (Educação Infantil — RF-ACA-004) usa `StageResult.report` com `kind=descriptive`, sem média.
 - Escopo do professor (RN-ACA-006) é resolvido por `curriculum.interfaces.sections_taught_by(teacher_id)`.

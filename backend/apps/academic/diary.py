@@ -17,7 +17,7 @@ from typing import Any
 from django.db import transaction
 from django.utils import timezone
 
-from apps.academic.models import Attendance, Lesson
+from apps.academic.models import Attendance, DiaryClosure, Lesson
 from apps.audit.interfaces import AuditAction, record
 from apps.core.exceptions import ConflictError, DomainError, NotFoundError, PermissionDeniedError
 from apps.curriculum.interfaces import SectionInfo, section_infos, teacher_allocations
@@ -98,7 +98,17 @@ def stage_on(period_id: uuid.UUID, on: date) -> StageInfo | None:
     return next((s for s in period_stages(period_id) if s.start_date <= on <= s.end_date), None)
 
 
-def _authorize(section: SectionInfo, on: date, author: Author) -> str:
+def lock_closure(section: SectionInfo, stage: StageInfo) -> DiaryClosure:
+    """Situação do diário na etapa, travada até o fim da transação: lançar e fechar não se cruzam."""
+    key = {"section_id": section.id, "grading_period_id": stage.id}
+    DiaryClosure.objects.get_or_create(
+        **key, defaults={"unit_id": section.unit_id, "academic_period_id": section.academic_period_id}
+    )
+    closure: DiaryClosure = DiaryClosure.objects.select_for_update().get(**key)
+    return closure
+
+
+def _authorize(section: SectionInfo, on: date, author: Author, *, lock: bool = True) -> str:
     """Confere escopo, período, etapa e prazo. Retorna a justificativa a auditar (vazia para o professor)."""
     allocated = is_allocated(author.teacher_id, section.id, on)
     if not allocated and not author.can_override:
@@ -111,7 +121,19 @@ def _authorize(section: SectionInfo, on: date, author: Author) -> str:
         raise _invalid("date", "A data não pertence a nenhuma etapa do período letivo.", code="date_without_stage")
     if stage.is_closed:
         raise _invalid("date", f"A etapa {stage.name} está fechada.", code="stage_closed")
-    is_late = timezone.localdate() > stage.entry_deadline
+    if lock:
+        closure: DiaryClosure | None = lock_closure(section, stage)
+    else:
+        closure = DiaryClosure.objects.filter(section_id=section.id, grading_period_id=stage.id).first()
+    status = closure.status if closure else DiaryClosure.Status.OPEN
+    if status == DiaryClosure.Status.CLOSED:
+        raise _invalid(
+            "date",
+            f"O diário de {stage.name} está fechado. Só a Direção pode reabrir, com justificativa.",
+            code="diary_closed",
+        )
+    # Diário reaberto: o professor corrige mesmo depois do prazo.
+    is_late = timezone.localdate() > stage.entry_deadline and status != DiaryClosure.Status.REOPENED
     if allocated and not is_late:
         return ""
     if not author.can_override:
@@ -126,10 +148,28 @@ def _authorize(section: SectionInfo, on: date, author: Author) -> str:
     return reason
 
 
+def stage_reference(stage: StageInfo) -> date:
+    """Data que define professor e alunos da etapa: hoje ou, se ela já terminou, o último dia."""
+    return min(timezone.localdate(), stage.end_date)
+
+
+def authorize_stage(section: SectionInfo, stage: StageInfo, author: Author) -> str:
+    """Mesma regra da aula, para notas e fechamento da etapa."""
+    if stage.start_date > timezone.localdate():
+        raise _invalid("stage_id", f"A etapa {stage.name} ainda não começou.", code="stage_not_started")
+    return _authorize(section, stage_reference(stage), author)
+
+
+def stage_condition(section: SectionInfo, stage: StageInfo, author: Author) -> tuple[bool, bool, str]:
+    if stage.start_date > timezone.localdate():
+        return False, False, f"A etapa {stage.name} ainda não começou."
+    return write_condition(section, stage_reference(stage), author)
+
+
 def write_condition(section: SectionInfo, on: date, author: Author) -> tuple[bool, bool, str]:
     """Para a tela: ``(pode escrever, precisa de justificativa, motivo do bloqueio)``."""
     try:
-        _authorize(section, on, author)
+        _authorize(section, on, author, lock=False)
     except DomainError as exc:
         if exc.code == "reason_required":
             return True, True, ""

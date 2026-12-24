@@ -45,3 +45,27 @@ def attendance_threshold_reached(event: OutboxEvent) -> None:
                 url=url,
             ),
         )
+
+
+@on_event("StageGradesChanged")
+def stage_grades_changed(event: OutboxEvent) -> None:
+    """Resultado de etapa fechada foi corrigido: avisa o aluno e os responsáveis (RN-ACA-007)."""
+    student = student_info(uuid.UUID(event.payload["student_id"]))
+    if student is None:
+        return
+    subject, stage = event.payload["subject_name"], event.payload["stage_name"]
+    notify(
+        portal_user_ids(student.id, timezone.localdate()),
+        Notice(
+            category=Category.GRADES,
+            source_type=event.event_type,
+            source_id=event.id,
+            title="Resultado corrigido",
+            body=(
+                f"O resultado de {student.name} em {subject} ({stage}) foi corrigido pela escola.\n\n"
+                "Se tiver dúvidas, procure a Coordenação."
+            ),
+            push_body="A escola corrigiu um resultado já fechado. Abra o ALVORVIA para ver.",
+            url="/portal/academico",
+        ),
+    )

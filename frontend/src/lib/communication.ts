@@ -22,6 +22,7 @@ const CHANNELS: Record<string, string> = { email: "E-mail", push: "Notificação
 const CATEGORIES: Record<string, string> = {
   announcement: "Comunicados",
   attendance: "Alertas de frequência",
+  grades: "Correções de resultado",
 };
 
 export const channelLabel = (value: string) => CHANNELS[value] ?? value;
