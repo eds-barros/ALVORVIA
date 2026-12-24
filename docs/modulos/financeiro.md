@@ -7,7 +7,7 @@ Planos de pagamento, parcelas e cobrança. Decisões: [ADR-0039](../adr/0039-pla
 | Entrega | Escopo | Requisitos |
 |---|---|---|
 | **C6.1** | App `finance`: planos, geração de parcelas e ajuste nas movimentações; telas | RF-FIN-001, RF-FIN-002, RF-FIN-014, RN-FIN-001, RN-FIN-002, RN-FIN-008, RN-MAT-005 — **Aprovado** |
-| **C6.2** | Descontos e bolsas com alçada, encargos de atraso, baixa manual e estorno; bloqueio da rematrícula por débito | RF-FIN-003, RF-FIN-006, RF-MAT-011, RN-FIN-003 a 005, RN-FIN-007, RN-MAT-003 — **Em revisão** |
+| **C6.2** | Descontos e bolsas com alçada, encargos de atraso, baixa manual e estorno; bloqueio da rematrícula por débito | RF-FIN-003, RF-FIN-006, RF-MAT-011, RN-FIN-003 a 005, RN-FIN-007, RN-MAT-003 — **Aprovado** |
 | **C6.3** | Gateway (boleto, PIX e webhook) e Financeiro no portal | RF-FIN-004, RF-FIN-005, RN-FIN-006, RN-FIN-010, ADR-0017 |
 | **C6.4** | Régua de cobrança, saldos em aberto importados e inadimplência no painel | RF-FIN-008, RF-IMP-003 |
 

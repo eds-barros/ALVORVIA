@@ -45,7 +45,7 @@ Ciclo de vida: **Proposto** → **Aceito** → (**Substituído por ADR-XXXX** | 
 | [0037](0037-sistemas-de-avaliacao-e-fechamento-de-etapa.md) | Configurar a avaliação por matriz e série, calcular as médias no servidor e congelar o resultado no fechamento da etapa | Aceito | 2026-12-24 |
 | [0038](0038-apuracao-do-resultado-final-conselho-e-documentos-escolares.md) | Apurar o resultado final por turma, aplicar o conselho sobre a apuração e emitir boletim e histórico a partir de dados congelados | Aceito | 2026-12-24 |
 | [0039](0039-planos-de-pagamento-e-parcelas-recalculadas-pelo-historico.md) | Gerar as parcelas na efetivação da matrícula e recalculá-las pelo histórico de movimentações | Aceito | 2026-12-24 |
-| [0040](0040-descontos-com-alcada-encargos-e-baixa-por-lancamento.md) | Conceder descontos com alçada sobre o total da matrícula, calcular encargos na data do pagamento e estornar por lançamento contrário | Proposto | 2026-12-24 |
+| [0040](0040-descontos-com-alcada-encargos-e-baixa-por-lancamento.md) | Conceder descontos com alçada sobre o total da matrícula, calcular encargos na data do pagamento e estornar por lançamento contrário | Aceito | 2026-12-24 |
 
 ## ADRs previstos
 
