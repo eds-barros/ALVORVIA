@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito |
 | Data | 2026-12-24 |
 | Decisores | Arquitetura, Product Owner, Financeiro |
 | Requisitos relacionados | RF-FIN-001, RF-FIN-002, RF-FIN-014, RN-FIN-001, RN-FIN-002, RN-FIN-008, RN-MAT-005, HU-FIN-001, ADR-0005, ADR-0032, ADR-0035 |

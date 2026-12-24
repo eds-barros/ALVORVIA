@@ -4,6 +4,57 @@
 
 Schema: **tenant** · App: `apps.finance`
 
+## `finance_discount_grant` — DiscountGrant
+
+Bolsas e descontos concedidos às matrículas
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `enrollment_id` | `enrollment_id` | UUIDField | não | não | — | Pessoal | não | enrollment.Enrollment, mesmo antes da efetivação |
+| `student_id` | `student_id` | UUIDField | não | não | — | Pessoal | não | people.Student |
+| `unit_id` | `unit_id` | UUIDField | não | não | — | Pessoal | não | institution.Unit atual da matrícula |
+| `discount_type` | `discount_type_id` | FK → finance.DiscountType | não | não | — | Pessoal | não | Tipo de desconto |
+| `percent` | `percent` | DecimalField | não | não | — | Pessoal | não | Percentual concedido |
+| `start_month` | `start_month` | DateField | sim | não | — | Pessoal | não | Primeiro mês de competência (vazio: todos) |
+| `end_month` | `end_month` | DateField | sim | não | — | Pessoal | não | Último mês de competência (vazio: todos) |
+| `status` | `status` | CharField(10) | não | não | — | Pessoal | não | Situação |
+| `reason` | `reason` | CharField(1000) | não | não | — | Pessoal | não | Justificativa da concessão |
+| `requested_by` | `requested_by` | UUIDField | não | não | — | Pessoal | não | identity.User que concedeu ou pediu |
+| `decided_by` | `decided_by` | UUIDField | sim | não | — | Pessoal | não | identity.User que aprovou ou recusou |
+| `decided_at` | `decided_at` | DateTimeField | sim | não | — | Pessoal | não | Data da decisão |
+| `decision_reason` | `decision_reason` | CharField(1000) | não | não | — | Pessoal | não | Motivo da recusa ou do encerramento |
+
+**Restrições e índices**
+
+- Restrição `discount_grant_percent` (CheckConstraint):  — condição: `(AND: ('percent__gt', 0), ('percent__lte', 100))`
+- Restrição `discount_grant_reason_required` (CheckConstraint):  — condição: `(NOT (AND: ('reason', '')))`
+- Índice `discount_grant_status_idx`: status, unit_id
+
+## `finance_discount_type` — DiscountType
+
+Tipos de bolsa e desconto
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `name` | `name` | CharField(80) | não | sim | — | Não pessoal | não | Nome |
+| `kind` | `kind` | CharField(15) | não | não | — | Não pessoal | não | Categoria |
+| `default_percent` | `default_percent` | DecimalField | não | não | — | Não pessoal | não | Percentual sugerido |
+| `is_active` | `is_active` | BooleanField | não | não | `True` | Não pessoal | não | Disponível para novas concessões |
+
+**Restrições e índices**
+
+- Restrição `discount_type_percent` (CheckConstraint):  — condição: `(AND: ('default_percent__gt', 0), ('default_percent__lte', 100))`
+
 ## `finance_enrollment_account` — EnrollmentAccount
 
 Conta financeira de cada matrícula
@@ -39,6 +90,10 @@ Parcelas a receber
 | `due_date` | `due_date` | DateField | não | não | — | Pessoal | não | Vencimento |
 | `original_amount` | `original_amount` | DecimalField | não | não | — | Pessoal | não | Valor na geração |
 | `amount` | `amount` | DecimalField | não | não | — | Pessoal | não | Valor atual, sem descontos e encargos |
+| `discount_amount` | `discount_amount` | DecimalField | não | não | `0` | Pessoal | não | Bolsas e descontos concedidos, sem o de pontualidade |
+| `paid_on` | `paid_on` | DateField | sim | não | — | Pessoal | não | Data do pagamento vigente |
+| `paid_amount` | `paid_amount` | DecimalField | sim | não | — | Pessoal | não | Valor do pagamento vigente |
+| `needs_review` | `needs_review` | BooleanField | não | não | `False` | Pessoal | não | Paga, mas uma movimentação reduziu ou cancelou o que era devido |
 | `status` | `status` | CharField(10) | não | não | `Installment.Status.OPEN` | Pessoal | não | Situação |
 | `cancel_source` | `cancel_source` | CharField(10) | não | não | — | Pessoal | não | Origem do cancelamento |
 | `cancel_reason` | `cancel_reason` | CharField(1000) | não | não | — | Pessoal | não | Motivo do cancelamento |
@@ -47,7 +102,36 @@ Parcelas a receber
 
 - Restrição `installment_sequence_uniq` (UniqueConstraint): account, sequence
 - Restrição `installment_amounts` (CheckConstraint):  — condição: `(AND: ('amount__gte', 0), ('original_amount__gte', 0))`
+- Restrição `installment_discount_within_amount` (CheckConstraint):  — condição: `(AND: ('discount_amount__gte', 0), ('discount_amount__lte', F(amount)))`
 - Índice `installment_status_due_idx`: status, due_date
+
+## `finance_payment` — Payment
+
+Pagamentos e estornos das parcelas
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `installment` | `installment_id` | FK → finance.Installment | não | não | — | Pessoal | não | Parcela |
+| `reverses` | `reverses_id` | FK → finance.Payment | sim | sim | — | Pessoal | não | Pagamento estornado; vazio nas baixas |
+| `paid_on` | `paid_on` | DateField | não | não | — | Pessoal | não | Data do pagamento ou do estorno |
+| `method` | `method` | CharField(10) | não | não | — | Pessoal | não | Forma de pagamento |
+| `net_amount` | `net_amount` | DecimalField | não | não | — | Pessoal | não | Parcela já com bolsas e descontos |
+| `punctuality_amount` | `punctuality_amount` | DecimalField | não | não | — | Pessoal | não | Desconto de pontualidade |
+| `fee_amount` | `fee_amount` | DecimalField | não | não | — | Pessoal | não | Multa |
+| `interest_amount` | `interest_amount` | DecimalField | não | não | — | Pessoal | não | Juros |
+| `amount` | `amount` | DecimalField | não | não | — | Pessoal | não | Total; negativo no estorno |
+| `waived_charges` | `waived_charges` | DecimalField | não | não | `0` | Pessoal | não | Multa e juros dispensados |
+| `note` | `note` | CharField(1000) | não | não | — | Pessoal | não | Observação, motivo da dispensa ou do estorno |
+| `recorded_by` | `recorded_by` | UUIDField | não | não | — | Pessoal | não | identity.User que registrou |
+
+**Restrições e índices**
+
+- Restrição `payment_sign` (CheckConstraint):  — condição: `(OR: (AND: ('amount__gt', 0), ('reverses__isnull', True)), (AND: ('amount__lt', 0), ('reverses__isnull', False)))`
 
 ## `finance_payment_plan` — PaymentPlan
 
@@ -71,6 +155,10 @@ Planos de pagamento por unidade, período e série
 | `late_entry` | `late_entry` | CharField(10) | não | não | `PaymentPlan.LateEntry.REMAINING` | Não pessoal | não | Cobrança de quem entra depois do início |
 | `exit_policy` | `exit_policy` | CharField(15) | não | não | `ChangePolicy.CANCEL_FUTURE` | Não pessoal | não | Parcelas no cancelamento e na transferência externa |
 | `lock_policy` | `lock_policy` | CharField(15) | não | não | `ChangePolicy.CANCEL_FUTURE` | Não pessoal | não | Parcelas no trancamento |
+| `late_fee_pct` | `late_fee_pct` | DecimalField | não | não | `0` | Não pessoal | não | Multa por atraso, em percentual |
+| `late_interest_pct` | `late_interest_pct` | DecimalField | não | não | `0` | Não pessoal | não | Juros por mês de atraso, cobrados por dia, em percentual |
+| `punctuality_pct` | `punctuality_pct` | DecimalField | não | não | `0` | Não pessoal | não | Desconto para pagamento até o vencimento, em percentual |
+| `stacking` | `stacking` | CharField(10) | não | não | `Stacking.HIGHEST` | Não pessoal | não | Acumulação dos descontos |
 | `is_active` | `is_active` | BooleanField | não | não | `True` | Não pessoal | não | Usado nas novas matrículas |
 
 **Restrições e índices**
@@ -79,6 +167,7 @@ Planos de pagamento por unidade, período e série
 - Restrição `payment_plan_total_positive` (CheckConstraint):  — condição: `(AND: ('total_amount__gt', 0))`
 - Restrição `payment_plan_count_positive` (CheckConstraint):  — condição: `(AND: ('installments_count__gte', 1))`
 - Restrição `payment_plan_due_day` (CheckConstraint):  — condição: `(AND: ('due_day__gte', 1), ('due_day__lte', 31))`
+- Restrição `payment_plan_percents` (CheckConstraint):  — condição: `(AND: ('late_fee_pct__range', (0, 100)), ('late_interest_pct__range', (0, 100)), ('punctuality_pct__gte', 0), ('punctuality_pct__lt', 100))`
 
 ## `finance_payment_plan_level` — PaymentPlanLevel
 

@@ -1,6 +1,6 @@
 # Módulo `finance` — Financeiro essencial (R1)
 
-Schema: **tenant**. Implementado na C6.1: `PaymentPlan`, `PaymentPlanLevel`, `EnrollmentAccount` e `Installment` (campos no [dicionário](../dicionario/finance.md)); o restante é desenho das próximas entregas. Requisitos: RF-FIN-001 a 006, RF-FIN-008, RF-FIN-014, RN-FIN-001 a 010.
+Schema: **tenant**. Implementado na C6.1: `PaymentPlan`, `PaymentPlanLevel`, `EnrollmentAccount` e `Installment`; na C6.2: `DiscountType`, `DiscountGrant` e `Payment` (campos no [dicionário](../dicionario/finance.md)); o restante é desenho das próximas entregas. Requisitos: RF-FIN-001 a 006, RF-FIN-008, RF-FIN-014, RN-FIN-001 a 010.
 
 ## ER
 
@@ -9,11 +9,10 @@ erDiagram
     PAYMENT_PLAN ||--o{ PAYMENT_PLAN_LEVEL : "séries"
     PAYMENT_PLAN ||--o{ ENROLLMENT_ACCOUNT : "aplicado em"
     ENROLLMENT_ACCOUNT ||--o{ INSTALLMENT : ""
-    DISCOUNT_POLICY ||--o{ DISCOUNT_GRANT : ""
-    INSTALLMENT ||--o{ INSTALLMENT_DISCOUNT : ""
-    DISCOUNT_GRANT ||--o{ INSTALLMENT_DISCOUNT : ""
+    DISCOUNT_TYPE ||--o{ DISCOUNT_GRANT : ""
     INSTALLMENT ||--o{ CHARGE : "cobrada por"
     INSTALLMENT ||--o{ PAYMENT : "paga por"
+    PAYMENT |o--o| PAYMENT : "estorna"
     DUNNING_RULE ||--o{ DUNNING_STEP : ""
     DUNNING_STEP ||--o{ DUNNING_EXECUTION : ""
 
@@ -29,6 +28,10 @@ erDiagram
         string late_entry
         string exit_policy
         string lock_policy
+        decimal late_fee_pct
+        decimal late_interest_pct
+        decimal punctuality_pct
+        string stacking
         bool is_active }
     PAYMENT_PLAN_LEVEL { uuid id PK
         uuid plan_id FK
@@ -48,15 +51,28 @@ erDiagram
         date due_date
         decimal original_amount
         decimal amount
+        decimal discount_amount
         string status
+        date paid_on
+        decimal paid_amount
+        bool needs_review
         string cancel_source }
+    DISCOUNT_TYPE { uuid id PK
+        string name
+        string kind
+        decimal default_percent
+        bool is_active }
     DISCOUNT_GRANT { uuid id PK
         uuid enrollment_id
-        uuid policy_id FK
+        uuid student_id
+        uuid unit_id
+        uuid discount_type_id FK
         decimal percent
-        decimal amount
-        string approval_status
-        uuid approved_by }
+        date start_month
+        date end_month
+        string status
+        uuid requested_by
+        uuid decided_by }
     CHARGE { uuid id PK
         uuid installment_id FK
         string method
@@ -68,11 +84,15 @@ erDiagram
         date expires_on }
     PAYMENT { uuid id PK
         uuid installment_id FK
+        uuid reverses_id UK
+        date paid_on
+        string method
+        decimal net_amount
+        decimal punctuality_amount
+        decimal fee_amount
+        decimal interest_amount
         decimal amount
-        timestamptz paid_at
-        string source
-        string external_transaction_id UK
-        bool reconciled }
+        decimal waived_charges }
 ```
 
 ## Entidades
@@ -83,17 +103,17 @@ erDiagram
 | `PaymentPlanLevel` | Séries do plano; repete unidade, período e situação para o banco garantir a regra | Um só plano ativo por (`unit_id`, `academic_period_id`, `level_id`) |
 | `EnrollmentAccount` | Conta da matrícula: plano aplicado e quem paga | `enrollment_id` único — garante a geração única (RN-FIN-002) |
 | `Installment` | Título a receber (parcela) | Única por (`account`, `sequence`); índice `(status, due_date)`; "vencida" é calculada |
-| `DiscountPolicy` | Tipo de desconto: pontualidade, irmãos, convênio, bolsa, comercial; ordem e acumulação (RN-FIN-003) | `percent` entre 0 e 100 |
-| `DiscountGrant` | Desconto concedido a uma matrícula, com aprovação por alçada | Status `pending_approval`, `approved`, `rejected`, `revoked` |
-| `InstallmentDiscount` | Desconto aplicado a uma parcela (materializado) | `amount >= 0`; condicional (pontualidade) marcado como `conditional=True` (RN-FIN-004) |
+| `DiscountType` | Tipo de desconto: bolsa, irmãos, convênio ou comercial, com percentual sugerido (RF-FIN-003) | Percentual entre 0 e 100 |
+| `DiscountGrant` | Desconto concedido a uma matrícula, com aprovação por alçada | Status `pending`, `approved`, `rejected`, `revoked`; percentual acima de 0 e até 100; justificativa obrigatória |
 | `Charge` | Boleto/PIX emitido no gateway (RF-FIN-004) | Única por (`provider`, `external_id`); apenas uma cobrança ativa por parcela e método |
-| `Payment` | Baixa (webhook ou manual) (RF-FIN-005) | `external_transaction_id` único quando presente (RN-FIN-006); estorno via registro negativo com justificativa (RN-FIN-007) |
+| `Payment` | Baixa manual (C6.2) e, na C6.3, por webhook (RF-FIN-005) | Baixa positiva e estorno negativo; um só estorno por baixa (`reverses` único, RN-FIN-007). O identificador externo único (RN-FIN-006) entra na C6.3 |
 | `DunningRule` / `DunningStep` / `DunningExecution` | Régua de cobrança (RF-FIN-008) | Única por (`step`, `installment`) — evita envio duplicado |
 
 ## Justificativas
 
 - `EnrollmentAccount.payer_person_id` copia o responsável financeiro da matrícula no momento da geração, preservando o histórico se o responsável mudar.
 - Valores em `Decimal(12,2)`; divisão com resto na última parcela (RN-FIN-008, HU-FIN-001).
-- **Encargos não são persistidos antecipadamente**: multa e juros são calculados na data do pagamento a partir dos parâmetros vigentes no contrato (RN-FIN-005); o valor efetivamente cobrado fica em `Payment` (`fine_amount`, `interest_amount`).
+- **Encargos não são persistidos antecipadamente**: multa e juros são calculados na data do pagamento a partir das condições do plano (RN-FIN-005); o valor cobrado fica em `Payment` (`fee_amount`, `interest_amount`).
+- **O desconto da parcela é um valor só** (`Installment.discount_amount`), recalculado a partir dos descontos aprovados do mês. A tabela `InstallmentDiscount` do desenho inicial foi descartada: repetiria dados que já estão em `DiscountGrant`.
 - Estorno por lançamento compensatório (nunca `UPDATE` destrutivo em `Payment`), para trilha contábil.
 - Contas a pagar, conciliação, centros de custo e DRE (RF-FIN-010) entram no R2 como entidades adicionais (`Payable`, `BankAccount`, `BankStatementLine`, `CostCenter`, `LedgerEntry`).

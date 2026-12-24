@@ -2382,6 +2382,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/finance/discount-types/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tipos de desconto */
+        get: operations["finance_discount_types_list"];
+        put?: never;
+        /** Cria o tipo de desconto */
+        post: operations["finance_discount_types_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/discount-types/{type_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Altera o tipo de desconto */
+        put: operations["finance_discount_types_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/discounts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bolsas e descontos concedidos
+         * @description Quem consulta parcelas ou aprova descontos vê os das unidades em que tem a permissão.
+         */
+        get: operations["finance_discounts_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/discounts/{grant_id}/decision/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aprova ou recusa o desconto */
+        post: operations["finance_discounts_decision_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/discounts/{grant_id}/revoke/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Encerra o desconto */
+        post: operations["finance_discounts_revoke_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/finance/enrollments/{enrollment_id}/": {
         parameters: {
             query?: never;
@@ -2389,10 +2478,27 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Parcelas da matrícula */
+        /** Parcelas e descontos da matrícula */
         get: operations["finance_enrollments_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/enrollments/{enrollment_id}/discounts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Concede bolsa ou desconto */
+        post: operations["finance_enrollments_discounts_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2461,6 +2567,57 @@ export interface paths {
         put?: never;
         /** Muda o vencimento */
         post: operations["finance_installments_due_date_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/installments/{installment_id}/payment/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registra o pagamento */
+        post: operations["finance_installments_payment_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/installments/{installment_id}/quote/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Valor da parcela em uma data */
+        get: operations["finance_installments_quote_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/installments/{installment_id}/reversal/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Estorna o pagamento */
+        post: operations["finance_installments_reversal_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4520,6 +4677,100 @@ export interface components {
             /** Format: date */
             last_lesson_date: string | null;
         };
+        DiscountDecision: {
+            approve: boolean;
+            /** @default  */
+            reason: string;
+        };
+        DiscountGrant: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            enrollment_id: string;
+            student_name: string;
+            registration_number: string;
+            unit_name: string;
+            type_name: string;
+            /** Format: decimal */
+            percent: string;
+            /**
+             * Format: decimal
+             * @description Desconto total da matrícula se este for aprovado; só nos pendentes
+             */
+            total_percent: string | null;
+            /** Format: date */
+            start_month: string | null;
+            /** Format: date */
+            end_month: string | null;
+            status: components["schemas"]["DiscountGrantStatusEnum"];
+            reason: string;
+            decision_reason: string;
+            requested_by_name: string;
+            /** Format: date-time */
+            created_at: string;
+            can_decide: boolean;
+            can_revoke: boolean;
+        };
+        DiscountGrantInput: {
+            /** Format: uuid */
+            discount_type_id: string;
+            /** Format: decimal */
+            percent: string;
+            /** Format: date */
+            start_month?: string | null;
+            /** Format: date */
+            end_month?: string | null;
+            reason: string;
+        };
+        /**
+         * @description * `pending` - Aguardando aprovação
+         *     * `approved` - Aprovado
+         *     * `rejected` - Recusado
+         *     * `revoked` - Encerrado
+         * @enum {string}
+         */
+        DiscountGrantStatusEnum: "pending" | "approved" | "rejected" | "revoked";
+        /**
+         * @description * `scholarship` - Bolsa
+         *     * `siblings` - Irmãos
+         *     * `agreement` - Convênio
+         *     * `commercial` - Comercial
+         * @enum {string}
+         */
+        DiscountKindEnum: "scholarship" | "siblings" | "agreement" | "commercial";
+        DiscountRevoke: {
+            /**
+             * Format: date
+             * @description Primeiro mês sem o desconto
+             */
+            from_month: string;
+            reason: string;
+        };
+        /**
+         * @description * `highest` - Vale só o maior
+         *     * `sum` - Somar os percentuais
+         *     * `cascade` - Aplicar um sobre o resultado do outro
+         * @enum {string}
+         */
+        DiscountStackingEnum: "highest" | "sum" | "cascade";
+        DiscountType: {
+            name: string;
+            kind: components["schemas"]["DiscountKindEnum"];
+            /** Format: decimal */
+            default_percent: string;
+            /** @default true */
+            is_active: boolean;
+            /** Format: uuid */
+            id: string;
+        };
+        DiscountTypeInput: {
+            name: string;
+            kind: components["schemas"]["DiscountKindEnum"];
+            /** Format: decimal */
+            default_percent: string;
+            /** @default true */
+            is_active: boolean;
+        };
         /**
          * @description * `student` - Aluno
          *     * `financial_guardian` - Responsável financeiro
@@ -4637,6 +4888,11 @@ export interface components {
             plan_name: string;
             payer_name: string;
             can_manage: boolean;
+            can_grant: boolean;
+            /** Format: decimal */
+            approval_limit: string;
+            discount_types: components["schemas"]["DiscountType"][];
+            discounts: components["schemas"]["DiscountGrant"][];
             installments: components["schemas"]["Installment"][];
         };
         /**
@@ -5036,11 +5292,30 @@ export interface components {
             original_amount: string;
             /** Format: decimal */
             amount: string;
+            /** Format: decimal */
+            discount_amount: string;
+            /**
+             * Format: decimal
+             * @description Valor até o vencimento, sem a pontualidade
+             */
+            net_amount: string;
+            /**
+             * Format: decimal
+             * @description Valor para pagar hoje, com pontualidade ou encargos; nulo se não em aberto
+             */
+            due_today: string | null;
+            /** Format: date */
+            paid_on: string | null;
+            /** Format: decimal */
+            paid_amount: string | null;
+            needs_review: boolean;
             status: components["schemas"]["InstallmentStatusEnum"];
             is_overdue: boolean;
             cancel_label: string;
             cancel_reason: string;
             can_manage: boolean;
+            can_receive: boolean;
+            can_reverse: boolean;
         };
         InstallmentCancel: {
             reason: string;
@@ -5063,10 +5338,12 @@ export interface components {
         };
         /**
          * @description * `open` - Em aberto
+         *     * `paid` - Paga
+         *     * `waived` - Isenta
          *     * `cancelled` - Cancelada
          * @enum {string}
          */
-        InstallmentStatusEnum: "open" | "cancelled";
+        InstallmentStatusEnum: "open" | "paid" | "waived" | "cancelled";
         InstallmentTotals: {
             open_count: number;
             /** Format: decimal */
@@ -5074,6 +5351,10 @@ export interface components {
             overdue_count: number;
             /** Format: decimal */
             overdue_amount: string;
+            paid_count: number;
+            /** Format: decimal */
+            paid_amount: string;
+            review_count: number;
         };
         InvitationAccept: {
             token: string;
@@ -5554,6 +5835,30 @@ export interface components {
             is_active?: boolean;
             readonly modules?: string[];
         };
+        PaymentInput: {
+            /** Format: date */
+            paid_on: string;
+            method: components["schemas"]["PaymentMethodEnum"];
+            /**
+             * Format: decimal
+             * @description Total mostrado na tela
+             */
+            expected_total: string;
+            /** @default false */
+            waive_charges: boolean;
+            /** @default  */
+            note: string;
+        };
+        /**
+         * @description * `pix` - PIX
+         *     * `cash` - Dinheiro
+         *     * `transfer` - Transferência
+         *     * `card` - Cartão
+         *     * `check` - Cheque
+         *     * `bank_slip` - Boleto
+         * @enum {string}
+         */
+        PaymentMethodEnum: "pix" | "cash" | "transfer" | "card" | "check" | "bank_slip";
         PaymentPlan: {
             /** Format: uuid */
             id: string;
@@ -5576,6 +5881,13 @@ export interface components {
             late_entry: components["schemas"]["LateEntryEnum"];
             exit_policy: components["schemas"]["ChangePolicyEnum"];
             lock_policy: components["schemas"]["ChangePolicyEnum"];
+            /** Format: decimal */
+            late_fee_pct: string;
+            /** Format: decimal */
+            late_interest_pct: string;
+            /** Format: decimal */
+            punctuality_pct: string;
+            stacking: components["schemas"]["DiscountStackingEnum"];
             is_active: boolean;
             is_in_use: boolean;
             levels: components["schemas"]["FinanceOption"][];
@@ -5602,8 +5914,40 @@ export interface components {
             exit_policy: components["schemas"]["ChangePolicyEnum"];
             /** @default cancel_future */
             lock_policy: components["schemas"]["ChangePolicyEnum"];
+            /**
+             * Format: decimal
+             * @default 0.00
+             */
+            late_fee_pct: string;
+            /**
+             * Format: decimal
+             * @default 0.00
+             */
+            late_interest_pct: string;
+            /**
+             * Format: decimal
+             * @default 0.00
+             */
+            punctuality_pct: string;
+            /** @default highest */
+            stacking: components["schemas"]["DiscountStackingEnum"];
             /** @default true */
             is_active: boolean;
+        };
+        PaymentQuote: {
+            /** Format: decimal */
+            net: string;
+            /** Format: decimal */
+            punctuality: string;
+            /** Format: decimal */
+            fee: string;
+            /** Format: decimal */
+            interest: string;
+            /** Format: decimal */
+            total: string;
+        };
+        PaymentReversal: {
+            reason: string;
         };
         /** @description Matrícula ativa sem parcelas. ``has_plan``: já dá para gerar. */
         PendingEnrollment: {
@@ -11893,6 +12237,152 @@ export interface operations {
             };
         };
     };
+    finance_discount_types_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscountType"][];
+                };
+            };
+        };
+    };
+    finance_discount_types_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscountTypeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DiscountTypeInput"];
+                "multipart/form-data": components["schemas"]["DiscountTypeInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscountType"];
+                };
+            };
+        };
+    };
+    finance_discount_types_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                type_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscountTypeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DiscountTypeInput"];
+                "multipart/form-data": components["schemas"]["DiscountTypeInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscountType"];
+                };
+            };
+        };
+    };
+    finance_discounts_list: {
+        parameters: {
+            query?: {
+                status?: "approved" | "pending" | "rejected" | "revoked";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscountGrant"][];
+                };
+            };
+        };
+    };
+    finance_discounts_decision_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscountDecision"];
+                "application/x-www-form-urlencoded": components["schemas"]["DiscountDecision"];
+                "multipart/form-data": components["schemas"]["DiscountDecision"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscountGrant"];
+                };
+            };
+        };
+    };
+    finance_discounts_revoke_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscountRevoke"];
+                "application/x-www-form-urlencoded": components["schemas"]["DiscountRevoke"];
+                "multipart/form-data": components["schemas"]["DiscountRevoke"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscountGrant"];
+                };
+            };
+        };
+    };
     finance_enrollments_retrieve: {
         parameters: {
             query?: never;
@@ -11910,6 +12400,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EnrollmentFinance"];
+                };
+            };
+        };
+    };
+    finance_enrollments_discounts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscountGrantInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DiscountGrantInput"];
+                "multipart/form-data": components["schemas"]["DiscountGrantInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscountGrant"];
                 };
             };
         };
@@ -11948,7 +12465,7 @@ export interface operations {
                 page_size?: number;
                 /** @description Aluno, RA ou responsável financeiro */
                 q?: string;
-                status?: "cancelled" | "due" | "overdue";
+                status?: "cancelled" | "due" | "overdue" | "paid" | "review" | "waived";
                 unit?: string;
             };
             header?: never;
@@ -12008,6 +12525,84 @@ export interface operations {
                 "application/json": components["schemas"]["InstallmentDueDate"];
                 "application/x-www-form-urlencoded": components["schemas"]["InstallmentDueDate"];
                 "multipart/form-data": components["schemas"]["InstallmentDueDate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Installment"];
+                };
+            };
+        };
+    };
+    finance_installments_payment_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                installment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PaymentInput"];
+                "multipart/form-data": components["schemas"]["PaymentInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Installment"];
+                };
+            };
+        };
+    };
+    finance_installments_quote_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Data do pagamento; hoje, se vazia */
+                on?: string;
+            };
+            header?: never;
+            path: {
+                installment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentQuote"];
+                };
+            };
+        };
+    };
+    finance_installments_reversal_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                installment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentReversal"];
+                "application/x-www-form-urlencoded": components["schemas"]["PaymentReversal"];
+                "multipart/form-data": components["schemas"]["PaymentReversal"];
             };
         };
         responses: {

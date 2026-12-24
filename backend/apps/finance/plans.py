@@ -34,6 +34,10 @@ class PlanInput:
     late_entry: str = PaymentPlan.LateEntry.REMAINING
     exit_policy: str = calc.CANCEL_FUTURE
     lock_policy: str = calc.CANCEL_FUTURE
+    late_fee_pct: Decimal = calc.ZERO
+    late_interest_pct: Decimal = calc.ZERO
+    punctuality_pct: Decimal = calc.ZERO
+    stacking: str = calc.HIGHEST
     is_active: bool = True
 
 
@@ -55,6 +59,10 @@ def terms(plan: PaymentPlan | PlanInput) -> calc.Terms:
         first_on_enrollment=plan.first_on_enrollment,
         only_remaining=plan.late_entry == PaymentPlan.LateEntry.REMAINING,
     )
+
+
+def late_terms(plan: PaymentPlan) -> calc.LateTerms:
+    return calc.LateTerms(plan.late_fee_pct, plan.late_interest_pct, plan.punctuality_pct)
 
 
 def check_terms(count: int, due_day: int, total: Decimal) -> None:

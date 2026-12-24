@@ -22,6 +22,7 @@ type Parameter = components["schemas"]["Parameter"];
 const GROUPS: Record<string, string> = {
   academic: "Acadêmico",
   calendar: "Calendário",
+  finance: "Financeiro",
   registration: "Matrícula",
   enrollment: "Matrícula",
 };

@@ -5,9 +5,10 @@ from __future__ import annotations
 import uuid
 from collections.abc import Iterable
 from datetime import date
+from decimal import Decimal
 from typing import Any
 
-from django.db.models import Count, Q, QuerySet, Sum
+from django.db.models import Count, F, Q, QuerySet, Sum
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
@@ -18,12 +19,14 @@ from rest_framework.views import APIView
 
 from apps.access.interfaces import HasPermission, ModuleEnabled, can_access_unit, request_access, scope_queryset
 from apps.core.api.pagination import StandardPagination
+from apps.core.api.request import actor_id
 from apps.core.exceptions import DomainError, NotFoundError, PermissionDeniedError
 from apps.curriculum.interfaces import curriculum_options, level_steps
-from apps.enrollment.interfaces import EnrollmentInfo, active_enrollments, enrollment_info, enrollment_infos
-from apps.finance import calc, installments, plans
+from apps.enrollment.interfaces import EnrollmentInfo, active_enrollments, any_enrollment_info, enrollment_infos
+from apps.finance import calc, discounts, installments, payments, plans
 from apps.finance.api import serializers as s
-from apps.finance.models import EnrollmentAccount, Installment, PaymentPlan
+from apps.finance.models import DiscountGrant, DiscountType, EnrollmentAccount, Installment, PaymentPlan
+from apps.identity.interfaces import user_display
 from apps.institution.interfaces import PeriodInfo, active_units, period_names, unit_names, unit_periods
 from apps.people.interfaces import find_payers, person_names, student_infos
 
@@ -31,11 +34,16 @@ TAG = ["finance"]
 PLAN = "finance.plan.manage"
 VIEW = "finance.installment.view"
 MANAGE = "finance.installment.manage"
+RECEIVE = "finance.payment.manage"
+GRANT = "finance.discount.grant"
+APPROVE = "finance.discount.approve"
 PENDING_LIMIT = 200
+DISCOUNT_LIMIT = 200
 NO_STORE = {"Cache-Control": "no-store"}
 OVERDUE = "overdue"
 DUE = "due"
-FILTERS = (DUE, OVERDUE, Installment.Status.CANCELLED.value)
+REVIEW = "review"
+FILTERS = (DUE, OVERDUE, "paid", "waived", "cancelled", REVIEW)
 
 
 class FinanceView(APIView):
@@ -206,7 +214,9 @@ def _installment_rows(request: Request, items: Iterable[Installment]) -> list[di
     students = student_infos({a.student_id for a in accounts})
     payers = person_names({a.payer_person_id for a in accounts})
     units = unit_names({a.unit_id for a in accounts})
-    manageable = {uid: can_access_unit(request, MANAGE, uid) for uid in {a.unit_id for a in accounts}}
+    unit_ids = {a.unit_id for a in accounts}
+    manageable = {uid for uid in unit_ids if can_access_unit(request, MANAGE, uid)}
+    payable = {uid for uid in unit_ids if can_access_unit(request, RECEIVE, uid)}
     today = timezone.localdate()
     result = []
     for x in rows:
@@ -227,11 +237,19 @@ def _installment_rows(request: Request, items: Iterable[Installment]) -> list[di
                 "due_date": x.due_date,
                 "original_amount": x.original_amount,
                 "amount": x.amount,
+                "discount_amount": x.discount_amount,
+                "net_amount": x.net_amount,
+                "due_today": payments.quote_for(x, today).total if is_open else None,
+                "paid_on": x.paid_on,
+                "paid_amount": x.paid_amount,
+                "needs_review": x.needs_review,
                 "status": x.status,
                 "is_overdue": is_open and x.due_date < today,
                 "cancel_label": x.get_cancel_source_display() if x.cancel_source else "",
                 "cancel_reason": x.cancel_reason,
-                "can_manage": is_open and manageable[x.account.unit_id],
+                "can_manage": is_open and x.account.unit_id in manageable,
+                "can_receive": is_open and x.account.unit_id in payable,
+                "can_reverse": x.status == Installment.Status.PAID and x.account.unit_id in payable,
             }
         )
     return result
@@ -257,7 +275,9 @@ def _filtered(request: Request) -> QuerySet[Installment]:
         if state not in FILTERS:
             raise _invalid_param("status", f"Use {', '.join(FILTERS)}.")
         today = timezone.localdate()
-        if state == Installment.Status.CANCELLED:
+        if state == REVIEW:
+            qs = qs.filter(needs_review=True)
+        elif state in Installment.Status.values:
             qs = qs.filter(status=state)
         else:
             qs = qs.filter(status=Installment.Status.OPEN)
@@ -270,9 +290,12 @@ def _totals(qs: QuerySet[Installment]) -> dict[str, Any]:
     is_overdue = is_open & Q(due_date__lt=timezone.localdate())
     found = qs.aggregate(
         open_count=Count("id", filter=is_open),
-        open_amount=Sum("amount", filter=is_open),
+        open_amount=Sum(F("amount") - F("discount_amount"), filter=is_open),
         overdue_count=Count("id", filter=is_overdue),
-        overdue_amount=Sum("amount", filter=is_overdue),
+        overdue_amount=Sum(F("amount") - F("discount_amount"), filter=is_overdue),
+        paid_count=Count("id", filter=Q(status=Installment.Status.PAID)),
+        paid_amount=Sum("paid_amount"),
+        review_count=Count("id", filter=Q(needs_review=True)),
     )
     return {k: v if v is not None else calc.ZERO for k, v in found.items()}
 
@@ -311,9 +334,9 @@ class InstallmentListView(FinanceView):
         return Response(s.InstallmentPageSerializer(payload).data, headers=NO_STORE)
 
 
-def _check_installment(request: Request, installment_id: uuid.UUID) -> None:
+def _check_installment(request: Request, installment_id: uuid.UUID, permission: str = MANAGE) -> None:
     unit_id = Installment.objects.filter(id=installment_id).values_list("account__unit_id", flat=True).first()
-    if unit_id is None or not can_access_unit(request, MANAGE, unit_id):
+    if unit_id is None or not can_access_unit(request, permission, unit_id):
         raise NotFoundError("Parcela não encontrada.", code="installment_not_found")
 
 
@@ -339,6 +362,196 @@ class InstallmentCancelView(FinanceView):
         data = _valid(s.InstallmentCancelSerializer, request)
         _check_installment(request, installment_id)
         return _installment_response(request, installments.cancel(installment_id, **data))
+
+
+# ---------------------------------------------------------------------------------------- pagamentos
+
+
+class PaymentQuoteView(FinanceView):
+    required_permission = RECEIVE
+
+    @extend_schema(
+        tags=TAG,
+        parameters=[OpenApiParameter("on", date, description="Data do pagamento; hoje, se vazia")],
+        responses=s.PaymentQuoteSerializer,
+        summary="Valor da parcela em uma data",
+    )
+    def get(self, request: Request, installment_id: uuid.UUID) -> Response:
+        _check_installment(request, installment_id, RECEIVE)
+        item = Installment.objects.select_related("account__plan").get(id=installment_id)
+        due = payments.quote_for(item, _date_param(request, "on") or timezone.localdate())
+        return Response(s.PaymentQuoteSerializer(due).data, headers=NO_STORE)
+
+
+class PaymentCreateView(FinanceView):
+    required_permission = RECEIVE
+
+    @extend_schema(
+        tags=TAG, request=s.PaymentInputSerializer, responses=s.InstallmentSerializer, summary="Registra o pagamento"
+    )  # fmt: skip
+    def post(self, request: Request, installment_id: uuid.UUID) -> Response:
+        data = payments.PaymentInput(**_valid(s.PaymentInputSerializer, request))
+        _check_installment(request, installment_id, RECEIVE)
+        return _installment_response(
+            request, payments.receive(installment_id, data, actor_id=actor_id(request)).installment
+        )
+
+
+class PaymentReversalView(FinanceView):
+    required_permission = RECEIVE
+
+    @extend_schema(
+        tags=TAG, request=s.PaymentReversalSerializer, responses=s.InstallmentSerializer, summary="Estorna o pagamento"
+    )  # fmt: skip
+    def post(self, request: Request, installment_id: uuid.UUID) -> Response:
+        data = _valid(s.PaymentReversalSerializer, request)
+        _check_installment(request, installment_id, RECEIVE)
+        return _installment_response(
+            request, payments.reverse(installment_id, data["reason"], actor_id=actor_id(request)).installment
+        )
+
+
+# ----------------------------------------------------------------------------------------- descontos
+
+
+def _total_if_approved(grant: DiscountGrant) -> Decimal | None:
+    info = any_enrollment_info(grant.enrollment_id)
+    if grant.status != DiscountGrant.Status.PENDING or info is None:
+        return None
+    total, _ = discounts.total_with(grant, discounts.effective(info.id), discounts.stacking_for(info))
+    return total.quantize(calc.CENT)
+
+
+def _grant_rows(request: Request, items: list[DiscountGrant]) -> list[dict[str, Any]]:
+    students = student_infos({g.student_id for g in items})
+    units = unit_names({g.unit_id for g in items})
+    users = user_display(list({g.requested_by for g in items}))
+    actor = actor_id(request)
+    rows = []
+    for g in items:
+        student = students.get(g.student_id)
+        is_pending = g.status == DiscountGrant.Status.PENDING
+        fields = ("id", "enrollment_id", "percent", "start_month", "end_month", "status", "reason", "decision_reason",
+                  "created_at")  # fmt: skip
+        rows.append(
+            {f: getattr(g, f) for f in fields}
+            | {
+                "student_name": student.name if student else "",
+                "registration_number": student.registration_number if student else "",
+                "unit_name": units.get(g.unit_id, ""),
+                "type_name": g.discount_type.name,
+                "total_percent": _total_if_approved(g),
+                "requested_by_name": users.get(g.requested_by, ""),
+                "can_decide": is_pending and g.requested_by != actor and can_access_unit(request, APPROVE, g.unit_id),
+                "can_revoke": g.status == DiscountGrant.Status.APPROVED and can_access_unit(request, GRANT, g.unit_id),
+            }
+        )
+    return rows
+
+
+def _grant(request: Request, grant_id: uuid.UUID, permission: str) -> None:
+    unit_id = DiscountGrant.objects.filter(id=grant_id).values_list("unit_id", flat=True).first()
+    if unit_id is None or not can_access_unit(request, permission, unit_id):
+        raise NotFoundError("Desconto não encontrado.", code="discount_not_found")
+
+
+def _grant_response(request: Request, grant: DiscountGrant, code: int = status.HTTP_200_OK) -> Response:
+    return Response(s.DiscountGrantSerializer(_grant_rows(request, [grant])[0]).data, status=code, headers=NO_STORE)
+
+
+class DiscountTypeListView(FinanceView):
+    required_permission = PLAN
+
+    @extend_schema(tags=TAG, responses=s.DiscountTypeSerializer(many=True), summary="Tipos de desconto")
+    def get(self, request: Request) -> Response:
+        return Response(s.DiscountTypeSerializer(DiscountType.objects.all(), many=True).data)
+
+    @extend_schema(
+        tags=TAG, request=s.DiscountTypeInputSerializer, responses={201: s.DiscountTypeSerializer},
+        summary="Cria o tipo de desconto",
+    )  # fmt: skip
+    def post(self, request: Request) -> Response:
+        item = discounts.save_type(**_valid(s.DiscountTypeInputSerializer, request))
+        return Response(s.DiscountTypeSerializer(item).data, status=status.HTTP_201_CREATED)
+
+
+class DiscountTypeView(FinanceView):
+    required_permission = PLAN
+
+    @extend_schema(
+        tags=TAG, request=s.DiscountTypeInputSerializer, responses=s.DiscountTypeSerializer,
+        summary="Altera o tipo de desconto",
+    )  # fmt: skip
+    def put(self, request: Request, type_id: uuid.UUID) -> Response:
+        item = DiscountType.objects.filter(id=type_id).first()
+        if item is None:
+            raise NotFoundError("Tipo não encontrado.", code="discount_type_not_found")
+        data = _valid(s.DiscountTypeInputSerializer, request)
+        return Response(s.DiscountTypeSerializer(discounts.save_type(**data, item=item)).data)
+
+
+class DiscountListView(APIView):
+    """Quem consulta parcelas ou aprova descontos vê os das unidades em que tem a permissão."""
+
+    permission_classes = [IsAuthenticated, ModuleEnabled]
+    required_module = "finance"
+
+    @extend_schema(
+        tags=TAG,
+        parameters=[OpenApiParameter("status", str, enum=DiscountGrant.Status.values)],
+        responses=s.DiscountGrantSerializer(many=True),
+        summary="Bolsas e descontos concedidos",
+    )
+    def get(self, request: Request) -> Response:
+        state = request.query_params.get("status") or None
+        if state is not None and state not in DiscountGrant.Status.values:
+            raise _invalid_param("status", f"Use {', '.join(DiscountGrant.Status.values)}.")
+        access = request_access(request)
+        scopes = [access.units_for(p) for p in (VIEW, APPROVE) if access.has(p)]
+        if not scopes:
+            raise PermissionDeniedError("Você não tem permissão para consultar descontos.")
+        units = None if any(x is None for x in scopes) else {u for x in scopes if x is not None for u in x}
+        found = discounts.grants_in_units(units, state)[:DISCOUNT_LIMIT]
+        return Response(s.DiscountGrantSerializer(_grant_rows(request, found), many=True).data, headers=NO_STORE)
+
+
+class DiscountDecisionView(FinanceView):
+    required_permission = APPROVE
+
+    @extend_schema(
+        tags=TAG, request=s.DiscountDecisionSerializer, responses=s.DiscountGrantSerializer,
+        summary="Aprova ou recusa o desconto",
+    )  # fmt: skip
+    def post(self, request: Request, grant_id: uuid.UUID) -> Response:
+        data = _valid(s.DiscountDecisionSerializer, request)
+        _grant(request, grant_id, APPROVE)
+        return _grant_response(request, discounts.decide(grant_id, actor_id=actor_id(request), **data))
+
+
+class DiscountRevokeView(FinanceView):
+    required_permission = GRANT
+
+    @extend_schema(
+        tags=TAG, request=s.DiscountRevokeSerializer, responses=s.DiscountGrantSerializer, summary="Encerra o desconto"
+    )  # fmt: skip
+    def post(self, request: Request, grant_id: uuid.UUID) -> Response:
+        data = _valid(s.DiscountRevokeSerializer, request)
+        _grant(request, grant_id, GRANT)
+        return _grant_response(request, discounts.revoke(grant_id, **data))
+
+
+class EnrollmentDiscountView(FinanceView):
+    required_permission = GRANT
+
+    @extend_schema(
+        tags=TAG, request=s.DiscountGrantInputSerializer, responses={201: s.DiscountGrantSerializer},
+        summary="Concede bolsa ou desconto",
+    )  # fmt: skip
+    def post(self, request: Request, enrollment_id: uuid.UUID) -> Response:
+        data = discounts.GrantInput(**_valid(s.DiscountGrantInputSerializer, request))
+        _enrollment(request, enrollment_id, GRANT)
+        grant = discounts.grant_discount(enrollment_id, data, actor_id=actor_id(request))
+        return _grant_response(request, grant, status.HTTP_201_CREATED)
 
 
 # ------------------------------------------------------------------------- matrículas sem parcelas
@@ -409,14 +622,19 @@ class GenerateView(FinanceView):
         return Response(s.GenerateInstallmentsResultSerializer(payload).data)
 
 
+def _enrollment(request: Request, enrollment_id: uuid.UUID, permission: str) -> EnrollmentInfo:
+    info = any_enrollment_info(enrollment_id)
+    if info is None or not can_access_unit(request, permission, info.unit_id):
+        raise NotFoundError("Matrícula não encontrada.", code="enrollment_not_found")
+    return info
+
+
 class EnrollmentFinanceView(FinanceView):
     required_permission = VIEW
 
-    @extend_schema(tags=TAG, responses=s.EnrollmentFinanceSerializer, summary="Parcelas da matrícula")
+    @extend_schema(tags=TAG, responses=s.EnrollmentFinanceSerializer, summary="Parcelas e descontos da matrícula")
     def get(self, request: Request, enrollment_id: uuid.UUID) -> Response:
-        info = enrollment_info(enrollment_id)
-        if info is None or not can_access_unit(request, VIEW, info.unit_id):
-            raise NotFoundError("Matrícula não encontrada.", code="enrollment_not_found")
+        info = _enrollment(request, enrollment_id, VIEW)
         items = list(
             Installment.objects.filter(account__enrollment_id=enrollment_id)
             .select_related("account__plan")
@@ -427,6 +645,12 @@ class EnrollmentFinanceView(FinanceView):
             "plan_name": rows[0]["plan_name"] if rows else "",
             "payer_name": rows[0]["payer_name"] if rows else "",
             "can_manage": can_access_unit(request, MANAGE, info.unit_id),
+            "can_grant": can_access_unit(request, GRANT, info.unit_id) and info.status in discounts.OPEN_ENROLLMENT,
+            "approval_limit": discounts.approval_limit(info.unit_id),
+            "discount_types": DiscountType.objects.filter(is_active=True),
+            "discounts": _grant_rows(
+                request, list(DiscountGrant.objects.filter(enrollment_id=info.id).select_related("discount_type"))
+            ),
             "installments": rows,
         }
         return Response(s.EnrollmentFinanceSerializer(payload).data, headers=NO_STORE)

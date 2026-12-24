@@ -124,3 +124,60 @@ def after_moves(
             days = calendar.monthrange(month.year, month.month)[1]
             current = min(current, money(amount * (move.on.day - 1) / days))
     return Charge(current, not_before)
+
+
+HIGHEST = "highest"
+SUM = "sum"
+CASCADE = "cascade"
+HUNDRED = Decimal(100)
+MONTH_DAYS = 30
+
+
+def combined_pct(percents: Iterable[Decimal], stacking: str) -> Decimal:
+    """Percentual total dos descontos, nunca acima de 100% (RN-FIN-003)."""
+    items = list(percents)
+    if not items:
+        return Decimal(0)
+    if stacking == HIGHEST:
+        return max(items)
+    if stacking == SUM:
+        return min(sum(items, Decimal(0)), HUNDRED)
+    rest = Decimal(1)
+    for item in items:
+        rest *= 1 - item / HUNDRED
+    return (1 - rest) * HUNDRED
+
+
+@dataclass(frozen=True, slots=True)
+class LateTerms:
+    """Encargos e pontualidade do plano, em percentual."""
+
+    fee_pct: Decimal = ZERO
+    interest_pct: Decimal = ZERO
+    punctuality_pct: Decimal = ZERO
+
+
+@dataclass(frozen=True, slots=True)
+class Quote:
+    """Valor para pagar em uma data."""
+
+    net: Decimal
+    punctuality: Decimal = ZERO
+    fee: Decimal = ZERO
+    interest: Decimal = ZERO
+
+    @property
+    def total(self) -> Decimal:
+        return self.net - self.punctuality + self.fee + self.interest
+
+
+def quote(net: Decimal, due_date: date, on: date, rules: LateTerms) -> Quote:
+    """Até o vencimento, desconto de pontualidade; depois, multa única e juros por dia corrido, mês de 30 dias."""
+    if on <= due_date:
+        return Quote(net, punctuality=money(net * rules.punctuality_pct / HUNDRED))
+    days = (on - due_date).days
+    return Quote(
+        net,
+        fee=money(net * rules.fee_pct / HUNDRED),
+        interest=money(net * rules.interest_pct / HUNDRED * days / MONTH_DAYS),
+    )

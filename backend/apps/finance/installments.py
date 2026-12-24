@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from dataclasses import replace
 from datetime import date
+from decimal import Decimal
 from typing import Any
 
 from django.db import transaction
@@ -13,11 +14,11 @@ from django.utils import timezone
 from apps.audit.interfaces import AuditAction, record
 from apps.core.exceptions import ConflictError, DomainError, NotFoundError
 from apps.enrollment.interfaces import EnrollmentInfo, enrollment_info, enrollment_moves
-from apps.finance import calc
+from apps.finance import calc, discounts
+from apps.finance.discounts import check_reason
 from apps.finance.models import EnrollmentAccount, Installment
 from apps.finance.plans import plan_for, terms
 
-REASON_MAX = 1000
 Status = Installment.Status
 Source = Installment.CancelSource
 # Tipos de movimentação que mexem nas parcelas; a transferência interna só muda a unidade da conta.
@@ -95,17 +96,20 @@ def generate(enrollment_id: uuid.UUID, *, start_month: date | None = None) -> En
 
 @transaction.atomic
 def sync(enrollment_id: uuid.UUID) -> int:
-    """Ajusta as parcelas ao histórico de movimentações. Devolve quantas mudaram.
+    """Ajusta as parcelas ao histórico de movimentações e aos descontos. Devolve quantas mudaram.
 
-    Parcela cancelada pelo Financeiro fica como está.
+    Parcela cancelada pelo Financeiro fica como está. Parcela paga também, mas é marcada para revisão se a
+    movimentação reduziu o que era devido (possível devolução).
     """
+    info = enrollment_info(enrollment_id)
+    if info is not None:
+        discounts.follow_unit(enrollment_id, info.unit_id)
     account = (
         EnrollmentAccount.objects.select_for_update(of=("self",))
         .select_related("plan")
         .filter(enrollment_id=enrollment_id)
         .first()
     )
-    info = enrollment_info(enrollment_id)
     if account is None or info is None:
         return 0
     if account.unit_id != info.unit_id:
@@ -116,6 +120,7 @@ def sync(enrollment_id: uuid.UUID) -> int:
         account.unit_id = info.unit_id
         account.save(update_fields=["unit_id", "updated_at"])
     moves = [calc.Move(MOVES[m.kind], m.effective_date) for m in enrollment_moves(enrollment_id) if m.kind in MOVES]
+    grants = discounts.effective(enrollment_id)
     changed = 0
     for item in account.installments.select_for_update().exclude(cancel_source=Source.MANUAL):
         item.account = account
@@ -123,31 +128,47 @@ def sync(enrollment_id: uuid.UUID) -> int:
             item.original_amount, item.competence, moves,
             exit_policy=account.plan.exit_policy, lock_policy=account.plan.lock_policy,
         )  # fmt: skip
-        changed += _apply(item, target)
+        percent = calc.combined_pct(discounts.percents_in(grants, item.competence), account.plan.stacking)
+        changed += _review(item, target) if item.status == Status.PAID else _apply(item, target, percent)
     return changed
 
 
-def _apply(item: Installment, target: calc.Charge) -> bool:
-    is_cancelled = target.amount == calc.ZERO and item.original_amount > calc.ZERO
-    amount = item.amount if is_cancelled else target.amount
-    status = Status.CANCELLED if is_cancelled else Status.OPEN
-    if (status, amount) == (item.status, item.amount):
+def _review(item: Installment, target: calc.Charge) -> bool:
+    needs_review = target.amount < item.amount
+    if needs_review == item.needs_review:
         return False
-    changes: dict[str, Any] = {"status": [item.status, status], "amount": [str(item.amount), str(amount)]}
-    if item.status == Status.CANCELLED and target.not_before and item.due_date < target.not_before:
-        changes["due_date"] = [str(item.due_date), str(target.not_before)]
-        item.due_date = target.not_before
-    item.status, item.amount = status, amount
-    item.cancel_source = Source.MOVEMENT if is_cancelled else ""
-    item.save()
-    _audit(item, changes, "Movimentação da matrícula")
+    item.needs_review = needs_review
+    item.save(update_fields=["needs_review", "updated_at"])
+    _audit(item, {"needs_review": [not needs_review, needs_review]}, "Movimentação da matrícula")
     return True
 
 
-def _locked(installment_id: uuid.UUID) -> Installment:
+def _apply(item: Installment, target: calc.Charge, percent: Decimal) -> bool:
+    is_cancelled = target.amount == calc.ZERO and item.original_amount > calc.ZERO
+    amount = item.amount if is_cancelled else target.amount
+    discount = calc.money(amount * percent / calc.HUNDRED)
+    status = Status.CANCELLED if is_cancelled else Status.WAIVED if discount == amount else Status.OPEN
+    if (status, amount, discount) == (item.status, item.amount, item.discount_amount):
+        return False
+    changes: dict[str, Any] = {
+        "status": [item.status, status],
+        "amount": [str(item.amount), str(amount)],
+        "discount_amount": [str(item.discount_amount), str(discount)],
+    }
+    if item.status == Status.CANCELLED and target.not_before and item.due_date < target.not_before:
+        changes["due_date"] = [str(item.due_date), str(target.not_before)]
+        item.due_date = target.not_before
+    item.status, item.amount, item.discount_amount = status, amount, discount
+    item.cancel_source = Source.MOVEMENT if is_cancelled else ""
+    item.save()
+    _audit(item, changes, "Movimentação da matrícula ou desconto")
+    return True
+
+
+def locked(installment_id: uuid.UUID) -> Installment:
     item: Installment | None = (
         Installment.objects.select_for_update(of=("self",))
-        .select_related("account")
+        .select_related("account__plan")
         .filter(id=installment_id)
         .first()
     )  # fmt: skip
@@ -158,16 +179,9 @@ def _locked(installment_id: uuid.UUID) -> Installment:
     return item
 
 
-def _reason(reason: str) -> str:
-    reason = reason.strip()
-    if not reason or len(reason) > REASON_MAX:
-        raise _invalid("reason", f"Informe o motivo, com até {REASON_MAX} caracteres.", code="reason_required")
-    return reason
-
-
 @transaction.atomic
 def change_due_date(installment_id: uuid.UUID, due_date: date, reason: str) -> Installment:
-    reason, item = _reason(reason), _locked(installment_id)
+    reason, item = check_reason(reason), locked(installment_id)
     if due_date < timezone.localdate():
         raise _invalid("due_date", "Use a data de hoje ou uma data futura.")
     before, item.due_date = item.due_date, due_date
@@ -178,7 +192,7 @@ def change_due_date(installment_id: uuid.UUID, due_date: date, reason: str) -> I
 
 @transaction.atomic
 def cancel(installment_id: uuid.UUID, reason: str) -> Installment:
-    reason, item = _reason(reason), _locked(installment_id)
+    reason, item = check_reason(reason), locked(installment_id)
     item.status, item.cancel_source, item.cancel_reason = Status.CANCELLED, Source.MANUAL, reason
     item.save(update_fields=["status", "cancel_source", "cancel_reason", "updated_at"])
     _audit(item, {"status": [Status.OPEN.value, Status.CANCELLED.value]}, reason)

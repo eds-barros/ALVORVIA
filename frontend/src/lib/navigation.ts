@@ -125,6 +125,15 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     permission: "finance.installment.view",
   },
   {
+    // A Direção aprova descontos sem ter acesso às parcelas.
+    id: "discount-approvals",
+    label: "Aprovar descontos",
+    href: "/app/financeiro/descontos",
+    icon: "wallet",
+    module: "finance",
+    permission: "finance.discount.approve",
+  },
+  {
     id: "communication",
     label: "Comunicação",
     href: "/app/comunicacao",

@@ -12,4 +12,8 @@ class FinanceConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
 
     def ready(self) -> None:
-        from apps.finance import handlers  # noqa: F401
+        from apps.core.ports import register_financial_standing
+        from apps.finance import handlers  # noqa: F401 (registra os handlers de eventos)
+        from apps.finance.payments import FinancialStanding
+
+        register_financial_standing(FinancialStanding())

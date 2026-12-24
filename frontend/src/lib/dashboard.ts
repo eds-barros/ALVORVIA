@@ -57,6 +57,8 @@ export interface DashboardInput {
   closings?: { is_overdue: boolean }[] | null;
   /** Apuração do resultado final por turma. */
   results?: { status: string; pending_total: number }[] | null;
+  /** Descontos acima da alçada que este usuário pode decidir. */
+  discountRequests?: { can_decide: boolean }[] | null;
   /** Matrículas ativas sem parcelas geradas. */
   unbilled?: { total: number; ready_total: number } | null;
   attendanceAlerts?: { enrollment_id: string; created_at: string }[] | null;
@@ -374,6 +376,17 @@ export function buildDashboard(input: DashboardInput): Dashboard {
       detail: "Todas as etapas estão fechadas.",
       href: "/app/academico/resultados",
       cta: "Ver resultados",
+    });
+  }
+  const toDecide = (input.discountRequests ?? []).filter((d) => d.can_decide).length;
+  if (toDecide > 0) {
+    actions.push({
+      key: "discount-approvals",
+      tone: "warning",
+      title: plural(toDecide, "desconto aguardando aprovação", "descontos aguardando aprovação"),
+      detail: "Passam do limite que o Financeiro pode conceder sozinho.",
+      href: "/app/financeiro/descontos?status=pending",
+      cta: "Decidir",
     });
   }
   if (input.unbilled && input.unbilled.total > 0) {

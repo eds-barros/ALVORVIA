@@ -265,11 +265,22 @@ REGISTRY: tuple[ParameterDef, ...] = (
     ParameterDef(
         "enrollment.block_re_enrollment_with_debt",
         "Bloquear a rematrícula online com débito vencido",
-        "Só tem efeito depois que o módulo Financeiro estiver em uso (RN-MAT-003).",
+        "Vale para o aluno com parcela vencida em aberto. Exige o módulo Financeiro (RN-MAT-003).",
         BOOL,
         False,
         group="enrollment",
         pending_validation="AV-08 (Lei 9.870/1999, art. 5º).",
+    ),
+    ParameterDef(
+        "finance.discount_approval_limit_pct",
+        "Desconto sem aprovação da Direção (%)",
+        "Quando os descontos de uma matrícula somam mais do que isto, a Direção precisa aprovar (RN-FIN-003).",
+        DECIMAL,
+        Decimal("20"),
+        group="finance",
+        min_value=0,
+        max_value=100,
+        pending_validation="Limite sugerido — A VALIDAR com a Direção.",
     ),
 )
 

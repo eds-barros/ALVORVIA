@@ -1,4 +1,4 @@
-import { FileWarning, ListChecks, Wallet } from "lucide-react";
+import { BadgePercent, FileWarning, ListChecks, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -7,10 +7,18 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterBar } from "@/components/ui/filter-bar";
+import { InlineAlert } from "@/components/ui/inline-alert";
 import { Input } from "@/components/ui/input";
 import { Pagination } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
-import { FINANCE, INSTALLMENT_FILTERS, PENDING, PLANS, type InstallmentPage } from "@/lib/finance";
+import {
+  DISCOUNTS,
+  FINANCE,
+  INSTALLMENT_FILTERS,
+  PENDING,
+  PLANS,
+  type InstallmentPage,
+} from "@/lib/finance";
 import { formatMoney } from "@/lib/format";
 import { isUuid, param, queryString, type SearchParams } from "@/lib/server/params";
 import {
@@ -79,6 +87,12 @@ export default async function FinancePage({
                 Matrículas sem parcelas
               </Link>
             </Button>
+            <Button asChild variant="secondary">
+              <Link href={DISCOUNTS}>
+                <BadgePercent aria-hidden="true" />
+                Descontos
+              </Link>
+            </Button>
             {can("finance.plan.manage") ? (
               <Button asChild variant="secondary">
                 <Link href={PLANS}>
@@ -140,7 +154,7 @@ export default async function FinancePage({
         />
       ) : (
         <>
-          <dl className="mb-4 grid gap-3 sm:max-w-xl sm:grid-cols-2">
+          <dl className="mb-4 grid gap-3 sm:max-w-3xl sm:grid-cols-3">
             <Total
               label="Em aberto"
               value={data.totals.open_amount}
@@ -151,7 +165,24 @@ export default async function FinancePage({
               value={data.totals.overdue_amount}
               count={data.totals.overdue_count}
             />
+            <Total
+              label="Recebido"
+              value={data.totals.paid_amount}
+              count={data.totals.paid_count}
+            />
           </dl>
+          {data.totals.review_count > 0 && filters.status !== "review" ? (
+            <InlineAlert
+              tone="warning"
+              title={`${data.totals.review_count} parcela(s) paga(s) a revisar`}
+              className="mb-4"
+            >
+              A matrícula mudou depois do pagamento e pode haver valor a devolver.{" "}
+              <Link href={`${FINANCE}?status=review`} className="text-link underline">
+                Ver parcelas
+              </Link>
+            </InlineAlert>
+          ) : null}
           <InstallmentTable
             items={data.results}
             showStudent

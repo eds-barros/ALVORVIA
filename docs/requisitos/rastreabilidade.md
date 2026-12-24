@@ -38,7 +38,7 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-MAT-003 | Contrato com assinatura eletrônica | RF-MAT-006 | `apps/enrollment/contracts.py` (C4.2) | `apps/enrollment/tests/test_contracts_api.py` | Em revisão; parcial (falta o adaptador real) |
 | HU-MAT-004 | Rematrícula online | RF-MAT-007, RN-MAT-003, RN-MAT-004 | _pendente_ | _pendente_ | Especificada |
 | HU-MAT-005 | Transferência, trancamento e cancelamento | RF-MAT-009, RF-MAT-010, RF-FIN-014, RN-MAT-005 | `apps/enrollment/movements.py`, `apps/finance/installments.py` | `test_movements_api.py`, `test_finance_api.py` | Implementada (C4.4 e C6.1) |
-| HU-MAT-006 | Bolsas e descontos na matrícula | RF-MAT-011, RF-FIN-003, RN-FIN-003 | _pendente_ | _pendente_ | Especificada |
+| HU-MAT-006 | Bolsas e descontos na matrícula | RF-MAT-011, RF-FIN-003, RN-FIN-003 | `apps/finance/discounts.py` | `test_payments_api.py` | Implementada (C6.2) |
 | HU-ACA-001 | Registrar aula e frequência | RF-ACA-001, RN-ACA-006, RN-ACA-008 | `apps/academic/diary.py` | `test_diary_api.py` | Implementada (C5.1) |
 | HU-ACA-002 | Configurar sistema de avaliação | RF-ACA-003, RF-ACA-004, RN-ACA-003 | `apps/academic/schemes.py`, `calc.py` | `test_grading_api.py`, `test_calc.py` | Implementada (C5.2) |
 | HU-ACA-003 | Lançar notas e recuperação | RF-ACA-005, RF-ACA-006, RN-ACA-005, RN-ACA-007 | `apps/academic/grading.py` | `test_grading_api.py` | Implementada (C5.2 e C5.3) |
@@ -48,7 +48,7 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-FIN-001 | Planos de pagamento | RF-FIN-001, RN-FIN-001, RN-FIN-008 | `apps/finance/plans.py`, `calc.py` | `test_finance_api.py`, `test_calc.py` | Implementada (C6.1) |
 | HU-FIN-002 | Emitir boleto e PIX | RF-FIN-004, RN-FIN-010 | _pendente_ | _pendente_ | Especificada |
 | HU-FIN-003 | Baixa automática | RF-FIN-005, RN-FIN-006 | _pendente_ | _pendente_ | Especificada |
-| HU-FIN-004 | Encargos e descontos | RF-FIN-003, RF-FIN-006, RN-FIN-004, RN-FIN-005 | _pendente_ | _pendente_ | Especificada |
+| HU-FIN-004 | Encargos e descontos | RF-FIN-003, RF-FIN-006, RN-FIN-004, RN-FIN-005 | `apps/finance/calc.py`, `payments.py` | `test_calc.py`, `test_payments_api.py` | Implementada (C6.2) |
 | HU-FIN-005 | Régua de cobrança | RF-FIN-008, RN-FIN-009 | _pendente_ | _pendente_ | Especificada |
 | HU-POR-001 | Visão de vários filhos | RF-POR-001 | `apps/portal` (§12) | `apps/portal/tests/test_portal_api.py` | Implementada (C3.2) |
 | HU-POR-002 | Financeiro no portal | RF-POR-003 | _pendente_ | _pendente_ | Especificada |
@@ -252,7 +252,7 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | Conversão em matrícula sem alterar cadastro existente | `pre_enrollments.convert`, `people.interfaces.person_matches`, `adopt_document` | `::test_conversao_cria_cadastros_documentos_e_matricula`, `::test_cadastro_existente_exige_confirmacao_e_nao_e_alterado` |
 | CPF mascarado sem `people.identity.view` | `online_views._pre_detail` | `::test_cpf_mascarado_sem_permissao_de_identidade` |
 | RF-MAT-007, HU-MAT-004 (campanha e pedido no portal) | `re_enrollments.py` | `test_re_enrollment_api.py` |
-| RN-MAT-003 (bloqueio por débito, efetivo no C6) | `core.ports.FinancialStandingPort`, `enrollment.block_re_enrollment_with_debt` | `test_re_enrollment_api.py` |
+| RN-MAT-003 (bloqueio por débito, efetivo desde a C6.2) | `core.ports.FinancialStandingPort`, `finance.payments.FinancialStanding`, `enrollment.block_re_enrollment_with_debt` | `test_re_enrollment_api.py` |
 | Telas | `/pre-matricula`, `/app/matriculas/pre-matriculas`, `/app/matriculas/rematricula`, `/portal/rematricula` | `frontend/src/components/__tests__/enrollment-online.test.tsx` |
 
 ## 17. Movimentações da matrícula (ciclo C4.4)
@@ -312,3 +312,15 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | RF-FIN-014, RN-MAT-005 (ajuste nas movimentações) | `calc.after_moves`, `installments.sync` | `test_calc.py::test_saida_conforme_a_politica`, `::test_trancamento_e_retorno`; `::test_cancelamento_da_matricula_cancela_as_seguintes`, `::test_trancamento_proporcional`, `::test_transferencia_interna_leva_a_conta` |
 | Consulta, vencimento, cancelamento e escopo | `api/views.py`, `installments.change_due_date`, `cancel` | `::test_lista_filtros_totais_e_vencimento`, `::test_permissoes_e_escopo` |
 | Telas (T-150, T-152) | `/app/financeiro`, `/app/financeiro/planos`, `/app/financeiro/pendentes` | `frontend/src/components/__tests__/finance.test.tsx` |
+
+## 22. Descontos, encargos e baixa manual (ciclo C6.2)
+
+| Requisito | Implementação | Testes (`apps/finance/tests/test_payments_api.py`) |
+|---|---|---|
+| RF-MAT-011, HU-MAT-006 (alçada) | `discounts.grant_discount`, `decide` | `::test_desconto_dentro_da_alcada_vale_na_hora`, `::test_desconto_acima_da_alcada_espera_a_direcao`, `::test_quem_pede_nao_aprova` |
+| RF-FIN-003, RN-FIN-003 (acumulação) | `calc.combined_pct`, `discounts.total_with` | `test_calc.py::test_acumulacao_dos_descontos`; `::test_regra_do_maior_nao_esconde_desconto_acima_do_limite`, `::test_bolsa_integral_isenta`, `::test_desconto_antes_da_efetivacao_e_validacoes` |
+| RF-FIN-006, RN-FIN-004, RN-FIN-005, HU-FIN-004 (encargos e pontualidade) | `calc.quote` | `test_calc.py::test_encargos_e_pontualidade` |
+| RF-FIN-005 (parte manual), RN-FIN-007 (baixa e estorno) | `payments.receive`, `reverse` | `::test_baixa_em_dia_em_atraso_e_estorno`, `::test_parcela_paga_vai_para_revisao_se_o_aluno_sai` |
+| RN-MAT-003 (débito) | `payments.FinancialStanding` | `::test_situacao_financeira_do_aluno` |
+| Permissões e escopo | `api/views.py` | `::test_permissoes_de_pagamento_e_desconto` |
+| Telas (T-152, T-153, T-154) | `/app/financeiro`, `/app/financeiro/descontos`, `/app/matriculas/{id}` | `frontend/src/components/__tests__/finance-payments.test.tsx` |

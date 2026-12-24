@@ -37,7 +37,7 @@ O detalhe da parcela (drawer lateral) mostra a linha do tempo completa: gerada �
 
 ## T-152 Plano de pagamento
 
-Na C6.1, a tela traz também as regras de entrada e saída no meio do período. Encargos e descontos entram na C6.2.
+Na C6.1, a tela traz também as regras de entrada e saída no meio do período. Desde a C6.2, traz multa, juros, pontualidade e acumulação. Os demais descontos são concedidos por matrícula (T-154); a correção monetária não foi implementada.
 
 ```text
 │ Plano de pagamento · Anuidade 2028 — Fundamental II                                     │

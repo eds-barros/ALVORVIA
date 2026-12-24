@@ -13,7 +13,7 @@ from django.utils import timezone
 from django_tenants.utils import schema_context
 
 from apps.academic.models import ClassResult, EnrollmentResult
-from apps.core.ports import register_financial_standing
+from apps.core.ports import financial_standing, register_financial_standing
 from apps.curriculum import class_services
 from apps.curriculum import services as curriculum
 from apps.curriculum.models import ClassGroup, CurriculumLevel
@@ -46,9 +46,10 @@ class Overdue:
 
 @pytest.fixture
 def finance() -> Iterator[None]:
+    previous = financial_standing()
     register_financial_standing(Overdue())
     yield
-    register_financial_standing(None)
+    register_financial_standing(previous)
 
 
 @pytest.fixture

@@ -11,10 +11,15 @@ export type PlanOptions = S["PlanOptions"];
 export type PreviewLine = S["PlanPreviewLine"];
 export type PendingList = S["PendingList"];
 export type EnrollmentFinance = S["EnrollmentFinance"];
+export type DiscountGrant = S["DiscountGrant"];
+export type DiscountType = S["DiscountType"];
+export type PaymentQuote = S["PaymentQuote"];
 
 export const FINANCE = "/app/financeiro";
 export const PLANS = `${FINANCE}/planos`;
 export const PENDING = `${FINANCE}/pendentes`;
+export const DISCOUNTS = `${FINANCE}/descontos`;
+export const DISCOUNT_TYPES = `${DISCOUNTS}/tipos`;
 /** Mesmo teto do servidor (`GENERATE_LIMIT` e `PENDING_LIMIT`). */
 export const GENERATE_LIMIT = 200;
 export const MAX_INSTALLMENTS = 24;
@@ -33,14 +38,64 @@ export const CHANGE_POLICIES = [
 export const INSTALLMENT_FILTERS = [
   { value: "due", label: "A vencer" },
   { value: "overdue", label: "Vencidas" },
+  { value: "paid", label: "Pagas" },
+  { value: "waived", label: "Isentas" },
   { value: "cancelled", label: "Canceladas" },
+  { value: "review", label: "Pagas a revisar" },
 ] as const;
+
+export const STACKINGS = [
+  { value: "highest", label: "Vale só o maior" },
+  { value: "sum", label: "Somar os percentuais" },
+  { value: "cascade", label: "Aplicar um sobre o resultado do outro" },
+] as const;
+
+export const PAYMENT_METHODS = [
+  { value: "pix", label: "PIX" },
+  { value: "cash", label: "Dinheiro" },
+  { value: "transfer", label: "Transferência" },
+  { value: "card", label: "Cartão" },
+  { value: "check", label: "Cheque" },
+  { value: "bank_slip", label: "Boleto" },
+] as const;
+
+export const DISCOUNT_KINDS = [
+  { value: "scholarship", label: "Bolsa" },
+  { value: "siblings", label: "Irmãos" },
+  { value: "agreement", label: "Convênio" },
+  { value: "commercial", label: "Comercial" },
+] as const;
+
+const GRANT_STATUS: Record<DiscountGrant["status"], { tone: StatusTone; label: string }> = {
+  pending: { tone: "warning", label: "Aguardando aprovação" },
+  approved: { tone: "success", label: "Aprovado" },
+  rejected: { tone: "danger", label: "Recusado" },
+  revoked: { tone: "neutral", label: "Encerrado" },
+};
+export const grantStatus = (status: DiscountGrant["status"]) => GRANT_STATUS[status];
+
+/** `12.50` → `12,5%`. */
+export const formatPercent = (value: string | null | undefined): string =>
+  value ? `${Number(value).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%` : "—";
+
+/** Meses em que o desconto vale. */
+export function grantPeriod(g: Pick<DiscountGrant, "start_month" | "end_month">): string {
+  if (g.start_month && g.end_month) {
+    return g.end_month < g.start_month
+      ? "Nenhum mês"
+      : `${formatMonth(g.start_month)} a ${formatMonth(g.end_month)}`;
+  }
+  if (g.start_month) return `A partir de ${formatMonth(g.start_month)}`;
+  return g.end_month ? `Até ${formatMonth(g.end_month)}` : "Todas as parcelas";
+}
 
 export function installmentStatus(item: Pick<Installment, "status" | "is_overdue">): {
   tone: StatusTone;
   label: string;
 } {
   if (item.status === "cancelled") return { tone: "neutral", label: "Cancelada" };
+  if (item.status === "paid") return { tone: "success", label: "Paga" };
+  if (item.status === "waived") return { tone: "neutral", label: "Isenta" };
   return item.is_overdue
     ? { tone: "danger", label: "Vencida" }
     : { tone: "info", label: "A vencer" };

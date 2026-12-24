@@ -4,6 +4,20 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C6.2 (2026-12-24)
+
+- Bolsas e descontos por matrícula, com tipos, período, justificativa e aprovação da Direção acima do limite (RF-FIN-003, RF-MAT-011, HU-MAT-006).
+- Multa, juros, desconto de pontualidade e regra de acumulação no plano de pagamento (RF-FIN-006, HU-FIN-004).
+- Registro de pagamento integral, dispensa de encargos com motivo e estorno por lançamento contrário (RN-FIN-007).
+- Parcelas pagas marcadas para revisão quando a matrícula muda depois do pagamento.
+- Telas "Bolsas e descontos" e "Tipos de desconto"; total recebido; descontos a aprovar no painel de início.
+- Permissões `finance.payment.manage`, `finance.discount.grant` e `finance.discount.approve`; parâmetro `finance.discount_approval_limit_pct`; ADR-0040 (proposto).
+
+### Alterado — ciclo C6.2
+
+- ADR-0039 aceito.
+- `enrollment.block_re_enrollment_with_debt` passa a ter efeito: consulta as parcelas vencidas em aberto do aluno.
+
 ### Adicionado — ciclo C6.1 (2026-12-24)
 
 - App `finance`: planos de pagamento por unidade, período e série, com simulação das parcelas (RF-FIN-001, HU-FIN-001).

@@ -4,6 +4,7 @@ import { EnrollmentActions } from "@/components/enrollment/enrollment-actions";
 import { ContractPanel } from "@/components/enrollment/contract-panel";
 import { DocumentsChecklist } from "@/components/enrollment/documents-checklist";
 import { MovementDialog, MovementHistory } from "@/components/enrollment/movements";
+import { DiscountDialog, DiscountList } from "@/components/finance/discounts";
 import { InstallmentTable } from "@/components/finance/installment-table";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -47,10 +48,9 @@ export default async function EnrollmentPage({ params }: { params: Promise<{ id:
     loadOrRedirect<Requirements>(`enrollment/enrollments/${id}/requirements/`),
     loadOrRedirect<Movements>(`enrollment/enrollments/${id}/movements/`),
   ]);
-  const finance =
-    showFinance && e.confirmed_at
-      ? await loadOrRedirect<EnrollmentFinance>(`finance/enrollments/${id}/`)
-      : null;
+  const finance = showFinance
+    ? await loadOrRedirect<EnrollmentFinance>(`finance/enrollments/${id}/`)
+    : null;
   const st = enrollmentStatus(e.status);
   const isPending = e.status === "pending";
   const canManage = access.permissions.includes("enrollment.enrollment.manage");
@@ -132,7 +132,28 @@ export default async function EnrollmentPage({ params }: { params: Promise<{ id:
             </CardContent>
           </Card>
         ) : null}
-        {finance ? (
+        {finance && (finance.can_grant || finance.discounts.length > 0) ? (
+          <Card>
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
+              <CardTitle>Bolsas e descontos</CardTitle>
+              {finance.can_grant ? (
+                <DiscountDialog
+                  enrollmentId={e.id}
+                  types={finance.discount_types}
+                  limit={finance.approval_limit}
+                />
+              ) : null}
+            </CardHeader>
+            <CardContent>
+              {finance.discounts.length > 0 ? (
+                <DiscountList items={finance.discounts} />
+              ) : (
+                <p className="text-text-muted text-sm">Nenhum desconto nesta matrícula.</p>
+              )}
+            </CardContent>
+          </Card>
+        ) : null}
+        {finance && e.confirmed_at ? (
           <Card>
             <CardHeader>
               <CardTitle>Parcelas</CardTitle>

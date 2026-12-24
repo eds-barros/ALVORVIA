@@ -69,8 +69,8 @@ Garantias e regras:
 | `StageGradesChanged` | academic | communication | Resultado alterado depois de reabrir uma etapa fechada: avisa o aluno e a família (RN-ACA-007). Um por aluno; leva disciplina e etapa, sem a nota |
 | `AttendanceThresholdReached` | academic | communication | Alerta de faltas à Direção e à família por e-mail e push (RN-ACA-009). Um por matrícula e percentual; leva IDs e o percentual, sem nomes |
 | `InstallmentsGenerated` | finance | communication | Envio de carnê/boletos. Entra na C6.3, com o gateway |
-| `PaymentReceived` | finance | communication, portal | Comprovante |
-| `InstallmentOverdue` | finance | communication, enrollment | Régua de cobrança; bloqueio de rematrícula se parametrizado |
+| `PaymentReceived` | finance | communication, portal | Comprovante. Entra na C6.3 |
+| `InstallmentOverdue` | finance | communication, enrollment | Régua de cobrança; bloqueio de rematrícula se parametrizado. Entra na C6.4; o bloqueio já consulta as parcelas pela porta `FinancialStandingPort` |
 | `DataSubjectRequestOpened` | privacy | communication | Notifica Encarregado |
 | `DataSubjectErasureApproved` | privacy | people, documents, communication | Anonimização (RN-LGPD-004) |
 | `ImportCompleted` | imports | communication | Relatório ao Administrador |

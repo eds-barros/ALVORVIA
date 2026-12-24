@@ -88,3 +88,23 @@ def test_trancamento_e_retorno() -> None:
         _year([*moves, Move(EXIT, date(2027, 9, 9))])
         == [AMOUNT] * 4 + [Decimal(0)] * 3 + [AMOUNT] * 2 + [Decimal(0)] * 3
     )
+
+
+@pytest.mark.parametrize(("stacking", "expected"), [(calc.HIGHEST, "30"), (calc.SUM, "50"), (calc.CASCADE, "44.00")])
+def test_acumulacao_dos_descontos(stacking: str, expected: str) -> None:
+    percents = [Decimal("30"), Decimal("20")]
+    assert calc.combined_pct(percents, stacking) == Decimal(expected)
+    assert calc.combined_pct([], stacking) == 0
+    assert calc.combined_pct([Decimal("70"), Decimal("60"), Decimal("100")], stacking) == 100
+
+
+def test_encargos_e_pontualidade() -> None:
+    """Cenários da HU-FIN-004."""
+    rules = calc.LateTerms(fee_pct=Decimal("2"), interest_pct=Decimal("1"), punctuality_pct=Decimal("5"))
+    due = date(2027, 3, 10)
+    late = calc.quote(AMOUNT, due, date(2027, 3, 20), rules)
+    assert (late.fee, late.interest, late.punctuality, late.total) == (
+        Decimal("20.00"), Decimal("3.33"), 0, Decimal("1023.33"),
+    )  # fmt: skip
+    assert calc.quote(AMOUNT, due, due, rules).total == Decimal("950.00")
+    assert calc.quote(AMOUNT, due, date(2027, 3, 11), calc.LateTerms()).total == AMOUNT

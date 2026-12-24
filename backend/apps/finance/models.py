@@ -1,10 +1,11 @@
-"""Planos de pagamento e parcelas (RF-FIN-001, RF-FIN-002, RF-FIN-014; ADR-0039).
+"""Planos, parcelas, descontos e pagamentos (RF-FIN-001 a 003, 005, 006, 014; ADR-0039 e ADR-0040).
 
 Referências a outros módulos são UUIDs, sem chave estrangeira (fronteira de módulo).
 """
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import ClassVar
 
 from django.db import models
@@ -21,6 +22,14 @@ class ChangePolicy(models.TextChoices):
     CANCEL_FUTURE = calc.CANCEL_FUTURE, "Cancelar as dos meses seguintes"
     PRORATE = calc.PRORATE, "Cancelar as seguintes e cobrar o mês pelos dias"
     KEEP = calc.KEEP, "Manter todas"
+
+
+class Stacking(models.TextChoices):
+    """Como dois ou mais descontos se combinam (RN-FIN-003)."""
+
+    HIGHEST = calc.HIGHEST, "Vale só o maior"
+    SUM = calc.SUM, "Somar os percentuais"
+    CASCADE = calc.CASCADE, "Aplicar um sobre o resultado do outro"
 
 
 class PaymentPlan(BaseModel):
@@ -52,6 +61,18 @@ class PaymentPlan(BaseModel):
         max_length=15, choices=ChangePolicy.choices, default=ChangePolicy.CANCEL_FUTURE,
         db_comment="Parcelas no trancamento",
     )  # fmt: skip
+    late_fee_pct = models.DecimalField(
+        max_digits=5, decimal_places=2, default=0, db_comment="Multa por atraso, em percentual"
+    )
+    late_interest_pct = models.DecimalField(
+        max_digits=5, decimal_places=2, default=0, db_comment="Juros por mês de atraso, cobrados por dia, em percentual"
+    )
+    punctuality_pct = models.DecimalField(
+        max_digits=5, decimal_places=2, default=0, db_comment="Desconto para pagamento até o vencimento, em percentual"
+    )
+    stacking = models.CharField(
+        max_length=10, choices=Stacking.choices, default=Stacking.HIGHEST, db_comment="Acumulação dos descontos"
+    )
     is_active = models.BooleanField(default=True, db_comment="Usado nas novas matrículas")
 
     class Meta:
@@ -64,6 +85,11 @@ class PaymentPlan(BaseModel):
             models.CheckConstraint(condition=Q(total_amount__gt=0), name="payment_plan_total_positive"),
             models.CheckConstraint(condition=Q(installments_count__gte=1), name="payment_plan_count_positive"),
             models.CheckConstraint(condition=Q(due_day__gte=1, due_day__lte=31), name="payment_plan_due_day"),
+            models.CheckConstraint(
+                condition=Q(late_fee_pct__range=(0, 100), late_interest_pct__range=(0, 100))
+                & Q(punctuality_pct__gte=0, punctuality_pct__lt=100),
+                name="payment_plan_percents",
+            ),
         ]
 
 
@@ -114,6 +140,8 @@ class Installment(BaseModel):
 
     class Status(models.TextChoices):
         OPEN = "open", "Em aberto"
+        PAID = "paid", "Paga"
+        WAIVED = "waived", "Isenta"
         CANCELLED = "cancelled", "Cancelada"
 
     class CancelSource(models.TextChoices):
@@ -128,6 +156,16 @@ class Installment(BaseModel):
     due_date = models.DateField(db_comment="Vencimento")
     original_amount = models.DecimalField(max_digits=12, decimal_places=2, db_comment="Valor na geração")
     amount = models.DecimalField(max_digits=12, decimal_places=2, db_comment="Valor atual, sem descontos e encargos")
+    discount_amount = models.DecimalField(
+        max_digits=12, decimal_places=2, default=0, db_comment="Bolsas e descontos concedidos, sem o de pontualidade"
+    )
+    paid_on = models.DateField(null=True, blank=True, db_comment="Data do pagamento vigente")
+    paid_amount = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True, db_comment="Valor do pagamento vigente"
+    )
+    needs_review = models.BooleanField(
+        default=False, db_comment="Paga, mas uma movimentação reduziu ou cancelou o que era devido"
+    )
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.OPEN, db_comment="Situação")
     cancel_source = models.CharField(
         max_length=10, choices=CancelSource.choices, blank=True, db_comment="Origem do cancelamento"
@@ -137,7 +175,8 @@ class Installment(BaseModel):
     PERSONAL_DATA: ClassVar[dict[str, D]] = {
         "account": D.PERSONAL, "sequence": D.PERSONAL, "competence": D.PERSONAL, "due_date": D.PERSONAL,
         "original_amount": D.PERSONAL, "amount": D.PERSONAL, "status": D.PERSONAL, "cancel_source": D.PERSONAL,
-        "cancel_reason": D.PERSONAL,
+        "cancel_reason": D.PERSONAL, "discount_amount": D.PERSONAL, "paid_on": D.PERSONAL,
+        "paid_amount": D.PERSONAL, "needs_review": D.PERSONAL,
     }  # fmt: skip
 
     class Meta:
@@ -148,5 +187,135 @@ class Installment(BaseModel):
         constraints = [
             models.UniqueConstraint(fields=["account", "sequence"], name="installment_sequence_uniq"),
             models.CheckConstraint(condition=Q(amount__gte=0, original_amount__gte=0), name="installment_amounts"),
+            models.CheckConstraint(
+                condition=Q(discount_amount__gte=0, discount_amount__lte=models.F("amount")),
+                name="installment_discount_within_amount",
+            ),
         ]
         indexes = [models.Index(fields=["status", "due_date"], name="installment_status_due_idx")]
+
+    @property
+    def net_amount(self) -> Decimal:
+        """Valor devido até o vencimento, sem o desconto de pontualidade."""
+        return Decimal(self.amount) - Decimal(self.discount_amount)
+
+
+class DiscountType(BaseModel):
+    """Tipo de bolsa ou desconto (RF-FIN-003). O percentual é só a sugestão na concessão."""
+
+    class Kind(models.TextChoices):
+        SCHOLARSHIP = "scholarship", "Bolsa"
+        SIBLINGS = "siblings", "Irmãos"
+        AGREEMENT = "agreement", "Convênio"
+        COMMERCIAL = "commercial", "Comercial"
+
+    name = models.CharField(max_length=80, unique=True, db_comment="Nome")
+    kind = models.CharField(max_length=15, choices=Kind.choices, db_comment="Categoria")
+    default_percent = models.DecimalField(max_digits=5, decimal_places=2, db_comment="Percentual sugerido")
+    is_active = models.BooleanField(default=True, db_comment="Disponível para novas concessões")
+
+    class Meta:
+        db_table = "finance_discount_type"
+        db_table_comment = "Tipos de bolsa e desconto"
+        verbose_name = "tipo de desconto"
+        ordering = ["name"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(default_percent__gt=0, default_percent__lte=100), name="discount_type_percent"
+            ),
+        ]
+
+
+class DiscountGrant(BaseModel):
+    """Bolsa ou desconto de uma matrícula, com alçada (RF-MAT-011, HU-MAT-006)."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Aguardando aprovação"
+        APPROVED = "approved", "Aprovado"
+        REJECTED = "rejected", "Recusado"
+        REVOKED = "revoked", "Encerrado"
+
+    enrollment_id = models.UUIDField(db_index=True, db_comment="enrollment.Enrollment, mesmo antes da efetivação")
+    student_id = models.UUIDField(db_comment="people.Student")
+    unit_id = models.UUIDField(db_comment="institution.Unit atual da matrícula")
+    discount_type = models.ForeignKey(
+        DiscountType, on_delete=models.PROTECT, related_name="grants", db_comment="Tipo de desconto"
+    )
+    percent = models.DecimalField(max_digits=5, decimal_places=2, db_comment="Percentual concedido")
+    start_month = models.DateField(null=True, blank=True, db_comment="Primeiro mês de competência (vazio: todos)")
+    end_month = models.DateField(null=True, blank=True, db_comment="Último mês de competência (vazio: todos)")
+    status = models.CharField(max_length=10, choices=Status.choices, db_comment="Situação")
+    reason = models.CharField(max_length=1000, db_comment="Justificativa da concessão")
+    requested_by = models.UUIDField(db_comment="identity.User que concedeu ou pediu")
+    decided_by = models.UUIDField(null=True, blank=True, db_comment="identity.User que aprovou ou recusou")
+    decided_at = models.DateTimeField(null=True, blank=True, db_comment="Data da decisão")
+    decision_reason = models.CharField(max_length=1000, blank=True, db_comment="Motivo da recusa ou do encerramento")
+
+    PERSONAL_DATA: ClassVar[dict[str, D]] = {
+        "enrollment_id": D.PERSONAL, "student_id": D.PERSONAL, "unit_id": D.PERSONAL, "discount_type": D.PERSONAL,
+        "percent": D.PERSONAL, "start_month": D.PERSONAL, "end_month": D.PERSONAL, "status": D.PERSONAL,
+        "reason": D.PERSONAL, "requested_by": D.PERSONAL, "decided_by": D.PERSONAL, "decided_at": D.PERSONAL,
+        "decision_reason": D.PERSONAL,
+    }  # fmt: skip
+
+    class Meta:
+        db_table = "finance_discount_grant"
+        db_table_comment = "Bolsas e descontos concedidos às matrículas"
+        verbose_name = "desconto concedido"
+        ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(condition=Q(percent__gt=0, percent__lte=100), name="discount_grant_percent"),
+            models.CheckConstraint(condition=~Q(reason=""), name="discount_grant_reason_required"),
+        ]
+        indexes = [models.Index(fields=["status", "unit_id"], name="discount_grant_status_idx")]
+
+
+class Payment(BaseModel):
+    """Baixa de uma parcela ou o estorno dela. Lançamentos nunca são alterados (RN-FIN-007)."""
+
+    class Method(models.TextChoices):
+        PIX = "pix", "PIX"
+        CASH = "cash", "Dinheiro"
+        TRANSFER = "transfer", "Transferência"
+        CARD = "card", "Cartão"
+        CHECK = "check", "Cheque"
+        BANK_SLIP = "bank_slip", "Boleto"
+
+    installment = models.ForeignKey(
+        Installment, on_delete=models.PROTECT, related_name="payments", db_comment="Parcela"
+    )
+    reverses = models.OneToOneField(
+        "self", on_delete=models.PROTECT, null=True, blank=True, related_name="reversal",
+        db_comment="Pagamento estornado; vazio nas baixas",
+    )  # fmt: skip
+    paid_on = models.DateField(db_comment="Data do pagamento ou do estorno")
+    method = models.CharField(max_length=10, choices=Method.choices, db_comment="Forma de pagamento")
+    net_amount = models.DecimalField(max_digits=12, decimal_places=2, db_comment="Parcela já com bolsas e descontos")
+    punctuality_amount = models.DecimalField(max_digits=12, decimal_places=2, db_comment="Desconto de pontualidade")
+    fee_amount = models.DecimalField(max_digits=12, decimal_places=2, db_comment="Multa")
+    interest_amount = models.DecimalField(max_digits=12, decimal_places=2, db_comment="Juros")
+    amount = models.DecimalField(max_digits=12, decimal_places=2, db_comment="Total; negativo no estorno")
+    waived_charges = models.DecimalField(
+        max_digits=12, decimal_places=2, default=0, db_comment="Multa e juros dispensados"
+    )
+    note = models.CharField(max_length=1000, blank=True, db_comment="Observação, motivo da dispensa ou do estorno")
+    recorded_by = models.UUIDField(db_comment="identity.User que registrou")
+
+    PERSONAL_DATA: ClassVar[dict[str, D]] = {
+        "installment": D.PERSONAL, "reverses": D.PERSONAL, "paid_on": D.PERSONAL, "method": D.PERSONAL,
+        "net_amount": D.PERSONAL, "punctuality_amount": D.PERSONAL, "fee_amount": D.PERSONAL,
+        "interest_amount": D.PERSONAL, "amount": D.PERSONAL, "waived_charges": D.PERSONAL, "note": D.PERSONAL,
+        "recorded_by": D.PERSONAL,
+    }  # fmt: skip
+
+    class Meta:
+        db_table = "finance_payment"
+        db_table_comment = "Pagamentos e estornos das parcelas"
+        verbose_name = "pagamento"
+        ordering = ["created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(reverses__isnull=True, amount__gt=0) | Q(reverses__isnull=False, amount__lt=0),
+                name="payment_sign",
+            ),
+        ]

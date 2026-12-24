@@ -190,7 +190,7 @@ sequenceDiagram
 | Quem pede | Responsável financeiro vigente, ou o próprio aluno adulto. |
 | Série | Mesmo curso, sequência seguinte. É uma proposta: o resultado final só existe a partir do C5. |
 | Contrato | Gerado na hora se houver modelo, provedor de assinatura e e-mail; senão, pela Secretaria. |
-| RN-MAT-003 | `enrollment.block_re_enrollment_with_debt` (desligado) só tem efeito com o módulo financeiro (C6). |
+| RN-MAT-003 | `enrollment.block_re_enrollment_with_debt` (desligado) bloqueia o aluno com parcela vencida em aberto. Exige o módulo financeiro contratado; efetivo desde a C6.2. |
 | RN-MAT-004 | Débito não restringe documentos nem notas em nenhum ponto deste módulo. |
 | Campanha | Uma em aberto por unidade e período de origem. Encerrada, não reabre; crie outra. |
 | Secretaria | Pode rematricular direto; a matrícula é marcada como rematrícula automaticamente. |

@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { InstallmentActions } from "@/components/finance/installment-actions";
+import { PaymentButton, ReversalButton } from "@/components/finance/payment-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Table, TBody, Td, Th, THead } from "@/components/ui/table";
 import { formatMonth, installmentStatus, type Installment } from "@/lib/finance";
@@ -16,7 +17,7 @@ export function InstallmentTable({
   showStudent?: boolean;
   linkEnrollment?: boolean;
 }) {
-  const hasActions = items.some((x) => x.can_manage);
+  const hasActions = items.some((x) => x.can_manage || x.can_receive || x.can_reverse);
   return (
     <Table caption="Parcelas">
       <THead>
@@ -35,7 +36,7 @@ export function InstallmentTable({
           return (
             <tr key={x.id}>
               {showStudent ? (
-                <Td>
+                <Td className="min-w-48">
                   {linkEnrollment ? (
                     <Link
                       href={`/app/matriculas/${x.enrollment_id}`}
@@ -59,22 +60,45 @@ export function InstallmentTable({
               </Td>
               <Td className="whitespace-nowrap">{formatDate(x.due_date)}</Td>
               <Td className="text-right whitespace-nowrap tabular-nums">
-                {formatMoney(x.amount)}
-                {x.amount !== x.original_amount ? (
+                {formatMoney(x.net_amount)}
+                {x.net_amount !== x.original_amount ? (
                   <span className="text-text-muted block text-xs">
                     Original: {formatMoney(x.original_amount)}
+                  </span>
+                ) : null}
+                {x.due_today && x.due_today !== x.net_amount ? (
+                  <span className="text-text-muted block text-xs">
+                    Hoje: {formatMoney(x.due_today)}
                   </span>
                 ) : null}
               </Td>
               <Td>
                 <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
+                {x.paid_on ? (
+                  <span className="text-text-muted block text-xs">
+                    {formatMoney(x.paid_amount)} em {formatDate(x.paid_on)}
+                  </span>
+                ) : null}
+                {x.needs_review ? (
+                  <StatusBadge tone="warning" className="mt-1">
+                    Revisar devolução
+                  </StatusBadge>
+                ) : null}
                 {x.cancel_label ? (
                   <span className="text-text-muted block text-xs">
                     {[x.cancel_label, x.cancel_reason].filter(Boolean).join(": ")}
                   </span>
                 ) : null}
               </Td>
-              {hasActions ? <Td>{x.can_manage ? <InstallmentActions item={x} /> : null}</Td> : null}
+              {hasActions ? (
+                <Td>
+                  <div className="flex gap-1">
+                    {x.can_receive ? <PaymentButton item={x} /> : null}
+                    {x.can_reverse ? <ReversalButton item={x} /> : null}
+                    {x.can_manage ? <InstallmentActions item={x} /> : null}
+                  </div>
+                </Td>
+              ) : null}
             </tr>
           );
         })}

@@ -56,6 +56,14 @@ const installment = (over: Partial<Installment> = {}): Installment => ({
   due_date: "2027-03-10",
   original_amount: "833.33",
   amount: "833.33",
+  discount_amount: "0.00",
+  net_amount: "833.33",
+  due_today: "833.33",
+  paid_on: null,
+  paid_amount: null,
+  needs_review: false,
+  can_receive: false,
+  can_reverse: false,
   status: "open",
   is_overdue: false,
   cancel_label: "",
@@ -100,7 +108,7 @@ describe("InstallmentTable", () => {
         showStudent
         linkEnrollment
         items={[
-          installment({ amount: "400.00" }),
+          installment({ amount: "400.00", net_amount: "400.00", due_today: "400.00" }),
           installment({
             id: "i2",
             sequence: 4,
@@ -222,6 +230,10 @@ describe("PlanForm", () => {
     late_entry: "remaining",
     exit_policy: "cancel_future",
     lock_policy: "keep",
+    late_fee_pct: "2.00",
+    late_interest_pct: "1.00",
+    punctuality_pct: "0.00",
+    stacking: "highest",
     is_active: true,
     is_in_use: false,
     levels: [{ id: "l1", name: "1º ano" }],
@@ -251,6 +263,10 @@ describe("PlanForm", () => {
     await user.selectOptions(screen.getByLabelText("No trancamento"), "prorate");
     expect(screen.queryByRole("table")).toBeNull();
     await user.click(screen.getByRole("checkbox", { name: /primeira parcela vence/ }));
+    const punctuality = screen.getByLabelText("Desconto de pontualidade (%)");
+    await user.clear(punctuality);
+    await user.type(punctuality, "5,5");
+    await user.selectOptions(screen.getByLabelText(/Com mais de uma bolsa/), "cascade");
     await user.click(screen.getByRole("checkbox", { name: "Fundamental: 1º ano" }));
     await user.click(screen.getByRole("button", { name: "Salvar" }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/app/financeiro/planos"));
@@ -263,6 +279,10 @@ describe("PlanForm", () => {
       first_month: "2027-02-01",
       due_day: 10,
       lock_policy: "prorate",
+      late_fee_pct: "2",
+      late_interest_pct: "1",
+      punctuality_pct: "5.5",
+      stacking: "cascade",
       first_on_enrollment: true,
       level_ids: ["l1"],
     });
@@ -293,6 +313,7 @@ describe("PlanForm", () => {
     render(<PlanForm plan={{ ...plan, is_in_use: true }} options={options} />);
     expect(screen.getByLabelText("Valor total (R$)")).toBeDisabled();
     expect(screen.getByLabelText("No trancamento")).toBeDisabled();
+    expect(screen.getByLabelText("Multa por atraso (%)")).toBeDisabled();
     expect(screen.getByLabelText("Nome")).toBeEnabled();
     expect(screen.queryByRole("button", { name: "Excluir" })).toBeNull();
   });

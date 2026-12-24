@@ -23,6 +23,7 @@ import {
   moneyField,
   moneyInput,
   PLANS,
+  STACKINGS,
   type PaymentPlan,
   type PaymentPlanInput,
   type PlanOptions,
@@ -56,6 +57,10 @@ export function PlanForm({ plan, options }: { plan?: PaymentPlan; options: PlanO
     late_entry: plan?.late_entry ?? ("remaining" as const),
     exit_policy: plan?.exit_policy ?? ("cancel_future" as const),
     lock_policy: plan?.lock_policy ?? ("cancel_future" as const),
+    late_fee_pct: moneyField(plan?.late_fee_pct ?? "2"),
+    late_interest_pct: moneyField(plan?.late_interest_pct ?? "1"),
+    punctuality_pct: moneyField(plan?.punctuality_pct ?? "0"),
+    stacking: plan?.stacking ?? ("highest" as const),
     is_active: plan?.is_active ?? true,
   }));
   const [levels, setLevels] = useState<ReadonlySet<string>>(
@@ -102,7 +107,14 @@ export function PlanForm({ plan, options }: { plan?: PaymentPlan; options: PlanO
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const body: PaymentPlanInput = { ...form, ...terms, level_ids: [...levels] };
+    const body: PaymentPlanInput = {
+      ...form,
+      ...terms,
+      late_fee_pct: moneyInput(form.late_fee_pct),
+      late_interest_pct: moneyInput(form.late_interest_pct),
+      punctuality_pct: moneyInput(form.punctuality_pct),
+      level_ids: [...levels],
+    };
     const result = await run(
       () =>
         plan ? bff("PUT", `finance/plans/${plan.id}`, body) : bff("POST", "finance/plans", body),
@@ -129,7 +141,14 @@ export function PlanForm({ plan, options }: { plan?: PaymentPlan; options: PlanO
   }
 
   const input = (
-    name: "total_amount" | "installments_count" | "first_month" | "due_day",
+    name:
+      | "total_amount"
+      | "installments_count"
+      | "first_month"
+      | "due_day"
+      | "late_fee_pct"
+      | "late_interest_pct"
+      | "punctuality_pct",
     label: string,
     props: React.ComponentProps<typeof Input>,
     hint?: string,
@@ -146,7 +165,7 @@ export function PlanForm({ plan, options }: { plan?: PaymentPlan; options: PlanO
       )}
     </Field>
   );
-  const choice = <K extends "late_entry" | "exit_policy" | "lock_policy">(
+  const choice = <K extends "late_entry" | "exit_policy" | "lock_policy" | "stacking">(
     name: K,
     label: string,
     items: readonly { value: (typeof form)[K]; label: string }[],
@@ -314,6 +333,31 @@ export function PlanForm({ plan, options }: { plan?: PaymentPlan; options: PlanO
                 </TBody>
               </Table>
             ) : null}
+          </div>
+        </Group>
+
+        <Group
+          title="Atraso e descontos"
+          hint="Confirme os limites legais de multa e juros com sua assessoria jurídica."
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            {input("late_fee_pct", "Multa por atraso (%)", {
+              inputMode: "decimal",
+              autoComplete: "off",
+            })}
+            {input(
+              "late_interest_pct",
+              "Juros por mês de atraso (%)",
+              { inputMode: "decimal", autoComplete: "off" },
+              "Cobrados por dia corrido.",
+            )}
+            {input(
+              "punctuality_pct",
+              "Desconto de pontualidade (%)",
+              { inputMode: "decimal", autoComplete: "off" },
+              "Vale até o vencimento, depois das bolsas e dos outros descontos.",
+            )}
+            {choice("stacking", "Com mais de uma bolsa ou desconto", STACKINGS)}
           </div>
         </Group>
 

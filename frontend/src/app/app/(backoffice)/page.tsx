@@ -69,6 +69,7 @@ export default async function BackofficeHomePage() {
     closings,
     results,
     unbilled,
+    discountRequests,
   ] = await Promise.all([
     load<DashboardPeriod[]>(calendar, { label: "períodos", path: "institution/periods/" }, failed),
     load<DashboardAnnouncement[]>(
@@ -129,6 +130,11 @@ export default async function BackofficeHomePage() {
       { label: "matrículas sem parcelas", path: "finance/pending/" },
       failed,
     ),
+    load<{ can_decide: boolean }[]>(
+      has("finance") && can("finance.discount.approve"),
+      { label: "descontos", path: "finance/discounts/?status=pending" },
+      failed,
+    ),
   ]);
 
   const dashboard = buildDashboard({
@@ -145,6 +151,7 @@ export default async function BackofficeHomePage() {
     closings,
     results,
     unbilled,
+    discountRequests,
   });
   const firstName = access.display_name.split(" ")[0] ?? "";
 

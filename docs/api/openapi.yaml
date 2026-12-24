@@ -4908,10 +4908,184 @@ paths:
                 items:
                   $ref: '#/components/schemas/GuardianOption'
           description: ''
+  /api/v1/finance/discount-types/:
+    get:
+      operationId: finance_discount_types_list
+      summary: Tipos de desconto
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DiscountType'
+          description: ''
+    post:
+      operationId: finance_discount_types_create
+      summary: Cria o tipo de desconto
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiscountTypeInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DiscountTypeInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DiscountTypeInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscountType'
+          description: ''
+  /api/v1/finance/discount-types/{type_id}/:
+    put:
+      operationId: finance_discount_types_update
+      summary: Altera o tipo de desconto
+      parameters:
+      - in: path
+        name: type_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiscountTypeInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DiscountTypeInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DiscountTypeInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscountType'
+          description: ''
+  /api/v1/finance/discounts/:
+    get:
+      operationId: finance_discounts_list
+      description: Quem consulta parcelas ou aprova descontos vê os das unidades em
+        que tem a permissão.
+      summary: Bolsas e descontos concedidos
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - approved
+          - pending
+          - rejected
+          - revoked
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DiscountGrant'
+          description: ''
+  /api/v1/finance/discounts/{grant_id}/decision/:
+    post:
+      operationId: finance_discounts_decision_create
+      summary: Aprova ou recusa o desconto
+      parameters:
+      - in: path
+        name: grant_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiscountDecision'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DiscountDecision'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DiscountDecision'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscountGrant'
+          description: ''
+  /api/v1/finance/discounts/{grant_id}/revoke/:
+    post:
+      operationId: finance_discounts_revoke_create
+      summary: Encerra o desconto
+      parameters:
+      - in: path
+        name: grant_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiscountRevoke'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DiscountRevoke'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DiscountRevoke'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscountGrant'
+          description: ''
   /api/v1/finance/enrollments/{enrollment_id}/:
     get:
       operationId: finance_enrollments_retrieve
-      summary: Parcelas da matrícula
+      summary: Parcelas e descontos da matrícula
       parameters:
       - in: path
         name: enrollment_id
@@ -4929,6 +5103,40 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EnrollmentFinance'
+          description: ''
+  /api/v1/finance/enrollments/{enrollment_id}/discounts/:
+    post:
+      operationId: finance_enrollments_discounts_create
+      summary: Concede bolsa ou desconto
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiscountGrantInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DiscountGrantInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DiscountGrantInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscountGrant'
           description: ''
   /api/v1/finance/generate/:
     post:
@@ -4993,6 +5201,9 @@ paths:
           - cancelled
           - due
           - overdue
+          - paid
+          - review
+          - waived
       - in: query
         name: unit
         schema:
@@ -5067,6 +5278,102 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/InstallmentDueDate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Installment'
+          description: ''
+  /api/v1/finance/installments/{installment_id}/payment/:
+    post:
+      operationId: finance_installments_payment_create
+      summary: Registra o pagamento
+      parameters:
+      - in: path
+        name: installment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Installment'
+          description: ''
+  /api/v1/finance/installments/{installment_id}/quote/:
+    get:
+      operationId: finance_installments_quote_retrieve
+      summary: Valor da parcela em uma data
+      parameters:
+      - in: path
+        name: installment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: 'on'
+        schema:
+          type: string
+          format: date
+        description: Data do pagamento; hoje, se vazia
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentQuote'
+          description: ''
+  /api/v1/finance/installments/{installment_id}/reversal/:
+    post:
+      operationId: finance_installments_reversal_create
+      summary: Estorna o pagamento
+      parameters:
+      - in: path
+        name: installment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentReversal'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentReversal'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentReversal'
         required: true
       security:
       - jwtAuth: []
@@ -9808,6 +10115,199 @@ components:
       - subject_name
       - teacher_names
       - unit_name
+    DiscountDecision:
+      type: object
+      properties:
+        approve:
+          type: boolean
+        reason:
+          type: string
+          default: ''
+          maxLength: 1000
+      required:
+      - approve
+    DiscountGrant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        enrollment_id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        registration_number:
+          type: string
+        unit_name:
+          type: string
+        type_name:
+          type: string
+        percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        total_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Desconto total da matrícula se este for aprovado; só nos pendentes
+        start_month:
+          type: string
+          format: date
+          nullable: true
+        end_month:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/DiscountGrantStatusEnum'
+        reason:
+          type: string
+        decision_reason:
+          type: string
+        requested_by_name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        can_decide:
+          type: boolean
+        can_revoke:
+          type: boolean
+      required:
+      - can_decide
+      - can_revoke
+      - created_at
+      - decision_reason
+      - end_month
+      - enrollment_id
+      - id
+      - percent
+      - reason
+      - registration_number
+      - requested_by_name
+      - start_month
+      - status
+      - student_name
+      - total_percent
+      - type_name
+      - unit_name
+    DiscountGrantInput:
+      type: object
+      properties:
+        discount_type_id:
+          type: string
+          format: uuid
+        percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        start_month:
+          type: string
+          format: date
+          nullable: true
+        end_month:
+          type: string
+          format: date
+          nullable: true
+        reason:
+          type: string
+          maxLength: 1000
+      required:
+      - discount_type_id
+      - percent
+      - reason
+    DiscountGrantStatusEnum:
+      enum:
+      - pending
+      - approved
+      - rejected
+      - revoked
+      type: string
+      description: |-
+        * `pending` - Aguardando aprovação
+        * `approved` - Aprovado
+        * `rejected` - Recusado
+        * `revoked` - Encerrado
+    DiscountKindEnum:
+      enum:
+      - scholarship
+      - siblings
+      - agreement
+      - commercial
+      type: string
+      description: |-
+        * `scholarship` - Bolsa
+        * `siblings` - Irmãos
+        * `agreement` - Convênio
+        * `commercial` - Comercial
+    DiscountRevoke:
+      type: object
+      properties:
+        from_month:
+          type: string
+          format: date
+          description: Primeiro mês sem o desconto
+        reason:
+          type: string
+          maxLength: 1000
+      required:
+      - from_month
+      - reason
+    DiscountStackingEnum:
+      enum:
+      - highest
+      - sum
+      - cascade
+      type: string
+      description: |-
+        * `highest` - Vale só o maior
+        * `sum` - Somar os percentuais
+        * `cascade` - Aplicar um sobre o resultado do outro
+    DiscountType:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/DiscountKindEnum'
+        default_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        is_active:
+          type: boolean
+          default: true
+        id:
+          type: string
+          format: uuid
+      required:
+      - default_percent
+      - id
+      - kind
+      - name
+    DiscountTypeInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/DiscountKindEnum'
+        default_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - default_percent
+      - kind
+      - name
     DocumentHolderEnum:
       enum:
       - student
@@ -10094,12 +10594,30 @@ components:
           type: string
         can_manage:
           type: boolean
+        can_grant:
+          type: boolean
+        approval_limit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        discount_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiscountType'
+        discounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiscountGrant'
         installments:
           type: array
           items:
             $ref: '#/components/schemas/Installment'
       required:
+      - approval_limit
+      - can_grant
       - can_manage
+      - discount_types
+      - discounts
       - installments
       - payer_name
       - plan_name
@@ -11024,6 +11542,33 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        discount_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        net_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Valor até o vencimento, sem a pontualidade
+        due_today:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+          description: Valor para pagar hoje, com pontualidade ou encargos; nulo se
+            não em aberto
+        paid_on:
+          type: string
+          format: date
+          nullable: true
+        paid_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        needs_review:
+          type: boolean
         status:
           $ref: '#/components/schemas/InstallmentStatusEnum'
         is_overdue:
@@ -11034,18 +11579,30 @@ components:
           type: string
         can_manage:
           type: boolean
+        can_receive:
+          type: boolean
+        can_reverse:
+          type: boolean
       required:
       - amount
       - can_manage
+      - can_receive
+      - can_reverse
       - cancel_label
       - cancel_reason
       - competence
+      - discount_amount
       - due_date
+      - due_today
       - enrollment_id
       - id
       - installments_count
       - is_overdue
+      - needs_review
+      - net_amount
       - original_amount
+      - paid_amount
+      - paid_on
       - payer_name
       - plan_name
       - registration_number
@@ -11107,10 +11664,14 @@ components:
     InstallmentStatusEnum:
       enum:
       - open
+      - paid
+      - waived
       - cancelled
       type: string
       description: |-
         * `open` - Em aberto
+        * `paid` - Paga
+        * `waived` - Isenta
         * `cancelled` - Cancelada
     InstallmentTotals:
       type: object
@@ -11127,11 +11688,22 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        paid_count:
+          type: integer
+        paid_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        review_count:
+          type: integer
       required:
       - open_amount
       - open_count
       - overdue_amount
       - overdue_count
+      - paid_amount
+      - paid_count
+      - review_count
     InvitationAccept:
       type: object
       properties:
@@ -12236,6 +12808,46 @@ components:
           items:
             type: string
           readOnly: true
+    PaymentInput:
+      type: object
+      properties:
+        paid_on:
+          type: string
+          format: date
+        method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        expected_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Total mostrado na tela
+        waive_charges:
+          type: boolean
+          default: false
+        note:
+          type: string
+          default: ''
+          maxLength: 1000
+      required:
+      - expected_total
+      - method
+      - paid_on
+    PaymentMethodEnum:
+      enum:
+      - pix
+      - cash
+      - transfer
+      - card
+      - check
+      - bank_slip
+      type: string
+      description: |-
+        * `pix` - PIX
+        * `cash` - Dinheiro
+        * `transfer` - Transferência
+        * `card` - Cartão
+        * `check` - Cheque
+        * `bank_slip` - Boleto
     PaymentPlan:
       type: object
       properties:
@@ -12277,6 +12889,20 @@ components:
           $ref: '#/components/schemas/ChangePolicyEnum'
         lock_policy:
           $ref: '#/components/schemas/ChangePolicyEnum'
+        late_fee_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        late_interest_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        punctuality_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        stacking:
+          $ref: '#/components/schemas/DiscountStackingEnum'
         is_active:
           type: boolean
         is_in_use:
@@ -12297,10 +12923,14 @@ components:
       - is_active
       - is_in_use
       - late_entry
+      - late_fee_pct
+      - late_interest_pct
       - levels
       - lock_policy
       - name
       - period_name
+      - punctuality_pct
+      - stacking
       - total_amount
       - unit_id
       - unit_name
@@ -12353,6 +12983,25 @@ components:
           allOf:
           - $ref: '#/components/schemas/ChangePolicyEnum'
           default: cancel_future
+        late_fee_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          default: '0.00'
+        late_interest_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          default: '0.00'
+        punctuality_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          default: '0.00'
+        stacking:
+          allOf:
+          - $ref: '#/components/schemas/DiscountStackingEnum'
+          default: highest
         is_active:
           type: boolean
           default: true
@@ -12365,6 +13014,43 @@ components:
       - name
       - total_amount
       - unit_id
+    PaymentQuote:
+      type: object
+      properties:
+        net:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        punctuality:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        interest:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - fee
+      - interest
+      - net
+      - punctuality
+      - total
+    PaymentReversal:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 1000
+      required:
+      - reason
     PendingEnrollment:
       type: object
       description: 'Matrícula ativa sem parcelas. ``has_plan``: já dá para gerar.'

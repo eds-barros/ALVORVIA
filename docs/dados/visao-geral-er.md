@@ -119,7 +119,9 @@ stateDiagram-v2
     state "Installment" as I {
         [*] --> open
         open --> paid
-        open --> partially_paid
+        open --> waived: desconto de 100%
+        waived --> open: desconto encerrado
+        open --> partially_paid: pagamento parcial (R2)
         partially_paid --> paid
         open --> cancelled
         open --> renegotiated: acordo (R2)

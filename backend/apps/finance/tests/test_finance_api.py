@@ -251,7 +251,8 @@ def test_lista_filtros_totais_e_vencimento(api: Any, billing: dict[str, Any]) ->
     everything = _get(api, billing, "/installments/").json()
     assert (everything["count"], everything["results"][0]["is_overdue"]) == (4, True)
     assert everything["totals"] == {
-        "open_count": 4, "open_amount": "1000.00", "overdue_count": 1, "overdue_amount": "250.00"
+        "open_count": 4, "open_amount": "1000.00", "overdue_count": 1, "overdue_amount": "250.00",
+        "paid_count": 0, "paid_amount": "0.00", "review_count": 0
     }  # fmt: skip
     assert _get(api, billing, "/installments/?status=overdue&q=rita").json()["count"] == 1
     assert _get(api, billing, "/installments/?status=due&q=lia").json()["count"] == 3
