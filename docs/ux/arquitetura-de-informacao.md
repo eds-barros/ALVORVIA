@@ -49,7 +49,7 @@ Os itens aparecem conforme as permissões do perfil e os módulos contratados (H
 | (sem título) | Início |
 | Secretaria | Pessoas, Matrículas |
 | Pedagógico | Diários, Minhas aulas, Calendário, Turmas, Ofertas, Disciplinas, Cursos e matrizes |
-| Financeiro | Parcelas e cobranças, Aprovar descontos |
+| Financeiro | Parcelas e cobranças, Aprovar descontos, Inadimplência, Régua de cobrança, Importar saldos |
 | Comunicação | Comunicados, Meus comunicados |
 | Escola | Unidades, Salas, Períodos letivos, Parâmetros, Importação |
 | Acesso e segurança | Usuários, Perfis, Acesso do suporte, Auditoria |

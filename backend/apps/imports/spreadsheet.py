@@ -18,6 +18,7 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
 
 from apps.core.exceptions import DomainError
+from apps.imports.models import ImportJob
 
 
 @dataclass(frozen=True)
@@ -69,7 +70,25 @@ def _guardian_columns(n: int) -> tuple[Column, ...]:
 
 COLUMNS: tuple[Column, ...] = STUDENT_COLUMNS + tuple(c for n in GUARDIAN_SLOTS for c in _guardian_columns(n))
 COLUMN_NAMES = tuple(c.name for c in COLUMNS)
-REQUIRED = tuple(c.name for c in COLUMNS if c.required)
+Columns = tuple[Column, ...]
+
+# Um título por linha (RF-IMP-003). O aluno é achado por um dos três identificadores.
+BALANCE_COLUMNS: Columns = (
+    Column("titulo_id_legado", "Identificador do título no sistema de origem", True, "T-9001"),
+    Column("aluno_id_legado", "Identificador do aluno na origem, se ele foi importado de lá", example="A-1001"),
+    Column("aluno_ra", "RA do aluno no ALVORVIA", example=""),
+    Column("aluno_cpf", "CPF do aluno", example=""),
+    Column("responsavel_id_legado", "Identificador de quem paga na origem", example=""),
+    Column("responsavel_cpf", "CPF de quem paga; vazio usa o responsável financeiro do aluno", example=""),
+    Column("descricao", "O que está sendo cobrado", True, "Mensalidade 05/2026"),
+    Column("vencimento", "Vencimento original (DD/MM/AAAA)", True, "10/05/2026"),
+    Column("valor_em_aberto", "Quanto falta pagar, em reais", True, "850,00"),
+)
+
+COLUMNS_BY_KIND: dict[str, Columns] = {
+    ImportJob.Kind.STUDENTS: COLUMNS,
+    ImportJob.Kind.BALANCES: BALANCE_COLUMNS,
+}
 
 XLSX_MAGIC = b"PK\x03\x04"
 MAX_CELL = 300
@@ -100,11 +119,12 @@ def _header(cells: list[Any]) -> list[str]:
     return [_cell(c).lower().replace(" ", "_") for c in cells]
 
 
-def _records(header: list[str], rows: Iterator[list[Any]], max_rows: int) -> Sheet:
-    missing = [name for name in REQUIRED if name not in header]
+def _records(header: list[str], rows: Iterator[list[Any]], max_rows: int, columns: Columns) -> Sheet:
+    missing = [c.name for c in columns if c.required and c.name not in header]
     if missing:
         raise _fail(f"Colunas obrigatórias ausentes: {', '.join(missing)}.", "import_missing_columns")
-    known = [(i, name) for i, name in enumerate(header) if name in COLUMN_NAMES]
+    names = {c.name for c in columns}
+    known = [(i, name) for i, name in enumerate(header) if name in names]
     out: list[tuple[int, dict[str, str]]] = []
     for line, cells in enumerate(rows, start=2):
         values = {name: _cell(cells[i]) if i < len(cells) else "" for i, name in known}
@@ -118,7 +138,7 @@ def _records(header: list[str], rows: Iterator[list[Any]], max_rows: int) -> She
     return Sheet(out)
 
 
-def _read_csv(data: bytes, max_rows: int) -> Sheet:
+def _read_csv(data: bytes, max_rows: int, columns: Columns) -> Sheet:
     for encoding in ("utf-8-sig", "cp1252"):
         try:
             text = data.decode(encoding)
@@ -133,10 +153,10 @@ def _read_csv(data: bytes, max_rows: int) -> Sheet:
     header = next(reader, None)
     if not header:
         raise _fail("A planilha não tem cabeçalho.", "import_empty")
-    return _records(_header(list(header)), (list(r) for r in reader), max_rows)
+    return _records(_header(list(header)), (list(r) for r in reader), max_rows, columns)
 
 
-def _read_xlsx(data: bytes, max_rows: int) -> Sheet:
+def _read_xlsx(data: bytes, max_rows: int, columns: Columns) -> Sheet:
     try:
         workbook = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
     except (InvalidFileException, KeyError, OSError, ValueError) as exc:
@@ -147,20 +167,20 @@ def _read_xlsx(data: bytes, max_rows: int) -> Sheet:
         header = next(rows, None)
         if not header:
             raise _fail("A planilha não tem cabeçalho.", "import_empty")
-        return _records(_header(list(header)), (list(r) for r in rows), max_rows)
+        return _records(_header(list(header)), (list(r) for r in rows), max_rows, columns)
     finally:
         workbook.close()
 
 
-def read_sheet(file_name: str, data: bytes, *, max_rows: int) -> Sheet:
+def read_sheet(file_name: str, data: bytes, *, max_rows: int, columns: Columns = COLUMNS) -> Sheet:
     """Lê CSV (``;`` ou ``,``, UTF-8 ou Windows-1252) ou XLSX (primeira aba)."""
     name = file_name.lower()
     if name.endswith(".xlsx"):
         if not data.startswith(XLSX_MAGIC):
             raise _fail("O arquivo não é um XLSX válido.", "import_unreadable")
-        return _read_xlsx(data, max_rows)
+        return _read_xlsx(data, max_rows, columns)
     if name.endswith(".csv"):
-        return _read_csv(data, max_rows)
+        return _read_csv(data, max_rows, columns)
     raise _fail("Envie um arquivo .csv ou .xlsx.", "import_file_type")
 
 
@@ -199,11 +219,11 @@ def build_csv(header: list[str], rows: list[list[str]]) -> bytes:
     return buffer.getvalue().encode("utf-8-sig")
 
 
-def template(fmt: str) -> bytes:
+def template(fmt: str, columns: Columns = COLUMNS) -> bytes:
     """Modelo da planilha com uma linha de exemplo fictícia."""
-    header = list(COLUMN_NAMES)
-    example = [c.example for c in COLUMNS]
+    header = [c.name for c in columns]
+    example = [c.example for c in columns]
     if fmt == "csv":
         return build_csv(header, [example])
-    notes = [["coluna", "conteúdo"]] + [[c.name, c.label + (" (obrigatória)" if c.required else "")] for c in COLUMNS]
+    notes = [["coluna", "conteúdo"]] + [[c.name, c.label + (" (obrigatória)" if c.required else "")] for c in columns]
     return build_xlsx(header, [example], notes)

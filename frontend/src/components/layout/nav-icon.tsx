@@ -7,6 +7,7 @@ import {
   DoorOpen,
   FileUp,
   ClipboardList,
+  Clock,
   GraduationCap,
   History,
   Home,
@@ -47,6 +48,7 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   history: History,
   door: DoorOpen,
   fileUp: FileUp,
+  clock: Clock,
   school: School,
   notebook: NotebookTabs,
 };

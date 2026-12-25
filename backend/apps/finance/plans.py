@@ -61,7 +61,10 @@ def terms(plan: PaymentPlan | PlanInput) -> calc.Terms:
     )
 
 
-def late_terms(plan: PaymentPlan) -> calc.LateTerms:
+def late_terms(plan: PaymentPlan | None) -> calc.LateTerms:
+    """Encargos do plano. O saldo importado já vem com o valor em aberto e não recebe outros."""
+    if plan is None:
+        return calc.LateTerms()
     return calc.LateTerms(plan.late_fee_pct, plan.late_interest_pct, plan.punctuality_pct)
 
 

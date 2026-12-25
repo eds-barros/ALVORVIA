@@ -3,7 +3,12 @@ import { notFound } from "next/navigation";
 
 import { PortalInstallmentPanel } from "@/components/finance/portal-finance";
 import { PageHeader } from "@/components/layout/page-header";
-import { formatMonth, PORTAL_FINANCE, type PortalInstallmentDetail } from "@/lib/finance";
+import {
+  formatMonth,
+  installmentTitle,
+  PORTAL_FINANCE,
+  type PortalInstallmentDetail,
+} from "@/lib/finance";
 import { isUuid } from "@/lib/server/params";
 import { getTenantAccess, loadOrRedirect, requireModule } from "@/lib/server/session";
 
@@ -22,8 +27,12 @@ export default async function PortalInstallmentPage({
   return (
     <>
       <PageHeader
-        title={`Parcela ${item.sequence} de ${item.installments_count}`}
-        description={[formatMonth(item.competence), item.period_name].filter(Boolean).join(" · ")}
+        title={installmentTitle(item)}
+        description={
+          item.description
+            ? "Saldo anterior"
+            : [formatMonth(item.competence), item.period_name].filter(Boolean).join(" · ")
+        }
         breadcrumbs={[{ label: "Financeiro", href: PORTAL_FINANCE }, { label: "Parcela" }]}
       />
       <PortalInstallmentPanel item={item} />

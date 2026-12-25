@@ -225,6 +225,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.finance.tasks.issue_charges_all_tenants",
         "schedule": 60 * 60.0,
     },
+    "finance-send-reminders": {
+        "task": "apps.finance.tasks.send_reminders_all_tenants",
+        "schedule": 60 * 60.0,
+    },
     "enrollment-apply-movements": {
         "task": "apps.enrollment.tasks.apply_movements_all_tenants",
         "schedule": 60 * 60.0,
@@ -285,6 +289,8 @@ SPECTACULAR_SETTINGS = {
         "EmailDeliveryStatusEnum": "apps.communication.models.EmailDelivery.Status",
         "ImportJobStatusEnum": "apps.imports.models.ImportJob.Status",
         "ImportRowStatusEnum": "apps.imports.models.ImportRow.Status",
+        "ImportJobKindEnum": "apps.imports.models.ImportJob.Kind",
+        "DunningOutcomeEnum": "apps.finance.models.DunningNotice.Outcome",
         "DiaryClosureStatusEnum": "apps.academic.models.DiaryClosure.Status",
         "ClassResultStatusEnum": "apps.academic.models.ClassResult.Status",
         "StudentOutcomeEnum": "apps.academic.models.Outcome",

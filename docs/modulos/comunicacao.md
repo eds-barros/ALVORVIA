@@ -32,6 +32,7 @@ Só membros **ativos** do tenant recebem. Alunos e responsáveis entram quando h
 
 - **Modelo de mensagem.** A publicação usa o modelo `announcement.published`, semeado na migração `0002` e editável em `/app/comunicacao/modelos`. As variáveis são `${name}`, `${title}` e `${body}`. Sem modelo ativo, vale o texto padrão.
 - **Preferências.** Ficam por usuário, categoria e canal, e a ausência de registro equivale a ativo. Quem desliga o e-mail continua vendo o comunicado em `/app/comunicados`.
+- **Lembretes de pagamento (C6.4).** A categoria `billing` é separada de `payments` (confirmações): dá para desligar os lembretes e manter o aviso de pagamento recebido.
 - **Canal push (C3.2).** O navegador inscrito recebe a notificação na publicação. Detalhes em [portal.md §5](portal.md#5-notificacoes-push-rf-com-002).
 - **Envio.** Detalhes no ADR-0030:
   - `EmailDelivery` em fila;

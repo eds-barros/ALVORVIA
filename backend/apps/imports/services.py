@@ -19,8 +19,9 @@ from django.utils import timezone
 
 from apps.audit.interfaces import AuditAction, record
 from apps.core.exceptions import ConflictError, DomainError, NotFoundError
+from apps.imports import balances
 from apps.imports.models import ExternalReference, ImportJob, ImportRow
-from apps.imports.spreadsheet import read_sheet
+from apps.imports.spreadsheet import COLUMNS_BY_KIND, read_sheet
 from apps.imports.validation import validate
 from apps.people.interfaces import PersonData, import_guardianship, import_person, import_student, persons_by_cpf
 
@@ -49,8 +50,14 @@ class Upload:
     data: bytes
 
 
-def create_job(upload: Upload, source_system: str) -> ImportJob:
-    """Lê e valida a planilha e grava o lote na área de staging (situação ``validated``)."""
+def create_job(
+    upload: Upload, source_system: str, *, kind: str = ImportJob.Kind.STUDENTS, unit_ids: set[uuid.UUID] | None = None,
+    actor_id: uuid.UUID | None = None,
+) -> ImportJob:  # fmt: skip
+    """Lê e valida a planilha e grava o lote na área de staging (situação ``validated``).
+
+    ``unit_ids``: unidades que o ator alcança nos saldos; ``None`` = todas.
+    """
     source = " ".join(source_system.split())
     if not source:
         raise _invalid("source_system", "Informe o sistema de origem.")
@@ -59,13 +66,15 @@ def create_job(upload: Upload, source_system: str) -> ImportJob:
     if len(upload.data) > settings.IMPORTS_MAX_BYTES:
         mb = settings.IMPORTS_MAX_BYTES // (1024 * 1024)
         raise _invalid("file", f"O arquivo passa de {mb} MB.", code="import_file_too_large")
-    sheet = read_sheet(upload.name, upload.data, max_rows=settings.IMPORTS_MAX_ROWS)
-    results = validate(sheet, source)
+    sheet = read_sheet(upload.name, upload.data, max_rows=settings.IMPORTS_MAX_ROWS, columns=COLUMNS_BY_KIND[kind])
+    results = balances.validate(sheet, source, unit_ids) if kind == ImportJob.Kind.BALANCES else validate(sheet, source)
     counts = {status: 0 for status in ImportRow.Status.values}
     for row in results:
         counts[row.status] += 1
     with transaction.atomic():
         job = ImportJob.objects.create(
+            kind=kind,
+            created_by=actor_id,
             source_system=source,
             file_name=upload.name[-200:],
             file_sha256=hashlib.sha256(upload.data).hexdigest(),
@@ -176,7 +185,18 @@ def _guardian_id(job: ImportJob, data: dict[str, Any]) -> tuple[uuid.UUID, bool]
     return person_id, True
 
 
+def _import_balance(job: ImportJob, row: ImportRow) -> dict[str, Any]:
+    external_id = row.normalized["external_id"]
+    if _referenced(job, ExternalReference.EntityType.RECEIVABLE, external_id):
+        raise ConflictError("Título já importado deste sistema de origem.", code="import_already_imported")
+    installment_id = balances.save(row.normalized)
+    _reference(job, ExternalReference.EntityType.RECEIVABLE, installment_id, external_id)
+    return {"installment_id": str(installment_id)}
+
+
 def _import_row(job: ImportJob, row: ImportRow) -> dict[str, Any]:
+    if job.kind == ImportJob.Kind.BALANCES:
+        return _import_balance(job, row)
     student = row.normalized["student"]
     if _referenced(job, ExternalReference.EntityType.STUDENT, student["external_id"]):
         raise ConflictError("Aluno já importado deste sistema de origem.", code="import_already_imported")

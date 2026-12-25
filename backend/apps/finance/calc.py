@@ -5,7 +5,7 @@ from __future__ import annotations
 import calendar
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from decimal import ROUND_HALF_EVEN, Decimal
 
 CENT = Decimal("0.01")
@@ -181,3 +181,33 @@ def quote(net: Decimal, due_date: date, on: date, rules: LateTerms) -> Quote:
         fee=money(net * rules.fee_pct / HUNDRED),
         interest=money(net * rules.interest_pct / HUNDRED * days / MONTH_DAYS),
     )
+
+
+SATURDAY = 5
+# Tolerância para a tarefa que não rodou: depois disso, a etapa é perdida, e não enviada com atraso.
+CATCH_UP = timedelta(days=3)
+
+
+def contact_day(due_date: date, offset: int, *, weekdays_only: bool) -> date:
+    """Dia do lembrete. No fim de semana, o aviso até o vencimento é adiantado, e o de atraso, adiado."""
+    day = due_date + timedelta(days=offset)
+    if weekdays_only and day.weekday() >= SATURDAY:
+        after = 7 - day.weekday()
+        return day + timedelta(days=after - 3 if offset <= 0 else after)
+    return day
+
+
+def is_contact_day(due_date: date, offset: int, today: date, *, weekdays_only: bool) -> bool:
+    """O lembrete sai hoje? O de antes do vencimento nunca sai depois dele."""
+    if offset <= 0 and today > due_date:
+        return False
+    day = contact_day(due_date, offset, weekdays_only=weekdays_only)
+    return day <= today <= day + CATCH_UP
+
+
+BUCKETS = (30, 60, 90)
+
+
+def bucket(days: int) -> int:
+    """Faixa do atraso: 0 para 1 a 30 dias, 1 para 31 a 60, 2 para 61 a 90 e 3 acima disso."""
+    return sum(1 for limit in BUCKETS if days > limit)

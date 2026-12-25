@@ -31,7 +31,8 @@ export type NavIcon =
   | "lifebuoy"
   | "history"
   | "door"
-  | "fileUp";
+  | "fileUp"
+  | "clock";
 
 export interface NavItem {
   id: string;
@@ -199,6 +200,33 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     group: "Financeiro",
     module: "finance",
     permission: "finance.discount.approve",
+  },
+  {
+    id: "delinquency",
+    label: "Inadimplência",
+    href: "/app/financeiro/inadimplencia",
+    icon: "clock",
+    group: "Financeiro",
+    module: "finance",
+    permission: "finance.delinquency.view",
+  },
+  {
+    id: "dunning",
+    label: "Régua de cobrança",
+    href: "/app/financeiro/regua",
+    icon: "bell",
+    group: "Financeiro",
+    module: "finance",
+    permission: "finance.dunning.manage",
+  },
+  {
+    id: "balances",
+    label: "Importar saldos",
+    href: "/app/financeiro/saldos",
+    icon: "fileUp",
+    group: "Financeiro",
+    module: "imports",
+    permission: "imports.balance.manage",
   },
   {
     id: "communication",

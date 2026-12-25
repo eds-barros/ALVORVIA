@@ -8,11 +8,13 @@ from rest_framework import serializers
 
 from apps.finance.calc import ZERO
 from apps.finance.discounts import REASON_MAX
+from apps.finance.dunning import MAX_OFFSET, MIN_OFFSET
 from apps.finance.models import (
     ChangePolicy,
     Charge,
     DiscountGrant,
     DiscountType,
+    DunningNotice,
     Installment,
     Payment,
     PaymentPlan,
@@ -116,7 +118,7 @@ class InstallmentChargeSerializer(serializers.Serializer):  # type: ignore[type-
 
 class InstallmentSerializer(serializers.Serializer):  # type: ignore[type-arg]
     id = serializers.UUIDField()
-    enrollment_id = serializers.UUIDField()
+    enrollment_id = serializers.UUIDField(allow_null=True, help_text="Nulo nos saldos importados")
     student_name = serializers.CharField()
     registration_number = serializers.CharField()
     payer_name = serializers.CharField()
@@ -124,6 +126,7 @@ class InstallmentSerializer(serializers.Serializer):  # type: ignore[type-arg]
     plan_name = serializers.CharField()
     sequence = serializers.IntegerField()
     installments_count = serializers.IntegerField()
+    description = serializers.CharField(allow_blank=True, help_text="Só nos saldos importados")
     competence = serializers.DateField()
     due_date = serializers.DateField()
     original_amount = serializers.DecimalField(**MONEY)
@@ -283,12 +286,13 @@ class ChargeAttentionSerializer(serializers.Serializer):  # type: ignore[type-ar
     status = serializers.ChoiceField([Charge.Status.REVIEW.value, Charge.Status.FAILED.value])
     review_reason = serializers.ChoiceField(Charge.ReviewReason.choices, allow_blank=True)
     error = serializers.CharField(allow_blank=True)
-    enrollment_id = serializers.UUIDField()
+    enrollment_id = serializers.UUIDField(allow_null=True)
     installment_id = serializers.UUIDField()
     student_name = serializers.CharField(allow_blank=True)
     payer_name = serializers.CharField(allow_blank=True)
     unit_name = serializers.CharField(allow_blank=True)
     sequence = serializers.IntegerField()
+    description = serializers.CharField(allow_blank=True, help_text="Só nos saldos importados")
     due_date = serializers.DateField()
     installment_status = serializers.ChoiceField(Installment.Status.choices)
     received_on = serializers.DateField(allow_null=True)
@@ -329,6 +333,7 @@ class PortalInstallmentSerializer(serializers.Serializer):  # type: ignore[type-
     period_name = serializers.CharField(allow_blank=True)
     sequence = serializers.IntegerField()
     installments_count = serializers.IntegerField()
+    description = serializers.CharField(allow_blank=True, help_text="Só nos saldos importados")
     competence = serializers.DateField()
     due_date = serializers.DateField()
     net_amount = serializers.DecimalField(**MONEY)
@@ -364,3 +369,68 @@ class EnrollmentFinanceSerializer(serializers.Serializer):  # type: ignore[type-
     discount_types = DiscountTypeSerializer(many=True)
     discounts = DiscountGrantSerializer(many=True)
     installments = InstallmentSerializer(many=True)
+
+
+class DelinquencyBucketSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    amount = serializers.DecimalField(**MONEY)
+    installments = serializers.IntegerField()
+
+
+class DebtorNoticeSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    sent_on = serializers.DateField()
+    outcome = serializers.ChoiceField(DunningNotice.Outcome.choices)
+
+
+class DebtorSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    payer_id = serializers.UUIDField()
+    payer_name = serializers.CharField(allow_blank=True)
+    students = serializers.ListField(child=serializers.CharField())
+    installments = serializers.IntegerField()
+    amount = serializers.DecimalField(**MONEY, help_text="Sem multa e juros")
+    updated_amount = serializers.DecimalField(**MONEY, help_text="Para pagamento hoje")
+    max_delay = serializers.IntegerField(help_text="Dias da parcela mais atrasada")
+    last_notice = DebtorNoticeSerializer(allow_null=True)
+    can_remind = serializers.BooleanField()
+
+
+class DelinquencySerializer(serializers.Serializer):  # type: ignore[type-arg]
+    """Resumo do filtro inteiro e a página de responsáveis."""
+
+    amount = serializers.DecimalField(**MONEY)
+    updated_amount = serializers.DecimalField(**MONEY)
+    installments = serializers.IntegerField()
+    rate = serializers.DecimalField(
+        max_digits=4, decimal_places=1, allow_null=True,
+        help_text="Percentual vencido e não pago do que venceu em 12 meses, sem os saldos importados",
+    )  # fmt: skip
+    buckets = DelinquencyBucketSerializer(many=True, help_text="1 a 30, 31 a 60, 61 a 90 e mais de 90 dias")
+    count = serializers.IntegerField(help_text="Responsáveis com parcela vencida")
+    results = DebtorSerializer(many=True)
+    units = FinanceOptionSerializer(many=True)
+
+
+class ReminderResultSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    outcome = serializers.ChoiceField(DunningNotice.Outcome.choices)
+
+
+class DunningStepInputSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    offset_days = serializers.IntegerField(min_value=MIN_OFFSET, max_value=MAX_OFFSET)
+    subject = serializers.CharField(max_length=120)
+    message = serializers.CharField(max_length=1000)
+    is_active = serializers.BooleanField(default=False)
+
+
+class DunningStepSerializer(DunningStepInputSerializer):
+    id = serializers.UUIDField()
+
+
+class DunningSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    """Régua da escola, horário de contato e o resultado dos últimos 30 dias, em parcelas avisadas."""
+
+    steps = DunningStepSerializer(many=True)
+    start_hour = serializers.IntegerField()
+    end_hour = serializers.IntegerField()
+    weekdays_only = serializers.BooleanField()
+    sent = serializers.IntegerField()
+    no_access = serializers.IntegerField()
+    muted = serializers.IntegerField()

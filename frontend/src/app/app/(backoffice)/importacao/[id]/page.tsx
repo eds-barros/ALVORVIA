@@ -15,9 +15,10 @@ import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Table, TBody, Td, Th, THead } from "@/components/ui/table";
 import type { components } from "@/lib/api/schema";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
 import {
   fieldLabel,
+  IMPORT_KINDS,
   importFileUrl,
   jobStatus,
   ROW_FILTERS,
@@ -53,9 +54,11 @@ export default async function ImportJobPage({
 }) {
   const [{ id }, query, access] = await Promise.all([params, searchParams, getTenantAccess()]);
   requireModule(access, "imports");
-  requirePermission(access, "imports.job.manage");
   if (!isUuid(id)) notFound();
+  // A permissão depende do tipo do lote; a API nega antes de devolver qualquer dado.
   const job = await loadOrRedirect<ImportJob>(`imports/jobs/${id}/`);
+  const kind = IMPORT_KINDS[job.kind];
+  requirePermission(access, kind.permission);
   const statusParam = param(query, "status", 12);
   const status = ROW_FILTERS.some((f) => f.value === statusParam)
     ? statusParam
@@ -75,15 +78,15 @@ export default async function ImportJobPage({
       <PageHeader
         title={job.file_name}
         description={`Origem: ${job.source_system} · ${job.total_rows} linha(s) · enviado em ${formatDateTime(job.created_at)}`}
-        breadcrumbs={[{ label: "Importação", href: "/app/importacao" }, { label: "Relatório" }]}
+        breadcrumbs={[kind.parent, { label: "Relatório" }]}
         actions={<ImportJobActions job={job} />}
       />
       <div className="flex flex-col gap-6">
         {job.status === "importing" ? <ImportProgress /> : null}
         {job.status === "failed" ? (
           <InlineAlert tone="danger" title="A importação foi interrompida">
-            As linhas marcadas como importadas foram gravadas. Envie novamente o arquivo: os alunos
-            já importados são reconhecidos e ficam de fora.
+            As linhas marcadas como importadas foram gravadas. Envie novamente o arquivo:{" "}
+            {kind.resend}
           </InlineAlert>
         ) : null}
         <Card>
@@ -175,6 +178,14 @@ export default async function ImportJobPage({
                       {row.preview ? (
                         <>
                           {row.preview.student_name || "—"}
+                          {row.preview.amount ? (
+                            <span className="block text-xs">
+                              {row.preview.description} · {formatMoney(row.preview.amount)}
+                              {row.preview.due_date
+                                ? ` · vencimento ${formatDate(row.preview.due_date)}`
+                                : ""}
+                            </span>
+                          ) : null}
                           <span className="text-text-muted block text-xs">
                             {[
                               row.preview.unit_code,

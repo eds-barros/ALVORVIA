@@ -14,7 +14,9 @@ import { bff } from "@/lib/client/bff";
 import { useAction } from "@/lib/client/use-action";
 import {
   ACCEPTED_SHEETS,
+  IMPORT_KINDS,
   importFileUrl,
+  type ImportKind,
   MAX_IMPORT_MB,
   MAX_IMPORT_ROWS,
   readyRows,
@@ -24,17 +26,17 @@ import { uploadForm } from "@/lib/people";
 type ImportJob = components["schemas"]["ImportJob"];
 
 /** Links para baixar o modelo da planilha (F-09, passo 1). */
-export function TemplateLinks() {
+export function TemplateLinks({ kind = "students_guardians" }: { kind?: ImportKind }) {
   return (
     <span className="inline-flex flex-wrap gap-2">
       <Button variant="secondary" asChild>
-        <a href={importFileUrl("template")} download>
+        <a href={importFileUrl("template", "xlsx", kind)} download>
           <FileSpreadsheet aria-hidden="true" />
           Modelo XLSX
         </a>
       </Button>
       <Button variant="ghost" asChild>
-        <a href={importFileUrl("template", "csv")} download>
+        <a href={importFileUrl("template", "csv", kind)} download>
           <Download aria-hidden="true" />
           Modelo CSV
         </a>
@@ -44,7 +46,7 @@ export function TemplateLinks() {
 }
 
 /** Envio da planilha (T-180): lê, valida e abre o relatório do lote. */
-export function ImportUploadForm() {
+export function ImportUploadForm({ kind = "students_guardians" }: { kind?: ImportKind }) {
   const router = useRouter();
   const { run, pending, error } = useAction();
 
@@ -61,6 +63,7 @@ export function ImportUploadForm() {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+      <input type="hidden" name="kind" value={kind} />
       {error && !fieldError("file") && !fieldError("source_system") ? (
         <InlineAlert tone="danger" title="Não foi possível enviar a planilha">
           {error.detail}
@@ -69,7 +72,11 @@ export function ImportUploadForm() {
       <Field
         id="import-source"
         label="Sistema de origem"
-        hint="Nome do sistema de onde os dados vieram. Ele identifica os registros importados."
+        hint={
+          kind === "students_guardians"
+            ? "Nome do sistema de onde os dados vieram. Ele identifica os registros importados."
+            : "Use o mesmo nome da importação de alunos, para achar cada um pelo identificador de lá."
+        }
         error={fieldError("source_system")}
         className="sm:max-w-xl"
       >
@@ -114,6 +121,7 @@ export function ImportJobActions({ job }: { job: ImportJob }) {
   const [target, setTarget] = useState<"confirm" | "cancel" | null>(null);
   const { run, pending, error, setError } = useAction();
   const ready = readyRows(job);
+  const kind = IMPORT_KINDS[job.kind];
 
   async function submit() {
     const result = await run(() => bff("POST", `imports/jobs/${job.id}/${target}`));
@@ -143,8 +151,8 @@ export function ImportJobActions({ job }: { job: ImportJob }) {
             error
               ? error.detail
               : target === "confirm"
-                ? `${ready} aluno(s) serão cadastrados com seus responsáveis. ${job.invalid_rows} linha(s) rejeitada(s) ficam de fora. Os cadastros criados não são desfeitos automaticamente.`
-                : "O lote é descartado e o conteúdo das linhas é apagado. Nada foi gravado nos cadastros."
+                ? `${kind.confirm(ready)} ${job.invalid_rows} linha(s) rejeitada(s) ficam de fora. ${kind.irreversible}`
+                : "O lote é descartado e o conteúdo das linhas é apagado. Nada foi gravado."
           }
           confirmLabel={target === "confirm" ? "Importar" : "Cancelar lote"}
           cancelLabel="Voltar"
@@ -166,7 +174,7 @@ export function ImportProgress({ intervalMs = 3000 }: { intervalMs?: number }) {
   }, [router, intervalMs]);
   return (
     <InlineAlert tone="info" title="Importação em andamento">
-      Os cadastros estão sendo gravados. Esta página se atualiza sozinha.
+      As linhas estão sendo gravadas. Esta página se atualiza sozinha.
     </InlineAlert>
   );
 }

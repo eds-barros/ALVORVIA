@@ -1,4 +1,5 @@
 import type { StatusTone } from "@/components/ui/status-badge";
+import { formatMoney } from "@/lib/format";
 
 /**
  * Painel da tela de início (direção e equipe): transforma os dados já expostos pela API em
@@ -63,6 +64,13 @@ export interface DashboardInput {
   charges?: { status: string }[] | null;
   /** Matrículas ativas sem parcelas geradas. */
   unbilled?: { total: number; ready_total: number } | null;
+  /** Parcelas vencidas das unidades do perfil; faixas de 1 a 30, 31 a 60, 61 a 90 e mais dias. */
+  delinquency?: {
+    amount: string;
+    rate: string | null;
+    count: number;
+    buckets: { installments: number }[];
+  } | null;
   attendanceAlerts?: { enrollment_id: string; created_at: string }[] | null;
 }
 
@@ -78,7 +86,8 @@ export interface ActionItem {
 export interface Kpi {
   key: string;
   label: string;
-  value: number;
+  /** Número ou texto pronto (dinheiro). */
+  value: number | string;
   hint: string;
   href: string;
 }
@@ -412,6 +421,32 @@ export function buildDashboard(input: DashboardInput): Dashboard {
       href: "/app/financeiro/cobrancas",
       cta: "Resolver",
     });
+  }
+  if (input.delinquency) {
+    const { amount, rate, count, buckets } = input.delinquency;
+    const href = "/app/financeiro/inadimplencia";
+    const people = plural(count, "responsável", "responsáveis");
+    kpis.push({
+      key: "delinquency",
+      label: "Em atraso",
+      value: formatMoney(amount),
+      hint:
+        rate === null
+          ? people
+          : `${people} · ${Number(rate).toLocaleString("pt-BR")}% do que venceu em 12 meses`,
+      href,
+    });
+    const old = buckets.slice(1).reduce((sum, b) => sum + b.installments, 0);
+    if (old > 0) {
+      actions.push({
+        key: "delinquency",
+        tone: "warning",
+        title: plural(old, "parcela vencida", "parcelas vencidas") + " há mais de 30 dias",
+        detail: "Veja quem são os responsáveis e combine o contato.",
+        href,
+        cta: "Ver responsáveis",
+      });
+    }
   }
   if (input.unbilled && input.unbilled.total > 0) {
     const { total, ready_total: ready } = input.unbilled;

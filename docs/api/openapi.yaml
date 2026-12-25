@@ -5176,6 +5176,62 @@ paths:
                 items:
                   $ref: '#/components/schemas/ChargeAttention'
           description: ''
+  /api/v1/finance/delinquency/:
+    get:
+      operationId: finance_delinquency_retrieve
+      summary: Inadimplência por responsável
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Aluno, RA ou responsável financeiro
+      - in: query
+        name: unit
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delinquency'
+          description: ''
+  /api/v1/finance/delinquency/{payer_id}/reminder/:
+    post:
+      operationId: finance_delinquency_reminder_create
+      summary: Envia um lembrete com as parcelas vencidas do responsável
+      parameters:
+      - in: path
+        name: payer_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReminderResult'
+          description: ''
   /api/v1/finance/discount-types/:
     get:
       operationId: finance_discount_types_list
@@ -5349,6 +5405,116 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DiscountGrant'
+          description: ''
+  /api/v1/finance/dunning/:
+    get:
+      operationId: finance_dunning_retrieve
+      summary: Régua de cobrança
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dunning'
+          description: ''
+  /api/v1/finance/dunning/steps/:
+    post:
+      operationId: finance_dunning_steps_create
+      summary: Cria a etapa
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DunningStepInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DunningStepInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DunningStepInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DunningStep'
+          description: ''
+  /api/v1/finance/dunning/steps/{step_id}/:
+    put:
+      operationId: finance_dunning_steps_update
+      summary: Altera a etapa
+      parameters:
+      - in: path
+        name: step_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DunningStepInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DunningStepInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DunningStepInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DunningStep'
+          description: ''
+    delete:
+      operationId: finance_dunning_steps_destroy
+      summary: Exclui a etapa
+      parameters:
+      - in: path
+        name: step_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/finance/dunning/suggested/:
+    post:
+      operationId: finance_dunning_suggested_create
+      summary: Cria a régua sugerida, desligada
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DunningStep'
           description: ''
   /api/v1/finance/enrollments/{enrollment_id}/:
     get:
@@ -5968,6 +6134,16 @@ paths:
   /api/v1/imports/jobs/:
     get:
       operationId: imports_jobs_list
+      description: 'A permissão depende do tipo do lote: cadastros ou saldos.'
+      parameters:
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - open_balances
+          - students_guardians
+        description: 'Padrão: alunos'
       tags:
       - imports
       security:
@@ -5983,6 +6159,7 @@ paths:
           description: ''
     post:
       operationId: imports_jobs_create
+      description: 'A permissão depende do tipo do lote: cadastros ou saldos.'
       tags:
       - imports
       requestBody:
@@ -6003,6 +6180,7 @@ paths:
   /api/v1/imports/jobs/{job_id}/:
     get:
       operationId: imports_jobs_retrieve
+      description: 'A permissão depende do tipo do lote: cadastros ou saldos.'
       parameters:
       - in: path
         name: job_id
@@ -6024,6 +6202,7 @@ paths:
   /api/v1/imports/jobs/{job_id}/cancel/:
     post:
       operationId: imports_jobs_cancel
+      description: 'A permissão depende do tipo do lote: cadastros ou saldos.'
       parameters:
       - in: path
         name: job_id
@@ -6045,6 +6224,7 @@ paths:
   /api/v1/imports/jobs/{job_id}/confirm/:
     post:
       operationId: imports_jobs_confirm
+      description: 'A permissão depende do tipo do lote: cadastros ou saldos.'
       parameters:
       - in: path
         name: job_id
@@ -6066,6 +6246,7 @@ paths:
   /api/v1/imports/jobs/{job_id}/rejections/:
     get:
       operationId: imports_jobs_rejections
+      description: 'A permissão depende do tipo do lote: cadastros ou saldos.'
       parameters:
       - in: query
         name: file_format
@@ -6096,6 +6277,7 @@ paths:
   /api/v1/imports/jobs/{job_id}/rows/:
     get:
       operationId: imports_jobs_rows
+      description: 'A permissão depende do tipo do lote: cadastros ou saldos.'
       parameters:
       - in: path
         name: job_id
@@ -6131,6 +6313,7 @@ paths:
   /api/v1/imports/template/:
     get:
       operationId: imports_template
+      description: 'A permissão depende do tipo do lote: cadastros ou saldos.'
       parameters:
       - in: query
         name: file_format
@@ -6140,6 +6323,14 @@ paths:
           - csv
           - xlsx
         description: 'Padrão: xlsx'
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - open_balances
+          - students_guardians
+        description: 'Padrão: alunos'
       tags:
       - imports
       security:
@@ -9330,7 +9521,7 @@ components:
         action:
           $ref: '#/components/schemas/ActionEnum'
         outcome:
-          $ref: '#/components/schemas/OutcomeEnum'
+          $ref: '#/components/schemas/AuditEntryOutcomeEnum'
         entity_type:
           type: string
           maxLength: 120
@@ -9369,6 +9560,16 @@ components:
       - actor_type
       - id
       - occurred_at
+    AuditEntryOutcomeEnum:
+      enum:
+      - success
+      - denied
+      - failure
+      type: string
+      description: |-
+        * `success` - Sucesso
+        * `denied` - Negado
+        * `failure` - Falha
     BlankEnum:
       enum:
       - ''
@@ -9609,6 +9810,7 @@ components:
         enrollment_id:
           type: string
           format: uuid
+          nullable: true
         installment_id:
           type: string
           format: uuid
@@ -9620,6 +9822,9 @@ components:
           type: string
         sequence:
           type: integer
+        description:
+          type: string
+          description: Só nos saldos importados
         due_date:
           type: string
           format: date
@@ -9645,6 +9850,7 @@ components:
           type: boolean
       required:
       - can_accept
+      - description
       - due_date
       - enrollment_id
       - error
@@ -10595,6 +10801,60 @@ components:
       required:
       - code
       - valid_from_year
+    Debtor:
+      type: object
+      properties:
+        payer_id:
+          type: string
+          format: uuid
+        payer_name:
+          type: string
+        students:
+          type: array
+          items:
+            type: string
+        installments:
+          type: integer
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Sem multa e juros
+        updated_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Para pagamento hoje
+        max_delay:
+          type: integer
+          description: Dias da parcela mais atrasada
+        last_notice:
+          allOf:
+          - $ref: '#/components/schemas/DebtorNotice'
+          nullable: true
+        can_remind:
+          type: boolean
+      required:
+      - amount
+      - can_remind
+      - installments
+      - last_notice
+      - max_delay
+      - payer_id
+      - payer_name
+      - students
+      - updated_amount
+    DebtorNotice:
+      type: object
+      properties:
+        sent_on:
+          type: string
+          format: date
+        outcome:
+          $ref: '#/components/schemas/DunningOutcomeEnum'
+      required:
+      - outcome
+      - sent_on
     DegreeTypeEnum:
       enum:
       - bachelor
@@ -10613,6 +10873,64 @@ components:
         * `master` - Mestrado
         * `doctorate` - Doutorado
         * `extension` - Extensão
+    Delinquency:
+      type: object
+      description: Resumo do filtro inteiro e a página de responsáveis.
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        updated_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        installments:
+          type: integer
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,1})?$
+          nullable: true
+          description: Percentual vencido e não pago do que venceu em 12 meses, sem
+            os saldos importados
+        buckets:
+          type: array
+          items:
+            $ref: '#/components/schemas/DelinquencyBucket'
+          description: 1 a 30, 31 a 60, 61 a 90 e mais de 90 dias
+        count:
+          type: integer
+          description: Responsáveis com parcela vencida
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Debtor'
+        units:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinanceOption'
+      required:
+      - amount
+      - buckets
+      - count
+      - installments
+      - rate
+      - results
+      - units
+      - updated_amount
+    DelinquencyBucket:
+      type: object
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        installments:
+          type: integer
+      required:
+      - amount
+      - installments
     Diary:
       type: object
       properties:
@@ -11021,6 +11339,89 @@ components:
           type: string
           default: ''
           maxLength: 500
+    Dunning:
+      type: object
+      description: Régua da escola, horário de contato e o resultado dos últimos 30
+        dias, em parcelas avisadas.
+      properties:
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/DunningStep'
+        start_hour:
+          type: integer
+        end_hour:
+          type: integer
+        weekdays_only:
+          type: boolean
+        sent:
+          type: integer
+        no_access:
+          type: integer
+        muted:
+          type: integer
+      required:
+      - end_hour
+      - muted
+      - no_access
+      - sent
+      - start_hour
+      - steps
+      - weekdays_only
+    DunningOutcomeEnum:
+      enum:
+      - sent
+      - no_access
+      - muted
+      type: string
+      description: |-
+        * `sent` - Enviado
+        * `no_access` - Sem acesso ao portal
+        * `muted` - Avisos desligados
+    DunningStep:
+      type: object
+      properties:
+        offset_days:
+          type: integer
+          maximum: 90
+          minimum: -30
+        subject:
+          type: string
+          maxLength: 120
+        message:
+          type: string
+          maxLength: 1000
+        is_active:
+          type: boolean
+          default: false
+        id:
+          type: string
+          format: uuid
+      required:
+      - id
+      - message
+      - offset_days
+      - subject
+    DunningStepInput:
+      type: object
+      properties:
+        offset_days:
+          type: integer
+          maximum: 90
+          minimum: -30
+        subject:
+          type: string
+          maxLength: 120
+        message:
+          type: string
+          maxLength: 1000
+        is_active:
+          type: boolean
+          default: false
+      required:
+      - message
+      - offset_days
+      - subject
     EducationLevelEnum:
       enum:
       - basic
@@ -12173,8 +12574,11 @@ components:
     ImportJobKindEnum:
       enum:
       - students_guardians
+      - open_balances
       type: string
-      description: '* `students_guardians` - Alunos e responsáveis'
+      description: |-
+        * `students_guardians` - Alunos e responsáveis
+        * `open_balances` - Saldos em aberto
     ImportJobStatusEnum:
       enum:
       - validated
@@ -12285,6 +12689,8 @@ components:
         enrollment_id:
           type: string
           format: uuid
+          nullable: true
+          description: Nulo nos saldos importados
         student_name:
           type: string
         registration_number:
@@ -12299,6 +12705,9 @@ components:
           type: integer
         installments_count:
           type: integer
+        description:
+          type: string
+          description: Só nos saldos importados
         competence:
           type: string
           format: date
@@ -12371,6 +12780,7 @@ components:
       - cancel_reason
       - charge
       - competence
+      - description
       - discount_amount
       - due_date
       - due_today
@@ -12649,6 +13059,10 @@ components:
         source_system:
           type: string
           maxLength: 60
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/ImportJobKindEnum'
+          default: students_guardians
       required:
       - file
       - source_system
@@ -13280,12 +13694,14 @@ components:
       - attendance
       - grades
       - payments
+      - billing
       type: string
       description: |-
         * `announcement` - Comunicados
         * `attendance` - Alertas de frequência
         * `grades` - Correções de resultado
         * `payments` - Pagamentos
+        * `billing` - Lembretes de pagamento
     NotificationChannelEnum:
       enum:
       - email
@@ -13414,16 +13830,6 @@ components:
       required:
       - status
       - total
-    OutcomeEnum:
-      enum:
-      - success
-      - denied
-      - failure
-      type: string
-      description: |-
-        * `success` - Sucesso
-        * `denied` - Negado
-        * `failure` - Falha
     PaginatedAuditEntryList:
       type: object
       required:
@@ -14917,6 +15323,9 @@ components:
           type: integer
         installments_count:
           type: integer
+        description:
+          type: string
+          description: Só nos saldos importados
         competence:
           type: string
           format: date
@@ -14969,6 +15378,7 @@ components:
       - charge_state
       - charges_amount
       - competence
+      - description
       - due_date
       - due_today
       - id
@@ -14999,6 +15409,9 @@ components:
           type: integer
         installments_count:
           type: integer
+        description:
+          type: string
+          description: Só nos saldos importados
         competence:
           type: string
           format: date
@@ -15067,6 +15480,7 @@ components:
       - charge_state
       - charges_amount
       - competence
+      - description
       - digitable_line
       - due_date
       - due_today
@@ -15938,6 +16352,13 @@ components:
         * `hourly` - Horista
         * `part_time` - Tempo parcial
         * `full_time` - Tempo integral
+    ReminderResult:
+      type: object
+      properties:
+        outcome:
+          $ref: '#/components/schemas/DunningOutcomeEnum'
+      required:
+      - outcome
     RenewalClassGroup:
       type: object
       properties:
@@ -16436,8 +16857,23 @@ components:
           type: array
           items:
             type: string
+        description:
+          type: string
+          description: Só nos saldos, como o vencimento e o valor
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
       required:
+      - amount
       - birth_date
+      - description
+      - due_date
       - guardians
       - student_name
       - unit_code

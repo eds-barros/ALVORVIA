@@ -1,6 +1,6 @@
 # Módulo `imports` — Importação de dados legados (R1)
 
-Schema: **tenant**. Nível de detalhe: ER. Requisitos: RF-IMP-001, RF-IMP-002 e RF-IMP-004 (C3.3); RF-IMP-003 no C6. Decisões: Q-06 e [ADR-0031](../../adr/0031-importacao-com-staging-e-gravacao-por-linha.md). Dicionário gerado: [dicionario/imports.md](../dicionario/imports.md).
+Schema: **tenant**. Nível de detalhe: ER. Requisitos: RF-IMP-001, RF-IMP-002 e RF-IMP-004 (C3.3); RF-IMP-003 (C6.4). Decisões: Q-06, [ADR-0043](../../adr/0043-saldos-importados-como-parcelas-sem-matricula.md) e [ADR-0031](../../adr/0031-importacao-com-staging-e-gravacao-por-linha.md). Dicionário gerado: [dicionario/imports.md](../dicionario/imports.md).
 
 ## ER
 
@@ -44,9 +44,9 @@ erDiagram
 
 | Entidade | Finalidade | Observações |
 |---|---|---|
-| `ImportJob` | Lote de importação de alunos e responsáveis | Situações `validated`, `importing`, `completed`, `failed` e `cancelled`; nada é gravado nos cadastros antes de `confirmed_at` (HU-IMP-001). O arquivo não é guardado: só nome e hash |
+| `ImportJob` | Lote de importação de cadastros ou de saldos (`kind`) | Situações `validated`, `importing`, `completed`, `failed` e `cancelled`; nada é gravado nos cadastros antes de `confirmed_at` (HU-IMP-001). O arquivo não é guardado: só nome e hash |
 | `ImportRow` | Linha da planilha na área de staging | `raw` (como veio) e `normalized` (após limpeza) são **restritos** e expurgados; `issues` lista campo, gravidade e mensagem, sem dado pessoal; situações `valid`, `warning`, `invalid`, `imported` e `failed`; índice `(job, status)` |
-| `ExternalReference` | Origem de registros importados (RF-IMP-004) | Única por (`source_system`, `entity_type`, `external_id`); `entity_type` é `student` ou `person`; torna a reimportação idempotente |
+| `ExternalReference` | Origem de registros importados (RF-IMP-004) | Única por (`source_system`, `entity_type`, `external_id`); `entity_type` é `student`, `person` ou `receivable` (título importado); torna a reimportação idempotente |
 
 Justificativas:
 

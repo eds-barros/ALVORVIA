@@ -109,7 +109,8 @@ def _send(charge: Charge) -> None:
                 payer=Payer(str(item.account.payer_person_id), payer.full_name, payer.cpf),
                 amount=charge.amount,
                 due_date=charge.due_date,
-                description=f"Parcela {item.sequence} de {item.account.plan.installments_count}",
+                # A descrição importada fica de fora: pode citar o aluno, e o gateway só recebe quem paga.
+                description="Saldo anterior" if item.description else item.label.capitalize(),
                 terms=charge_terms(charge),
                 pix_only=charge.is_day_only,
             )

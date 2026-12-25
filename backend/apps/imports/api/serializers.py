@@ -10,6 +10,7 @@ from apps.imports.models import ImportJob, ImportRow
 class JobUploadSerializer(serializers.Serializer):  # type: ignore[type-arg]
     file = serializers.FileField()
     source_system = serializers.CharField(max_length=60)
+    kind = serializers.ChoiceField(ImportJob.Kind.choices, default=ImportJob.Kind.STUDENTS.value)
 
 
 class ImportJobSerializer(serializers.ModelSerializer):  # type: ignore[type-arg]
@@ -34,6 +35,9 @@ class RowPreviewSerializer(serializers.Serializer):  # type: ignore[type-arg]
     birth_date = serializers.CharField(allow_null=True)
     unit_code = serializers.CharField()
     guardians = serializers.ListField(child=serializers.CharField())
+    description = serializers.CharField(allow_blank=True, help_text="Só nos saldos, como o vencimento e o valor")
+    due_date = serializers.DateField(allow_null=True)
+    amount = serializers.DecimalField(max_digits=12, decimal_places=2, allow_null=True)
 
 
 class ImportRowSerializer(serializers.Serializer):  # type: ignore[type-arg]

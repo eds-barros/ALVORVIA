@@ -635,7 +635,19 @@ Cenário: Lembrete D-3
   Dado régua com lembrete 3 dias antes do vencimento por e-mail
   Quando faltam 3 dias para o vencimento de uma parcela em aberto
   Então o responsável financeiro recebe e-mail com segunda via
+
+Cenário: Fora do horário de contato
+  Dado horário de contato das 9h às 18h, de segunda a sexta
+  Quando a etapa cai às 20h ou no domingo
+  Então a mensagem espera o próximo horário permitido
+
+Cenário: Sem repetição
+  Dado responsável com duas parcelas na mesma etapa
+  Quando a rotina roda várias vezes no dia
+  Então ele recebe uma única mensagem, com as duas parcelas
 ```
+
+Na C6.4, a mensagem leva ao portal, onde estão o PIX e o boleto atuais; o boleto não vai anexado.
 
 ## 9. Portal (POR)
 
@@ -710,4 +722,24 @@ Cenário: Linhas inválidas
 Cenário: Origem rastreada
   Quando confirmo a importação
   Então cada registro guarda sistema e identificador de origem
+```
+
+### HU-IMP-002 — Importar saldos em aberto · C · M
+**Como** Financeiro em implantação, **quero** importar as dívidas do sistema anterior, **para** receber e cobrar tudo em um só lugar.
+Requisitos: RF-IMP-003, RF-IMP-004.
+
+```gherkin
+Cenário: Saldo vira parcela
+  Dado aluno já cadastrado e planilha com um título de R$ 850,00 vencido
+  Quando confirmo a importação
+  Então a parcela aparece no Financeiro e no portal de quem paga por R$ 850,00, sem multa nem juros novos
+
+Cenário: Responsável sem vínculo
+  Dado título com CPF de quem não é responsável pelo aluno
+  Quando executo a validação
+  Então a linha é rejeitada
+
+Cenário: Mesmo arquivo duas vezes
+  Quando envio de novo um título já importado da mesma origem
+  Então a linha é rejeitada e a dívida não duplica
 ```

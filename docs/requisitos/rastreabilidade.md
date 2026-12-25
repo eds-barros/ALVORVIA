@@ -45,24 +45,25 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-ACA-004 | Apurar resultado final | RF-ACA-007, RF-ACA-008, RN-ACA-001, RN-ACA-004 | `apps/academic/results.py`, `council.py` | `test_results_api.py` | Implementada (C5.3) |
 | HU-ACA-005 | Boletim | RF-ACA-009, RF-POR-002 | `apps/academic/report_cards.py` | `test_results_api.py` | Implementada (C5.3) |
 | HU-ACA-006 | Alerta de frequência | RF-ACA-018, RN-ACA-009 | `apps/academic/frequency.py` | `test_diary_api.py` | Implementada (C5.1) |
-| HU-ACA-007 | Calendário de provas | RF-ACA-019, RF-POR-002 | `apps/academic/exams.py`; telas `/app/calendario`, `/portal/academico` | `test_exams_api.py`; `exams.test.tsx` | Em revisão |
+| HU-ACA-007 | Calendário de provas | RF-ACA-019, RF-POR-002 | `apps/academic/exams.py`; telas `/app/calendario`, `/portal/academico` | `test_exams_api.py`; `exams.test.tsx` | Implementada |
 | HU-FIN-001 | Planos de pagamento | RF-FIN-001, RN-FIN-001, RN-FIN-008 | `apps/finance/plans.py`, `calc.py` | `test_finance_api.py`, `test_calc.py` | Implementada (C6.1) |
 | HU-FIN-002 | Emitir boleto e PIX | RF-FIN-004, RN-FIN-010 | `apps/finance/charges.py`, `adapters/` | `test_charges_api.py`, `test_gateway.py` | Implementada (C6.3); sandbox pendente |
 | HU-FIN-003 | Baixa automática | RF-FIN-005, RN-FIN-006 | `apps/finance/settlement.py` | `test_charges_api.py` | Implementada (C6.3); sandbox pendente |
 | HU-FIN-004 | Encargos e descontos | RF-FIN-003, RF-FIN-006, RN-FIN-004, RN-FIN-005 | `apps/finance/calc.py`, `payments.py` | `test_calc.py`, `test_payments_api.py` | Implementada (C6.2) |
-| HU-FIN-005 | Régua de cobrança | RF-FIN-008, RN-FIN-009 | _pendente_ | _pendente_ | Especificada |
+| HU-FIN-005 | Régua de cobrança | RF-FIN-008, RN-FIN-009 | `apps/finance/dunning.py`, `delinquency.py`; telas `/app/financeiro/regua`, `/app/financeiro/inadimplencia` | `test_dunning_api.py`; `finance-dunning.test.tsx` | Implementada (C6.4) |
 | HU-POR-001 | Visão de vários filhos | RF-POR-001 | `apps/portal` (§12) | `apps/portal/tests/test_portal_api.py` | Implementada (C3.2) |
 | HU-POR-002 | Financeiro no portal | RF-POR-003 | `api/charge_views.py`, `/portal/financeiro` | `test_charges_api.py`, `finance-charges.test.tsx` | Implementada (C6.3) |
 | HU-POR-003 | Atualizar dados cadastrais | RF-POR-006 | _pendente_ | _pendente_ | Especificada |
 | HU-POR-004 | Direitos do titular | RF-POR-011, RN-LGPD-007 | _pendente_ | _pendente_ | Especificada |
 | HU-COM-001 | Comunicado segmentado | RF-COM-001, RF-COM-002, RF-COM-003 | `apps/communication` (§11) | `apps/communication/tests/test_communication_api.py` | Implementada (C3.1; push no C3.2) |
 | HU-IMP-001 | Importar cadastros legados | RF-IMP-001, RF-IMP-002, RF-IMP-004 | `apps/imports` (§13) | `apps/imports/tests/test_imports_api.py` | Implementada (C3.3) |
+| HU-IMP-002 | Importar saldos em aberto | RF-IMP-003, RF-IMP-004 | `apps/imports/balances.py`, `apps/finance/receivables.py`; tela `/app/financeiro/saldos` | `test_balances_api.py`; `imports.test.tsx` | Implementada (C6.4) |
 
 ## 2. Requisitos da R1 ainda sem história detalhada
 
 Requisitos de R1 que serão detalhados em histórias na Parte A do ciclo do respectivo módulo (RF-PLT-003, RF-PLT-010, RF-IAM-009, RF-IAM-010 e RF-AUD-003 foram atendidos no C1B.1, §6):
 
-RF-NUC-007, RF-CAD-008, RF-POR-004, RF-POR-005, RF-BI-002, RF-IMP-003
+RF-NUC-007, RF-CAD-008, RF-POR-004, RF-POR-005, RF-BI-002
 
 ## 3. Regras transversais
 

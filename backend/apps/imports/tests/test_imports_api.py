@@ -153,6 +153,9 @@ def test_staging_preview_and_report_without_writing(api: Any, world: dict[str, A
         "birth_date": "2015-02-10",
         "unit_code": "SEDE",
         "guardians": ["Rita Teste", "Pessoa Existente"],
+        "description": "",
+        "due_date": None,
+        "amount": None,
     }
     with schema_context(world["tenant"].schema_name):
         assert Person.objects.count() == before  # nada gravado antes da confirmação

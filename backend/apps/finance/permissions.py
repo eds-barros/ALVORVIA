@@ -24,6 +24,16 @@ PERMISSIONS = [
         roles=("finance",),
     ),
     PermissionDef(
+        "finance.delinquency.view",
+        "Consultar a inadimplência",
+        roles=("director", "finance"),
+    ),
+    PermissionDef(
+        "finance.dunning.manage",
+        "Configurar a régua de cobrança e enviar lembretes",
+        roles=("finance",),
+    ),
+    PermissionDef(
         # Sem perfil padrão além do Administrador: quem troca a chave decide a conta que recebe.
         "finance.gateway.manage",
         "Configurar o gateway de pagamento",

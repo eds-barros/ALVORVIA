@@ -133,6 +133,17 @@ def student_person_ids(person_ids: Any) -> set[uuid.UUID]:
     return set(Student.all_objects.filter(person_id__in=list(person_ids)).values_list("person_id", flat=True))
 
 
+def students_by_registration(numbers: Any) -> dict[str, uuid.UUID]:
+    """Alunos por RA."""
+    rows = Student.objects.filter(registration_number__in=[n for n in numbers if n])
+    return dict(rows.values_list("registration_number", "id"))
+
+
+def students_by_person(person_ids: Any) -> dict[uuid.UUID, uuid.UUID]:
+    """Aluno de cada pessoa."""
+    return dict(Student.objects.filter(person_id__in=list(person_ids)).values_list("person_id", "id"))
+
+
 def has_possible_duplicate(full_name: str, birth_date: date | None, mother_name: str = "") -> bool:
     """RN-CAD-001: já há cadastro com o mesmo nome, nascimento e mãe?"""
     return bool(services.possible_duplicates(full_name, birth_date, mother_name))
@@ -496,6 +507,8 @@ __all__ = [
     "student_infos",
     "student_is_complete",
     "student_person_ids",
+    "students_by_person",
+    "students_by_registration",
     "submit_document",
     "teacher_for_user",
     "teacher_is_active",

@@ -9,7 +9,7 @@ from openpyxl import Workbook
 
 from apps.core.exceptions import DomainError
 from apps.imports.spreadsheet import build_xlsx, read_sheet, safe_cell, template
-from apps.imports.validation import RowResult, _cpf, parse_date
+from apps.imports.validation import RowResult, parse_date, read_cpf
 
 
 def _xlsx(rows: list[list[object]]) -> bytes:
@@ -47,7 +47,7 @@ def test_xlsx_cells_are_converted_to_text() -> None:
              "unidade_codigo": "SEDE", "aluno_cpf": "1000000028"}),
     ]  # fmt: skip
     row = RowResult(2, sheet.rows[0][1])
-    assert _cpf(row, "aluno_cpf") == "01000000028"  # zeros à esquerda restaurados
+    assert read_cpf(row, "aluno_cpf") == "01000000028"  # zeros à esquerda restaurados
 
 
 def test_xlsx_without_header_and_date_formats() -> None:

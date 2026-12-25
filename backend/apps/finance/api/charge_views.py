@@ -76,6 +76,7 @@ def _attention_rows(items: Iterable[Charge]) -> list[dict[str, Any]]:
                 "payer_name": payers.get(account.payer_person_id, ""),
                 "unit_name": units.get(account.unit_id, ""),
                 "sequence": item.sequence,
+                "description": item.description,
                 "due_date": item.due_date,
                 "installment_status": item.status,
                 "expected_amount": expected,
@@ -239,7 +240,7 @@ def _portal_rows(items: Iterable[Installment]) -> list[dict[str, Any]]:
         c.installment_id: c
         for c in Charge.objects.filter(installment__in=items, status__in=[*Charge.CURRENT, Charge.Status.REVIEW])
     }
-    infos = _periods(items)
+    periods = period_names({x.account.plan.academic_period_id for x in items if x.account.plan})
     rows = []
     for x in items:
         charge = live.get(x.id)
@@ -253,9 +254,10 @@ def _portal_rows(items: Iterable[Installment]) -> list[dict[str, Any]]:
             {
                 "id": x.id,
                 "student_id": x.account.student_id,
-                "period_name": infos.get(x.account.enrollment_id, ""),
+                "period_name": periods.get(x.account.plan.academic_period_id, "") if x.account.plan else "",
                 "sequence": x.sequence,
-                "installments_count": x.account.plan.installments_count,
+                "installments_count": x.account.installments_count,
+                "description": x.description,
                 "competence": x.competence,
                 "due_date": x.due_date,
                 "net_amount": x.net_amount,
@@ -291,11 +293,6 @@ def _charge_state(charge: Charge | None, *, is_open: bool, is_payable: bool, has
     if not has_gateway:
         return "unavailable"
     return "failed" if charge is not None and charge.status == Charge.Status.FAILED else "available"
-
-
-def _periods(items: list[Installment]) -> dict[uuid.UUID, str]:
-    names = period_names({x.account.plan.academic_period_id for x in items})
-    return {x.account.enrollment_id: names.get(x.account.plan.academic_period_id, "") for x in items}
 
 
 class PortalInstallmentListView(PortalFinanceView):

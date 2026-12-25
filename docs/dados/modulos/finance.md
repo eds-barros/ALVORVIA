@@ -108,13 +108,14 @@ erDiagram
 |---|---|---|
 | `PaymentPlan` | Plano por unidade e período, com valor, vencimento e regras de entrada e saída (RF-FIN-001) | Nome único por unidade e período; valores positivos; dia de 1 a 31 |
 | `PaymentPlanLevel` | Séries do plano; repete unidade, período e situação para o banco garantir a regra | Um só plano ativo por (`unit_id`, `academic_period_id`, `level_id`) |
-| `EnrollmentAccount` | Conta da matrícula: plano aplicado e quem paga | `enrollment_id` único — garante a geração única (RN-FIN-002) |
+| `EnrollmentAccount` | Conta da matrícula: plano aplicado e quem paga. Sem matrícula e sem plano nos saldos importados (C6.4) | `enrollment_id` único — garante a geração única (RN-FIN-002); matrícula e plano vêm juntos ou faltam juntos; uma conta importada por aluno, responsável e unidade |
 | `Installment` | Título a receber (parcela) | Única por (`account`, `sequence`); índice `(status, due_date)`; "vencida" é calculada |
 | `DiscountType` | Tipo de desconto: bolsa, irmãos, convênio ou comercial, com percentual sugerido (RF-FIN-003) | Percentual entre 0 e 100 |
 | `DiscountGrant` | Desconto concedido a uma matrícula, com aprovação por alçada | Status `pending`, `approved`, `rejected`, `revoked`; percentual acima de 0 e até 100; justificativa obrigatória |
 | `Charge` | Boleto com PIX, ou só PIX, emitido no gateway (RF-FIN-004) | Única por (`provider`, `external_id`); uma só cobrança vigente por parcela |
 | `Payment` | Baixa manual (C6.2) ou pelo gateway (C6.3, RF-FIN-005) | Baixa positiva e estorno negativo; um só estorno por baixa (`reverses` único, RN-FIN-007); um pagamento por cobrança (`charge` único, RN-FIN-006). Sem usuário (`recorded_by` vazio) quando veio do gateway |
-| `DunningRule` / `DunningStep` / `DunningExecution` | Régua de cobrança (RF-FIN-008) | Única por (`step`, `installment`) — evita envio duplicado |
+| `DunningStep` | Etapa da régua de cobrança (RF-FIN-008, C6.4) | Uma etapa por dia (`offset_days` único), de -30 a 90 |
+| `DunningNotice` | Aviso de uma parcela: enviado, sem acesso ou desativado | Única por (`installment`, `offset_days`, `due_date`) — evita envio duplicado; sem `offset_days` no lembrete manual |
 
 ## Justificativas
 

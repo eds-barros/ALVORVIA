@@ -124,6 +124,8 @@ def payment_received(event: OutboxEvent) -> None:
     student = student_info(student_id)
     if student is None or payer is None or payer not in portal_user_ids(student_id, timezone.localdate()):
         return
+    sequence = event.payload["sequence"]
+    what = f"da parcela {sequence}" if sequence else "de um saldo anterior"
     notify(
         {payer},
         Notice(
@@ -131,10 +133,7 @@ def payment_received(event: OutboxEvent) -> None:
             source_type=event.event_type,
             source_id=event.id,
             title="Pagamento confirmado",
-            body=(
-                f"Recebemos o pagamento da parcela {event.payload['sequence']} de {student.name}.\n\n"
-                "Veja os detalhes no portal, em Financeiro."
-            ),
+            body=(f"Recebemos o pagamento {what} de {student.name}.\n\nVeja os detalhes no portal, em Financeiro."),
             push_body="Um pagamento foi confirmado. Abra o ALVORVIA para ver.",
             url="/portal/financeiro",
         ),

@@ -10,6 +10,7 @@ import {
   type DashboardAnnouncement,
   type DashboardEvent,
   type DashboardImportJob,
+  type DashboardInput,
   type DashboardPeriod,
   greeting,
   UPCOMING_DAYS,
@@ -71,6 +72,7 @@ export default async function BackofficeHomePage() {
     unbilled,
     discountRequests,
     charges,
+    delinquency,
   ] = await Promise.all([
     load<DashboardPeriod[]>(calendar, { label: "períodos", path: "institution/periods/" }, failed),
     load<DashboardAnnouncement[]>(
@@ -141,6 +143,11 @@ export default async function BackofficeHomePage() {
       { label: "cobranças", path: "finance/charges/attention/" },
       failed,
     ),
+    load<NonNullable<DashboardInput["delinquency"]>>(
+      has("finance") && can("finance.delinquency.view"),
+      { label: "inadimplência", path: "finance/delinquency/?page_size=1" },
+      failed,
+    ),
   ]);
 
   const dashboard = buildDashboard({
@@ -159,6 +166,7 @@ export default async function BackofficeHomePage() {
     unbilled,
     discountRequests,
     charges,
+    delinquency,
   });
   const firstName = access.display_name.split(" ")[0] ?? "";
 

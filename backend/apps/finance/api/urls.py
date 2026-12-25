@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from apps.finance.api import charge_views, views
+from apps.finance.api import charge_views, dunning_views, views
 
 urlpatterns = [
     path("options/", views.PlanOptionsView.as_view(), name="finance-options"),
@@ -59,6 +59,12 @@ urlpatterns = [
         views.EnrollmentDiscountView.as_view(),
         name="finance-enrollment-discounts",
     ),
+    path("delinquency/", dunning_views.DelinquencyView.as_view(), name="finance-delinquency"),
+    path("delinquency/<uuid:payer_id>/reminder/", dunning_views.ReminderView.as_view(), name="finance-reminder"),
+    path("dunning/", dunning_views.DunningView.as_view(), name="finance-dunning"),
+    path("dunning/steps/", dunning_views.DunningStepListView.as_view(), name="finance-dunning-steps"),
+    path("dunning/suggested/", dunning_views.DunningSuggestedView.as_view(), name="finance-dunning-suggested"),
+    path("dunning/steps/<uuid:step_id>/", dunning_views.DunningStepView.as_view(), name="finance-dunning-step"),
     path("pending/", views.PendingListView.as_view(), name="finance-pending"),
     path("generate/", views.GenerateView.as_view(), name="finance-generate"),
     path("enrollments/<uuid:enrollment_id>/", views.EnrollmentFinanceView.as_view(), name="finance-enrollment"),

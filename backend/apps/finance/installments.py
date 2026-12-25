@@ -110,7 +110,7 @@ def sync(enrollment_id: uuid.UUID) -> int:
         .filter(enrollment_id=enrollment_id)
         .first()
     )
-    if account is None or info is None:
+    if account is None or account.plan is None or info is None:
         return 0
     if account.unit_id != info.unit_id:
         record(

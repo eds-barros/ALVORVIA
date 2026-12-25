@@ -9,7 +9,7 @@ from django_tenants.utils import get_public_schema_name, get_tenant_model, schem
 from tenant_schemas_celery.task import TenantTask
 
 from apps.core.tasks import TenantAtomicTask
-from apps.finance import charges, settlement
+from apps.finance import charges, dunning, settlement
 
 
 @shared_task(base=TenantAtomicTask, name="apps.finance.tasks.process_charge")
@@ -31,6 +31,12 @@ def process_charges() -> int:
 def issue_charges() -> int:
     """Emite as cobranças das parcelas que estão para vencer."""
     return charges.issue_upcoming()
+
+
+@shared_task(base=TenantTask, name="apps.finance.tasks.send_reminders")
+def send_reminders() -> int:
+    """Envia os lembretes da régua que caem hoje, dentro do horário da unidade."""
+    return dunning.send_due()
 
 
 def _schemas() -> list[str]:
@@ -55,4 +61,13 @@ def issue_charges_all_tenants() -> int:
     for schema in schemas:
         with schema_context(schema):
             issue_charges.delay()
+    return len(schemas)
+
+
+@shared_task(name="apps.finance.tasks.send_reminders_all_tenants")
+def send_reminders_all_tenants() -> int:
+    schemas = _schemas()
+    for schema in schemas:
+        with schema_context(schema):
+            send_reminders.delay()
     return len(schemas)

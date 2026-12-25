@@ -6,6 +6,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { type Dashboard, relativeDay, UPCOMING_DAYS } from "@/lib/dashboard";
 import { formatDate } from "@/lib/format";
 import { eventKindLabel } from "@/lib/institution";
+import { cn } from "@/lib/utils";
 
 const TONE_LABEL = { danger: "Urgente", warning: "Atenção", info: "Para hoje" } as const;
 
@@ -26,10 +27,14 @@ export function HomeDashboard({ dashboard, today, unavailable, showEvents }: Hom
       {kpis.length > 0 && (
         <ul
           aria-label="Indicadores"
-          className="border-border bg-border grid gap-px overflow-hidden rounded-lg border sm:grid-cols-2 xl:grid-cols-4"
+          className="border-border bg-border flex flex-wrap gap-px overflow-hidden rounded-lg border"
         >
           {kpis.map((kpi) => (
-            <li key={kpi.key} className="bg-surface">
+            <li
+              key={kpi.key}
+              // Cresce para a última linha não deixar um vão na grade.
+              className={cn("bg-surface grow", kpis.length > 4 ? "basis-60" : "basis-44")}
+            >
               <Link
                 href={kpi.href}
                 className="hover:bg-surface-muted block h-full p-5 transition-colors focus-visible:-outline-offset-2"

@@ -49,6 +49,8 @@
 | T-154 | Descontos, bolsas e aprovações por alçada | Financeiro, Direção | HU-FIN-004, HU-MAT-006 | 1 | M | — |
 | T-155 | Cobranças a resolver | Financeiro | HU-FIN-003 | 1 | M | — |
 | T-156 | Conta do gateway | Administrador | HU-FIN-002 | 1 | M | — |
+| T-157 | Régua de cobrança | Financeiro | HU-FIN-005 | 1 | M | — |
+| T-158 | Importar saldos | Financeiro | HU-IMP-002 | 1 | M | — |
 | T-160 | Comunicados (lista e criação) | Secretaria, Coordenação | HU-COM-001 | 1 | M | — |
 | T-161 | Acompanhamento de leitura | Secretaria, Coordenação | HU-COM-001 | 1 | M | — |
 | T-170 | Instituição, unidades, períodos e calendário (com provas) | Administrador, Direção, Secretaria | HU-NUC-001..004, HU-ACA-007 | 1 | M | — |

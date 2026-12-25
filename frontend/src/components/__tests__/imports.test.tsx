@@ -8,6 +8,7 @@ import {
   ImportUploadForm,
   TemplateLinks,
 } from "@/components/imports/imports";
+import { ImportJobTable } from "@/components/imports/job-table";
 import type { components } from "@/lib/api/schema";
 import { fieldLabel, importFileUrl, jobStatus, readyRows, rowStatus } from "@/lib/imports";
 import { axeViolations, formatViolations } from "@/test/axe";
@@ -77,6 +78,10 @@ describe("lib/imports", () => {
       "/api/bff/imports/jobs/j1/rejections?file_format=xlsx",
     );
     expect(readyRows(JOB)).toBe(8);
+    expect(fieldLabel("valor_em_aberto")).toBe("Valor em aberto");
+    expect(importFileUrl("template", "xlsx", "open_balances")).toBe(
+      "/api/bff/imports/template?file_format=xlsx&kind=open_balances",
+    );
   });
 });
 
@@ -178,5 +183,52 @@ describe("ações do lote", () => {
     unmount();
     act(() => vi.advanceTimersByTime(2000));
     expect(routerMock.refresh).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("saldos em aberto", () => {
+  const balances: ImportJob = { ...JOB, kind: "open_balances" };
+
+  it("envia o tipo do lote e baixa o modelo de saldos", async () => {
+    stubFetch(() => jsonResponse(balances, 201));
+    const user = userEvent.setup();
+    render(
+      <>
+        <TemplateLinks kind="open_balances" />
+        <ImportUploadForm kind="open_balances" />
+      </>,
+    );
+    expect(screen.getByRole("link", { name: /Modelo CSV/ })).toHaveAttribute(
+      "href",
+      "/api/bff/imports/template?file_format=csv&kind=open_balances",
+    );
+    expect(screen.getByText(/mesmo nome da importação de alunos/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Enviar e validar/ }));
+    expect((calls[0]?.body as FormData).get("kind")).toBe("open_balances");
+  });
+
+  it("explica o efeito antes de confirmar", async () => {
+    const user = userEvent.setup();
+    render(<ImportJobActions job={balances} />);
+    await user.click(screen.getByRole("button", { name: "Importar 8 linha(s)" }));
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(
+      "8 saldo(s) serão lançados no Financeiro",
+    );
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("cancele-o na lista de parcelas");
+  });
+
+  it("lista os lotes enviados", async () => {
+    const { container } = render(
+      <ImportJobTable
+        jobs={[
+          balances,
+          { ...balances, id: "j2", status: "completed", imported_rows: 7, failed_rows: 1 },
+        ]}
+      />,
+    );
+    expect(screen.getAllByRole("link")[1]).toHaveAttribute("href", "/app/importacao/j2");
+    expect(screen.getByText("8 prontas, 2 rejeitada(s)")).toBeInTheDocument();
+    expect(screen.getByText("7 importada(s), 1 falha(s)")).toBeInTheDocument();
+    expect(formatViolations(await axeViolations(container))).toBe("");
   });
 });

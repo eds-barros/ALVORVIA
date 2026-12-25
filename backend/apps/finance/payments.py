@@ -26,7 +26,7 @@ Status = Installment.Status
 
 @dataclass(frozen=True, kw_only=True)
 class PaymentReceived(DomainEvent):
-    """Parcela paga, no balcão ou pelo gateway. Leva só identificadores e o número da parcela."""
+    """Parcela paga, no balcão ou pelo gateway. Leva só identificadores e o número (zero: saldo importado)."""
 
     event_type: ClassVar[str] = "PaymentReceived"
     aggregate_type: ClassVar[str] = "finance.Payment"
@@ -75,7 +75,7 @@ def register(
     publish(
         PaymentReceived(
             aggregate_id=payment.id, installment_id=item.id, student_id=item.account.student_id,
-            payer_person_id=item.account.payer_person_id, sequence=item.sequence,
+            payer_person_id=item.account.payer_person_id, sequence=0 if item.description else item.sequence,
         )
     )  # fmt: skip
     charges.follow(item)
@@ -130,7 +130,8 @@ def reverse(installment_id: uuid.UUID, reason: str, *, actor_id: uuid.UUID) -> P
         changes={"reverses": [None, str(paid.id)], "amount": [None, str(reversal.amount)]}, reason=reason,
     )  # fmt: skip
     # Descontos e movimentações registrados enquanto ela estava paga passam a valer.
-    sync(item.account.enrollment_id)
+    if item.account.enrollment_id is not None:
+        sync(item.account.enrollment_id)
     return reversal
 
 

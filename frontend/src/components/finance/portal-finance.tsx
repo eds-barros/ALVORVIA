@@ -46,7 +46,7 @@ function Rows({
               className="hover:bg-surface-muted flex min-h-14 items-center justify-between gap-3 py-3"
             >
               <span>
-                <span className="font-medium">{formatMonth(x.competence)}</span>
+                <span className="font-medium">{x.description || formatMonth(x.competence)}</span>
                 <span className="text-text-muted block text-xs">
                   {x.paid_on
                     ? `Paga em ${formatDate(x.paid_on)}`

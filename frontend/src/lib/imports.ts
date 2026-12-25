@@ -47,9 +47,35 @@ export function readyRows(job: { valid_rows: number; warning_rows: number }): nu
   return job.valid_rows + job.warning_rows;
 }
 
+export type ImportKind = "students_guardians" | "open_balances";
+
+/** Permissão, lugar no menu e textos de cada tipo de lote. */
+export const IMPORT_KINDS = {
+  students_guardians: {
+    permission: "imports.job.manage",
+    parent: { label: "Importação", href: "/app/importacao" },
+    confirm: (ready: number) => `${ready} aluno(s) serão cadastrados com seus responsáveis.`,
+    irreversible: "Os cadastros criados não são desfeitos automaticamente.",
+    resend: "os alunos já importados são reconhecidos e ficam de fora.",
+  },
+  open_balances: {
+    permission: "imports.balance.manage",
+    parent: { label: "Importar saldos", href: "/app/financeiro/saldos" },
+    confirm: (ready: number) =>
+      `${ready} saldo(s) serão lançados no Financeiro, e as famílias passam a vê-los no portal.`,
+    irreversible: "Para desfazer um saldo, cancele-o na lista de parcelas.",
+    resend: "os títulos já importados são reconhecidos e ficam de fora.",
+  },
+} as const;
+
 /** Endereço de download pelo BFF (o navegador envia o cookie de sessão). */
-export function importFileUrl(path: string, format: "xlsx" | "csv" = "xlsx"): string {
-  return `/api/bff/imports/${path.replace(/^\/+|\/+$/g, "")}?file_format=${format}`;
+export function importFileUrl(
+  path: string,
+  format: "xlsx" | "csv" = "xlsx",
+  kind: ImportKind = "students_guardians",
+): string {
+  const query = kind === "students_guardians" ? "" : `&kind=${kind}`;
+  return `/api/bff/imports/${path.replace(/^\/+|\/+$/g, "")}?file_format=${format}${query}`;
 }
 
 const FIELD_NAMES: Record<string, string> = {
@@ -68,10 +94,22 @@ const FIELD_NAMES: Record<string, string> = {
   financeiro: "responsável financeiro",
 };
 
+/** Colunas da planilha de saldos. */
+const BALANCE_FIELDS: Record<string, string> = {
+  titulo_id_legado: "Identificador do título",
+  aluno_ra: "RA do aluno",
+  responsavel_id_legado: "Identificador de quem paga",
+  responsavel_cpf: "CPF de quem paga",
+  descricao: "Descrição",
+  vencimento: "Vencimento",
+  valor_em_aberto: "Valor em aberto",
+};
+
 /** Nome legível do campo da planilha no relatório. */
 export function fieldLabel(field: string): string {
   if (!field) return "Linha";
   if (field === "unidade_codigo") return "Unidade";
+  if (BALANCE_FIELDS[field]) return BALANCE_FIELDS[field];
   const [, slot, rest] = /^responsavel(\d)_(.+)$/.exec(field) ?? [];
   if (slot && rest) return `Responsável ${slot}: ${FIELD_NAMES[rest] ?? rest}`;
   const name = field.replace(/^aluno_/, "");

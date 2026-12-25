@@ -111,7 +111,7 @@ def parse_date(value: str) -> date | None:
     return None
 
 
-def _cpf(row: RowResult, column: str) -> str | None:
+def read_cpf(row: RowResult, column: str) -> str | None:
     value = row.raw.get(column, "")
     if not value:
         return None
@@ -202,7 +202,7 @@ def _student(row: RowResult, ctx: _Context) -> dict[str, Any]:
     name = _name(row, "aluno_nome", required=True, label="o nome do aluno")
     birth = _birth(row, ctx)
 
-    cpf = _cpf(row, "aluno_cpf")
+    cpf = read_cpf(row, "aluno_cpf")
     _cpf_owner(row, ctx, "aluno_cpf", cpf, f"aluno:{external_id}")
     existing_person = ctx.cpf_people.get(cpf) if cpf else None
     if existing_person and existing_person in ctx.cpf_students:
@@ -250,7 +250,7 @@ def _guardian(row: RowResult, ctx: _Context, n: int) -> dict[str, Any] | None:
     external_id = row.raw.get(prefix + "id_legado", "")
     if len(external_id) > EXTERNAL_ID_MAX:
         row.error(prefix + "id_legado", "Identificador longo demais.")
-    cpf = _cpf(row, prefix + "cpf")
+    cpf = read_cpf(row, prefix + "cpf")
     if not external_id and not cpf and not row.raw.get(prefix + "cpf"):
         row.error(prefix + "id_legado", "Informe o identificador na origem ou o CPF do responsável.")
     key = f"id:{external_id}" if external_id else f"cpf:{cpf}"

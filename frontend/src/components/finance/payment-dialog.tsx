@@ -11,7 +11,13 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { bff } from "@/lib/client/bff";
 import { useAction } from "@/lib/client/use-action";
-import { PAYMENT_METHODS, type Installment, type PaymentQuote } from "@/lib/finance";
+import {
+  installmentLabel,
+  PAYMENT_METHODS,
+  sentence,
+  type Installment,
+  type PaymentQuote,
+} from "@/lib/finance";
 import { formatDate, formatMoney, todayIso } from "@/lib/format";
 
 /** Registra o pagamento integral da parcela (T-153, HU-FIN-004). O valor vem do servidor. */
@@ -91,7 +97,7 @@ export function PaymentButton({ item }: { item: Installment }) {
       <Button
         variant="ghost"
         size="sm"
-        aria-label={`Registrar pagamento da parcela ${item.sequence} de ${item.student_name}`}
+        aria-label={`Registrar pagamento da ${installmentLabel(item)} de ${item.student_name}`}
         title="Registrar pagamento"
         onClick={() => toggle(true)}
       >
@@ -101,7 +107,7 @@ export function PaymentButton({ item }: { item: Installment }) {
         open={open}
         onOpenChange={toggle}
         title="Registrar pagamento"
-        consequence={`Parcela ${item.sequence} de ${item.student_name}, com vencimento em ${formatDate(item.due_date)}. Só o pagamento integral pode ser registrado.`}
+        consequence={`${sentence(installmentLabel(item))} de ${item.student_name}, com vencimento em ${formatDate(item.due_date)}. Só o pagamento integral pode ser registrado.`}
         confirmLabel="Registrar"
         cancelLabel="Voltar"
         loading={pending}
@@ -208,7 +214,7 @@ export function ReversalButton({ item }: { item: Installment }) {
       <Button
         variant="ghost"
         size="sm"
-        aria-label={`Estornar o pagamento da parcela ${item.sequence} de ${item.student_name}`}
+        aria-label={`Estornar o pagamento da ${installmentLabel(item)} de ${item.student_name}`}
         title="Estornar o pagamento"
         onClick={() => toggle(true)}
       >

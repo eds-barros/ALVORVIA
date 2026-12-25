@@ -43,7 +43,7 @@ def _session(api: Any, tenant: Any, user: Any) -> str:
             format="json",
             HTTP_HOST=host,
         ).json()
-    assert body["status"] == "authenticated", body
+    assert body.get("status") == "authenticated", body
     api.credentials(HTTP_AUTHORIZATION=f"Bearer {body['access']}")
     return host
 

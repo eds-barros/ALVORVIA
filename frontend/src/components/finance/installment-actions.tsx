@@ -10,7 +10,7 @@ import { InlineAlert } from "@/components/ui/inline-alert";
 import { Input } from "@/components/ui/input";
 import { bff } from "@/lib/client/bff";
 import { useAction } from "@/lib/client/use-action";
-import type { Installment } from "@/lib/finance";
+import { installmentLabel, sentence, type Installment } from "@/lib/finance";
 import { formatDate, formatMoney, todayIso } from "@/lib/format";
 
 type Action = "due-date" | "cancel";
@@ -21,7 +21,7 @@ export function InstallmentActions({ item }: { item: Installment }) {
   const [action, setAction] = useState<Action | null>(null);
   const [date, setDate] = useState("");
   const [reason, setReason] = useState("");
-  const label = `parcela ${item.sequence} de ${item.student_name}`;
+  const label = `${installmentLabel(item)} de ${item.student_name}`;
   const isDate = action === "due-date";
   const err = (name: string) => {
     const message = error?.fieldErrors[name];
@@ -68,8 +68,8 @@ export function InstallmentActions({ item }: { item: Installment }) {
         title={isDate ? "Mudar o vencimento" : "Cancelar a parcela"}
         consequence={
           isDate
-            ? `Parcela ${item.sequence} de ${item.student_name}, com vencimento em ${formatDate(item.due_date)}.`
-            : `A parcela ${item.sequence} de ${item.student_name}, de ${formatMoney(item.amount)}, deixa de ser cobrada. Não é possível desfazer.`
+            ? `${sentence(label)}, com vencimento em ${formatDate(item.due_date)}.`
+            : `A ${label}, de ${formatMoney(item.amount)}, deixa de ser cobrada. Não é possível desfazer.`
         }
         confirmLabel={isDate ? "Salvar" : "Cancelar a parcela"}
         cancelLabel="Voltar"

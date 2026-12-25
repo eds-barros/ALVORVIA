@@ -90,7 +90,7 @@ def follow_unit(enrollment_id: uuid.UUID, unit_id: uuid.UUID) -> None:
 def stacking_for(info: EnrollmentInfo) -> str:
     """Acumulação do plano da matrícula; sem plano, a soma, que é a mais exigente na alçada."""
     account = EnrollmentAccount.objects.select_related("plan").filter(enrollment_id=info.id).first()
-    if account is not None:
+    if account is not None and account.plan is not None:
         return str(account.plan.stacking)
     level = (
         PaymentPlanLevel.objects.select_related("plan")

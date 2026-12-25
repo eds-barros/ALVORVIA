@@ -46,7 +46,7 @@ export function InstallmentTable({
             <tr key={x.id}>
               {showStudent ? (
                 <Td className="min-w-48">
-                  {linkEnrollment ? (
+                  {linkEnrollment && x.enrollment_id ? (
                     <Link
                       href={`/app/matriculas/${x.enrollment_id}`}
                       className="text-link font-medium underline-offset-2 hover:underline"
@@ -61,10 +61,10 @@ export function InstallmentTable({
                   </span>
                 </Td>
               ) : null}
-              <Td className="whitespace-nowrap">
-                {x.sequence} de {x.installments_count}
+              <Td className={x.description ? "min-w-40" : "whitespace-nowrap"}>
+                {x.description || `${x.sequence} de ${x.installments_count}`}
                 <span className="text-text-muted block text-xs">
-                  Referente a {formatMonth(x.competence)}
+                  {x.description ? "Saldo importado" : `Referente a ${formatMonth(x.competence)}`}
                 </span>
               </Td>
               <Td className="whitespace-nowrap">{formatDate(x.due_date)}</Td>

@@ -1,6 +1,6 @@
 # Financeiro essencial (C6)
 
-Planos de pagamento, parcelas e cobrança. Decisões: [ADR-0039](../adr/0039-planos-de-pagamento-e-parcelas-recalculadas-pelo-historico.md), [ADR-0040](../adr/0040-descontos-com-alcada-encargos-e-baixa-por-lancamento.md) e [ADR-0041](../adr/0041-cobranca-no-gateway-acompanha-a-parcela.md). Integração: [Asaas](../arquitetura/integracoes/asaas.md). Dados: [finance](../dados/modulos/finance.md).
+Planos de pagamento, parcelas e cobrança. Decisões: [ADR-0039](../adr/0039-planos-de-pagamento-e-parcelas-recalculadas-pelo-historico.md), [ADR-0040](../adr/0040-descontos-com-alcada-encargos-e-baixa-por-lancamento.md), [ADR-0041](../adr/0041-cobranca-no-gateway-acompanha-a-parcela.md), [ADR-0042](../adr/0042-regua-de-cobranca-por-responsavel-e-etapa.md) e [ADR-0043](../adr/0043-saldos-importados-como-parcelas-sem-matricula.md). Integração: [Asaas](../arquitetura/integracoes/asaas.md). Dados: [finance](../dados/modulos/finance.md).
 
 ## 1. Entregas do C6
 
@@ -8,8 +8,8 @@ Planos de pagamento, parcelas e cobrança. Decisões: [ADR-0039](../adr/0039-pla
 |---|---|---|
 | **C6.1** | App `finance`: planos, geração de parcelas e ajuste nas movimentações; telas | RF-FIN-001, RF-FIN-002, RF-FIN-014, RN-FIN-001, RN-FIN-002, RN-FIN-008, RN-MAT-005 — **Aprovado** |
 | **C6.2** | Descontos e bolsas com alçada, encargos de atraso, baixa manual e estorno; bloqueio da rematrícula por débito | RF-FIN-003, RF-FIN-006, RF-MAT-011, RN-FIN-003 a 005, RN-FIN-007, RN-MAT-003 — **Aprovado** |
-| **C6.3** | Gateway (boleto, PIX e webhook) e Financeiro no portal | RF-FIN-004, RF-FIN-005, RN-FIN-006, RN-FIN-010, RF-POR-003, ADR-0017, ADR-0041 — **Em revisão** |
-| **C6.4** | Régua de cobrança, saldos em aberto importados e inadimplência no painel | RF-FIN-008, RF-IMP-003 |
+| **C6.3** | Gateway (boleto, PIX e webhook) e Financeiro no portal | RF-FIN-004, RF-FIN-005, RN-FIN-006, RN-FIN-010, RF-POR-003, ADR-0017, ADR-0041 — **Aprovado** |
+| **C6.4** | Régua de cobrança, saldos em aberto importados e inadimplência no painel | RF-FIN-008, RF-IMP-003, RN-FIN-009, ADR-0042, ADR-0043 — **Em revisão** |
 
 ## 2. Fluxo
 
@@ -77,6 +77,34 @@ Exemplo: parcela de R$ 1.000,00 paga 10 dias depois do vencimento, com multa de 
 
 As rotinas `finance-process-charges` (60 s) e `finance-issue-charges` (1 h) rodam no Celery beat. O gateway "Demonstração" só existe fora de produção e permite simular o pagamento.
 
+### Régua de cobrança (C6.4)
+
+| Situação | Comportamento |
+|---|---|
+| Etapas | Até 10, de 30 dias antes a 90 dias depois do vencimento. A sugerida nasce desligada. |
+| Agrupamento | Uma mensagem por responsável e etapa, com todas as parcelas dela. |
+| Horário (RN-FIN-009) | `finance.dunning_start_hour` (9), `finance.dunning_end_hour` (18) e `finance.dunning_weekdays_only` (sim). **A VALIDAR** |
+| Fim de semana | O aviso de vencimento sai antes; o de atraso, na segunda-feira. |
+| Etapa perdida | Ainda sai por 3 dias, se nenhuma etapa mais nova saiu. |
+| Vencimento alterado | A régua recomeça para a parcela. |
+| Pagamento em conferência | A parcela fica fora da régua. |
+| Sem acesso ao portal ou lembretes desligados | Nada é enviado, e o motivo aparece na tela. |
+| Lembrete manual | Só para quem tem parcela vencida; um por dia; no horário de contato. |
+
+A rotina `finance-send-reminders` roda a cada hora no Celery beat. A notificação no celular não cita cobrança nem aluno.
+
+### Inadimplência (C6.4)
+
+| Medida | Como é calculada |
+|---|---|
+| Total vencido e faixas | Parcelas em aberto com vencimento passado, já com descontos, sem multa e juros: 1 a 30, 31 a 60, 61 a 90 e mais de 90 dias. |
+| Com multa e juros | O mesmo cálculo da baixa, na data de hoje. |
+| Taxa | Valor vencido e não pago ÷ valor que venceu nos últimos 12 meses, sem os saldos importados. Definição **A VALIDAR** com o Financeiro. |
+
+### Saldos importados (C6.4)
+
+O saldo de outro sistema vira uma parcela sem matrícula, pelo valor informado e sem encargos novos. Recebe, estorna, cobra, aparece no portal e conta para o bloqueio da rematrícula como as demais. Planilha e validação: [importacao.md](importacao.md#7-saldos-em-aberto-c64).
+
 ## 4. API (`/api/v1/finance/`)
 
 | Rota | Permissão | O que faz |
@@ -99,6 +127,9 @@ As rotinas `finance-process-charges` (60 s) e `finance-issue-charges` (1 h) roda
 | `GET charges/attention/`; `POST charges/{id}/resolution/` | `finance.payment.manage` | Cobranças a resolver; aceita ou dispensa |
 | `POST charges/{id}/simulate/` | `finance.payment.manage` | Simula o pagamento (só no gateway de demonstração) |
 | `GET`, `PUT gateway/` | `finance.gateway.manage` | Conta do gateway. A chave nunca é devolvida |
+| `GET delinquency/` | `finance.delinquency.view` | Inadimplência por responsável, com faixas e taxa (`q`, `unit`) |
+| `POST delinquency/{payer_id}/reminder/` | `finance.dunning.manage` | Envia o lembrete manual |
+| `GET dunning/`; `POST dunning/steps/`; `PUT`, `DELETE dunning/steps/{id}/`; `POST dunning/suggested/` | `finance.dunning.manage` | Régua, horário e resultado de 30 dias; etapas; régua sugerida |
 | `GET portal/students/{id}/installments/`; `GET portal/installments/{id}/`; `POST portal/installments/{id}/charge/` | Ser o responsável financeiro | Parcelas no portal; gera PIX e boleto |
 
 Tudo exige o módulo `finance` contratado e respeita as unidades do perfil.
@@ -113,7 +144,10 @@ Tudo exige o módulo `finance` contratado e respeita as unidades do perfil.
 | `/app/financeiro/planos` | Planos, com simulação (T-152) |
 | `/app/financeiro/pendentes` | Matrículas sem parcelas e geração em lote |
 | `/app/matriculas/{id}` | Quadros "Bolsas e descontos" e "Parcelas" |
-| `/app` | Pendências "matrículas sem parcelas" e "descontos aguardando aprovação" |
+| `/app` | Pendências "matrículas sem parcelas", "descontos aguardando aprovação" e "parcelas vencidas há mais de 30 dias"; indicador "Em atraso" |
 | `/app/financeiro/cobrancas` | Cobranças a resolver |
 | `/app/financeiro/gateway` | Conta do gateway |
+| `/app/financeiro/inadimplencia` | Responsáveis em atraso, faixas, taxa e lembrete (T-151) |
+| `/app/financeiro/regua` | Etapas da régua e resultado dos últimos 30 dias (T-157) |
+| `/app/financeiro/saldos` | Importação de saldos (T-158); o relatório do lote é o mesmo da T-181 |
 | `/portal/financeiro`, `/portal/financeiro/{id}` | Parcelas de quem paga; PIX e boleto com botão de copiar (T-410, T-411) |

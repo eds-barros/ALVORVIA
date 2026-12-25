@@ -70,7 +70,7 @@ Garantias e regras:
 | `AttendanceThresholdReached` | academic | communication | Alerta de faltas à Direção e à família por e-mail e push (RN-ACA-009). Um por matrícula e percentual; leva IDs e o percentual, sem nomes |
 | `InstallmentsGenerated` | finance | communication | Envio de carnê. Não implementado: as cobranças saem uma a uma, antes do vencimento (ADR-0041) |
 | `PaymentReceived` | finance | communication | Avisa quem paga que a parcela foi quitada (C6.3) |
-| `InstallmentOverdue` | finance | communication, enrollment | Régua de cobrança; bloqueio de rematrícula se parametrizado. Entra na C6.4; o bloqueio já consulta as parcelas pela porta `FinancialStandingPort` |
+| `InstallmentOverdue` | — | — | **Não criado** (ADR-0042). A régua é uma rotina horária que usa a interface da Comunicação, e o bloqueio da rematrícula consulta as parcelas pela porta `FinancialStandingPort` |
 | `DataSubjectRequestOpened` | privacy | communication | Notifica Encarregado |
 | `DataSubjectErasureApproved` | privacy | people, documents, communication | Anonimização (RN-LGPD-004) |
 | `ImportCompleted` | imports | communication | Relatório ao Administrador |

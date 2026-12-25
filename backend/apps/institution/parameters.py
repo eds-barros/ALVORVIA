@@ -306,6 +306,37 @@ REGISTRY: tuple[ParameterDef, ...] = (
         max_value=60,
         pending_validation="Prazo sugerido — A VALIDAR com o Financeiro.",
     ),
+    ParameterDef(
+        "finance.dunning_start_hour",
+        "Lembretes de pagamento a partir das (hora)",
+        "A régua de cobrança e os lembretes manuais só saem a partir desta hora (RN-FIN-009).",
+        INT,
+        9,
+        group="finance",
+        min_value=0,
+        max_value=22,
+        pending_validation="Horário sugerido — A VALIDAR com o Jurídico (CDC, art. 42).",
+    ),
+    ParameterDef(
+        "finance.dunning_end_hour",
+        "Lembretes de pagamento até as (hora)",
+        "Depois desta hora, o lembrete espera o dia seguinte (RN-FIN-009).",
+        INT,
+        18,
+        group="finance",
+        min_value=1,
+        max_value=23,
+        pending_validation="Horário sugerido — A VALIDAR com o Jurídico (CDC, art. 42).",
+    ),
+    ParameterDef(
+        "finance.dunning_weekdays_only",
+        "Lembretes de pagamento só de segunda a sexta",
+        "O aviso que cairia no fim de semana sai antes; o de atraso, na segunda-feira (RN-FIN-009).",
+        BOOL,
+        True,
+        group="finance",
+        pending_validation="Regra sugerida — A VALIDAR com o Jurídico (CDC, art. 42).",
+    ),
 )
 
 _BY_CODE = {d.code: d for d in REGISTRY}

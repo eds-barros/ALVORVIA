@@ -14,6 +14,7 @@ import { bff } from "@/lib/client/bff";
 import { useAction } from "@/lib/client/use-action";
 import {
   chargeError,
+  installmentLabel,
   installmentStatus,
   REVIEW_REASONS,
   type ChargeAttention,
@@ -27,7 +28,7 @@ export function ChargeButtons({ item }: { item: Installment }) {
   const [open, setOpen] = useState(false);
   const simulates = Boolean(item.charge?.can_simulate);
   if (!item.can_charge && !simulates) return null;
-  const label = `parcela ${item.sequence} de ${item.student_name}`;
+  const label = `${installmentLabel(item)} de ${item.student_name}`;
   const title = simulates ? "Simular pagamento" : "Emitir boleto e PIX";
   const isLate = item.due_date < todayIso();
 
@@ -154,7 +155,7 @@ function RetryButton({ item }: { item: ChargeAttention }) {
         variant="secondary"
         size="sm"
         loading={pending}
-        aria-label={`Emitir de novo a parcela ${item.sequence} de ${item.student_name}`}
+        aria-label={`Emitir de novo a ${installmentLabel(item)} de ${item.student_name}`}
         onClick={() =>
           void run(() => bff("POST", `finance/installments/${item.installment_id}/charge`))
         }
@@ -188,7 +189,7 @@ export function ChargeAttentionList({ items }: { items: ChargeAttention[] }) {
         <TBody>
           {items.map((x) => {
             const isReview = x.status === "review";
-            const name = `parcela ${x.sequence} de ${x.student_name}`;
+            const name = `${installmentLabel(x)} de ${x.student_name}`;
             return (
               <tr key={x.id}>
                 <Td className="min-w-48">
@@ -198,7 +199,7 @@ export function ChargeAttentionList({ items }: { items: ChargeAttention[] }) {
                   </span>
                 </Td>
                 <Td className="whitespace-nowrap">
-                  {x.sequence} · {formatDate(x.due_date)}
+                  {x.description || x.sequence} · {formatDate(x.due_date)}
                   <span className="text-text-muted block text-xs">
                     {
                       installmentStatus({

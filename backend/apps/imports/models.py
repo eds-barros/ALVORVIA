@@ -1,4 +1,4 @@
-"""Importação de cadastros legados (RF-IMP-001, RF-IMP-002, RF-IMP-004; ADR-0031).
+"""Importação de cadastros e saldos legados (RF-IMP-001 a RF-IMP-004; ADR-0031, ADR-0043).
 
 - ``ImportJob``: lote enviado. A planilha é lida e validada no envio; o arquivo não é guardado.
 - ``ImportRow``: linha na área de staging, com o conteúdo original, os valores normalizados e os
@@ -22,6 +22,7 @@ class ImportJob(BaseModel):
 
     class Kind(models.TextChoices):
         STUDENTS = "students_guardians", "Alunos e responsáveis"
+        BALANCES = "open_balances", "Saldos em aberto"
 
     class Status(models.TextChoices):
         VALIDATED = "validated", "Validado"
@@ -119,6 +120,7 @@ class ExternalReference(BaseModel):
     class EntityType(models.TextChoices):
         STUDENT = "student", "Aluno"
         PERSON = "person", "Pessoa (responsável)"
+        RECEIVABLE = "receivable", "Saldo em aberto"
 
     source_system = models.CharField(max_length=60)
     entity_type = models.CharField(max_length=10, choices=EntityType.choices)

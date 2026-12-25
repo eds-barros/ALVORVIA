@@ -2521,6 +2521,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/finance/delinquency/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inadimplência por responsável */
+        get: operations["finance_delinquency_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/delinquency/{payer_id}/reminder/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Envia um lembrete com as parcelas vencidas do responsável */
+        post: operations["finance_delinquency_reminder_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/finance/discount-types/": {
         parameters: {
             query?: never;
@@ -2604,6 +2638,75 @@ export interface paths {
         put?: never;
         /** Encerra o desconto */
         post: operations["finance_discounts_revoke_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/dunning/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Régua de cobrança */
+        get: operations["finance_dunning_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/dunning/steps/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cria a etapa */
+        post: operations["finance_dunning_steps_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/dunning/steps/{step_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Altera a etapa */
+        put: operations["finance_dunning_steps_update"];
+        post?: never;
+        /** Exclui a etapa */
+        delete: operations["finance_dunning_steps_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/dunning/suggested/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cria a régua sugerida, desligada */
+        post: operations["finance_dunning_suggested_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2959,8 +3062,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description A permissão depende do tipo do lote: cadastros ou saldos. */
         get: operations["imports_jobs_list"];
         put?: never;
+        /** @description A permissão depende do tipo do lote: cadastros ou saldos. */
         post: operations["imports_jobs_create"];
         delete?: never;
         options?: never;
@@ -2975,6 +3080,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description A permissão depende do tipo do lote: cadastros ou saldos. */
         get: operations["imports_jobs_retrieve"];
         put?: never;
         post?: never;
@@ -2993,6 +3099,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description A permissão depende do tipo do lote: cadastros ou saldos. */
         post: operations["imports_jobs_cancel"];
         delete?: never;
         options?: never;
@@ -3009,6 +3116,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description A permissão depende do tipo do lote: cadastros ou saldos. */
         post: operations["imports_jobs_confirm"];
         delete?: never;
         options?: never;
@@ -3023,6 +3131,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description A permissão depende do tipo do lote: cadastros ou saldos. */
         get: operations["imports_jobs_rejections"];
         put?: never;
         post?: never;
@@ -3039,6 +3148,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description A permissão depende do tipo do lote: cadastros ou saldos. */
         get: operations["imports_jobs_rows"];
         put?: never;
         post?: never;
@@ -3055,6 +3165,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description A permissão depende do tipo do lote: cadastros ou saldos. */
         get: operations["imports_template"];
         put?: never;
         post?: never;
@@ -4441,7 +4552,7 @@ export interface components {
             actor_type: components["schemas"]["ActorTypeEnum"];
             active_role?: string;
             action: components["schemas"]["ActionEnum"];
-            outcome?: components["schemas"]["OutcomeEnum"];
+            outcome?: components["schemas"]["AuditEntryOutcomeEnum"];
             entity_type?: string;
             /** Format: uuid */
             entity_id?: string | null;
@@ -4455,6 +4566,13 @@ export interface components {
             request_id?: string;
             correlation_id?: string;
         };
+        /**
+         * @description * `success` - Sucesso
+         *     * `denied` - Negado
+         *     * `failure` - Falha
+         * @enum {string}
+         */
+        AuditEntryOutcomeEnum: "success" | "denied" | "failure";
         /** @enum {unknown} */
         BlankEnum: "";
         Branding: {
@@ -4566,13 +4684,15 @@ export interface components {
             review_reason: components["schemas"]["ReviewReasonEnum"] | components["schemas"]["BlankEnum"];
             error: string;
             /** Format: uuid */
-            enrollment_id: string;
+            enrollment_id: string | null;
             /** Format: uuid */
             installment_id: string;
             student_name: string;
             payer_name: string;
             unit_name: string;
             sequence: number;
+            /** @description Só nos saldos importados */
+            description: string;
             /** Format: date */
             due_date: string;
             installment_status: components["schemas"]["InstallmentStatusEnum"];
@@ -4968,6 +5088,32 @@ export interface components {
             min_credits_per_period?: number | null;
             max_credits_per_period?: number | null;
         };
+        Debtor: {
+            /** Format: uuid */
+            payer_id: string;
+            payer_name: string;
+            students: string[];
+            installments: number;
+            /**
+             * Format: decimal
+             * @description Sem multa e juros
+             */
+            amount: string;
+            /**
+             * Format: decimal
+             * @description Para pagamento hoje
+             */
+            updated_amount: string;
+            /** @description Dias da parcela mais atrasada */
+            max_delay: number;
+            last_notice: components["schemas"]["DebtorNotice"] | null;
+            can_remind: boolean;
+        };
+        DebtorNotice: {
+            /** Format: date */
+            sent_on: string;
+            outcome: components["schemas"]["DunningOutcomeEnum"];
+        };
         /**
          * @description * `bachelor` - Bacharelado
          *     * `licentiate` - Licenciatura
@@ -4979,6 +5125,30 @@ export interface components {
          * @enum {string}
          */
         DegreeTypeEnum: "bachelor" | "licentiate" | "technologist" | "specialization" | "master" | "doctorate" | "extension";
+        /** @description Resumo do filtro inteiro e a página de responsáveis. */
+        Delinquency: {
+            /** Format: decimal */
+            amount: string;
+            /** Format: decimal */
+            updated_amount: string;
+            installments: number;
+            /**
+             * Format: decimal
+             * @description Percentual vencido e não pago do que venceu em 12 meses, sem os saldos importados
+             */
+            rate: string | null;
+            /** @description 1 a 30, 31 a 60, 61 a 90 e mais de 90 dias */
+            buckets: components["schemas"]["DelinquencyBucket"][];
+            /** @description Responsáveis com parcela vencida */
+            count: number;
+            results: components["schemas"]["Debtor"][];
+            units: components["schemas"]["FinanceOption"][];
+        };
+        DelinquencyBucket: {
+            /** Format: decimal */
+            amount: string;
+            installments: number;
+        };
         Diary: {
             section: components["schemas"]["DiarySection"];
             stages: components["schemas"]["Stage"][];
@@ -5162,6 +5332,39 @@ export interface components {
             version_id?: string | null;
             /** @default  */
             reason: string;
+        };
+        /** @description Régua da escola, horário de contato e o resultado dos últimos 30 dias, em parcelas avisadas. */
+        Dunning: {
+            steps: components["schemas"]["DunningStep"][];
+            start_hour: number;
+            end_hour: number;
+            weekdays_only: boolean;
+            sent: number;
+            no_access: number;
+            muted: number;
+        };
+        /**
+         * @description * `sent` - Enviado
+         *     * `no_access` - Sem acesso ao portal
+         *     * `muted` - Avisos desligados
+         * @enum {string}
+         */
+        DunningOutcomeEnum: "sent" | "no_access" | "muted";
+        DunningStep: {
+            offset_days: number;
+            subject: string;
+            message: string;
+            /** @default false */
+            is_active: boolean;
+            /** Format: uuid */
+            id: string;
+        };
+        DunningStepInput: {
+            offset_days: number;
+            subject: string;
+            message: string;
+            /** @default false */
+            is_active: boolean;
         };
         /**
          * @description * `basic` - Educação básica
@@ -5637,9 +5840,10 @@ export interface components {
         };
         /**
          * @description * `students_guardians` - Alunos e responsáveis
+         *     * `open_balances` - Saldos em aberto
          * @enum {string}
          */
-        ImportJobKindEnum: "students_guardians";
+        ImportJobKindEnum: "students_guardians" | "open_balances";
         /**
          * @description * `validated` - Validado
          *     * `importing` - Importando
@@ -5688,8 +5892,11 @@ export interface components {
         Installment: {
             /** Format: uuid */
             id: string;
-            /** Format: uuid */
-            enrollment_id: string;
+            /**
+             * Format: uuid
+             * @description Nulo nos saldos importados
+             */
+            enrollment_id: string | null;
             student_name: string;
             registration_number: string;
             payer_name: string;
@@ -5697,6 +5904,8 @@ export interface components {
             plan_name: string;
             sequence: number;
             installments_count: number;
+            /** @description Só nos saldos importados */
+            description: string;
             /** Format: date */
             competence: string;
             /** Format: date */
@@ -5845,6 +6054,8 @@ export interface components {
             /** Format: uri */
             file: string;
             source_system: string;
+            /** @default students_guardians */
+            kind: components["schemas"]["ImportJobKindEnum"];
         };
         LabeledOption: {
             value: string;
@@ -6131,9 +6342,10 @@ export interface components {
          *     * `attendance` - Alertas de frequência
          *     * `grades` - Correções de resultado
          *     * `payments` - Pagamentos
+         *     * `billing` - Lembretes de pagamento
          * @enum {string}
          */
-        NotificationCategoryEnum: "announcement" | "attendance" | "grades" | "payments";
+        NotificationCategoryEnum: "announcement" | "attendance" | "grades" | "payments" | "billing";
         /**
          * @description * `email` - E-mail
          *     * `push` - Push
@@ -6187,13 +6399,6 @@ export interface components {
             status: components["schemas"]["StudentOutcomeEnum"];
             total: number;
         };
-        /**
-         * @description * `success` - Sucesso
-         *     * `denied` - Negado
-         *     * `failure` - Falha
-         * @enum {string}
-         */
-        OutcomeEnum: "success" | "denied" | "failure";
         PaginatedAuditEntryList: {
             /**
              * Format: uri
@@ -6784,6 +6989,8 @@ export interface components {
             period_name: string;
             sequence: number;
             installments_count: number;
+            /** @description Só nos saldos importados */
+            description: string;
             /** Format: date */
             competence: string;
             /** Format: date */
@@ -6822,6 +7029,8 @@ export interface components {
             period_name: string;
             sequence: number;
             installments_count: number;
+            /** @description Só nos saldos importados */
+            description: string;
             /** Format: date */
             competence: string;
             /** Format: date */
@@ -7205,6 +7414,9 @@ export interface components {
          * @enum {string}
          */
         RegimeEnum: "hourly" | "part_time" | "full_time";
+        ReminderResult: {
+            outcome: components["schemas"]["DunningOutcomeEnum"];
+        };
         RenewalClassGroup: {
             /** Format: uuid */
             id: string;
@@ -7401,6 +7613,12 @@ export interface components {
             birth_date: string | null;
             unit_code: string;
             guardians: string[];
+            /** @description Só nos saldos, como o vencimento e o valor */
+            description: string;
+            /** Format: date */
+            due_date: string | null;
+            /** Format: decimal */
+            amount: string | null;
         };
         ScheduledExamWrite: {
             name: string;
@@ -13024,6 +13242,52 @@ export interface operations {
             };
         };
     };
+    finance_delinquency_retrieve: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                /** @description Aluno, RA ou responsável financeiro */
+                q?: string;
+                unit?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Delinquency"];
+                };
+            };
+        };
+    };
+    finance_delinquency_reminder_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderResult"];
+                };
+            };
+        };
+    };
     finance_discount_types_list: {
         parameters: {
             query?: never;
@@ -13166,6 +13430,116 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DiscountGrant"];
+                };
+            };
+        };
+    };
+    finance_dunning_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dunning"];
+                };
+            };
+        };
+    };
+    finance_dunning_steps_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DunningStepInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DunningStepInput"];
+                "multipart/form-data": components["schemas"]["DunningStepInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DunningStep"];
+                };
+            };
+        };
+    };
+    finance_dunning_steps_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                step_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DunningStepInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DunningStepInput"];
+                "multipart/form-data": components["schemas"]["DunningStepInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DunningStep"];
+                };
+            };
+        };
+    };
+    finance_dunning_steps_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                step_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    finance_dunning_suggested_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DunningStep"][];
                 };
             };
         };
@@ -13708,7 +14082,10 @@ export interface operations {
     };
     imports_jobs_list: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Padrão: alunos */
+                kind?: "open_balances" | "students_guardians";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -13864,6 +14241,8 @@ export interface operations {
             query?: {
                 /** @description Padrão: xlsx */
                 file_format?: "csv" | "xlsx";
+                /** @description Padrão: alunos */
+                kind?: "open_balances" | "students_guardians";
             };
             header?: never;
             path?: never;

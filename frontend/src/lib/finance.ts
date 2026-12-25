@@ -19,6 +19,11 @@ export type ChargeAttention = S["ChargeAttention"];
 export type Gateway = S["Gateway"];
 export type PortalInstallment = S["PortalInstallment"];
 export type PortalInstallmentDetail = S["PortalInstallmentDetail"];
+export type Delinquency = S["Delinquency"];
+export type Debtor = S["Debtor"];
+export type DebtorNotice = S["DebtorNotice"];
+export type Dunning = S["Dunning"];
+export type DunningStep = S["DunningStep"];
 
 export const FINANCE = "/app/financeiro";
 export const PLANS = `${FINANCE}/planos`;
@@ -27,6 +32,9 @@ export const DISCOUNTS = `${FINANCE}/descontos`;
 export const DISCOUNT_TYPES = `${DISCOUNTS}/tipos`;
 export const CHARGES = `${FINANCE}/cobrancas`;
 export const GATEWAY = `${FINANCE}/gateway`;
+export const DELINQUENCY = `${FINANCE}/inadimplencia`;
+export const DUNNING = `${FINANCE}/regua`;
+export const BALANCES = `${FINANCE}/saldos`;
 export const PORTAL_FINANCE = "/portal/financeiro";
 /** Mesmo teto do servidor (`GENERATE_LIMIT` e `PENDING_LIMIT`). */
 export const GENERATE_LIMIT = 200;
@@ -133,6 +141,42 @@ export function installmentStatus(item: Pick<Installment, "status" | "is_overdue
   return item.is_overdue
     ? { tone: "danger", label: "Vencida" }
     : { tone: "info", label: "A vencer" };
+}
+
+type Named = Pick<Installment, "sequence" | "description">;
+
+/** Nome curto, no meio de uma frase no feminino. Saldo importado não tem número de parcela. */
+export const installmentLabel = (x: Named): string =>
+  x.description ? `cobrança ${x.description}` : `parcela ${x.sequence}`;
+
+/** Título da parcela: o número dela no plano ou a descrição do saldo importado. */
+export const installmentTitle = (x: Named & { installments_count: number }): string =>
+  x.description || `Parcela ${x.sequence} de ${x.installments_count}`;
+
+export const sentence = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** Faixas de atraso, na ordem em que a API as devolve. */
+export const DELAY_BUCKETS = [
+  "1 a 30 dias",
+  "31 a 60 dias",
+  "61 a 90 dias",
+  "Mais de 90 dias",
+] as const;
+
+/** Mesmo limite do servidor (`MAX_STEPS`). */
+export const MAX_DUNNING_STEPS = 10;
+
+/** `-3` → `3 dias antes do vencimento`. */
+export function offsetLabel(days: number): string {
+  if (days === 0) return "No dia do vencimento";
+  const count = Math.abs(days) === 1 ? "1 dia" : `${Math.abs(days)} dias`;
+  return `${count} ${days < 0 ? "antes" : "depois"} do vencimento`;
+}
+
+/** O que aconteceu com o último lembrete do responsável. */
+export function noticeLabel(outcome: DebtorNotice["outcome"]): string {
+  if (outcome === "sent") return "Enviado";
+  return outcome === "muted" ? "Lembretes desativados" : "Sem acesso ao portal";
 }
 
 /** `2027-03-01` → `03/2027`. */

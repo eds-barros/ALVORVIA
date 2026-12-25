@@ -97,6 +97,47 @@ Tipos de bolsa e desconto
 
 - Restrição `discount_type_percent` (CheckConstraint):  — condição: `(AND: ('default_percent__gt', 0), ('default_percent__lte', 100))`
 
+## `finance_dunning_notice` — DunningNotice
+
+Lembretes de pagamento, por parcela
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `step` | `step_id` | FK → finance.DunningStep | sim | não | — | Pessoal | não | Etapa; vazia no lembrete manual ou se a etapa foi excluída |
+| `offset_days` | `offset_days` | SmallIntegerField | sim | não | — | Pessoal | não | Dias da etapa no envio (cópia); vazio no lembrete manual |
+| `installment` | `installment_id` | FK → finance.Installment | não | não | — | Pessoal | não | Parcela |
+| `due_date` | `due_date` | DateField | não | não | — | Pessoal | não | Vencimento no envio; se mudar, a régua recomeça |
+| `batch_id` | `batch_id` | UUIDField | não | não | — | Pessoal | não | Mensagem que reuniu as parcelas do mesmo responsável |
+| `outcome` | `outcome` | CharField(10) | não | não | — | Pessoal | não | Resultado |
+| `sent_on` | `sent_on` | DateField | não | não | — | Pessoal | não | Dia do lembrete |
+| `requested_by` | `requested_by` | UUIDField | sim | não | — | Pessoal | não | identity.User; vazio na régua automática |
+
+**Restrições e índices**
+
+- Restrição `dunning_notice_once_uniq` (UniqueConstraint): installment, offset_days, due_date — condição: `(AND: ('offset_days__isnull', False))`
+- Índice `dunning_notice_day_idx`: sent_on
+
+## `finance_dunning_step` — DunningStep
+
+Etapas da régua de cobrança
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `offset_days` | `offset_days` | SmallIntegerField | não | sim | — | Não pessoal | não | Dias em relação ao vencimento: negativo antes, zero no dia, positivo depois |
+| `subject` | `subject` | CharField(120) | não | não | — | Não pessoal | não | Assunto do e-mail |
+| `message` | `message` | CharField(1000) | não | não | — | Não pessoal | não | Texto da escola, antes da lista de parcelas |
+| `is_active` | `is_active` | BooleanField | não | não | `False` | Não pessoal | não | Envia sozinha |
+
 ## `finance_enrollment_account` — EnrollmentAccount
 
 Conta financeira de cada matrícula
@@ -108,12 +149,17 @@ Conta financeira de cada matrícula
 | `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
 | `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
 | `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
-| `enrollment_id` | `enrollment_id` | UUIDField | não | sim | — | Pessoal | não | enrollment.Enrollment |
+| `enrollment_id` | `enrollment_id` | UUIDField | sim | sim | — | Pessoal | não | enrollment.Enrollment; vazio nos saldos importados |
 | `student_id` | `student_id` | UUIDField | não | não | — | Pessoal | não | people.Student |
 | `payer_person_id` | `payer_person_id` | UUIDField | não | não | — | Pessoal | não | people.Person responsável financeiro |
 | `unit_id` | `unit_id` | UUIDField | não | não | — | Pessoal | não | institution.Unit atual da matrícula |
-| `plan` | `plan_id` | FK → finance.PaymentPlan | não | não | — | Pessoal | não | Plano |
+| `plan` | `plan_id` | FK → finance.PaymentPlan | sim | não | — | Pessoal | não | Plano; vazio nos saldos importados |
 | `total_amount` | `total_amount` | DecimalField | não | não | — | Pessoal | não | Soma das parcelas geradas |
+
+**Restrições e índices**
+
+- Restrição `account_enrollment_with_plan` (CheckConstraint):  — condição: `(OR: (AND: ('enrollment_id__isnull', False), ('plan__isnull', False)), (AND: ('enrollment_id__isnull', True), ('plan__isnull', True)))`
+- Restrição `account_imported_uniq` (UniqueConstraint): student_id, payer_person_id, unit_id — condição: `(AND: ('enrollment_id__isnull', True))`
 
 ## `finance_installment` — Installment
 
@@ -128,6 +174,7 @@ Parcelas a receber
 | `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
 | `account` | `account_id` | FK → finance.EnrollmentAccount | não | não | — | Pessoal | não | Conta da matrícula |
 | `sequence` | `sequence` | PositiveSmallIntegerField | não | não | — | Pessoal | não | Número da parcela no plano |
+| `description` | `description` | CharField(120) | não | não | — | Pessoal | não | Descrição do saldo importado; vazia nas parcelas do plano |
 | `competence` | `competence` | DateField | não | não | — | Pessoal | não | Mês de competência (dia 1) |
 | `due_date` | `due_date` | DateField | não | não | — | Pessoal | não | Vencimento |
 | `original_amount` | `original_amount` | DecimalField | não | não | — | Pessoal | não | Valor na geração |

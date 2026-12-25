@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito |
 | Data | 2026-12-24 |
 | Decisores | Arquitetura, Product Owner, Financeiro, DPO |
 | Requisitos relacionados | RF-FIN-004, RF-FIN-005, RF-POR-003, RN-FIN-006, RN-FIN-010, HU-FIN-002, HU-FIN-003, HU-POR-002, ADR-0009, ADR-0017, ADR-0040 |

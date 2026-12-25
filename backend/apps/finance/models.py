@@ -1,4 +1,4 @@
-"""Planos, parcelas, descontos, cobranças e pagamentos (RF-FIN-001 a 006, 014; ADR-0039 a 0041).
+"""Planos, parcelas, descontos, cobranças, pagamentos e régua (RF-FIN-001 a 006, 008, 014; ADR-0039 a 0043).
 
 Referências a outros módulos são UUIDs, sem chave estrangeira (fronteira de módulo).
 """
@@ -115,13 +115,21 @@ class PaymentPlanLevel(BaseModel):
 
 
 class EnrollmentAccount(BaseModel):
-    """Conta da matrícula: o plano aplicado e quem paga, como eram na geração das parcelas."""
+    """Conta da matrícula: o plano aplicado e quem paga, como eram na geração das parcelas.
 
-    enrollment_id = models.UUIDField(unique=True, db_comment="enrollment.Enrollment")
+    Sem matrícula e sem plano, é a conta dos saldos trazidos do sistema anterior (RF-IMP-003, ADR-0043).
+    """
+
+    enrollment_id = models.UUIDField(
+        unique=True, null=True, blank=True, db_comment="enrollment.Enrollment; vazio nos saldos importados"
+    )
     student_id = models.UUIDField(db_index=True, db_comment="people.Student")
     payer_person_id = models.UUIDField(db_index=True, db_comment="people.Person responsável financeiro")
     unit_id = models.UUIDField(db_index=True, db_comment="institution.Unit atual da matrícula")
-    plan = models.ForeignKey(PaymentPlan, on_delete=models.PROTECT, related_name="accounts", db_comment="Plano")
+    plan = models.ForeignKey(
+        PaymentPlan, on_delete=models.PROTECT, null=True, blank=True, related_name="accounts",
+        db_comment="Plano; vazio nos saldos importados",
+    )  # fmt: skip
     total_amount = models.DecimalField(max_digits=12, decimal_places=2, db_comment="Soma das parcelas geradas")
 
     PERSONAL_DATA: ClassVar[dict[str, D]] = {
@@ -133,6 +141,26 @@ class EnrollmentAccount(BaseModel):
         db_table = "finance_enrollment_account"
         db_table_comment = "Conta financeira de cada matrícula"
         verbose_name = "conta da matrícula"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(enrollment_id__isnull=False, plan__isnull=False)
+                | Q(enrollment_id__isnull=True, plan__isnull=True),
+                name="account_enrollment_with_plan",
+            ),
+            models.UniqueConstraint(
+                fields=["student_id", "payer_person_id", "unit_id"], condition=Q(enrollment_id__isnull=True),
+                name="account_imported_uniq",
+            ),
+        ]  # fmt: skip
+
+    @property
+    def plan_name(self) -> str:
+        return self.plan.name if self.plan else ""
+
+    @property
+    def installments_count(self) -> int:
+        """Parcelas do plano; zero nos saldos importados."""
+        return int(self.plan.installments_count) if self.plan else 0
 
 
 class Installment(BaseModel):
@@ -152,6 +180,9 @@ class Installment(BaseModel):
         EnrollmentAccount, on_delete=models.CASCADE, related_name="installments", db_comment="Conta da matrícula"
     )
     sequence = models.PositiveSmallIntegerField(db_comment="Número da parcela no plano")
+    description = models.CharField(
+        max_length=120, blank=True, db_comment="Descrição do saldo importado; vazia nas parcelas do plano"
+    )
     competence = models.DateField(db_comment="Mês de competência (dia 1)")
     due_date = models.DateField(db_comment="Vencimento")
     original_amount = models.DecimalField(max_digits=12, decimal_places=2, db_comment="Valor na geração")
@@ -176,7 +207,7 @@ class Installment(BaseModel):
         "account": D.PERSONAL, "sequence": D.PERSONAL, "competence": D.PERSONAL, "due_date": D.PERSONAL,
         "original_amount": D.PERSONAL, "amount": D.PERSONAL, "status": D.PERSONAL, "cancel_source": D.PERSONAL,
         "cancel_reason": D.PERSONAL, "discount_amount": D.PERSONAL, "paid_on": D.PERSONAL,
-        "paid_amount": D.PERSONAL, "needs_review": D.PERSONAL,
+        "paid_amount": D.PERSONAL, "needs_review": D.PERSONAL, "description": D.PERSONAL,
     }  # fmt: skip
 
     class Meta:
@@ -198,6 +229,13 @@ class Installment(BaseModel):
     def net_amount(self) -> Decimal:
         """Valor devido até o vencimento, sem o desconto de pontualidade."""
         return Decimal(self.amount) - Decimal(self.discount_amount)
+
+    @property
+    def label(self) -> str:
+        """Como a parcela é chamada nas mensagens. Exige ``account__plan`` carregado."""
+        if self.description:
+            return str(self.description)
+        return f"parcela {self.sequence} de {self.account.installments_count}"
 
 
 class DiscountType(BaseModel):
@@ -406,3 +444,61 @@ class Payment(BaseModel):
                 name="payment_sign",
             ),
         ]
+
+
+class DunningStep(BaseModel):
+    """Etapa da régua de cobrança (RF-FIN-008, HU-FIN-005). Vale para a escola inteira."""
+
+    offset_days = models.SmallIntegerField(
+        unique=True, db_comment="Dias em relação ao vencimento: negativo antes, zero no dia, positivo depois"
+    )
+    subject = models.CharField(max_length=120, db_comment="Assunto do e-mail")
+    message = models.CharField(max_length=1000, db_comment="Texto da escola, antes da lista de parcelas")
+    is_active = models.BooleanField(default=False, db_comment="Envia sozinha")
+
+    class Meta:
+        db_table = "finance_dunning_step"
+        db_table_comment = "Etapas da régua de cobrança"
+        verbose_name = "etapa da régua"
+        ordering = ["offset_days"]
+
+
+class DunningNotice(BaseModel):
+    """Lembrete de uma parcela, automático ou pedido pelo Financeiro. O texto não é guardado aqui."""
+
+    class Outcome(models.TextChoices):
+        SENT = "sent", "Enviado"
+        NO_ACCESS = "no_access", "Sem acesso ao portal"
+        MUTED = "muted", "Avisos desligados"
+
+    step = models.ForeignKey(
+        DunningStep, on_delete=models.SET_NULL, null=True, blank=True, related_name="notices",
+        db_comment="Etapa; vazia no lembrete manual ou se a etapa foi excluída",
+    )  # fmt: skip
+    offset_days = models.SmallIntegerField(
+        null=True, blank=True, db_comment="Dias da etapa no envio (cópia); vazio no lembrete manual"
+    )
+    installment = models.ForeignKey(Installment, on_delete=models.CASCADE, related_name="notices", db_comment="Parcela")
+    due_date = models.DateField(db_comment="Vencimento no envio; se mudar, a régua recomeça")
+    batch_id = models.UUIDField(db_index=True, db_comment="Mensagem que reuniu as parcelas do mesmo responsável")
+    outcome = models.CharField(max_length=10, choices=Outcome.choices, db_comment="Resultado")
+    sent_on = models.DateField(db_comment="Dia do lembrete")
+    requested_by = models.UUIDField(null=True, blank=True, db_comment="identity.User; vazio na régua automática")
+
+    PERSONAL_DATA: ClassVar[dict[str, D]] = {
+        "step": D.PERSONAL, "offset_days": D.PERSONAL, "installment": D.PERSONAL, "due_date": D.PERSONAL,
+        "batch_id": D.PERSONAL, "outcome": D.PERSONAL, "sent_on": D.PERSONAL, "requested_by": D.PERSONAL,
+    }  # fmt: skip
+
+    class Meta:
+        db_table = "finance_dunning_notice"
+        db_table_comment = "Lembretes de pagamento, por parcela"
+        verbose_name = "lembrete"
+        ordering = ["created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["installment", "offset_days", "due_date"], condition=Q(offset_days__isnull=False),
+                name="dunning_notice_once_uniq",
+            ),
+        ]  # fmt: skip
+        indexes = [models.Index(fields=["sent_on"], name="dunning_notice_day_idx")]

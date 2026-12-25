@@ -4,6 +4,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C6.4 (2026-12-25)
+
+- Régua de cobrança: até 10 lembretes antes e depois do vencimento, uma mensagem por responsável e etapa, só no horário de contato (RF-FIN-008, HU-FIN-005, RN-FIN-009).
+- Inadimplência por responsável, com faixas de atraso, taxa de 12 meses e lembrete manual; "Em atraso" no painel de início (T-151).
+- Importação de saldos em aberto de outro sistema, sem encargos novos (RF-IMP-003, HU-IMP-002).
+- Permissões `finance.delinquency.view`, `finance.dunning.manage` e `imports.balance.manage`; parâmetros `finance.dunning_start_hour`, `finance.dunning_end_hour` e `finance.dunning_weekdays_only`; preferência "Lembretes de pagamento"; ADR-0042 e ADR-0043 (propostos).
+
+### Alterado — ciclo C6.4
+
+- ADR-0041 aceito.
+- `enrollment_id` das parcelas pode ser nulo na API, e as parcelas ganham `description` (saldos importados).
+
 ### Adicionado — calendário de provas (2026-12-24)
 
 - Provas por turma e disciplina no calendário acadêmico, com horário, matéria, rascunho e publicação (RF-ACA-019, HU-ACA-007).

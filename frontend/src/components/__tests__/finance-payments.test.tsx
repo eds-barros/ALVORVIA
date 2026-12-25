@@ -52,6 +52,7 @@ const installment = (over: Partial<Installment> = {}): Installment => ({
   plan_name: "Anual",
   sequence: 3,
   installments_count: 12,
+  description: "",
   competence: "2027-03-01",
   due_date: "2027-03-10",
   original_amount: "1000.00",

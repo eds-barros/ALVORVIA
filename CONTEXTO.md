@@ -2,14 +2,14 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-24 · C6.3 e novo visual no GitHub; menu por categoria e calendário de provas em revisão
+**Última atualização:** 2026-12-25 · C6.4 em revisão
 
 ## Etapas
 
 | Etapa | Situação |
 |---|---|
 | 1 Descoberta · 2 Requisitos · 3 Arquitetura · 4 Dados · 5 Roadmap · 6 Protótipos | Aprovadas (ADRs 0001–0020 aceitos) |
-| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3, C3.4, C4.1, C4.2, C4.3, C4.4, C5.1, C5.2, C5.3, C6.1 e C6.2 aprovados (ADRs 0021 a 0040 aceitos); C6.3 em revisão (ADR-0041 proposto) |
+| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3, C3.4, C4.1, C4.2, C4.3, C4.4, C5.1, C5.2, C5.3, C6.1, C6.2 e C6.3 aprovados, com o novo visual, o menu por categoria e o calendário de provas (ADRs 0021 a 0041 aceitos); C6.4 em revisão (ADR-0042 e ADR-0043 propostos) |
 | 8 Qualidade e implantação | Não iniciada |
 
 ## Ciclo C1A dividido em duas entregas
@@ -86,8 +86,8 @@ Bolsas e descontos (RF-MAT-011) e o spike do gateway (ADR-0017) passaram para ju
 |---|---|---|
 | **C6.1** | App `finance`: planos de pagamento, geração de parcelas e ajuste nas movimentações; telas | RF-FIN-001, RF-FIN-002, RF-FIN-014; ADR-0039 — **Aprovado** ([financeiro.md](docs/modulos/financeiro.md)) |
 | **C6.2** | Descontos e bolsas com alçada, encargos, baixa manual, estorno e bloqueio da rematrícula por débito | RF-FIN-003, RF-FIN-006, RF-MAT-011, RN-MAT-003; ADR-0040 — **Aprovado** ([financeiro.md](docs/modulos/financeiro.md)) |
-| **C6.3** | Gateway (boleto, PIX, webhook) e Financeiro no portal. Homologação do Asaas **depende de conta de sandbox aberta pelo Product Owner** | RF-FIN-004, RF-FIN-005, RF-POR-003; ADR-0017, ADR-0041 — **Em revisão** ([financeiro.md](docs/modulos/financeiro.md)) |
-| **C6.4** | Régua de cobrança, saldos em aberto importados e inadimplência no painel | RF-FIN-008, RF-IMP-003 |
+| **C6.3** | Gateway (boleto, PIX, webhook) e Financeiro no portal. Homologação do Asaas **depende de conta de sandbox aberta pelo Product Owner** | RF-FIN-004, RF-FIN-005, RF-POR-003; ADR-0017, ADR-0041 — **Aprovado** ([financeiro.md](docs/modulos/financeiro.md)) |
+| **C6.4** | Régua de cobrança, saldos em aberto importados e inadimplência no painel | RF-FIN-008, RF-IMP-003; ADR-0042, ADR-0043 — **Em revisão** ([financeiro.md](docs/modulos/financeiro.md), [importacao.md](docs/modulos/importacao.md)) |
 
 Depois do C6, o Product Owner quer um **assistente de IA** no sistema (o roadmap previa a R4). Proposta: só consulta, uso interno, com as permissões do próprio usuário. Exige ADR próprio e avaliação do DPO antes de enviar dados a um provedor.
 

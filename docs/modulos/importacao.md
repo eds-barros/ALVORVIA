@@ -1,6 +1,6 @@
-# Importação de cadastros legados (C3.3)
+# Importação de dados legados (C3.3 e C6.4)
 
-Importa alunos e responsáveis de outro sistema por planilha, com área de staging, prévia, relatório de rejeições e confirmação (RF-IMP-001, RF-IMP-002, RF-IMP-004; HU-IMP-001). Decisão de base: [ADR-0031](../adr/0031-importacao-com-staging-e-gravacao-por-linha.md). O saldo financeiro em aberto (RF-IMP-003) fica para o C6.
+Importa alunos e responsáveis de outro sistema por planilha, com área de staging, prévia, relatório de rejeições e confirmação (RF-IMP-001, RF-IMP-002, RF-IMP-004; HU-IMP-001). Decisão de base: [ADR-0031](../adr/0031-importacao-com-staging-e-gravacao-por-linha.md). Os saldos financeiros em aberto (RF-IMP-003) usam o mesmo fluxo e estão no [§7](#7-saldos-em-aberto-c64).
 
 ## 1. Fluxo (F-09)
 
@@ -17,7 +17,7 @@ flowchart TD
     G --> H[Concluída: importadas e falhas por linha]
 ```
 
-Nada é gravado nos cadastros antes da confirmação. Quem tem acesso: Administrador e Secretaria (`imports.job.manage`), com o módulo `imports` contratado.
+Nada é gravado nos cadastros antes da confirmação. Quem tem acesso aos cadastros: Administrador e Secretaria (`imports.job.manage`), com o módulo `imports` contratado.
 
 ## 2. Planilha
 
@@ -80,8 +80,8 @@ Se uma linha falhar (por exemplo, o CPF foi cadastrado por outra pessoa depois d
 
 | Rota | Métodos | Uso |
 |---|---|---|
-| `template/?file_format=xlsx\|csv` | GET | Modelo da planilha com uma linha de exemplo fictícia |
-| `jobs/` | GET, POST | Lotes recentes; envio multipart (`file`, `source_system`) |
+| `template/?file_format=xlsx\|csv&kind=` | GET | Modelo da planilha com uma linha de exemplo fictícia |
+| `jobs/` | GET, POST | Lotes recentes; envio multipart (`file`, `source_system`, `kind`) |
 | `jobs/{id}/` | GET | Resumo do lote |
 | `jobs/{id}/rows/?status=&page=` | GET | Linhas com problemas e prévia, 100 por página |
 | `jobs/{id}/rejections/?file_format=` | GET | Rejeitadas e falhas com o motivo |
@@ -96,3 +96,28 @@ Se uma linha falhar (por exemplo, o CPF foi cadastrado por outra pessoa depois d
 | `import_empty` / `import_too_many_rows` / `import_file_too_large` | Sem linhas / acima dos limites |
 | `import_nothing_to_import` | Confirmação sem linhas válidas |
 | `import_job_not_pending` | Confirmar ou cancelar lote já confirmado ou cancelado |
+
+`kind` é `students_guardians` (padrão) ou `open_balances`. A permissão exigida segue o tipo do lote.
+
+## 7. Saldos em aberto (C6.4)
+
+Traz as dívidas do sistema anterior para o Financeiro (RF-IMP-003, HU-IMP-002; [ADR-0043](../adr/0043-saldos-importados-como-parcelas-sem-matricula.md)). Tela `/app/financeiro/saldos`. Acesso: Administrador e Financeiro (`imports.balance.manage`, **A VALIDAR**), com os módulos `imports` e `finance`. Importe os alunos antes.
+
+| Coluna | Obrigatória | Conteúdo |
+|---|---|---|
+| `titulo_id_legado` | Sim | Identificador do título na origem; impede importar duas vezes |
+| `aluno_id_legado`, `aluno_ra`, `aluno_cpf` | Um dos três | Se houver mais de um, todos precisam ser do mesmo aluno |
+| `responsavel_id_legado`, `responsavel_cpf` | | Quem paga; vazio usa o responsável financeiro do aluno |
+| `descricao` | Sim | Texto que a família vê no portal, até 120 caracteres |
+| `vencimento` | Sim | Vencimento original |
+| `valor_em_aberto` | Sim | `1.234,56`, `1234,56` ou `1234.56` |
+
+| Gravidade | Regra |
+|---|---|
+| Rejeita | Título repetido na planilha ou já importado da mesma origem |
+| Rejeita | Aluno não encontrado, ou de unidade fora do perfil de quem importa (mesma mensagem) |
+| Rejeita | Responsável sem vínculo com o aluno; aluno sem responsável financeiro e coluna vazia |
+| Rejeita | Vencimento antes de 2000 ou a mais de 2 anos; valor zero, negativo ou com texto |
+| Aviso | Vencido há mais de 5 anos: consultar o Jurídico antes de cobrar |
+
+Quem tem o perfil só em algumas unidades vê apenas os lotes de saldos que enviou. Para desfazer, cancele o saldo na lista de parcelas.
