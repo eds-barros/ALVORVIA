@@ -14,7 +14,7 @@ from rest_framework import status
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from apps.academic import council, diary, report_cards, results, transcripts
+from apps.academic import council, diary, frequency, report_cards, results, transcripts
 from apps.academic.api import result_serializers as s
 from apps.academic.api.views import (
     LIST_LIMIT,
@@ -35,7 +35,13 @@ from apps.access.interfaces import can_access_unit
 from apps.audit.interfaces import AuditAction, record
 from apps.core.api.request import actor_id
 from apps.core.exceptions import NotFoundError, PermissionDeniedError
-from apps.curriculum.interfaces import ClassGroupInfo, SectionInfo, class_groups_for, sections_in
+from apps.curriculum.interfaces import (
+    ClassGroupInfo,
+    SectionInfo,
+    class_group_names,
+    class_groups_for,
+    sections_in,
+)
 from apps.documents.interfaces import download_url
 from apps.enrollment.interfaces import EnrollmentInfo, class_enrollments, enrollment_info, student_enrollments
 from apps.institution.interfaces import active_units, period_names, running_periods, unit_names
@@ -382,6 +388,32 @@ class PortalReportCardsView(DiaryBaseView):
         by_id = {c.enrollment.id: c for c in report_cards.cards(enrollments)}
         rows = [_portal_card(by_id[e.id]) for e in enrollments]
         return Response(s.PortalReportCardSerializer(rows, many=True).data, headers=NO_STORE)
+
+
+class PortalAcademicSummaryView(DiaryBaseView):
+    """Frequência e última nota do período em andamento, para o início do portal (T-401, RF-POR-002)."""
+
+    @extend_schema(
+        tags=TAG, responses={200: s.PortalAcademicSummarySerializer}, operation_id="portal_academic_summary"
+    )  # fmt: skip
+    def get(self, request: Request, student_id: uuid.UUID) -> Response:
+        _portal_enrollments(request, student_id)
+        found = frequency.student_frequency(student_id)
+        current = None
+        if found:
+            item = found[0]
+            e = item.enrollment
+            groups = class_group_names([e.class_group_id]) if e.class_group_id else {}
+            current = {
+                "enrollment_id": e.id,
+                "period_name": period_names([e.academic_period_id]).get(e.academic_period_id, ""),
+                "class_group_name": groups.get(e.class_group_id, "") if e.class_group_id else "",
+                "attendance_pct": item.total.attendance_pct,
+                "absent_hours": item.total.absent,
+                "limit_hours": item.limit_hours,
+                "latest_grade": report_cards.latest_grade(e),
+            }
+        return Response(s.PortalAcademicSummarySerializer({"current": current}).data, headers=NO_STORE)
 
 
 class PortalReportCardPdfView(DiaryBaseView):

@@ -30,7 +30,8 @@ PWA instalável, a partir de 360 px.
 ```
 
 1. ⓵ **T-402, seletor de aluno:** abre um bottom sheet com os filhos vinculados e as fotos ou iniciais. Só aparece quando há mais de um aluno. Responsável sem guarda com restrição judicial (RN-CAD-005) não vê o aluno restrito.
-2. ⓶ Os cartões são contextuais. O de rematrícula aparece durante a campanha e apenas para o responsável financeiro. O financeiro também aparece só para o responsável financeiro.
+2. "Última nota" é a última etapa fechada; nota parcial não aparece (UX-Q03). O aviso de faltas surge a partir de metade do limite.
+3. ⓶ Os cartões são contextuais. O de rematrícula aparece durante a campanha e apenas para o responsável financeiro. O financeiro também aparece só para o responsável financeiro.
 
 ## T-403 Notas e boletim
 
@@ -157,6 +158,8 @@ T-423 Resumo e contrato        T-424 Concluído
 │ por SMS/WhatsApp.        │   └──────────────────────────┘
 └──────────────────────────┘
 ```
+
+No C8.2, turma e plano ficam na mesma tela do pedido. Cada plano mostra o valor da parcela, o total, o primeiro vencimento e a lista de parcelas; bolsas e descontos não entram no valor mostrado.
 
 1. ⓵ A escolha da turma ou do turno pelo responsável depende da configuração da campanha (**A VALIDAR** com o piloto).
 2. ⓶ Alterações em campos críticos (nome, nascimento, CPF, RG, filiação) vão para aprovação da secretaria (RF-POR-006). O endereço é atualizado direto, com auditoria. Desde o C8.1, a rematrícula leva a Meus dados (T-406); responsáveis só mudam na secretaria.

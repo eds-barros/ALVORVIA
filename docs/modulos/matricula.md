@@ -89,6 +89,7 @@ stateDiagram-v2
 - Prazo para assinar: parâmetro `enrollment.contract_sign_days` (15 dias).
 - Quem assina é o responsável financeiro, com o nome civil; a assinatura eletrônica exige e-mail no cadastro.
 - `failed` aparece no painel de início, em "O que precisa da sua atenção".
+- Com o Financeiro contratado, o modelo pode citar o plano de pagamento: `plano_nome`, `plano_valor_total`, `plano_parcelas` e `plano_vencimentos`. Sem plano para a série, o contrato não é gerado. O contrato que cita o plano trava as condições dele (C8.2).
 
 ### Ativar a assinatura eletrônica
 
@@ -138,7 +139,8 @@ Todas as listas respeitam o escopo por unidade do perfil.
 - A capacidade da turma pode ser reduzida abaixo da ocupação.
 - Matrículas pendentes não expiram sozinhas.
 - Não há adaptador real de assinatura eletrônica.
-- Rematrícula: não há lembretes às famílias, escolha de plano de pagamento, primeira parcela, nem o número de famílias que acessaram a campanha.
+- Rematrícula: não há lembretes às famílias, pagamento da primeira parcela no ato, nem o número de famílias que acessaram a campanha.
+- Para trocar o plano depois do pedido, a Secretaria cancela a matrícula pendente e a família pede de novo. Pelo backoffice, vale sempre o plano principal.
 - Pré-matrícula: quem perde o código de acesso precisa enviar outro pedido.
 
 ## 8. Pré-matrícula online (C4.3)
@@ -177,8 +179,8 @@ sequenceDiagram
     participant API as enrollment
     S->>API: abrir campanha (unidade, períodos, prazo)
     R->>API: GET portal/re-enrollments/
-    API-->>R: série proposta, turmas com vaga, bloqueios
-    R->>API: pedir (turma escolhida)
+    API-->>R: série proposta, turmas com vaga, planos, bloqueios
+    R->>API: pedir (turma e plano escolhidos)
     API->>API: Enrollment re_enrollment pendente, vaga reservada
     API-->>R: documentos que faltam e contrato
     R->>API: enviar documentos
@@ -189,6 +191,8 @@ sequenceDiagram
 |---|---|
 | Quem pede | Responsável financeiro vigente, ou o próprio aluno adulto. |
 | Série | Mesmo curso, sequência seguinte. É uma proposta: o resultado final só existe a partir do C5. |
+| Plano de pagamento (C8.2) | A família vê o plano principal e as opções da série, com parcelas e vencimentos, e escolhe um. Com um só plano, vê os valores. Sem o Financeiro ou sem plano, o pedido segue sem essa etapa. Decisão: [ADR-0047](../adr/0047-plano-principal-e-opcoes-escolhidas-na-rematricula.md). |
+| Condições alteradas | Se o plano mudar com a tela aberta, o pedido é recusado (`409 payment_plan_changed`), e a tela mostra os valores novos. |
 | Contrato | Gerado na hora se houver modelo, provedor de assinatura e e-mail; senão, pela Secretaria. |
 | RN-MAT-003 | `enrollment.block_re_enrollment_with_debt` (desligado) bloqueia o aluno com parcela vencida em aberto. Exige o módulo financeiro contratado; efetivo desde a C6.2. |
 | RN-MAT-004 | Débito não restringe documentos nem notas em nenhum ponto deste módulo. |

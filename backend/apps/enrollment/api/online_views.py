@@ -22,6 +22,7 @@ from rest_framework.views import APIView
 from apps.access.interfaces import ModuleEnabled, can_access_unit, request_access, scope_queryset
 from apps.core.api.request import actor_id, tenant_of
 from apps.core.exceptions import DomainError, NotFoundError
+from apps.core.ports import payment_plans
 from apps.curriculum.interfaces import class_group_names, level_steps
 from apps.documents.interfaces import UploadedFile, download_url
 from apps.enrollment import pre_enrollments, re_enrollments, requirements, services
@@ -362,10 +363,12 @@ def _renewal(enrollment: Enrollment) -> dict[str, Any]:
     current = requirements.situation(enrollment)
     is_pending = enrollment.status == Enrollment.Status.PENDING
     contract = enrollment.contracts.order_by("-created_at").first()
+    port = payment_plans()
     return {
         "id": enrollment.id,
         "class_group_name": class_group_names([enrollment.class_group_id]).get(enrollment.class_group_id, ""),  # type: ignore[arg-type]
         "status": enrollment.status,
+        "payment_plan": port.offer(enrollment.payment_plan_id) if port and enrollment.payment_plan_id else None,
         "documents": [
             {
                 "requirement_id": d.requirement_id,
@@ -387,6 +390,7 @@ def _portal_payload(request: Request) -> list[dict[str, Any]]:
     offers = re_enrollments.portal_offers(actor_id(request))
     groups = {g.id: g for o in offers for g in o.candidate.groups}
     taken = services.seats_taken(list(groups))
+    plans = re_enrollments.plan_offers(groups.values())
     rows = []
     for offer in offers:
         row = offer.candidate
@@ -405,6 +409,7 @@ def _portal_payload(request: Request) -> list[dict[str, Any]]:
                         "level_name": g.level_name,
                         "shift_label": g.shift_label,
                         "has_seats": taken.get(g.id, 0) < g.capacity,
+                        "payment_plans": plans.get(g.id, []),
                     }
                     for g in row.groups
                 ]
@@ -429,7 +434,9 @@ class PortalReEnrollmentView(PortalReEnrollmentBase):
     )  # fmt: skip
     def post(self, request: Request) -> Response:
         data = _valid(s.RenewalRequestSerializer, request)
-        re_enrollments.request_renewal(actor_id(request), data["student_id"], data["class_group_id"])
+        plan_id = data["payment_plan_id"]
+        choice = re_enrollments.PlanChoice(plan_id, data["payment_plan_version"]) if plan_id else None
+        re_enrollments.request_renewal(actor_id(request), data["student_id"], data["class_group_id"], choice)
         return Response(_portal_payload(request), status=status.HTTP_201_CREATED, headers=NO_STORE)
 
 

@@ -18,7 +18,7 @@ from django.utils import timezone
 
 from apps.audit.interfaces import AuditAction, record
 from apps.core.exceptions import ConflictError, DomainError, NotFoundError
-from apps.core.ports import academic_outcome, financial_standing
+from apps.core.ports import PlanOffer, academic_outcome, financial_standing, payment_plans
 from apps.curriculum.interfaces import ClassGroupInfo, class_groups_for, level_steps
 from apps.documents.interfaces import Download, UploadedFile
 from apps.enrollment import contracts, requirements, services
@@ -240,7 +240,49 @@ def portal_offers(user_id: uuid.UUID) -> list[PortalOffer]:
     return offers
 
 
-def request_renewal(user_id: uuid.UUID, student_id: uuid.UUID, class_group_id: uuid.UUID) -> Enrollment:
+def plan_offers(groups: Iterable[ClassGroupInfo]) -> dict[uuid.UUID, list[PlanOffer]]:
+    """Planos de pagamento de cada turma (RF-POR-005). Vazio sem o Financeiro ou sem plano para a série."""
+    port = payment_plans()
+    if port is None:
+        return {}
+    scopes: dict[tuple[uuid.UUID, uuid.UUID], list[ClassGroupInfo]] = {}
+    for group in groups:
+        scopes.setdefault((group.unit_id, group.academic_period_id), []).append(group)
+    result = {}
+    for (unit_id, period_id), items in scopes.items():
+        found = port.offers(unit_id, period_id, {g.level_id for g in items})
+        result.update({g.id: found.get(g.level_id, []) for g in items})
+    return result
+
+
+@dataclass(frozen=True, slots=True)
+class PlanChoice:
+    """Plano escolhido e a versão que a família viu na tela."""
+
+    plan_id: uuid.UUID
+    version: str
+
+
+def _chosen_plan(group: ClassGroupInfo, choice: PlanChoice | None) -> uuid.UUID | None:
+    """Confere a escolha com o plano travado: o que a família aceitou é o que será cobrado."""
+    port = payment_plans()
+    if port is not None and choice is not None:
+        port.lock(choice.plan_id)
+    offers = plan_offers([group]).get(group.id, [])
+    if choice is None:
+        if offers:
+            raise _invalid("payment_plan_id", "Escolha o plano de pagamento.")
+        return None
+    if not any(o.id == choice.plan_id and o.version == choice.version for o in offers):
+        raise ConflictError(
+            "As condições de pagamento mudaram. Confira os valores e peça de novo.", code="payment_plan_changed"
+        )
+    return choice.plan_id
+
+
+def request_renewal(
+    user_id: uuid.UUID, student_id: uuid.UUID, class_group_id: uuid.UUID, choice: PlanChoice | None = None
+) -> Enrollment:
     """Pedido do responsável: reserva a vaga e, se possível, já envia o contrato para assinatura."""
     offer = next((o for o in portal_offers(user_id) if o.is_open and o.candidate.origin.student_id == student_id), None)
     person_id = person_for_user(user_id)
@@ -252,13 +294,15 @@ def request_renewal(user_id: uuid.UUID, student_id: uuid.UUID, class_group_id: u
             "Há parcela vencida em aberto. Fale com a escola para regularizar e liberar a rematrícula.",
             code="re_enrollment_blocked_debt",
         )
-    if class_group_id not in {g.id for g in row.groups}:
+    group = next((g for g in row.groups if g.id == class_group_id), None)
+    if group is None:
         raise _invalid("class_group_id", "Escolha uma das turmas oferecidas.")
     with transaction.atomic():
+        plan_id = _chosen_plan(group, choice)
         enrollment = services.create_enrollment(
             services.EnrollmentInput(
                 student_id=student_id, class_group_id=class_group_id, financial_guardian_id=person_id,
-                notes="Rematrícula pedida pelo portal.",
+                notes="Rematrícula pedida pelo portal.", payment_plan_id=plan_id,
             ),
             can_override_capacity=False,
         )  # fmt: skip

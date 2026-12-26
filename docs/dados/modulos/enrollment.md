@@ -47,6 +47,7 @@ erDiagram
         uuid class_group_id "escola"
         uuid financial_guardian_id
         uuid payment_plan_id
+        uuid payment_plan_id
         string kind
         string status
         timestamptz confirmed_at }
@@ -92,6 +93,7 @@ erDiagram
 
 ## Justificativas
 
+- `payment_plan_id` (`finance.PaymentPlan`) guarda a escolha da família; vazio, vale o plano principal da série (ADR-0047).
 - `financial_guardian_id` (`people.Person`) fica **na matrícula**, não no aluno: o responsável financeiro pode mudar entre anos (RN-CAD-004).
 - `payment_plan_id` registra o plano vigente na data da matrícula (RN-FIN-001); o Financeiro gera parcelas a partir do evento `EnrollmentConfirmed`.
 - Vagas (RN-MAT-001) são verificadas com `SELECT ... FOR UPDATE` na turma (`curriculum.interfaces.lock_class_group_capacity`), contando matrículas ativas.

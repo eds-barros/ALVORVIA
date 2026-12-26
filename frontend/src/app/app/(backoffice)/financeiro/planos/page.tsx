@@ -50,6 +50,7 @@ export default async function PlansPage() {
           <THead>
             <tr>
               <Th>Plano</Th>
+              <Th>Uso</Th>
               <Th>Condições</Th>
               <Th>Séries</Th>
               <Th>Situação</Th>
@@ -69,6 +70,7 @@ export default async function PlansPage() {
                     {p.unit_name} · {p.period_name}
                   </span>
                 </Td>
+                <Td>{p.is_option ? "Opção na rematrícula" : "Principal"}</Td>
                 <Td>
                   {p.installments_count}x de {formatMoney(p.installment_amount)}
                   <span className="text-text-muted block text-xs">
@@ -81,7 +83,7 @@ export default async function PlansPage() {
                     {p.is_active ? "Ativo" : "Inativo"}
                   </StatusBadge>
                   {p.is_in_use ? (
-                    <span className="text-text-muted block text-xs">Com parcelas geradas</span>
+                    <span className="text-text-muted block text-xs">Em uso</span>
                   ) : null}
                 </Td>
               </tr>

@@ -9,6 +9,7 @@ import {
   SectionCards,
   TEACHER_AREA,
 } from "@/components/academic/diary";
+import { PortalAcademicSummary } from "@/components/academic/portal-summary";
 import { PortalFrequencyCard } from "@/components/academic/portal-frequency";
 import {
   absenceUsage,
@@ -350,5 +351,60 @@ describe("diário e portal", () => {
     expect(screen.getByText(/2 justificada/)).toBeInTheDocument();
     const violations = await axeViolations(container);
     expect(violations, formatViolations(violations)).toEqual([]);
+  });
+});
+
+describe("PortalAcademicSummary", () => {
+  const current = {
+    enrollment_id: "e1",
+    period_name: "2027",
+    class_group_name: "2º A",
+    attendance_pct: "96.0",
+    absent_hours: "2.00",
+    limit_hours: "50.00",
+    latest_grade: {
+      subject_name: "Matemática",
+      stage_name: "1º bimestre",
+      grade: "8.50",
+      concept: "",
+      closed_on: "2027-04-30",
+    },
+  };
+
+  it("mostra a frequência e a última nota", async () => {
+    const { container } = render(<PortalAcademicSummary current={current} />);
+    expect(screen.getByText("96%")).toBeInTheDocument();
+    expect(screen.getByText("8,5")).toBeInTheDocument();
+    expect(screen.getByText("Matemática, 1º bimestre")).toBeInTheDocument();
+    expect(screen.queryByText(/limite de faltas/)).toBeNull();
+    expect(formatViolations(await axeViolations(container))).toBe("");
+  });
+
+  it("avisa sobre faltas e aceita conceito e parecer", () => {
+    const { rerender } = render(
+      <PortalAcademicSummary
+        current={{
+          ...current,
+          absent_hours: "45.00",
+          latest_grade: { ...current.latest_grade, grade: null, concept: "B" },
+        }}
+      />,
+    );
+    expect(screen.getByText("90% do limite de faltas")).toBeInTheDocument();
+    expect(screen.getByText("B")).toBeInTheDocument();
+    rerender(
+      <PortalAcademicSummary
+        current={{ ...current, latest_grade: { ...current.latest_grade, grade: null } }}
+      />,
+    );
+    expect(screen.getByText("Parecer")).toBeInTheDocument();
+  });
+
+  it("explica quando ainda não há chamada nem etapa fechada", () => {
+    render(
+      <PortalAcademicSummary current={{ ...current, attendance_pct: null, latest_grade: null }} />,
+    );
+    expect(screen.getByText("Ainda sem chamadas")).toBeInTheDocument();
+    expect(screen.getByText("Aparece quando a primeira etapa fechar")).toBeInTheDocument();
   });
 });

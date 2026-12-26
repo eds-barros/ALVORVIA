@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 
+import { PortalAcademicSummary } from "@/components/academic/portal-summary";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -22,6 +23,7 @@ import { getTenantAccess, loadOrRedirect } from "@/lib/server/session";
 export const metadata: Metadata = { title: "Início" };
 
 type InboxSummary = components["schemas"]["InboxSummary"];
+type AcademicSummary = components["schemas"]["PortalAcademicSummary"];
 type Renewal = components["schemas"]["PortalReEnrollment"];
 
 /** Início do portal: aluno selecionado e avisos pendentes (RF-POR-001, RF-POR-004). */
@@ -32,32 +34,21 @@ export default async function PortalHomePage() {
     cookies(),
   ]);
   const student = selectedStudent(context.students, jar.get(STUDENT_COOKIE)?.value);
-  const renewals = access.modules.includes("enrollment")
-    ? (await loadOrRedirect<Renewal[]>("enrollment/portal/re-enrollments/")).filter(
-        (r) => r.situation !== "confirmed",
-      )
-    : [];
-  const summary = access.modules.includes("communication")
-    ? await loadOrRedirect<InboxSummary>("communication/inbox/summary/")
-    : null;
-
-  const next =
-    student?.is_payer && access.modules.includes("finance")
-      ? (
-          await loadOrRedirect<PortalInstallment[]>(
-            `finance/portal/students/${student.id}/installments/`,
-          )
-        ).find((x) => x.status === "open")
-      : undefined;
-
+  const has = (module: string) => access.modules.includes(module);
+  const academic = student && has("academic") ? `academic/portal/students/${student.id}` : null;
+  const [offers, summary, installments, allExams, progress] = await Promise.all([
+    has("enrollment") ? loadOrRedirect<Renewal[]>("enrollment/portal/re-enrollments/") : [],
+    has("communication") ? loadOrRedirect<InboxSummary>("communication/inbox/summary/") : null,
+    student?.is_payer && has("finance")
+      ? loadOrRedirect<PortalInstallment[]>(`finance/portal/students/${student.id}/installments/`)
+      : [],
+    academic ? loadOrRedirect<PortalExam[]>(`${academic}/exams/`) : [],
+    academic ? loadOrRedirect<AcademicSummary>(`${academic}/summary/`) : null,
+  ]);
   const today = todayIso();
-  const exams =
-    student && access.modules.includes("academic")
-      ? nextExams(
-          await loadOrRedirect<PortalExam[]>(`academic/portal/students/${student.id}/exams/`),
-          today,
-        )
-      : [];
+  const renewals = offers.filter((r) => r.situation !== "confirmed");
+  const next = installments.find((x) => x.status === "open");
+  const exams = nextExams(allExams, today);
 
   return (
     <>
@@ -79,7 +70,7 @@ export default async function PortalHomePage() {
             <CardContent>
               <Link
                 href="/portal/rematricula"
-                className="text-primary text-sm font-medium underline-offset-4 hover:underline"
+                className="text-link text-sm font-medium underline-offset-4 hover:underline"
               >
                 Ver rematrícula
               </Link>
@@ -95,11 +86,12 @@ export default async function PortalHomePage() {
                 {student.unit_name}
               </CardDescription>
             </CardHeader>
-            <CardContent className="text-text-muted text-sm">
-              {access.modules.includes("academic") ? (
+            <CardContent className="text-text-muted flex flex-col gap-4 text-sm">
+              {progress?.current ? <PortalAcademicSummary current={progress.current} /> : null}
+              {academic ? (
                 <Link
                   href="/portal/academico"
-                  className="text-primary font-medium underline-offset-4 hover:underline"
+                  className="text-link font-medium underline-offset-4 hover:underline"
                 >
                   Ver provas, notas e frequência
                 </Link>
@@ -129,7 +121,7 @@ export default async function PortalHomePage() {
             <CardContent>
               <Link
                 href="/portal/academico"
-                className="text-primary text-sm font-medium underline-offset-4 hover:underline"
+                className="text-link text-sm font-medium underline-offset-4 hover:underline"
               >
                 Ver calendário de provas
               </Link>
@@ -151,7 +143,7 @@ export default async function PortalHomePage() {
             <CardContent>
               <Link
                 href={`${PORTAL_FINANCE}/${next.id}`}
-                className="text-primary text-sm font-medium underline-offset-4 hover:underline"
+                className="text-link text-sm font-medium underline-offset-4 hover:underline"
               >
                 Pagar com PIX ou boleto
               </Link>
@@ -174,7 +166,7 @@ export default async function PortalHomePage() {
             <CardContent>
               <Link
                 href="/portal/avisos"
-                className="text-primary text-sm font-medium underline-offset-4 hover:underline"
+                className="text-link text-sm font-medium underline-offset-4 hover:underline"
               >
                 Ver avisos
               </Link>

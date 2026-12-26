@@ -25,6 +25,7 @@ from apps.access.interfaces import HasPermission, ModuleEnabled, can_access_unit
 from apps.core.api.request import actor_id
 from apps.core.exceptions import AuthenticationFailedError, DomainError, NotFoundError, PermissionDeniedError
 from apps.core.models import IntegrationConfig
+from apps.core.ports import payment_plans
 from apps.curriculum.interfaces import class_group_names, class_groups_for, program_names
 from apps.documents.interfaces import UploadedFile, active_template, publish_template
 from apps.enrollment import contracts, requirements, services
@@ -79,6 +80,8 @@ def _rows(enrollments: Iterable[Enrollment]) -> list[dict[str, Any]]:
     periods = period_names({e.academic_period_id for e in items})
     groups = class_group_names({e.class_group_id for e in items if e.class_group_id})
     guardians = person_names({e.financial_guardian_id for e in items})
+    port, chosen = payment_plans(), {e.payment_plan_id for e in items if e.payment_plan_id}
+    plan_names = port.names(chosen) if port and chosen else {}
     sections = dict(
         SectionEnrollment.objects.filter(enrollment__in=items, status=SectionEnrollment.Status.ACTIVE)
         .values("enrollment_id")
@@ -105,6 +108,7 @@ def _rows(enrollments: Iterable[Enrollment]) -> list[dict[str, Any]]:
                 "class_group_name": groups.get(e.class_group_id, "") if e.class_group_id else "",
                 "financial_guardian_id": e.financial_guardian_id,
                 "financial_guardian_name": guardians.get(e.financial_guardian_id, ""),
+                "payment_plan_name": plan_names.get(e.payment_plan_id, "") if e.payment_plan_id else "",
                 "kind": e.kind,
                 "status": e.status,
                 "over_capacity": e.over_capacity,

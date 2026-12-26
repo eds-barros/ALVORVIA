@@ -100,7 +100,7 @@ export default async function CommunicationPage({
                   <Td>
                     <Link
                       href={`/app/comunicacao/${a.id}`}
-                      className="text-primary font-medium underline-offset-4 hover:underline"
+                      className="text-link font-medium underline-offset-4 hover:underline"
                     >
                       {a.title}
                     </Link>

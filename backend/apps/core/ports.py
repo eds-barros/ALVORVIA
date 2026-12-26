@@ -11,6 +11,9 @@ o que evita decisões de segurança silenciosamente permissivas.
 from __future__ import annotations
 
 import uuid
+from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal
 from typing import Protocol
 
 from django.core.exceptions import ImproperlyConfigured
@@ -57,6 +60,66 @@ def register_financial_standing(implementation: FinancialStandingPort | None) ->
 def financial_standing() -> FinancialStandingPort | None:
     """Implementação registrada; ``None`` enquanto não há módulo Financeiro (não é regra de segurança)."""
     return _financial_standing
+
+
+@dataclass(frozen=True, slots=True)
+class PlanLine:
+    """Parcela prevista de um plano de pagamento."""
+
+    sequence: int
+    due_date: date
+    amount: Decimal
+
+
+@dataclass(frozen=True, slots=True)
+class PlanOffer:
+    """Plano de pagamento como a família o vê: o que seria cobrado se a matrícula fosse efetivada hoje."""
+
+    id: uuid.UUID
+    name: str
+    #: Muda sempre que o plano é alterado; quem escolhe devolve a versão que viu.
+    version: str
+    #: Plano da série, usado quando ninguém escolhe; os demais são opções.
+    is_main: bool
+    #: A primeira parcela vence na efetivação, e não na data da linha.
+    first_on_enrollment: bool
+    punctuality_pct: Decimal
+    lines: tuple[PlanLine, ...]
+
+    @property
+    def total(self) -> Decimal:
+        return sum((x.amount for x in self.lines), Decimal(0))
+
+
+class PaymentPlanPort(Protocol):
+    """Planos de pagamento, fornecidos pelo módulo Financeiro (RF-POR-005, ADR-0047)."""
+
+    def offers(
+        self, unit_id: uuid.UUID, period_id: uuid.UUID, level_ids: set[uuid.UUID]
+    ) -> dict[uuid.UUID, list[PlanOffer]]:
+        """Planos ativos de cada série, o principal primeiro. Vazio sem o módulo Financeiro."""
+
+    def offer(self, plan_id: uuid.UUID) -> PlanOffer | None:
+        """Um plano, mesmo que já esteja inativo."""
+
+    def names(self, plan_ids: set[uuid.UUID]) -> dict[uuid.UUID, str]:
+        """Nome de cada plano."""
+
+    def lock(self, plan_id: uuid.UUID) -> None:
+        """Trava o plano até o fim da transação, para as condições não mudarem durante a escolha."""
+
+
+_payment_plans: PaymentPlanPort | None = None
+
+
+def register_payment_plans(implementation: PaymentPlanPort | None) -> None:
+    """Registra a implementação da porta (chamado pelo app ``finance``)."""
+    global _payment_plans  # noqa: PLW0603 (registro único na inicialização)
+    _payment_plans = implementation
+
+
+def payment_plans() -> PaymentPlanPort | None:
+    return _payment_plans
 
 
 class AcademicOutcomePort(Protocol):

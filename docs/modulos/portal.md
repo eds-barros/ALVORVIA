@@ -77,7 +77,7 @@ sequenceDiagram
 
 | Rota | Conteúdo |
 |---|---|
-| `/portal` | Aluno selecionado (parentesco, RA, unidade), próxima prova, próxima parcela e resumo de avisos |
+| `/portal` | Aluno selecionado (parentesco, RA, unidade), frequência e última nota (C8.2, §8), rematrícula, próxima prova, próxima parcela e resumo de avisos |
 | `/portal/academico` | Calendário de provas, notas, boletim e frequência ([academico.md](academico.md)) |
 | `/portal/avisos` | Avisos com leitura e confirmação; ativar ou desativar notificações neste aparelho |
 | `/portal/mais` | Acesso a Meus dados, instituições do usuário e preferências de notificação |
@@ -122,3 +122,16 @@ stateDiagram-v2
 No backoffice, a fila fica em **Pessoas > Alterações pedidas** (`/app/pessoas/alteracoes`), e o painel de início mostra quantos pedidos aguardam. O detalhe avisa quando quem pediu deixou de responder pelo aluno.
 
 **A VALIDAR:** lista de campos críticos, inclusive o nome social (Product Owner); apagamento dos valores após a decisão (DPO); mudança de endereço e de contatos de emergência por um só responsável em disputa de guarda (Jurídico).
+
+## 8. Resumo acadêmico no Início (C8.2)
+
+Atende RF-POR-002 e a tela T-401. A API é `GET /api/v1/academic/portal/students/{id}/summary/`, com o mesmo vínculo exigido no boletim.
+
+| Informação | Regra |
+|---|---|
+| Período | O da matrícula em andamento. Sem ela, o cartão mostra só o acesso a provas, notas e frequência. |
+| Frequência | Presença até hoje. A partir de metade do limite de faltas, aparece o percentual já usado. |
+| Última nota | A última etapa fechada, com disciplina e etapa. Nota parcial não aparece, como no boletim (UX-Q03). |
+| Parecer descritivo | O Início diz só "Parecer", porque o texto pode citar saúde. O conteúdo fica no boletim. |
+
+A escolha do plano de pagamento na rematrícula está em [matricula.md](matricula.md#9-rematricula-c43).

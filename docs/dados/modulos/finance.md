@@ -33,11 +33,13 @@ erDiagram
         decimal late_interest_pct
         decimal punctuality_pct
         string stacking
-        bool is_active }
+        bool is_active
+        bool is_option }
     PAYMENT_PLAN_LEVEL { uuid id PK
         uuid plan_id FK
         uuid level_id
-        bool is_active }
+        bool is_active
+        bool is_option }
     ENROLLMENT_ACCOUNT { uuid id PK
         uuid enrollment_id UK
         uuid student_id
@@ -107,7 +109,7 @@ erDiagram
 | Entidade | Finalidade | Constraints e índices principais |
 |---|---|---|
 | `PaymentPlan` | Plano por unidade e período, com valor, vencimento e regras de entrada e saída (RF-FIN-001) | Nome único por unidade e período; valores positivos; dia de 1 a 31 |
-| `PaymentPlanLevel` | Séries do plano; repete unidade, período e situação para o banco garantir a regra | Um só plano ativo por (`unit_id`, `academic_period_id`, `level_id`) |
+| `PaymentPlanLevel` | Séries do plano; repete unidade, período e situação para o banco garantir a regra | Um só plano principal ativo por (`unit_id`, `academic_period_id`, `level_id`); as opções (`is_option`) não têm limite (ADR-0047) |
 | `EnrollmentAccount` | Conta da matrícula: plano aplicado e quem paga. Sem matrícula e sem plano nos saldos importados (C6.4) | `enrollment_id` único — garante a geração única (RN-FIN-002); matrícula e plano vêm juntos ou faltam juntos; uma conta importada por aluno, responsável e unidade |
 | `Installment` | Título a receber (parcela) | Única por (`account`, `sequence`); índice `(status, due_date)`; "vencida" é calculada |
 | `DiscountType` | Tipo de desconto: bolsa, irmãos, convênio ou comercial, com percentual sugerido (RF-FIN-003) | Percentual entre 0 e 100 |

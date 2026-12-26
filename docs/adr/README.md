@@ -51,7 +51,8 @@ Ciclo de vida: **Proposto** → **Aceito** → (**Substituído por ADR-XXXX** | 
 | [0043](0043-saldos-importados-como-parcelas-sem-matricula.md) | Importar saldos de outro sistema como parcelas sem matrícula e sem encargos novos | Aceito | 2026-12-25 |
 | [0044](0044-direitos-do-titular-por-registro-de-fontes.md) | Atender os direitos do titular por um registro de fontes de dados, na mesma transação | Aceito | 2026-12-26 |
 | [0045](0045-relatorios-operacionais-gerados-na-requisicao.md) | Gerar os relatórios operacionais na própria requisição, com limite de linhas e sem guardar cópia | Aceito | 2026-12-26 |
-| [0046](0046-meus-dados-direto-e-campos-criticos-com-aprovacao.md) | Deixar a família mudar contatos e endereço direto, e enviar os campos críticos à Secretaria | Proposto | 2026-12-26 |
+| [0046](0046-meus-dados-direto-e-campos-criticos-com-aprovacao.md) | Deixar a família mudar contatos e endereço direto, e enviar os campos críticos à Secretaria | Aceito | 2026-12-26 |
+| [0047](0047-plano-principal-e-opcoes-escolhidas-na-rematricula.md) | Manter um plano principal por série e oferecer outros como opção na rematrícula | Proposto | 2026-12-26 |
 
 ## ADRs previstos
 

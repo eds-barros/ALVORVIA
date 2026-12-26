@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito (aprovado em 2026-12-26) |
 | Data | 2026-12-26 |
 | Decisores | Arquitetura, Product Owner, Encarregado (DPO) |
 | Requisitos relacionados | RF-POR-006, HU-POR-003, RN-CAD-001, RN-CAD-003, RN-CAD-005, RN-LGPD-001, ADR-0028, ADR-0044 |

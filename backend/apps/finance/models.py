@@ -74,6 +74,9 @@ class PaymentPlan(BaseModel):
         max_length=10, choices=Stacking.choices, default=Stacking.HIGHEST, db_comment="Acumulação dos descontos"
     )
     is_active = models.BooleanField(default=True, db_comment="Usado nas novas matrículas")
+    is_option = models.BooleanField(
+        default=False, db_comment="Opção que a família escolhe na rematrícula; não vale sem escolha"
+    )
 
     class Meta:
         db_table = "finance_payment_plan"
@@ -94,13 +97,14 @@ class PaymentPlan(BaseModel):
 
 
 class PaymentPlanLevel(BaseModel):
-    """Série atendida pelo plano. Unidade, período e situação são cópias, para o banco garantir um só plano ativo."""
+    """Série atendida pelo plano. As cópias deixam o banco garantir um só plano principal ativo."""
 
     plan = models.ForeignKey(PaymentPlan, on_delete=models.CASCADE, related_name="levels", db_comment="Plano")
     level_id = models.UUIDField(db_comment="curriculum.CurriculumLevel")
     unit_id = models.UUIDField(db_comment="institution.Unit (cópia)")
     academic_period_id = models.UUIDField(db_comment="institution.AcademicPeriod (cópia)")
     is_active = models.BooleanField(default=True, db_comment="Situação do plano (cópia)")
+    is_option = models.BooleanField(default=False, db_comment="Opção da rematrícula (cópia)")
 
     class Meta:
         db_table = "finance_payment_plan_level"
@@ -108,7 +112,7 @@ class PaymentPlanLevel(BaseModel):
         constraints = [
             models.UniqueConstraint(fields=["plan", "level_id"], name="payment_plan_level_uniq"),
             models.UniqueConstraint(
-                fields=["unit_id", "academic_period_id", "level_id"], condition=Q(is_active=True),
+                fields=["unit_id", "academic_period_id", "level_id"], condition=Q(is_active=True, is_option=False),
                 name="payment_plan_one_active_uniq",
             ),
         ]  # fmt: skip

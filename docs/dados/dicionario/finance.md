@@ -251,6 +251,7 @@ Planos de pagamento por unidade, período e série
 | `punctuality_pct` | `punctuality_pct` | DecimalField | não | não | `0` | Não pessoal | não | Desconto para pagamento até o vencimento, em percentual |
 | `stacking` | `stacking` | CharField(10) | não | não | `Stacking.HIGHEST` | Não pessoal | não | Acumulação dos descontos |
 | `is_active` | `is_active` | BooleanField | não | não | `True` | Não pessoal | não | Usado nas novas matrículas |
+| `is_option` | `is_option` | BooleanField | não | não | `False` | Não pessoal | não | Opção que a família escolhe na rematrícula; não vale sem escolha |
 
 **Restrições e índices**
 
@@ -276,8 +277,9 @@ Séries de cada plano de pagamento
 | `unit_id` | `unit_id` | UUIDField | não | não | — | Não pessoal | não | institution.Unit (cópia) |
 | `academic_period_id` | `academic_period_id` | UUIDField | não | não | — | Não pessoal | não | institution.AcademicPeriod (cópia) |
 | `is_active` | `is_active` | BooleanField | não | não | `True` | Não pessoal | não | Situação do plano (cópia) |
+| `is_option` | `is_option` | BooleanField | não | não | `False` | Não pessoal | não | Opção da rematrícula (cópia) |
 
 **Restrições e índices**
 
 - Restrição `payment_plan_level_uniq` (UniqueConstraint): plan, level_id
-- Restrição `payment_plan_one_active_uniq` (UniqueConstraint): unit_id, academic_period_id, level_id — condição: `(AND: ('is_active', True))`
+- Restrição `payment_plan_one_active_uniq` (UniqueConstraint): unit_id, academic_period_id, level_id — condição: `(AND: ('is_active', True), ('is_option', False))`

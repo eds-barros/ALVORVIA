@@ -23,6 +23,7 @@ from apps.audit.interfaces import AuditAction, record
 from apps.core.data_classification import DataClass
 from apps.core.events import DomainEvent, publish
 from apps.core.exceptions import ConflictError, DomainError, NotFoundError
+from apps.core.ports import PlanOffer, payment_plans
 from apps.curriculum.interfaces import class_group_info
 from apps.documents.interfaces import (
     Download,
@@ -40,7 +41,7 @@ from apps.enrollment.adapters.signature import (
     SignatureError,
     SignerRequest,
 )
-from apps.enrollment.contract_text import fill, render_pdf
+from apps.enrollment.contract_text import PLAN_FIELDS, fill, plan_values, render_pdf, template_fields
 from apps.enrollment.models import Contract, Enrollment
 from apps.institution.interfaces import period_info, resolve_parameter, unit_cnpj, unit_names
 from apps.people.interfaces import contract_party, student_info
@@ -130,6 +131,29 @@ def _values(enrollment: Enrollment) -> dict[str, str]:
     }
 
 
+def _fixed_plan(enrollment: Enrollment) -> PlanOffer | None:
+    """Plano citado no contrato. Sem escolha, o principal da série passa a ser o da matrícula.
+
+    Sem isso, o Financeiro poderia mudar os valores entre a assinatura e a geração das parcelas.
+    """
+    port = payment_plans()
+    if port is None:
+        return None
+    if enrollment.payment_plan_id is None:
+        found = port.offers(enrollment.unit_id, enrollment.academic_period_id, {enrollment.level_id})
+        main = next((o for o in found.get(enrollment.level_id, []) if o.is_main), None)
+        if main is None:
+            return None
+        port.lock(main.id)
+        enrollment.payment_plan_id = main.id
+        enrollment.save(update_fields=["payment_plan_id", "updated_at"])
+        record(
+            AuditAction.UPDATE, entity_type=Enrollment._meta.label, entity_id=enrollment.id,
+            unit_id=enrollment.unit_id, changes={"payment_plan_id": [None, str(main.id)]},
+        )  # fmt: skip
+    return port.offer(enrollment.payment_plan_id)
+
+
 @transaction.atomic
 def create_contract(enrollment_id: uuid.UUID, *, electronic: bool) -> Contract:
     """Gera o PDF do modelo vigente. Eletrônico entra na fila de envio; em papel aguarda o anexo."""
@@ -150,6 +174,8 @@ def create_contract(enrollment_id: uuid.UUID, *, electronic: bool) -> Contract:
             code="signature_provider_missing",
         )
     values = _values(enrollment)
+    if template_fields(template.body) & PLAN_FIELDS:
+        values |= plan_values(_fixed_plan(enrollment))
     if electronic and not values["responsavel_email"]:
         raise DomainError("O responsável financeiro não tem e-mail cadastrado.", code="contract_signer_email_missing")
     pdf = render_pdf(

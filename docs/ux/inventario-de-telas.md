@@ -81,7 +81,7 @@
 
 | ID | Tela | Perfis | Requisitos | Onda | Prior. | WF |
 |---|---|---|---|---|---|---|
-| T-401 | Início | Aluno, Responsável | HU-POR-001 | 1 | M | [✓](wireframes/portal.md#t-401-inicio) |
+| T-401 | Início | Aluno, Responsável | HU-POR-001, RF-POR-002 | 1 | M | [✓](wireframes/portal.md#t-401-inicio) |
 | T-402 | Seletor de aluno | Responsável | HU-POR-001 | 1 | M | [✓](wireframes/portal.md#t-401-inicio) |
 | T-403 | Notas e boletim | Aluno, Responsável | HU-ACA-005, RF-POR-002 | 2 | M | [✓](wireframes/portal.md#t-403-notas-e-boletim) |
 | T-404 | Frequência e calendário de provas | Aluno, Responsável | RF-POR-002, HU-ACA-006, HU-ACA-007 | 2 | M | — |
@@ -90,7 +90,7 @@
 | T-407 | Preferências de notificação | Todos | RF-COM-003 | 1 | M | — |
 | T-410 | Financeiro (parcelas) | Responsável financeiro | HU-POR-002 | 1 | M | [✓](wireframes/portal.md#t-410-financeiro) |
 | T-411 | Parcela: PIX e boleto | Responsável financeiro | HU-POR-002, HU-FIN-002 | 1 | M | [✓](wireframes/portal.md#t-411-parcela) |
-| T-420..424 | Rematrícula (verificação, dados, turma/plano, resumo, concluído) | Responsável financeiro | HU-MAT-004, HU-MAT-003 | 1 | M | [✓](wireframes/portal.md#t-420-a-t-424-rematricula) |
+| T-420..424 | Rematrícula (verificação, dados, turma/plano, resumo, concluído) | Responsável financeiro | HU-MAT-004, HU-MAT-003, RF-POR-005 | 1 | M | [✓](wireframes/portal.md#t-420-a-t-424-rematricula) |
 | T-430 | Privacidade (direitos do titular) | Aluno, Responsável | HU-POR-004 | 1 | M | — |
 
 **Total:** 68 telas (T-420..424 contam como 5), sendo 56 da Onda 1 e 12 da Onda 2. Há wireframe para 33 delas, cobrindo todas as jornadas críticas.

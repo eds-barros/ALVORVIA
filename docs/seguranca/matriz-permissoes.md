@@ -74,7 +74,7 @@ Situação em C3.1. Os documentos de pessoas não têm permissão própria: o la
 
 **Privacidade (`privacy`, C7.1):** `privacy.request.manage` atende os pedidos dos titulares; `privacy.consent.manage` publica termos e revoga consentimentos. Cabem ao perfil Encarregado de dados, que também consulta e anonimiza pessoas, e ao Administrador. Só valem com o perfil em todas as unidades (403 `unit_out_of_scope`). O relatório do titular traz dados de saúde. No portal não há permissão: valem o próprio titular e o responsável legal do menor. Distribuição **A VALIDAR (DPO)**.
 
-**MFA obrigatório por perfil (RN-IAM-003):** Administrador, Secretaria, Financeiro, Orientação, Encarregado de dados e Suporte.
+**MFA obrigatório por perfil (RN-IAM-003):** Administrador, Secretaria, Financeiro, Orientação, Encarregado de dados e Suporte. Direção e Supervisão escolar seguem com MFA opcional, por decisão do Product Owner em 2026-12-26 ("por enquanto não"). Como os dois perfis têm permissões sensíveis, a revisão antes da produção é recomendada.
 
 **Perfis personalizados:** a instituição pode criar perfis próprios com qualquer subconjunto das permissões ativas (RF-IAM-006). Os perfis padrão não são editáveis.
 

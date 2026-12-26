@@ -52,6 +52,7 @@ class EnrollmentInput:
     financial_guardian_id: uuid.UUID
     over_capacity_reason: str = ""
     notes: str = ""
+    payment_plan_id: uuid.UUID | None = None
 
 
 def _invalid(field_name: str, message: str, code: str = "validation_error") -> DomainError:
@@ -187,6 +188,7 @@ def create_enrollment(data: EnrollmentInput, *, can_override_capacity: bool) -> 
                 level_id=locked.level_id,
                 class_group_id=locked.id,
                 financial_guardian_id=data.financial_guardian_id,
+                payment_plan_id=data.payment_plan_id,
                 kind=Enrollment.Kind.RE_ENROLLMENT if returning else Enrollment.Kind.NEW,
                 over_capacity=over,
                 over_capacity_reason=reason if over else "",
@@ -194,10 +196,13 @@ def create_enrollment(data: EnrollmentInput, *, can_override_capacity: bool) -> 
             )
         except IntegrityError as exc:  # pragma: no cover - corrida já coberta pela trava da turma
             raise ConflictError("O aluno já tem matrícula vigente.", code="enrollment_duplicate") from exc
+        changes: dict[str, Any] = {"class_group_id": [None, str(locked.id)], "status": [None, enrollment.status]}
+        if data.payment_plan_id:
+            changes["payment_plan_id"] = [None, str(data.payment_plan_id)]
         _audit(
             AuditAction.CREATE,
             enrollment,
-            {"class_group_id": [None, str(locked.id)], "status": [None, enrollment.status]},
+            changes,
             reason=reason if over else "",
         )
     return enrollment

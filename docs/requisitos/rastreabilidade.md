@@ -36,7 +36,7 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-MAT-001 | Pré-matrícula online | RF-MAT-004 | _pendente_ | _pendente_ | Especificada |
 | HU-MAT-002 | Efetivar matrícula | RF-MAT-005, RF-MAT-012, RN-MAT-001, RN-MAT-006, RN-MAT-008 | `apps/enrollment` (C4.1; RN-MAT-006 na C4.2) | `apps/enrollment/tests/test_enrollment_api.py`, `test_contracts_api.py`, `test_review_c41.py` | Em revisão |
 | HU-MAT-003 | Contrato com assinatura eletrônica | RF-MAT-006 | `apps/enrollment/contracts.py` (C4.2) | `apps/enrollment/tests/test_contracts_api.py` | Em revisão; parcial (falta o adaptador real) |
-| HU-MAT-004 | Rematrícula online | RF-MAT-007, RN-MAT-003, RN-MAT-004 | _pendente_ | _pendente_ | Especificada |
+| HU-MAT-004 | Rematrícula online | RF-MAT-007, RF-POR-005, RN-MAT-003, RN-MAT-004 | `apps/enrollment/re_enrollments.py`, `apps/finance/offers.py`; `/portal/rematricula`, `/app/matriculas/rematricula` (§28) | `test_re_enrollment_api.py`; `enrollment-online.test.tsx` | Implementada (C4.3 e C8.2; assinatura real depende do provedor) |
 | HU-MAT-005 | Transferência, trancamento e cancelamento | RF-MAT-009, RF-MAT-010, RF-FIN-014, RN-MAT-005 | `apps/enrollment/movements.py`, `apps/finance/installments.py` | `test_movements_api.py`, `test_finance_api.py` | Implementada (C4.4 e C6.1) |
 | HU-MAT-006 | Bolsas e descontos na matrícula | RF-MAT-011, RF-FIN-003, RN-FIN-003 | `apps/finance/discounts.py` | `test_payments_api.py` | Implementada (C6.2) |
 | HU-ACA-001 | Registrar aula e frequência | RF-ACA-001, RN-ACA-006, RN-ACA-008 | `apps/academic/diary.py` | `test_diary_api.py` | Implementada (C5.1) |
@@ -63,7 +63,7 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 
 Requisitos de R1 que serão detalhados em histórias na Parte A do ciclo do respectivo módulo (RF-PLT-003, RF-PLT-010, RF-IAM-009, RF-IAM-010 e RF-AUD-003 foram atendidos no C1B.1, §6):
 
-RF-NUC-007, RF-CAD-008, RF-POR-004, RF-POR-005
+RF-NUC-007, RF-CAD-008, RF-POR-004
 
 ## 3. Regras transversais
 
@@ -384,3 +384,15 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | RN-CAD-001 (CPF único, sem expor o cadastro) | `approve_change` → `services.update_person` | `::test_cpf_de_outra_pessoa_so_aparece_para_a_secretaria` |
 | RN-CAD-005, RN-LGPD-007 (guarda que mudou; relatório do titular) | `requester_is_entitled`; `personal_data.py` | `::test_guarda_que_mudou_e_dados_do_titular` |
 | Telas (T-114, T-406) | `/app/pessoas/alteracoes`, `/portal/dados` | `frontend/src/components/__tests__/my-data.test.tsx` |
+
+## 28. Plano na rematrícula e resumo acadêmico (ciclo C8.2)
+
+| Requisito | Implementação | Testes |
+|---|---|---|
+| RF-POR-005 (planos oferecidos e escolha) | `finance/offers.py::PaymentPlans`, `re_enrollments._chosen_plan` | `test_re_enrollment_api.py::test_familia_escolhe_o_plano_e_ele_gera_as_parcelas`, `::test_sem_financeiro_ou_sem_plano_o_pedido_segue_sem_escolha` |
+| RF-POR-005 (condições que mudaram) | `PlanOffer.version`, `PaymentPlanPort.lock` | `::test_condicoes_que_mudaram_nao_sao_aceitas` |
+| RN-FIN-001 (plano escolhido trava) | `plans.used_plans`, `enrollment.interfaces.chosen_plans` | `::test_familia_escolhe_o_plano_e_ele_gera_as_parcelas`, `::test_contrato_cita_e_fixa_o_plano` |
+| ADR-0047 (um principal por série) | `payment_plan_one_active_uniq`, `plans.plan_for` | `::test_sem_escolha_vale_o_plano_principal`, `test_finance_api.py::test_plano_criar_simular_editar_e_excluir` |
+| RF-MAT-006 (plano no contrato) | `contract_text.plan_values`, `contracts._fixed_plan` | `::test_contrato_cita_e_fixa_o_plano`, `test_contract_text.py::test_campos_do_plano` |
+| RF-POR-002 (resumo no Início) | `report_cards.latest_grade`, `PortalAcademicSummaryView` | `test_results_api.py::test_resumo_no_inicio_do_portal` |
+| Telas (T-152, T-401, T-422) | `plan-form.tsx`, `portal-summary.tsx`, `plan-choice.tsx` | `finance.test.tsx`, `academic.test.tsx`, `enrollment-online.test.tsx` |

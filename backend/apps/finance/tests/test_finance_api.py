@@ -103,6 +103,11 @@ def test_plano_criar_simular_editar_e_excluir(api: Any, billing: dict[str, Any])
     conflict = _call(api, billing, "post", "/plans/", _plan_body(billing, name="Outro"))
     assert (conflict.status_code, conflict.json()["code"]) == (409, "plan_level_conflict")
     spare = _plan(api, billing, name="Outro", is_active=False)
+    option = _plan(api, billing, name="À vista", is_option=True)
+    assert (option["is_option"], option["is_active"]) == (True, True)
+    promoted = _call(api, billing, "put", f"/plans/{option['id']}/", _plan_body(billing, name="À vista"))
+    assert (promoted.status_code, promoted.json()["code"]) == (409, "plan_level_conflict")
+    assert _call(api, billing, "delete", f"/plans/{option['id']}/").status_code == 204
 
     changed = _call(api, billing, "put", f"/plans/{plan['id']}/", _plan_body(billing, total_amount="1200"))
     assert changed.json()["installment_amount"] == "300.00"
@@ -110,7 +115,7 @@ def test_plano_criar_simular_editar_e_excluir(api: Any, billing: dict[str, Any])
     assert [p["name"] for p in _get(api, billing, "/plans/").json()] == ["Anual em 4x"]
     assert _get(api, billing, f"/plans/{spare['id']}/").status_code == 404
     with schema_context(billing["tenant"].schema_name):
-        assert AuditEntry.objects.filter(entity_type="finance.PaymentPlan").count() == 4
+        assert AuditEntry.objects.filter(entity_type="finance.PaymentPlan").count() == 6
 
 
 @pytest.mark.parametrize(

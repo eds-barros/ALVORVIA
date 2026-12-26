@@ -692,6 +692,29 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/v1/academic/portal/students/{student_id}/summary/:
+    get:
+      operationId: portal_academic_summary
+      description: Frequência e última nota do período em andamento, para o início
+        do portal (T-401, RF-POR-002).
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalAcademicSummary'
+          description: ''
   /api/v1/academic/prior-studies/{prior_id}/:
     put:
       operationId: academic_prior_studies_update
@@ -12849,6 +12872,9 @@ components:
           format: uuid
         financial_guardian_name:
           type: string
+        payment_plan_name:
+          type: string
+          description: Vazio quando vale o plano principal da série
         kind:
           $ref: '#/components/schemas/EnrollmentKindEnum'
         status:
@@ -12895,6 +12921,7 @@ components:
       - notes
       - over_capacity
       - over_capacity_reason
+      - payment_plan_name
       - period_name
       - registration_number
       - sections_total
@@ -14500,6 +14527,30 @@ components:
       description: |-
         * `remaining` - Só as parcelas a partir do mês da matrícula
         * `full` - Todas as parcelas
+    LatestGrade:
+      type: object
+      description: Sem nota e sem conceito, a etapa foi fechada com parecer descritivo.
+      properties:
+        subject_name:
+          type: string
+        stage_name:
+          type: string
+        grade:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+        concept:
+          type: string
+        closed_on:
+          type: string
+          format: date
+      required:
+      - closed_on
+      - concept
+      - grade
+      - stage_name
+      - subject_name
     Lesson:
       type: object
       properties:
@@ -15765,8 +15816,11 @@ components:
           $ref: '#/components/schemas/DiscountStackingEnum'
         is_active:
           type: boolean
+        is_option:
+          type: boolean
         is_in_use:
           type: boolean
+          description: Tem parcelas geradas ou já foi escolhido por uma família
         levels:
           type: array
           items:
@@ -15782,6 +15836,7 @@ components:
       - installments_count
       - is_active
       - is_in_use
+      - is_option
       - late_entry
       - late_fee_pct
       - late_interest_pct
@@ -15865,6 +15920,10 @@ components:
         is_active:
           type: boolean
           default: true
+        is_option:
+          type: boolean
+          default: false
+          description: Opção que a família escolhe na rematrícula; não vale sem escolha
       required:
       - academic_period_id
       - due_day
@@ -16793,6 +16852,22 @@ components:
       - id
       - levels
       - name
+    PlanLine:
+      type: object
+      properties:
+        sequence:
+          type: integer
+        due_date:
+          type: string
+          format: date
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - amount
+      - due_date
+      - sequence
     PlanModules:
       type: object
       properties:
@@ -16803,6 +16878,42 @@ components:
             maxLength: 40
       required:
       - modules
+    PlanOffer:
+      type: object
+      description: O que seria cobrado se a matrícula fosse efetivada hoje, sem bolsas
+        e descontos.
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        version:
+          type: string
+          description: Devolvida no pedido, para recusar condições que mudaram
+        total_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        first_on_enrollment:
+          type: boolean
+          description: A primeira parcela vence na efetivação
+        punctuality_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        installments:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanLine'
+      required:
+      - first_on_enrollment
+      - id
+      - installments
+      - name
+      - punctuality_pct
+      - total_amount
+      - version
     PlanOptions:
       type: object
       properties:
@@ -16906,6 +17017,51 @@ components:
       - permissions
       - roles
       - user_id
+    PortalAcademicCurrent:
+      type: object
+      properties:
+        enrollment_id:
+          type: string
+          format: uuid
+        period_name:
+          type: string
+        class_group_name:
+          type: string
+        attendance_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,1})?$
+          nullable: true
+        absent_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        limit_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        latest_grade:
+          allOf:
+          - $ref: '#/components/schemas/LatestGrade'
+          nullable: true
+      required:
+      - absent_hours
+      - attendance_pct
+      - class_group_name
+      - enrollment_id
+      - latest_grade
+      - limit_hours
+      - period_name
+    PortalAcademicSummary:
+      type: object
+      properties:
+        current:
+          allOf:
+          - $ref: '#/components/schemas/PortalAcademicCurrent'
+          nullable: true
+          description: Nulo sem matrícula em período em andamento
+      required:
+      - current
     PortalConsent:
       type: object
       properties:
@@ -18223,11 +18379,16 @@ components:
           type: string
         has_seats:
           type: boolean
+        payment_plans:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanOffer'
       required:
       - has_seats
       - id
       - level_name
       - name
+      - payment_plans
       - shift_label
     RenewalDocument:
       type: object
@@ -18260,6 +18421,10 @@ components:
           type: string
         status:
           $ref: '#/components/schemas/EnrollmentStatusEnum'
+        payment_plan:
+          allOf:
+          - $ref: '#/components/schemas/PlanOffer'
+          nullable: true
         documents:
           type: array
           items:
@@ -18277,6 +18442,7 @@ components:
       - contract_status
       - documents
       - id
+      - payment_plan
       - status
     RenewalRequest:
       type: object
@@ -18287,6 +18453,15 @@ components:
         class_group_id:
           type: string
           format: uuid
+        payment_plan_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Obrigatório quando a turma tem planos
+        payment_plan_version:
+          type: string
+          default: ''
+          maxLength: 40
       required:
       - class_group_id
       - student_id

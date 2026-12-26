@@ -9,6 +9,7 @@ from __future__ import annotations
 import uuid
 from collections import defaultdict
 from dataclasses import dataclass, field
+from datetime import date
 from decimal import Decimal
 
 from django.db import connection
@@ -121,6 +122,41 @@ def cards(enrollments: list[EnrollmentInfo]) -> list[ReportCard]:
         card.subjects = sorted(lines.values(), key=lambda x: x.name.casefold())
         out.append(card)
     return sorted(out, key=lambda c: c.student_name.casefold())
+
+
+@dataclass(frozen=True, slots=True)
+class LatestGrade:
+    """Último resultado de etapa fechado. O parecer só é indicado: o texto pode citar saúde."""
+
+    subject_name: str
+    stage_name: str
+    grade: Decimal | None
+    concept: str
+    closed_on: date
+
+
+def latest_grade(enrollment: EnrollmentInfo) -> LatestGrade | None:
+    """Para o início do portal (RF-POR-002). Como no boletim, nota de etapa aberta não aparece."""
+    members = {m.id: m for m in enrollment_members([enrollment.id])}
+    stages = {s.id: s.name for s in results.regular_stages(enrollment.academic_period_id)}
+    row = (
+        StageResult.objects.filter(
+            section_enrollment_id__in=list(members), grading_period_id__in=list(stages), closed_at__isnull=False
+        )
+        .exclude(final_average__isnull=True, closed_concept="", closed_report="")
+        .order_by("-closed_at", "id")
+        .first()
+    )  # fmt: skip
+    if row is None or row.closed_at is None:
+        return None
+    section_id = members[row.section_enrollment_id].section_id
+    section = section_infos({section_id}).get(section_id)
+    if section is None:
+        return None
+    return LatestGrade(
+        section.subject_name, stages[row.grading_period_id], row.final_average, row.closed_concept,
+        timezone.localdate(row.closed_at),
+    )  # fmt: skip
 
 
 def _fill(cell: StageCell, row: StageResult) -> None:

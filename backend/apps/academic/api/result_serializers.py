@@ -198,6 +198,30 @@ class ReportCardLineSerializer(Base):
     final = ReportCardFinalSerializer(allow_null=True)
 
 
+class LatestGradeSerializer(Base):
+    """Sem nota e sem conceito, a etapa foi fechada com parecer descritivo."""
+
+    subject_name = serializers.CharField()
+    stage_name = serializers.CharField()
+    grade = serializers.DecimalField(max_digits=6, decimal_places=2, allow_null=True)
+    concept = serializers.CharField(allow_blank=True)
+    closed_on = serializers.DateField()
+
+
+class PortalAcademicCurrentSerializer(Base):
+    enrollment_id = serializers.UUIDField()
+    period_name = serializers.CharField()
+    class_group_name = serializers.CharField(allow_blank=True)
+    attendance_pct = serializers.DecimalField(max_digits=4, decimal_places=1, allow_null=True)
+    absent_hours = serializers.DecimalField(max_digits=8, decimal_places=2)
+    limit_hours = serializers.DecimalField(max_digits=8, decimal_places=2)
+    latest_grade = LatestGradeSerializer(allow_null=True)
+
+
+class PortalAcademicSummarySerializer(Base):
+    current = PortalAcademicCurrentSerializer(allow_null=True, help_text="Nulo sem matrícula em período em andamento")
+
+
 class PortalReportCardSerializer(Base):
     enrollment_id = serializers.UUIDField()
     period_name = serializers.CharField()

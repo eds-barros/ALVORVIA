@@ -84,6 +84,11 @@ urlpatterns = [
     ),
     path("prior-studies/<uuid:prior_id>/", results.PriorStudyView.as_view(), name="academic-prior-study"),
     path(
+        "portal/students/<uuid:student_id>/summary/",
+        results.PortalAcademicSummaryView.as_view(),
+        name="academic-portal-summary",
+    ),
+    path(
         "portal/students/<uuid:student_id>/report-cards/",
         results.PortalReportCardsView.as_view(),
         name="academic-portal-report-cards",

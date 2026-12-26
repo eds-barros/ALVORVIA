@@ -2,14 +2,14 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-26 · C7.2 aprovado; C8.1 implementado, aguardando aprovação; próximo: C8.2
+**Última atualização:** 2026-12-26 · C8.1 aprovado; C8.2 implementado, aguardando aprovação; próximo: C9
 
 ## Etapas
 
 | Etapa | Situação |
 |---|---|
 | 1 Descoberta · 2 Requisitos · 3 Arquitetura · 4 Dados · 5 Roadmap · 6 Protótipos | Aprovadas (ADRs 0001–0020 aceitos) |
-| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3, C3.4, C4.1, C4.2, C4.3, C4.4, C5.1, C5.2, C5.3, C6.1, C6.2, C6.3, C6.4, C7.1 e C7.2 aprovados, com o novo visual, o menu por categoria e o calendário de provas (ADRs 0021 a 0045 aceitos); C8.1 aguardando aprovação (ADR-0046 proposto) |
+| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3, C3.4, C4.1, C4.2, C4.3, C4.4, C5.1, C5.2, C5.3, C6.1, C6.2, C6.3, C6.4, C7.1, C7.2 e C8.1 aprovados, com o novo visual, o menu por categoria e o calendário de provas (ADRs 0021 a 0046 aceitos); C8.2 aguardando aprovação (ADR-0047 proposto) |
 | 8 Qualidade e implantação | Não iniciada |
 
 ## Ciclo C1A dividido em duas entregas
@@ -98,18 +98,22 @@ Bolsas e descontos (RF-MAT-011) e o spike do gateway (ADR-0017) passaram para ju
 
 A VALIDAR da C7.1 (Jurídico e DPO): prazo de 15 dias para responder e 15 dias de disponibilidade do relatório (AV-01, AV-09); quem pede pelo menor e a partir de que idade ele pede sozinho; revogação por qualquer responsável legal; acesso do Encarregado ao cadastro; leitura de saúde e atendimento de pedidos pelo Administrador; permanência da conta global, da auditoria antiga e das mensagens que citam o aluno.
 
-A VALIDAR da C7.2: MFA obrigatório para Direção e Supervisão, que também têm permissões sensíveis (Product Owner e DPO); quem exporta cada relatório (Product Owner); guarda e descarte dos arquivos baixados (DPO); conteúdo e assinaturas exigidos nas atas pela rede de ensino (Jurídico/Regulatório).
+Decidido em 2026-12-26: MFA de Direção e Supervisão continua opcional por enquanto; rever antes da produção.
 
-## Ciclo C8 dividido em duas entregas (divisão proposta em 2026-12-26)
+A VALIDAR da C7.2: quem exporta cada relatório (Product Owner); guarda e descarte dos arquivos baixados (DPO); conteúdo e assinaturas exigidos nas atas pela rede de ensino (Jurídico/Regulatório).
+
+## Ciclo C8 dividido em duas entregas (divisão aprovada em 2026-12-26)
 
 | Entrega | Escopo | Requisitos |
 |---|---|---|
-| **C8.1** | Meus dados no portal, com aprovação dos campos críticos pela Secretaria | RF-POR-006; ADR-0046 — **Aguardando aprovação** ([portal.md](docs/modulos/portal.md#7-meus-dados-c81)) |
-| **C8.2** | Resumo acadêmico no início do portal e escolha do plano de pagamento na rematrícula | RF-POR-002, RF-POR-005 — a fazer |
+| **C8.1** | Meus dados no portal, com aprovação dos campos críticos pela Secretaria | RF-POR-006; ADR-0046 — **Aprovado** ([portal.md](docs/modulos/portal.md#7-meus-dados-c81)) |
+| **C8.2** | Resumo acadêmico no início do portal e escolha do plano de pagamento na rematrícula | RF-POR-002, RF-POR-005; ADR-0047 — **Aguardando aprovação** ([portal.md](docs/modulos/portal.md#8-resumo-academico-no-inicio-c82), [matricula.md](docs/modulos/matricula.md#9-rematricula-c43)) |
 
 Já entregues em ciclos anteriores: notas, frequência e provas (C5), Financeiro (C6.3) e direitos do titular (C7.1). A tela real de assinatura depende da conta de sandbox do provedor.
 
 A VALIDAR da C8.1: lista de campos críticos, inclusive o nome social, e aprovação sem separação por unidade (Product Owner); apagamento dos valores pedidos (DPO); um só responsável mudar o endereço e os contatos de emergência em disputa de guarda (Jurídico).
+
+A VALIDAR da C8.2: quais planos oferecer às famílias (Product Owner e Financeiro); vencimentos do contrato quando a efetivação demora (Jurídico).
 
 Depois do C6, o Product Owner quer um **assistente de IA** no sistema (o roadmap previa a R4). Proposta: só consulta, uso interno, com as permissões do próprio usuário. Exige ADR próprio e avaliação do DPO antes de enviar dados a um provedor.
 
@@ -245,7 +249,7 @@ Resultado do C1B.2 em 2026-12-18:
 
 ## A VALIDAR (decisões de 2026-12-25)
 
-- Perfil Supervisão escolar: consultas além do calendário de provas e MFA opcional.
+- Perfil Supervisão escolar: consultas além do calendário de provas. MFA opcional: decidido em 2026-12-26, por enquanto.
 - DPO: nome do aluno e disciplinas no e-mail do calendário de provas.
 
 ## A VALIDAR (C6.3)
@@ -420,5 +424,5 @@ Resultado do C1B.2 em 2026-12-18:
 ## Próximos passos
 
 1. Respostas aos itens A VALIDAR pendentes.
-2. Aprovação da C8.1, da divisão do C8 e do ADR-0046; depois, C8.2.
+2. Aprovação da C8.2 e do ADR-0047; depois, C9.
 3. Em **2026-12-28**, o Product Owner abre as contas de sandbox do Asaas (homologar a C6.3) e do provedor de assinatura, Clicksign ou ZapSign (escrever o adaptador real).

@@ -303,6 +303,40 @@ def test_recuperacao_final_muda_ate_a_primeira_apuracao(api: Any, closed: dict[s
     assert _call(api, boss, "post", _path(closed, "compute/")).json()["code"] == "period_closed"
 
 
+def test_resumo_no_inicio_do_portal(api: Any, closed: dict[str, Any], make_member: Any) -> None:
+    """RF-POR-002: frequência e a última nota fechada; o texto do parecer nunca vai para o resumo."""
+    guardian = _member(closed["tenant"], make_member, "guardian")
+    now = timezone.now()
+    with schema_context(closed["tenant"].schema_name):
+        Person.objects.filter(id=closed["mother"]).update(user_id=guardian.id)
+        first, second = (StageResult.objects.filter(grading_period_id=x) for x in closed["stages"])
+        second.update(closed_at=None)
+        first.update(closed_at=now - timedelta(days=5))
+        member = SectionEnrollment.objects.get(enrollment__student_id=closed["child"], section_id=closed["port"])
+        first.filter(section_enrollment_id=member.id).update(closed_at=now)
+    mother = _as(api, closed, guardian)
+    path = f"/portal/students/{closed['child']}/summary/"
+    current = _call(api, mother, "get", path).json()["current"]
+    assert (current["attendance_pct"], current["absent_hours"]) == ("100.0", "0.00")
+    assert current["class_group_name"] == "1º A"
+    latest = current["latest_grade"]
+    assert (latest["subject_name"], latest["grade"], latest["concept"]) == ("Português", "8.00", "")
+    assert latest["closed_on"] == str(timezone.localdate(now))
+    assert _call(api, mother, "get", f"/portal/students/{closed['adult']}/summary/").status_code == 404
+
+    with schema_context(closed["tenant"].schema_name):
+        StageResult.objects.filter(section_enrollment_id=member.id).update(final_average=None, closed_report="Texto")
+    response = _call(api, mother, "get", path)
+    assert response.json()["current"]["latest_grade"]["grade"] is None
+    assert "Texto" not in response.content.decode()
+    with schema_context(closed["tenant"].schema_name):
+        StageResult.objects.update(closed_at=None)
+    assert _call(api, mother, "get", path).json()["current"]["latest_grade"] is None
+    with schema_context(closed["tenant"].schema_name):
+        AcademicPeriod.objects.filter(id=closed["period"]).update(status="closed")
+    assert _call(api, mother, "get", path).json() == {"current": None}
+
+
 def test_boletim_no_portal_e_na_secretaria(api: Any, closed: dict[str, Any], make_member: Any) -> None:
     guardian = _member(closed["tenant"], make_member, "guardian")
     with schema_context(closed["tenant"].schema_name):

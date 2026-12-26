@@ -63,6 +63,7 @@ sequenceDiagram
 | `GET exams/options/`, `POST exams/publish/` | Direção e Secretaria | Turmas e disciplinas disponíveis; publica rascunhos |
 | `GET portal/students/{id}/exams/` | Aluno e responsável com vínculo | Provas publicadas do aluno |
 | `GET portal/students/{id}/frequency/` | Aluno e responsável com vínculo | Frequência no período em andamento |
+| `GET portal/students/{id}/summary/` | Aluno e responsável com vínculo | Frequência e última nota fechada, para o Início do portal (C8.2) |
 | `GET results/`, `GET results/{turma}/` | Coordenação | Situação das turmas; pendências e resultado por aluno |
 | `POST results/{turma}/compute/`, `publish/` | Direção e Secretaria (`academic.result.manage`) | Apura e publica |
 | `POST results/{turma}/reopen/` | Direção | Reabre o resultado, com justificativa |

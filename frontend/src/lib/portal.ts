@@ -1,4 +1,5 @@
 import type { components } from "@/lib/api/schema";
+import { formatMoney } from "@/lib/format";
 
 /** Portal do aluno e do responsável (RF-POR-001). */
 
@@ -14,6 +15,16 @@ export function selectedStudent(
   cookieValue: string | undefined,
 ): PortalStudent | null {
   return students.find((s) => s.id === cookieValue) ?? students[0] ?? null;
+}
+
+/** "12x de R$ 833,33" ou "R$ 9.000,00 em 1 parcela". O arredondamento fica na última parcela. */
+export function planHeadline(
+  plan: Pick<components["schemas"]["PlanOffer"], "installments" | "total_amount">,
+): string {
+  const count = plan.installments.length;
+  return count > 1
+    ? `${count}x de ${formatMoney(plan.installments[0]!.amount)}`
+    : `${formatMoney(plan.total_amount)} em 1 parcela`;
 }
 
 const RELATIONSHIPS: Record<string, string> = {

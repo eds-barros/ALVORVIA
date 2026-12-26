@@ -48,6 +48,9 @@ class Enrollment(BaseModel):
     level_id = models.UUIDField(db_comment="curriculum.CurriculumLevel (série/ano)")
     class_group_id = models.UUIDField(null=True, blank=True, db_comment="curriculum.ClassGroup (escola)")
     financial_guardian_id = models.UUIDField(db_comment="people.Person responsável financeiro (RN-CAD-004)")
+    payment_plan_id = models.UUIDField(
+        null=True, blank=True, db_index=True, db_comment="finance.PaymentPlan escolhido; vazio = o principal da série"
+    )
     kind = models.CharField(max_length=14, choices=Kind.choices, default=Kind.NEW, db_comment="Tipo")
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING, db_comment="Situação")
     over_capacity = models.BooleanField(default=False, db_comment="Matriculado acima da capacidade (RN-MAT-001)")
@@ -61,7 +64,8 @@ class Enrollment(BaseModel):
     PERSONAL_DATA: ClassVar[dict[str, D]] = {
         "student_id": D.PERSONAL, "unit_id": D.PERSONAL, "academic_period_id": D.PERSONAL,
         "program_id": D.PERSONAL, "curriculum_id": D.PERSONAL, "level_id": D.PERSONAL,
-        "class_group_id": D.PERSONAL, "financial_guardian_id": D.PERSONAL, "kind": D.PERSONAL,
+        "class_group_id": D.PERSONAL, "financial_guardian_id": D.PERSONAL, "payment_plan_id": D.PERSONAL,
+        "kind": D.PERSONAL,
         "status": D.PERSONAL, "over_capacity": D.NON_PERSONAL, "over_capacity_reason": D.PERSONAL,
         "notes": D.PERSONAL, "confirmed_at": D.PERSONAL, "confirmed_by": D.NON_PERSONAL,
         "cancelled_at": D.PERSONAL, "cancel_reason": D.PERSONAL,

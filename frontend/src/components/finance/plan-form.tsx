@@ -62,6 +62,7 @@ export function PlanForm({ plan, options }: { plan?: PaymentPlan; options: PlanO
     punctuality_pct: moneyField(plan?.punctuality_pct ?? "0"),
     stacking: plan?.stacking ?? ("highest" as const),
     is_active: plan?.is_active ?? true,
+    is_option: plan?.is_option ?? false,
   }));
   const [levels, setLevels] = useState<ReadonlySet<string>>(
     () => new Set((plan?.levels ?? []).map((x) => x.id)),
@@ -208,9 +209,9 @@ export function PlanForm({ plan, options }: { plan?: PaymentPlan; options: PlanO
       />
       <form onSubmit={submit} noValidate className="flex max-w-4xl flex-col gap-6">
         {locked ? (
-          <InlineAlert tone="info" title="Este plano já tem parcelas geradas">
-            Só o nome, a situação e as séries mudam. Para outras condições, crie outro plano; as
-            matrículas atuais continuam com este.
+          <InlineAlert tone="info" title="Este plano já está em uso">
+            Ele tem parcelas geradas ou foi escolhido por uma família. Só o nome, o uso, a situação
+            e as séries mudam. Para outras condições, crie outro plano.
           </InlineAlert>
         ) : null}
         <Group title="Identificação">
@@ -261,6 +262,26 @@ export function PlanForm({ plan, options }: { plan?: PaymentPlan; options: PlanO
               )}
             </Field>
           </div>
+          <Field
+            id="plan-use"
+            label="Uso do plano"
+            hint={
+              form.is_option
+                ? "Aparece ao lado do principal na rematrícula pelo portal e só vale se for escolhido."
+                : "Vale para as matrículas da secretaria e para quem não escolhe outro."
+            }
+          >
+            {(c) => (
+              <Select
+                {...c}
+                value={form.is_option ? "option" : "main"}
+                onChange={(e) => set({ is_option: e.target.value === "option" })}
+              >
+                <option value="main">Principal da série</option>
+                <option value="option">Opção para a família na rematrícula</option>
+              </Select>
+            )}
+          </Field>
           <label className="flex min-h-11 items-center gap-2 text-sm">
             <input
               type="checkbox"
@@ -268,7 +289,7 @@ export function PlanForm({ plan, options }: { plan?: PaymentPlan; options: PlanO
               checked={form.is_active}
               onChange={(e) => set({ is_active: e.target.checked })}
             />
-            Ativo: as novas matrículas geram parcelas com ele
+            Ativo: pode ser usado nas novas matrículas
           </label>
         </Group>
 
@@ -372,7 +393,10 @@ export function PlanForm({ plan, options }: { plan?: PaymentPlan; options: PlanO
           </div>
         </Group>
 
-        <Group title="Séries" hint="Cada série tem um só plano ativo por unidade e período.">
+        <Group
+          title="Séries"
+          hint="Cada série tem um só plano principal ativo por unidade e período. As opções não têm limite."
+        >
           {options.curricula.length === 0 ? (
             <p className="text-text-muted text-sm">Nenhuma matriz curricular publicada.</p>
           ) : (

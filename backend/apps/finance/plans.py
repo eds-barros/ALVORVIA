@@ -12,6 +12,7 @@ from django.db import IntegrityError, transaction
 from apps.audit.interfaces import AuditAction, record
 from apps.core.exceptions import ConflictError, DomainError, NotFoundError
 from apps.curriculum.interfaces import level_steps
+from apps.enrollment.interfaces import EnrollmentInfo, chosen_plans
 from apps.finance import calc
 from apps.finance.models import EnrollmentAccount, PaymentPlan, PaymentPlanLevel
 from apps.institution.interfaces import period_info
@@ -39,10 +40,11 @@ class PlanInput:
     punctuality_pct: Decimal = calc.ZERO
     stacking: str = calc.HIGHEST
     is_active: bool = True
+    is_option: bool = False
 
 
-# Depois da primeira matrícula, só o nome, a situação e as séries mudam (RN-FIN-001).
-FREE = {"name", "is_active", "level_ids"}
+# Depois da primeira escolha ou matrícula, só estes campos mudam (RN-FIN-001).
+FREE = {"name", "is_active", "is_option", "level_ids"}
 TERMS = [f.name for f in fields(PlanInput) if f.name not in FREE]
 
 
@@ -90,7 +92,10 @@ def _values(data: PlanInput) -> dict[str, object]:
     if period is None or period.unit_id != data.unit_id:
         raise _invalid("academic_period_id", "O período letivo não é desta unidade.")
     values: dict[str, object] = {f: getattr(data, f) for f in TERMS}
-    return values | {"name": name, "is_active": data.is_active, "first_month": calc.month_of(data.first_month)}
+    return values | {
+        "name": name, "is_active": data.is_active, "is_option": data.is_option,
+        "first_month": calc.month_of(data.first_month),
+    }  # fmt: skip
 
 
 def get_plan(plan_id: uuid.UUID) -> PaymentPlan:
@@ -101,7 +106,9 @@ def get_plan(plan_id: uuid.UUID) -> PaymentPlan:
 
 
 def used_plans(plan_ids: list[uuid.UUID]) -> set[uuid.UUID]:
-    return set(EnrollmentAccount.objects.filter(plan_id__in=plan_ids).values_list("plan_id", flat=True))
+    """Planos com parcelas geradas ou já escolhidos por uma família (ADR-0047)."""
+    billed = EnrollmentAccount.objects.filter(plan_id__in=plan_ids).values_list("plan_id", flat=True)
+    return set(billed) | chosen_plans(plan_ids)
 
 
 @transaction.atomic
@@ -114,7 +121,7 @@ def save_plan(data: PlanInput, plan: PaymentPlan | None = None) -> PaymentPlan:
         item, action = PaymentPlan.objects.select_for_update().get(id=plan.id), AuditAction.UPDATE
         if used_plans([item.id]) and any(getattr(item, f) != values[f] for f in TERMS):
             raise ConflictError(
-                "O plano já tem parcelas geradas. Mude só o nome, a situação e as séries, ou crie outro plano.",
+                "O plano já foi escolhido ou tem parcelas. Mude só o nome, a situação e as séries, ou crie outro.",
                 code="plan_in_use",
             )
     changes = {
@@ -137,13 +144,14 @@ def save_plan(data: PlanInput, plan: PaymentPlan | None = None) -> PaymentPlan:
             PaymentPlanLevel.objects.bulk_create(
                 PaymentPlanLevel(
                     plan=item, level_id=level_id, unit_id=item.unit_id,
-                    academic_period_id=item.academic_period_id, is_active=item.is_active,
+                    academic_period_id=item.academic_period_id, is_active=item.is_active, is_option=item.is_option,
                 )
                 for level_id in set(data.level_ids)
             )  # fmt: skip
     except IntegrityError as exc:
         raise ConflictError(
-            "Uma das séries já tem outro plano ativo neste período. Desative-o antes.", code="plan_level_conflict"
+            "Uma das séries já tem outro plano principal ativo neste período. Desative-o ou marque este como opção.",
+            code="plan_level_conflict",
         ) from exc
     if before != after:
         changes["level_ids"] = [sorted(before), sorted(after)]  # type: ignore[list-item]
@@ -155,7 +163,7 @@ def save_plan(data: PlanInput, plan: PaymentPlan | None = None) -> PaymentPlan:
 def delete_plan(plan: PaymentPlan) -> None:
     item = PaymentPlan.objects.select_for_update().get(id=plan.id)
     if used_plans([item.id]):
-        raise ConflictError("O plano já tem parcelas geradas. Desative-o.", code="plan_in_use")
+        raise ConflictError("O plano já foi escolhido ou tem parcelas. Desative-o.", code="plan_in_use")
     record(
         AuditAction.DELETE, entity_type=PaymentPlan._meta.label, entity_id=item.id, unit_id=item.unit_id,
         changes={"name": [item.name, None]},
@@ -163,17 +171,45 @@ def delete_plan(plan: PaymentPlan) -> None:
     item.delete()
 
 
-def plan_for(unit_id: uuid.UUID, period_id: uuid.UUID, level_id: uuid.UUID) -> PaymentPlan | None:
-    """Plano ativo da série, travado contra mudança das condições. Chamar dentro da transação."""
+def plan_for(info: EnrollmentInfo) -> PaymentPlan | None:
+    """Plano da matrícula, travado contra mudança das condições. Chamar dentro da transação.
+
+    Vale o que a família escolheu, mesmo que tenha sido desativado depois. Sem escolha, ou se a matrícula
+    mudou de unidade antes de gerar as parcelas, vale o plano principal da série.
+    """
+    if info.payment_plan_id is not None:
+        chosen: PaymentPlan | None = (
+            PaymentPlan.objects.select_for_update()
+            .filter(id=info.payment_plan_id, unit_id=info.unit_id, academic_period_id=info.academic_period_id)
+            .first()
+        )
+        if chosen is not None:
+            return chosen
     found = PaymentPlanLevel.objects.filter(
-        unit_id=unit_id, academic_period_id=period_id, level_id=level_id, is_active=True
-    ).first()
+        unit_id=info.unit_id, academic_period_id=info.academic_period_id, level_id=info.level_id,
+        is_active=True, is_option=False,
+    ).first()  # fmt: skip
     if found is None:
         return None
     plan: PaymentPlan = PaymentPlan.objects.select_for_update().get(id=found.plan_id)
     return plan if plan.is_active else None
 
 
-def planned_levels(period_ids: list[uuid.UUID]) -> set[tuple[uuid.UUID, uuid.UUID, uuid.UUID]]:
-    rows = PaymentPlanLevel.objects.filter(academic_period_id__in=period_ids, is_active=True)
-    return set(rows.values_list("unit_id", "academic_period_id", "level_id"))
+def with_plan(enrollments: list[EnrollmentInfo]) -> set[uuid.UUID]:
+    """Matrículas para as quais ``plan_for`` acharia um plano."""
+    main = set(
+        PaymentPlanLevel.objects.filter(
+            academic_period_id__in={e.academic_period_id for e in enrollments}, is_active=True, is_option=False
+        ).values_list("unit_id", "academic_period_id", "level_id")
+    )
+    chosen = set(
+        PaymentPlan.objects.filter(id__in={e.payment_plan_id for e in enrollments if e.payment_plan_id}).values_list(
+            "id", "unit_id", "academic_period_id"
+        )
+    )
+    return {
+        e.id
+        for e in enrollments
+        if (e.unit_id, e.academic_period_id, e.level_id) in main
+        or (e.payment_plan_id, e.unit_id, e.academic_period_id) in chosen
+    }

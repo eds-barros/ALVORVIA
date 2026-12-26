@@ -42,6 +42,8 @@ class EnrollmentInfo:
     status: str
     financial_guardian_id: uuid.UUID
     confirmed_on: date | None
+    #: Plano de pagamento escolhido; sem escolha, vale o principal da série (ADR-0047).
+    payment_plan_id: uuid.UUID | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,6 +76,7 @@ def _info(e: Enrollment) -> EnrollmentInfo:
     return EnrollmentInfo(
         e.id, e.student_id, e.unit_id, e.academic_period_id, e.level_id, e.class_group_id, e.status,
         e.financial_guardian_id, timezone.localdate(e.confirmed_at) if e.confirmed_at else None,
+        e.payment_plan_id,
     )  # fmt: skip
 
 
@@ -122,6 +125,12 @@ def enrollment_infos(enrollment_ids: Iterable[uuid.UUID]) -> dict[uuid.UUID, Enr
     return {e.id: _info(e) for e in qs}
 
 
+def chosen_plans(plan_ids: Iterable[uuid.UUID]) -> set[uuid.UUID]:
+    """Quais desses planos de pagamento foram escolhidos em alguma matrícula não cancelada."""
+    qs = Enrollment.objects.filter(payment_plan_id__in=list(plan_ids)).exclude(status=Enrollment.Status.CANCELLED)
+    return {x for x in qs.values_list("payment_plan_id", flat=True) if x}
+
+
 def enrollment_moves(enrollment_id: uuid.UUID) -> list[MoveInfo]:
     """Movimentações efetivadas da matrícula, na ordem em que valeram."""
     qs = EnrollmentMovement.objects.filter(enrollment_id=enrollment_id, status=EnrollmentMovement.Status.APPLIED)
@@ -134,6 +143,7 @@ __all__ = [
     "SectionMember",
     "active_enrollments",
     "any_enrollment_info",
+    "chosen_plans",
     "class_enrollments",
     "class_roster",
     "enrollment_info",

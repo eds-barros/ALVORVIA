@@ -5,20 +5,22 @@ from __future__ import annotations
 import uuid
 from collections.abc import Iterator
 from datetime import date, timedelta
+from decimal import Decimal
 from typing import Any
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
-from django_tenants.utils import schema_context
+from django_tenants.utils import schema_context, tenant_context
 
 from apps.academic.models import ClassResult, EnrollmentResult
+from apps.core.exceptions import ConflictError, DomainError
 from apps.core.ports import financial_standing, register_financial_standing
 from apps.curriculum import class_services
 from apps.curriculum import services as curriculum
 from apps.curriculum.models import ClassGroup, CurriculumLevel
 from apps.enrollment import requirements, services
-from apps.enrollment.models import Enrollment
+from apps.enrollment.models import Contract, Enrollment
 from apps.enrollment.tests.test_enrollment_api import (  # noqa: F401
     ACTOR,
     BASE,
@@ -28,8 +30,11 @@ from apps.enrollment.tests.test_enrollment_api import (  # noqa: F401
     _student,
     world,
 )
+from apps.finance import installments, plans
+from apps.finance.models import EnrollmentAccount, PaymentPlan
 from apps.institution import services as institution
 from apps.people.models import GuardianshipLink, Person, PersonDocument
+from apps.platform.services.catalog import set_tenant_module
 
 pytestmark = pytest.mark.postgres
 
@@ -287,3 +292,142 @@ def test_curriculo_do_ano_seguinte_em_nova_matriz(api: Any, campaign: dict[str, 
     _open(api, campaign, make_member)
     host = _session(api, campaign["tenant"], campaign["user"])
     assert _request(api, host, campaign).status_code == 201
+
+
+# ------------------------------------------------------------------ plano de pagamento (RF-POR-005, ADR-0047)
+
+
+def _plan_input(c: dict[str, Any], name: str, total: str, count: int, **extra: Any) -> plans.PlanInput:
+    return plans.PlanInput(
+        unit_id=c["unit"], academic_period_id=c["next"], name=name, total_amount=Decimal(total),
+        installments_count=count, first_month=date(YEAR + 1, 1, 1), due_day=10, level_ids=[c["level"]], **extra,
+    )  # fmt: skip
+
+
+@pytest.fixture
+def priced(campaign: dict[str, Any]) -> dict[str, Any]:
+    """Série seguinte com o plano principal em 12x e a opção à vista."""
+    set_tenant_module(campaign["tenant"], "finance", enabled=True, reason="teste")
+    with schema_context(campaign["tenant"].schema_name):
+        campaign["main"] = plans.save_plan(_plan_input(campaign, "Anual em 12x", "10000", 12))
+        campaign["cash"] = plans.save_plan(
+            _plan_input(campaign, "À vista", "9000", 1, is_option=True, first_on_enrollment=True)
+        )
+        plans.save_plan(_plan_input(campaign, "Antigo", "1", 1, is_active=False))
+    return campaign
+
+
+def _choose(api: Any, host: str, c: dict[str, Any], plan: dict[str, Any] | None) -> Any:
+    body = {"student_id": str(c["child"]), "class_group_id": str(c["next_group"])}
+    if plan:
+        body |= {"payment_plan_id": plan["id"], "payment_plan_version": plan["version"]}
+    return api.post(PORTAL, body, format="json", HTTP_HOST=host)
+
+
+def _offered(api: Any, host: str) -> list[dict[str, Any]]:
+    return list(api.get(PORTAL, HTTP_HOST=host).json()[0]["class_groups"][0]["payment_plans"])
+
+
+def test_familia_escolhe_o_plano_e_ele_gera_as_parcelas(api: Any, priced: dict[str, Any], make_member: Any) -> None:
+    _open(api, priced, make_member)
+    host = _session(api, priced["tenant"], priced["user"])
+    main, cash = _offered(api, host)
+    assert (main["name"], main["total_amount"], len(main["installments"])) == ("Anual em 12x", "10000.00", 12)
+    assert main["installments"][0] == {"sequence": 1, "due_date": f"{YEAR + 1}-01-10", "amount": "833.33"}
+    assert main["installments"][-1]["amount"] == "833.37"
+    assert (cash["name"], cash["first_on_enrollment"], len(cash["installments"])) == ("À vista", True, 1)
+
+    missing = _choose(api, host, priced, None)
+    assert (missing.status_code, list(missing.json()["errors"])) == (422, ["payment_plan_id"])
+    done = _choose(api, host, priced, cash)
+    assert done.status_code == 201, done.json()
+    renewal = done.json()[0]["enrollment"]
+    assert (renewal["payment_plan"]["name"], renewal["payment_plan"]["total_amount"]) == ("À vista", "9000.00")
+
+    staff = _session(api, priced["tenant"], _member(priced["tenant"], make_member, "secretary"))
+    assert api.get(f"{BASE}/enrollments/{renewal['id']}/", HTTP_HOST=staff).json()["payment_plan_name"] == "À vista"
+    with schema_context(priced["tenant"].schema_name):
+        # A família já aceitou estas condições: não mudam nem somem, e valem mesmo com o plano desativado.
+        assert plans.used_plans([priced["cash"].id, priced["main"].id]) == {priced["cash"].id}
+        with pytest.raises(ConflictError):
+            plans.save_plan(_plan_input(priced, "À vista", "9500", 1, first_on_enrollment=True), priced["cash"])
+        with pytest.raises(ConflictError):
+            plans.delete_plan(priced["cash"])
+        plans.save_plan(
+            _plan_input(priced, "À vista", "9000", 1, is_option=True, first_on_enrollment=True, is_active=False),
+            priced["cash"],
+        )
+        enrollment = services.confirm_enrollment(uuid.UUID(renewal["id"]), ACTOR)
+        account = installments.generate(enrollment.id)
+        assert account is not None
+        assert (account.plan_id, account.total_amount) == (priced["cash"].id, Decimal("9000"))
+
+
+def test_condicoes_que_mudaram_nao_sao_aceitas(api: Any, priced: dict[str, Any], make_member: Any) -> None:
+    _open(api, priced, make_member)
+    host = _session(api, priced["tenant"], priced["user"])
+    main, cash = _offered(api, host)
+    with schema_context(priced["tenant"].schema_name):
+        plans.save_plan(_plan_input(priced, "Anual em 12x", "12000", 12), priced["main"])
+    other = {"id": str(uuid.uuid4()), "version": cash["version"]}
+    for choice in (main, other):
+        refused = _choose(api, host, priced, choice)
+        assert (refused.status_code, refused.json()["code"]) == (409, "payment_plan_changed")
+    with schema_context(priced["tenant"].schema_name):
+        assert not Enrollment.objects.filter(academic_period_id=priced["next"]).exists()
+    assert _choose(api, host, priced, _offered(api, host)[0]).status_code == 201
+
+
+def test_sem_financeiro_ou_sem_plano_o_pedido_segue_sem_escolha(
+    api: Any, priced: dict[str, Any], make_member: Any
+) -> None:
+    _open(api, priced, make_member)
+    set_tenant_module(priced["tenant"], "finance", enabled=False, reason="teste")
+    host = _session(api, priced["tenant"], priced["user"])
+    assert _offered(api, host) == []
+    done = _choose(api, host, priced, None)
+    assert (done.status_code, done.json()[0]["enrollment"]["payment_plan"]) == (201, None)
+
+
+def test_sem_escolha_vale_o_plano_principal(priced: dict[str, Any]) -> None:
+    """Matrícula feita na secretaria: a opção não entra sozinha, e o cancelamento libera o plano."""
+    with schema_context(priced["tenant"].schema_name):
+        enrollment = services.create_enrollment(
+            services.EnrollmentInput(priced["child"], priced["next_group"], priced["mother"]),
+            can_override_capacity=False,
+        )
+        services.confirm_enrollment(enrollment.id, ACTOR)
+        account = installments.generate(enrollment.id) or EnrollmentAccount.objects.get()
+        assert account.plan_id == priced["main"].id
+        with pytest.raises(ConflictError):
+            plans.save_plan(_plan_input(priced, "Outro principal", "1", 1))
+        assert PaymentPlan.objects.filter(is_option=True, is_active=True).count() == 1
+
+
+def test_contrato_cita_e_fixa_o_plano(priced: dict[str, Any]) -> None:
+    from apps.documents.interfaces import publish_template
+    from apps.enrollment import contracts
+
+    body = "{{plano_nome}} {{plano_valor_total}} {{plano_parcelas}} {{plano_vencimentos}}"
+    with tenant_context(priced["tenant"]):
+        publish_template(contracts.TEMPLATE_CODE, title="Contrato", body=body, actor_id=ACTOR)
+        enrollment = services.create_enrollment(
+            services.EnrollmentInput(priced["child"], priced["next_group"], priced["mother"]),
+            can_override_capacity=False,
+        )
+        contract = contracts.create_contract(enrollment.id, electronic=False)
+        assert contract.status == Contract.Status.SENT
+        enrollment.refresh_from_db()
+        assert enrollment.payment_plan_id == priced["main"].id
+        with pytest.raises(ConflictError):
+            plans.save_plan(_plan_input(priced, "Anual em 12x", "12000", 12), priced["main"])
+        services.cancel_enrollment(enrollment.id, "Desistiu")
+        assert plans.used_plans([priced["main"].id]) == set()
+        PaymentPlan.objects.all().delete()
+        again = services.create_enrollment(
+            services.EnrollmentInput(priced["child"], priced["next_group"], priced["mother"]),
+            can_override_capacity=False,
+        )
+        with pytest.raises(DomainError) as error:
+            contracts.create_contract(again.id, electronic=False)
+        assert error.value.code == "contract_data_missing"

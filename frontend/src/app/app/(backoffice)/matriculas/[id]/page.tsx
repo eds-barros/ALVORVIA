@@ -106,6 +106,9 @@ export default async function EnrollmentPage({ params }: { params: Promise<{ id:
               <Item label="Período letivo">{e.period_name}</Item>
               <Item label="Turma">{e.class_group_name || "—"}</Item>
               <Item label="Responsável financeiro">{e.financial_guardian_name}</Item>
+              {e.payment_plan_name ? (
+                <Item label="Plano de pagamento">{e.payment_plan_name}</Item>
+              ) : null}
               <Item label="Turmas-disciplina">{e.sections_total}</Item>
               <Item label="Registrada em">{formatDateTime(e.created_at)}</Item>
               <Item label="Efetivada em">{formatDateTime(e.confirmed_at)}</Item>

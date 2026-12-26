@@ -72,6 +72,9 @@ class PaymentPlanInputSerializer(PlanTermsSerializer):
     punctuality_pct = serializers.DecimalField(**PERCENT, default=ZERO)
     stacking = serializers.ChoiceField(Stacking.choices, default=Stacking.HIGHEST)
     is_active = serializers.BooleanField(default=True)
+    is_option = serializers.BooleanField(
+        default=False, help_text="Opção que a família escolhe na rematrícula; não vale sem escolha"
+    )
 
 
 class PaymentPlanSerializer(serializers.Serializer):  # type: ignore[type-arg]
@@ -95,7 +98,8 @@ class PaymentPlanSerializer(serializers.Serializer):  # type: ignore[type-arg]
     punctuality_pct = serializers.DecimalField(**PERCENT)
     stacking = serializers.ChoiceField(Stacking.choices)
     is_active = serializers.BooleanField()
-    is_in_use = serializers.BooleanField()
+    is_option = serializers.BooleanField()
+    is_in_use = serializers.BooleanField(help_text="Tem parcelas geradas ou já foi escolhido por uma família")
     levels = FinanceOptionSerializer(many=True)
 
 

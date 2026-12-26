@@ -2,8 +2,10 @@
 
 import { Download, RefreshCw } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { PlanChoice } from "@/components/portal/plan-choice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { InlineAlert } from "@/components/ui/inline-alert";
@@ -15,17 +17,31 @@ import { contractStatus, documentStatus, renewalSituation } from "@/lib/enrollme
 import { PORTAL_FINANCE } from "@/lib/finance";
 import { formatDate } from "@/lib/format";
 import { PORTAL_DATA } from "@/lib/my-data";
+import { planHeadline } from "@/lib/portal";
 import { ACCEPTED_FILES, browserDownloadUrl, MAX_UPLOAD_MB, uploadForm } from "@/lib/people";
 
 type S = components["schemas"];
 type Offer = S["PortalReEnrollment"];
 
+/** O plano só vai quando a turma tem planos. */
+type Choice = Pick<S["RenewalRequest"], "class_group_id"> &
+  Partial<Pick<S["RenewalRequest"], "payment_plan_id" | "payment_plan_version">>;
+
 const PATH = "enrollment/portal/re-enrollments";
+const PLAN_CHANGED = ["payment_plan_changed", "validation_error"];
 
 /** Rematrícula de um aluno no portal (HU-MAT-004, T-420 a T-424). */
 export function ReEnrollmentCard({ offer }: { offer: Offer }) {
+  const router = useRouter();
   const { run, pending, error } = useAction();
   const st = renewalSituation(offer.situation);
+
+  async function request(choice: Choice) {
+    const result = await run(() => bff("POST", PATH, { student_id: offer.student_id, ...choice }));
+    // O Financeiro mudou o plano com a tela aberta: mostra os valores novos ao lado do aviso.
+    if (!result.ok && PLAN_CHANGED.some((x) => x === result.error.code)) router.refresh();
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -61,11 +77,7 @@ export function ReEnrollmentCard({ offer }: { offer: Offer }) {
           <RequestForm
             offer={offer}
             pending={pending}
-            onRequest={(groupId) =>
-              void run(() =>
-                bff("POST", PATH, { student_id: offer.student_id, class_group_id: groupId }),
-              )
-            }
+            onRequest={(choice) => void request(choice)}
           />
         ) : null}
         {offer.enrollment ? (
@@ -83,16 +95,22 @@ function RequestForm({
 }: {
   offer: Offer;
   pending: boolean;
-  onRequest: (groupId: string) => void;
+  onRequest: (choice: Choice) => void;
 }) {
   const [groupId, setGroupId] = useState("");
+  const [planId, setPlanId] = useState("");
   const [confirmed, setConfirmed] = useState(false);
+  const plans = offer.class_groups.find((g) => g.id === groupId)?.payment_plans ?? [];
+  const plan = plans.length === 1 ? plans[0] : plans.find((p) => p.id === planId);
   return (
     <form
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
-        onRequest(groupId);
+        onRequest({
+          class_group_id: groupId,
+          ...(plan ? { payment_plan_id: plan.id, payment_plan_version: plan.version } : {}),
+        });
       }}
     >
       <fieldset className="flex flex-col gap-2">
@@ -120,6 +138,14 @@ function RequestForm({
           </label>
         ))}
       </fieldset>
+      {plans.length > 0 ? (
+        <PlanChoice
+          plans={plans}
+          name={`plan-${offer.student_id}`}
+          value={planId}
+          onChange={setPlanId}
+        />
+      ) : null}
       <label className="flex items-start gap-2 text-sm">
         <input
           type="checkbox"
@@ -127,7 +153,11 @@ function RequestForm({
           checked={confirmed}
           onChange={(e) => setConfirmed(e.target.checked)}
         />
-        <span>Quero rematricular {offer.student_name}, e os dados cadastrais estão corretos.</span>
+        <span>
+          Quero rematricular {offer.student_name}
+          {plans.length > 0 ? " com este plano de pagamento" : ""}, e os dados cadastrais estão
+          corretos.
+        </span>
       </label>
       <p className="text-text-muted text-sm">
         Mudou de telefone, endereço ou documento?{" "}
@@ -139,7 +169,11 @@ function RequestForm({
         </Link>
       </p>
       <div>
-        <Button type="submit" loading={pending} disabled={!groupId || !confirmed}>
+        <Button
+          type="submit"
+          loading={pending}
+          disabled={!groupId || !confirmed || (plans.length > 0 && !plan)}
+        >
           <RefreshCw aria-hidden="true" />
           Pedir rematrícula
         </Button>
@@ -180,6 +214,14 @@ function Progress({
           ? "Vaga reservada, aguardando a confirmação da escola."
           : "Rematrícula confirmada."}
       </p>
+      {e.payment_plan ? (
+        <p>
+          Plano de pagamento: <strong>{e.payment_plan.name}</strong>
+          {e.status === "pending" && e.payment_plan.installments.length > 0
+            ? `, ${planHeadline(e.payment_plan)}. As parcelas são geradas quando a escola confirmar.`
+            : "."}
+        </p>
+      ) : null}
       {e.documents.length > 0 ? (
         <section aria-label="Documentos" className="flex flex-col gap-2">
           <h3 className="font-semibold">Documentos</h3>

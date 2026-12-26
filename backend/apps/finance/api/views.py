@@ -104,7 +104,7 @@ def _plan_rows(items: list[PaymentPlan]) -> list[dict[str, Any]]:
     for p in items:
         row = {
             f: getattr(p, f)
-            for f in ("id", "name", "is_active", *plans.TERMS)
+            for f in ("id", "name", "is_active", "is_option", *plans.TERMS)
         }  # fmt: skip
         found = sorted((steps[x], x) for x in levels[p.id] if x in steps)
         row |= {
@@ -600,8 +600,7 @@ class PendingListView(FinanceView):
     @extend_schema(tags=TAG, responses=s.PendingListSerializer, summary="Matrículas ativas sem parcelas")
     def get(self, request: Request) -> Response:
         found, periods = _pending(request)
-        planned = plans.planned_levels(list(periods))
-        ready = {e.id for e in found if (e.unit_id, e.academic_period_id, e.level_id) in planned}
+        ready = plans.with_plan(found)
         students = student_infos({e.student_id for e in found})
         steps = level_steps({e.level_id for e in found})
         units = unit_names({e.unit_id for e in found})

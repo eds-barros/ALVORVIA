@@ -379,8 +379,22 @@ const OFFER: S["PortalReEnrollment"] = {
   closes_on: "2026-12-31",
   situation: "not_started",
   class_groups: [
-    { id: "g1", name: "2º A", level_name: "2º ano", shift_label: "Manhã", has_seats: true },
-    { id: "g2", name: "2º B", level_name: "2º ano", shift_label: "Tarde", has_seats: false },
+    {
+      id: "g1",
+      name: "2º A",
+      level_name: "2º ano",
+      shift_label: "Manhã",
+      has_seats: true,
+      payment_plans: [],
+    },
+    {
+      id: "g2",
+      name: "2º B",
+      level_name: "2º ano",
+      shift_label: "Tarde",
+      has_seats: false,
+      payment_plans: [],
+    },
   ],
   enrollment: null,
 };
@@ -389,6 +403,7 @@ const RENEWAL: S["RenewalEnrollment"] = {
   id: "e1",
   class_group_name: "2º A",
   status: "pending",
+  payment_plan: null,
   documents: [
     {
       requirement_id: "r1",
@@ -420,6 +435,102 @@ describe("Rematrícula no portal", () => {
     await userEvent.click(screen.getByRole("button", { name: "Pedir rematrícula" }));
     expect(await screen.findByText("A turma está sem vagas.")).toBeInTheDocument();
     expect(json()).toEqual({ student_id: "s1", class_group_id: "g1" });
+  });
+
+  const PLAN: S["PlanOffer"] = {
+    id: "p12",
+    name: "Anual",
+    version: "v1",
+    total_amount: "100.00",
+    first_on_enrollment: false,
+    punctuality_pct: "5.00",
+    installments: [
+      { sequence: 1, due_date: "2027-01-10", amount: "33.33" },
+      { sequence: 2, due_date: "2027-02-10", amount: "33.33" },
+      { sequence: 3, due_date: "2027-03-10", amount: "33.34" },
+    ],
+  };
+  const CASH: S["PlanOffer"] = {
+    ...PLAN,
+    id: "p1",
+    name: "À vista",
+    version: "v2",
+    total_amount: "90.00",
+    first_on_enrollment: true,
+    punctuality_pct: "0.00",
+    installments: [{ sequence: 1, due_date: "2026-12-26", amount: "90.00" }],
+  };
+  const priced = (payment_plans: S["PlanOffer"][]): S["PortalReEnrollment"] => ({
+    ...OFFER,
+    class_groups: [{ ...OFFER.class_groups[0]!, payment_plans }],
+  });
+
+  it("escolhe o plano de pagamento e recarrega os valores que mudaram", async () => {
+    nav.refresh.mockReset();
+    const { container } = render(<ReEnrollmentCard offer={priced([PLAN, CASH])} />);
+    expect(screen.queryByText("Plano de pagamento")).toBeNull();
+    await userEvent.click(screen.getByRole("radio", { name: /2º A/ }));
+    await userEvent.click(screen.getByRole("checkbox", { name: /com este plano de pagamento/ }));
+    const send = screen.getByRole("button", { name: "Pedir rematrícula" });
+    expect(send).toBeDisabled();
+    expect(screen.getByText(/A primeira vence em 10\/01\/2027\. Desconto de 5%/)).toBeVisible();
+    expect(screen.getByText(/Vence quando a escola confirmar\./)).toBeVisible();
+    expect(screen.getByRole("list", { name: "Parcelas de Anual", hidden: true })).toHaveTextContent(
+      /10\/03\/2027R\$\s33,34/,
+    );
+    expect(formatViolations(await axeViolations(container))).toBe("");
+    await userEvent.click(screen.getByRole("radio", { name: /À vista.*90,00 em 1 parcela/ }));
+    respond = () =>
+      jsonResponse(
+        {
+          type: "about:blank",
+          title: "x",
+          status: 409,
+          code: "payment_plan_changed",
+          detail: "Mudou.",
+        },
+        409,
+      );
+    await userEvent.click(send);
+    expect(await screen.findByText("Mudou.")).toBeInTheDocument();
+    expect(json()).toEqual({
+      student_id: "s1",
+      class_group_id: "g1",
+      payment_plan_id: "p1",
+      payment_plan_version: "v2",
+    });
+    await waitFor(() => expect(nav.refresh).toHaveBeenCalledTimes(1));
+  });
+
+  it("com um só plano, mostra os valores sem pedir escolha", async () => {
+    render(<ReEnrollmentCard offer={priced([{ ...PLAN, first_on_enrollment: true }])} />);
+    await userEvent.click(screen.getByRole("radio", { name: /2º A/ }));
+    expect(screen.getAllByRole("radio")).toHaveLength(1);
+    expect(screen.getByText("Na confirmação")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("checkbox"));
+    await userEvent.click(screen.getByRole("button", { name: "Pedir rematrícula" }));
+    await waitFor(() =>
+      expect(json()).toMatchObject({ payment_plan_id: "p12", payment_plan_version: "v1" }),
+    );
+  });
+
+  it("mostra o plano pedido e, depois da confirmação, só o nome", () => {
+    const enrollment = { ...RENEWAL, payment_plan: PLAN };
+    const { rerender } = render(
+      <ReEnrollmentCard offer={{ ...OFFER, situation: "requested", enrollment }} />,
+    );
+    expect(screen.getByText(/, 3x de R\$\s33,33\. As parcelas são geradas/)).toBeInTheDocument();
+    rerender(
+      <ReEnrollmentCard
+        offer={{
+          ...OFFER,
+          situation: "confirmed",
+          enrollment: { ...enrollment, status: "active" },
+        }}
+      />,
+    );
+    expect(screen.getByText("Anual")).toBeInTheDocument();
+    expect(screen.queryByText(/As parcelas são geradas/)).toBeNull();
   });
 
   it("acompanha documentos e contrato", async () => {

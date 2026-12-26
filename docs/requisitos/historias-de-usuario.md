@@ -444,9 +444,20 @@ Cenário: Provedor indisponível
 
 ### HU-MAT-004 — Rematrícula online · C · M
 **Como** responsável, **quero** rematricular meu filho pelo portal, **para** garantir a vaga do próximo ano.
-Requisitos: RF-MAT-007, RN-MAT-003, RN-MAT-004.
+Requisitos: RF-MAT-007, RF-POR-005, RN-MAT-003, RN-MAT-004.
 
 ```gherkin
+Cenário: Escolha do plano de pagamento
+  Dado que a série seguinte tem o plano principal e uma opção à vista
+  Quando escolho a turma
+  Então vejo o valor, as parcelas e os vencimentos de cada plano
+  E as parcelas seguem o plano que escolhi quando a escola confirma
+
+Cenário: Condições alteradas com a tela aberta
+  Dado que o Financeiro mudou o plano depois que abri a tela
+  Quando peço a rematrícula
+  Então o pedido é recusado e vejo os valores novos
+
 Cenário: Débito impede rematrícula (se parametrizado)
   Dado parâmetro "bloquear_rematricula_com_debito" ativo
   E parcela vencida do ano anterior em aberto

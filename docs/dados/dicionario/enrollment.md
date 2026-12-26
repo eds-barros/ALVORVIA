@@ -103,6 +103,7 @@ Matrículas dos alunos por período letivo
 | `level_id` | `level_id` | UUIDField | não | não | — | Pessoal | não | curriculum.CurriculumLevel (série/ano) |
 | `class_group_id` | `class_group_id` | UUIDField | sim | não | — | Pessoal | não | curriculum.ClassGroup (escola) |
 | `financial_guardian_id` | `financial_guardian_id` | UUIDField | não | não | — | Pessoal | não | people.Person responsável financeiro (RN-CAD-004) |
+| `payment_plan_id` | `payment_plan_id` | UUIDField | sim | não | — | Pessoal | não | finance.PaymentPlan escolhido; vazio = o principal da série |
 | `kind` | `kind` | CharField(14) | não | não | `Enrollment.Kind.NEW` | Pessoal | não | Tipo |
 | `status` | `status` | CharField(12) | não | não | `Enrollment.Status.PENDING` | Pessoal | não | Situação |
 | `over_capacity` | `over_capacity` | BooleanField | não | não | `False` | Não pessoal | não | Matriculado acima da capacidade (RN-MAT-001) |

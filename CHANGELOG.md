@@ -4,6 +4,24 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C8.2 (2026-12-26)
+
+- Plano de pagamento na rematrícula: a família vê parcelas e vencimentos e escolhe entre o plano principal e as opções da série (RF-POR-005). A escolha trava as condições do plano.
+- Uso do plano, no cadastro do Financeiro: principal da série ou opção na rematrícula.
+- Campos do plano no modelo de contrato: `plano_nome`, `plano_valor_total`, `plano_parcelas` e `plano_vencimentos`.
+- Frequência e última nota no Início do portal (RF-POR-002).
+- ADR-0047 (proposto).
+
+### Alterado — ciclo C8.2
+
+- ADR-0046 aceito; C8.1 e divisão do C8 aprovadas pelo Product Owner.
+- MFA de Direção e Supervisão mantido opcional, por decisão do Product Owner.
+- O Início do portal faz as consultas em paralelo.
+
+### Corrigido — ciclo C8.2
+
+- Nove links do portal, de Comunicados, Turmas e Importações estavam sem a cor de link desde a troca do visual.
+
 ### Adicionado — ciclo C8.1 (2026-12-26)
 
 - Meus dados no portal: contatos, endereço e contatos de emergência mudam na hora; nome, nascimento, CPF, RG e filiação viram pedido à Secretaria, com comprovante opcional (RF-POR-006, HU-POR-003).

@@ -23,6 +23,7 @@ class EnrollmentSerializer(serializers.Serializer[Any]):
     class_group_name = serializers.CharField()
     financial_guardian_id = serializers.UUIDField()
     financial_guardian_name = serializers.CharField()
+    payment_plan_name = serializers.CharField(help_text="Vazio quando vale o plano principal da série")
     kind = serializers.ChoiceField(choices=Enrollment.Kind.choices)
     status = serializers.ChoiceField(choices=Enrollment.Status.choices)
     over_capacity = serializers.BooleanField()
@@ -379,12 +380,31 @@ class CampaignDetailSerializer(CampaignSerializer):
     students = CampaignStudentSerializer(many=True)
 
 
+class PlanLineSerializer(serializers.Serializer[Any]):
+    sequence = serializers.IntegerField()
+    due_date = serializers.DateField()
+    amount = serializers.DecimalField(max_digits=12, decimal_places=2)
+
+
+class PlanOfferSerializer(serializers.Serializer[Any]):
+    """O que seria cobrado se a matrícula fosse efetivada hoje, sem bolsas e descontos."""
+
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    version = serializers.CharField(help_text="Devolvida no pedido, para recusar condições que mudaram")
+    total_amount = serializers.DecimalField(max_digits=12, decimal_places=2, source="total")
+    first_on_enrollment = serializers.BooleanField(help_text="A primeira parcela vence na efetivação")
+    punctuality_pct = serializers.DecimalField(max_digits=5, decimal_places=2)
+    installments = PlanLineSerializer(many=True, source="lines")
+
+
 class RenewalClassGroupSerializer(serializers.Serializer[Any]):
     id = serializers.UUIDField()
     name = serializers.CharField()
     level_name = serializers.CharField()
     shift_label = serializers.CharField()
     has_seats = serializers.BooleanField()
+    payment_plans = PlanOfferSerializer(many=True)
 
 
 class RenewalDocumentSerializer(serializers.Serializer[Any]):
@@ -399,6 +419,7 @@ class RenewalEnrollmentSerializer(serializers.Serializer[Any]):
     id = serializers.UUIDField()
     class_group_name = serializers.CharField()
     status = serializers.ChoiceField(choices=Enrollment.Status.choices)
+    payment_plan = PlanOfferSerializer(allow_null=True)
     documents = RenewalDocumentSerializer(many=True)
     contract_required = serializers.BooleanField()
     contract_status = serializers.ChoiceField(choices=Contract.Status.choices, allow_null=True)
@@ -418,3 +439,7 @@ class PortalReEnrollmentSerializer(serializers.Serializer[Any]):
 class RenewalRequestSerializer(serializers.Serializer[Any]):
     student_id = serializers.UUIDField()
     class_group_id = serializers.UUIDField()
+    payment_plan_id = serializers.UUIDField(
+        required=False, allow_null=True, default=None, help_text="Obrigatório quando a turma tem planos"
+    )
+    payment_plan_version = serializers.CharField(required=False, allow_blank=True, default="", max_length=40)

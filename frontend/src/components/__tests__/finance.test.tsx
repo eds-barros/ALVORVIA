@@ -238,6 +238,7 @@ describe("PlanForm", () => {
     punctuality_pct: "0.00",
     stacking: "highest",
     is_active: true,
+    is_option: false,
     is_in_use: false,
     levels: [{ id: "l1", name: "1º ano" }],
   };
@@ -266,6 +267,8 @@ describe("PlanForm", () => {
     await user.selectOptions(screen.getByLabelText("No trancamento"), "prorate");
     expect(screen.queryByRole("table")).toBeNull();
     await user.click(screen.getByRole("checkbox", { name: /primeira parcela vence/ }));
+    await user.selectOptions(screen.getByLabelText("Uso do plano"), "option");
+    expect(screen.getByText(/só vale se for escolhido/)).toBeInTheDocument();
     const punctuality = screen.getByLabelText("Desconto de pontualidade (%)");
     await user.clear(punctuality);
     await user.type(punctuality, "5,5");
@@ -287,6 +290,7 @@ describe("PlanForm", () => {
       punctuality_pct: "5.5",
       stacking: "cascade",
       first_on_enrollment: true,
+      is_option: true,
       level_ids: ["l1"],
     });
   });
@@ -318,6 +322,7 @@ describe("PlanForm", () => {
     expect(screen.getByLabelText("No trancamento")).toBeDisabled();
     expect(screen.getByLabelText("Multa por atraso (%)")).toBeDisabled();
     expect(screen.getByLabelText("Nome")).toBeEnabled();
+    expect(screen.getByLabelText("Uso do plano")).toBeEnabled();
     expect(screen.queryByRole("button", { name: "Excluir" })).toBeNull();
   });
 });

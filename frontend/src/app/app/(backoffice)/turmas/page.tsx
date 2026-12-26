@@ -116,7 +116,7 @@ export default async function ClassGroupsPage({
                   <Td>
                     <Link
                       href={`/app/turmas/${g.id}`}
-                      className="text-primary font-medium underline-offset-4 hover:underline"
+                      className="text-link font-medium underline-offset-4 hover:underline"
                     >
                       {g.name}
                     </Link>

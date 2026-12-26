@@ -1,6 +1,6 @@
 # Financeiro essencial (C6)
 
-Planos de pagamento, parcelas e cobrança. Decisões: [ADR-0039](../adr/0039-planos-de-pagamento-e-parcelas-recalculadas-pelo-historico.md), [ADR-0040](../adr/0040-descontos-com-alcada-encargos-e-baixa-por-lancamento.md), [ADR-0041](../adr/0041-cobranca-no-gateway-acompanha-a-parcela.md), [ADR-0042](../adr/0042-regua-de-cobranca-por-responsavel-e-etapa.md) e [ADR-0043](../adr/0043-saldos-importados-como-parcelas-sem-matricula.md). Integração: [Asaas](../arquitetura/integracoes/asaas.md). Dados: [finance](../dados/modulos/finance.md).
+Planos de pagamento, parcelas e cobrança. Decisões: [ADR-0039](../adr/0039-planos-de-pagamento-e-parcelas-recalculadas-pelo-historico.md), [ADR-0040](../adr/0040-descontos-com-alcada-encargos-e-baixa-por-lancamento.md), [ADR-0041](../adr/0041-cobranca-no-gateway-acompanha-a-parcela.md), [ADR-0042](../adr/0042-regua-de-cobranca-por-responsavel-e-etapa.md), [ADR-0043](../adr/0043-saldos-importados-como-parcelas-sem-matricula.md) e [ADR-0047](../adr/0047-plano-principal-e-opcoes-escolhidas-na-rematricula.md). Integração: [Asaas](../arquitetura/integracoes/asaas.md). Dados: [finance](../dados/modulos/finance.md).
 
 ## 1. Entregas do C6
 
@@ -33,8 +33,10 @@ sequenceDiagram
 
 | Regra | Comportamento |
 |---|---|
-| RN-FIN-001 | Com parcelas geradas, as condições do plano travam (`plan_in_use`). |
-| Um plano por série | Outro plano ativo na mesma unidade, período e série é recusado (`plan_level_conflict`). |
+| RN-FIN-001 | Com parcelas geradas ou escolhido por uma família, as condições do plano travam (`plan_in_use`). |
+| Um plano principal por série | Outro plano principal ativo na mesma unidade, período e série é recusado (`plan_level_conflict`). |
+| Opções (C8.2) | O plano marcado como opção aparece ao lado do principal na rematrícula pelo portal e só vale se for escolhido ([ADR-0047](../adr/0047-plano-principal-e-opcoes-escolhidas-na-rematricula.md)). |
+| Plano da matrícula | O escolhido, mesmo que já desativado; sem escolha, o principal da série. |
 | RN-FIN-002 | Uma conta por matrícula. Só matrícula ativa gera parcelas. |
 | RN-FIN-008 | A diferença do arredondamento fica na última parcela. |
 | Vencimento | Em mês mais curto, vale o último dia. Nunca antes do dia da geração. |

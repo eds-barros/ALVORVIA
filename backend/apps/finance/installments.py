@@ -59,7 +59,7 @@ def generate(enrollment_id: uuid.UUID, *, start_month: date | None = None) -> En
     info = enrollment_info(enrollment_id)
     if info is None or info.confirmed_on is None or not _is_billable(info):
         return None
-    plan = plan_for(info.unit_id, info.academic_period_id, info.level_id)
+    plan = plan_for(info)
     if plan is None:
         return None
     rules = terms(plan)

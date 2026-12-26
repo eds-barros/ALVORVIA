@@ -27,7 +27,7 @@ export function ImportJobTable({ jobs }: { jobs: components["schemas"]["ImportJo
               <Td>
                 <Link
                   href={`/app/importacao/${job.id}`}
-                  className="text-primary font-medium underline-offset-4 hover:underline"
+                  className="text-link font-medium underline-offset-4 hover:underline"
                 >
                   {job.file_name}
                 </Link>

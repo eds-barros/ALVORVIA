@@ -11,6 +11,8 @@ from html import escape
 from io import BytesIO
 
 from apps.core.exceptions import DomainError
+from apps.core.personal_data import money
+from apps.core.ports import PlanOffer
 
 FIELDS: dict[str, str] = {
     "instituicao_razao_social": "Razão social da instituição",
@@ -29,13 +31,39 @@ FIELDS: dict[str, str] = {
     "turma": "Turma",
     "periodo": "Período letivo",
     "data": "Data de geração do contrato",
+    "plano_nome": "Plano de pagamento",
+    "plano_valor_total": "Valor total do plano de pagamento",
+    "plano_parcelas": "Parcelas do plano de pagamento",
+    "plano_vencimentos": "Vencimentos do plano de pagamento",
 }
+#: Só com o Financeiro. Usar um deles no modelo fixa o plano na matrícula (ADR-0047).
+PLAN_FIELDS = frozenset(name for name in FIELDS if name.startswith("plano_"))
 _FIELD = re.compile(r"\{\{\s*([^{}]*?)\s*\}\}")
 PDF_ENCODING = "cp1252"  # fontes padrão do PDF
 
 
 def template_fields(body: str) -> set[str]:
     return set(_FIELD.findall(body))
+
+
+def plan_values(offer: PlanOffer | None) -> dict[str, str]:
+    """Campos do plano. Sem plano ou sem parcela a cobrar, ficam vazios, e o contrato não é gerado."""
+    if offer is None or not offer.lines:
+        return dict.fromkeys(PLAN_FIELDS, "")
+    count, first, last = len(offer.lines), offer.lines[0], offer.lines[-1]
+    if count == 1:
+        text = f"1 parcela de {money(first.amount)}"
+    elif first.amount == last.amount:
+        text = f"{count} parcelas de {money(first.amount)}"
+    else:
+        text = f"{count} parcelas: {count - 1} de {money(first.amount)} e a última de {money(last.amount)}"
+    dates = [f"{x.due_date:%d/%m/%Y}" for x in offer.lines]
+    if offer.first_on_enrollment:
+        dates[0] = "na efetivação da matrícula"
+    return {
+        "plano_nome": offer.name, "plano_valor_total": money(offer.total), "plano_parcelas": text,
+        "plano_vencimentos": ", ".join(dates),
+    }  # fmt: skip
 
 
 def validate_template(body: str) -> None:

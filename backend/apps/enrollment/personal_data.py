@@ -6,6 +6,7 @@ from django.db.models import Q, QuerySet
 
 from apps.audit.interfaces import AuditAction, record
 from apps.core.personal_data import DataSubject, Erased, PersonalDataSource, Section, table
+from apps.core.ports import payment_plans
 from apps.curriculum.interfaces import class_group_names, level_steps, program_names
 from apps.documents.interfaces import purge_document
 from apps.enrollment.models import Contract, Enrollment, EnrollmentMovement, PreEnrollment
@@ -34,16 +35,20 @@ class EnrollmentData(PersonalDataSource):
             programs = program_names({e.program_id for e in items})
             levels = level_steps({e.level_id for e in items})
             groups = class_group_names({e.class_group_id for e in items if e.class_group_id})
+            port = payment_plans()
+            plans = port.names({e.payment_plan_id for e in items if e.payment_plan_id}) if port else {}
             sections.append(
                 table(
                     "Matrículas",
-                    ["Período", "Unidade", "Curso", "Série", "Turma", "Situação", "Efetivação", "Observações"],
+                    ["Período", "Unidade", "Curso", "Série", "Turma", "Situação", "Efetivação",
+                     "Plano de pagamento", "Observações"],
                     [
                         (
                             periods.get(e.academic_period_id), units.get(e.unit_id), programs.get(e.program_id),
                             levels.get(e.level_id, (0, ""))[1],
                             groups.get(e.class_group_id) if e.class_group_id else "",
-                            e.get_status_display(), e.confirmed_at, e.notes,
+                            e.get_status_display(), e.confirmed_at,
+                            plans.get(e.payment_plan_id) if e.payment_plan_id else "", e.notes,
                         )
                         for e in sorted(items, key=lambda e: e.created_at)
                     ],

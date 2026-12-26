@@ -13,7 +13,7 @@ import {
 
 export const metadata: Metadata = { title: "Plano de pagamento" };
 
-/** Altera um plano; com parcelas geradas, só o nome, a situação e as séries mudam (RN-FIN-001). */
+/** Altera um plano; em uso, só o nome, o uso, a situação e as séries mudam (RN-FIN-001). */
 export default async function PlanPage({ params }: { params: Promise<{ id: string }> }) {
   const [access, { id }] = await Promise.all([getTenantAccess(), params]);
   requireModule(access, "finance");

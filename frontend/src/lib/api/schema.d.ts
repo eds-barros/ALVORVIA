@@ -322,6 +322,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/academic/portal/students/{student_id}/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Frequência e última nota do período em andamento, para o início do portal (T-401, RF-POR-002). */
+        get: operations["portal_academic_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/academic/prior-studies/{prior_id}/": {
         parameters: {
             query?: never;
@@ -6165,6 +6182,8 @@ export interface components {
             /** Format: uuid */
             financial_guardian_id: string;
             financial_guardian_name: string;
+            /** @description Vazio quando vale o plano principal da série */
+            payment_plan_name: string;
             kind: components["schemas"]["EnrollmentKindEnum"];
             status: components["schemas"]["EnrollmentStatusEnum"];
             over_capacity: boolean;
@@ -6855,6 +6874,16 @@ export interface components {
          * @enum {string}
          */
         LateEntryEnum: "remaining" | "full";
+        /** @description Sem nota e sem conceito, a etapa foi fechada com parecer descritivo. */
+        LatestGrade: {
+            subject_name: string;
+            stage_name: string;
+            /** Format: decimal */
+            grade: string | null;
+            concept: string;
+            /** Format: date */
+            closed_on: string;
+        };
         Lesson: {
             /** Format: uuid */
             id: string;
@@ -7395,6 +7424,8 @@ export interface components {
             punctuality_pct: string;
             stacking: components["schemas"]["DiscountStackingEnum"];
             is_active: boolean;
+            is_option: boolean;
+            /** @description Tem parcelas geradas ou já foi escolhido por uma família */
             is_in_use: boolean;
             levels: components["schemas"]["FinanceOption"][];
         };
@@ -7439,6 +7470,11 @@ export interface components {
             stacking: components["schemas"]["DiscountStackingEnum"];
             /** @default true */
             is_active: boolean;
+            /**
+             * @description Opção que a família escolhe na rematrícula; não vale sem escolha
+             * @default false
+             */
+            is_option: boolean;
         };
         PaymentQuote: {
             /** Format: decimal */
@@ -7798,8 +7834,30 @@ export interface components {
             name: string;
             levels: components["schemas"]["FinanceOption"][];
         };
+        PlanLine: {
+            sequence: number;
+            /** Format: date */
+            due_date: string;
+            /** Format: decimal */
+            amount: string;
+        };
         PlanModules: {
             modules: string[];
+        };
+        /** @description O que seria cobrado se a matrícula fosse efetivada hoje, sem bolsas e descontos. */
+        PlanOffer: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description Devolvida no pedido, para recusar condições que mudaram */
+            version: string;
+            /** Format: decimal */
+            total_amount: string;
+            /** @description A primeira parcela vence na efetivação */
+            first_on_enrollment: boolean;
+            /** Format: decimal */
+            punctuality_pct: string;
+            installments: components["schemas"]["PlanLine"][];
         };
         PlanOptions: {
             units: components["schemas"]["FinanceOption"][];
@@ -7839,6 +7897,23 @@ export interface components {
             display_name: string;
             roles: string[];
             permissions: string[];
+        };
+        PortalAcademicCurrent: {
+            /** Format: uuid */
+            enrollment_id: string;
+            period_name: string;
+            class_group_name: string;
+            /** Format: decimal */
+            attendance_pct: string | null;
+            /** Format: decimal */
+            absent_hours: string;
+            /** Format: decimal */
+            limit_hours: string;
+            latest_grade: components["schemas"]["LatestGrade"] | null;
+        };
+        PortalAcademicSummary: {
+            /** @description Nulo sem matrícula em período em andamento */
+            current: components["schemas"]["PortalAcademicCurrent"] | null;
         };
         PortalConsent: {
             /** Format: uuid */
@@ -8385,6 +8460,7 @@ export interface components {
             level_name: string;
             shift_label: string;
             has_seats: boolean;
+            payment_plans: components["schemas"]["PlanOffer"][];
         };
         RenewalDocument: {
             /** Format: uuid */
@@ -8400,6 +8476,7 @@ export interface components {
             id: string;
             class_group_name: string;
             status: components["schemas"]["EnrollmentStatusEnum"];
+            payment_plan: components["schemas"]["PlanOffer"] | null;
             documents: components["schemas"]["RenewalDocument"][];
             contract_required: boolean;
             contract_status: (components["schemas"]["ContractStatusEnum"] | components["schemas"]["NullEnum"]) | null;
@@ -8409,6 +8486,13 @@ export interface components {
             student_id: string;
             /** Format: uuid */
             class_group_id: string;
+            /**
+             * Format: uuid
+             * @description Obrigatório quando a turma tem planos
+             */
+            payment_plan_id?: string | null;
+            /** @default  */
+            payment_plan_version: string;
         };
         Reopen: {
             /** @default  */
@@ -10220,6 +10304,27 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": string;
+                };
+            };
+        };
+    };
+    portal_academic_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalAcademicSummary"];
                 };
             };
         };
