@@ -73,6 +73,8 @@ export interface DashboardInput {
   } | null;
   /** Pedidos de titulares sem resposta (LGPD). */
   privacyRequests?: { running: number; overdue: number; next_due_date: string | null } | null;
+  /** Alterações cadastrais pedidas no portal. */
+  personChanges?: { pending: number; oldest_at: string | null } | null;
   attendanceAlerts?: { enrollment_id: string; created_at: string }[] | null;
 }
 
@@ -462,6 +464,17 @@ export function buildDashboard(input: DashboardInput): Dashboard {
           : "Falta criar o plano de pagamento da série.",
       href: "/app/financeiro/pendentes",
       cta: "Ver matrículas",
+    });
+  }
+  if (input.personChanges && input.personChanges.pending > 0) {
+    const { pending, oldest_at: oldest } = input.personChanges;
+    actions.push({
+      key: "person-changes",
+      tone: "warning",
+      title: plural(pending, "alteração cadastral a conferir", "alterações cadastrais a conferir"),
+      detail: `Pedidas no portal. A mais antiga é de ${formatDate(oldest)}.`,
+      href: "/app/pessoas/alteracoes",
+      cta: "Conferir",
     });
   }
   if (input.privacyRequests && input.privacyRequests.running > 0) {

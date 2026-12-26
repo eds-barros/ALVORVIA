@@ -490,3 +490,61 @@ class PersonDocument(BaseModel):
         db_table = "people_person_document"
         db_table_comment = "Documentos digitalizados das pessoas"
         indexes = [models.Index(fields=["person", "kind"], name="person_document_kind_idx")]
+
+
+#: Dados que só mudam com a Secretaria: identificam a pessoa ou definem regras (menoridade, contrato).
+CRITICAL_FIELDS = {
+    "full_name": "Nome civil",
+    "social_name": "Nome social",
+    "birth_date": "Nascimento",
+    "cpf": "CPF",
+    "rg_number": "RG",
+    "rg_issuer": "Órgão emissor",
+    "rg_state": "UF do RG",
+    "mother_name": "Mãe",
+    "father_name": "Pai",
+}
+
+
+class PersonChangeRequest(BaseModel):
+    """Alteração de campo crítico pedida no portal, à espera da Secretaria (RF-POR-006, HU-POR-003).
+
+    ``changes`` guarda os valores pedidos só enquanto o pedido está pendente; na decisão eles são
+    apagados, e ficam os nomes dos campos (ADR-0046).
+    """
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Aguardando a Secretaria"
+        APPROVED = "approved", "Aprovado"
+        REJECTED = "rejected", "Recusado"
+        CANCELLED = "cancelled", "Cancelado por quem pediu"
+
+    person = models.ForeignKey(
+        Person, on_delete=models.CASCADE, related_name="change_requests", db_comment="Pessoa a alterar"
+    )
+    requester = models.ForeignKey(
+        Person, on_delete=models.PROTECT, related_name="+", db_comment="Quem pediu: a própria pessoa ou o responsável"
+    )
+    field_names = models.JSONField(default=list, db_comment="Campos pedidos")
+    changes = models.JSONField(default=dict, db_comment="Valores pedidos; esvaziado na decisão")
+    document = models.ForeignKey(
+        PersonDocument, on_delete=models.SET_NULL, null=True, blank=True, related_name="+", db_comment="Comprovante"
+    )
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING, db_comment="Situação")
+    decided_by = models.UUIDField(null=True, blank=True, db_comment="identity.User que decidiu ou cancelou")
+    decided_at = models.DateTimeField(null=True, blank=True, db_comment="Data da decisão")
+    rejection_reason = models.CharField(max_length=500, blank=True, db_comment="Motivo da recusa, visível a quem pediu")
+
+    PERSONAL_DATA: ClassVar[dict[str, D]] = {
+        "person": D.PERSONAL, "requester": D.PERSONAL, "field_names": D.NON_PERSONAL, "changes": D.RESTRICTED,
+        "document": D.PERSONAL, "status": D.NON_PERSONAL, "decided_by": D.NON_PERSONAL,
+        "decided_at": D.NON_PERSONAL, "rejection_reason": D.PERSONAL,
+    }  # fmt: skip
+
+    class Meta:
+        db_table = "people_person_change_request"
+        db_table_comment = "Alterações cadastrais pedidas no portal"
+        constraints = [
+            models.UniqueConstraint(fields=["person"], condition=Q(status="pending"), name="person_change_one_pending")
+        ]
+        indexes = [models.Index(fields=["status", "created_at"], name="person_change_status_idx")]

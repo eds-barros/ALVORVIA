@@ -74,6 +74,7 @@ export default async function BackofficeHomePage() {
     charges,
     delinquency,
     privacyRequests,
+    personChanges,
   ] = await Promise.all([
     load<DashboardPeriod[]>(calendar, { label: "períodos", path: "institution/periods/" }, failed),
     load<DashboardAnnouncement[]>(
@@ -154,6 +155,11 @@ export default async function BackofficeHomePage() {
       { label: "pedidos de titulares", path: "privacy/requests/summary/" },
       failed,
     ),
+    load<NonNullable<DashboardInput["personChanges"]>>(
+      can("people.person.manage"),
+      { label: "alterações cadastrais", path: "people/change-requests/summary/" },
+      failed,
+    ),
   ]);
 
   const dashboard = buildDashboard({
@@ -174,6 +180,7 @@ export default async function BackofficeHomePage() {
     charges,
     delinquency,
     privacyRequests,
+    personChanges,
   });
   const firstName = access.display_name.split(" ")[0] ?? "";
 

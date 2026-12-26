@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito (aprovado em 2026-12-26) |
 | Data | 2026-12-26 |
 | Decisores | Arquitetura, Product Owner, Encarregado (DPO) |
 | Requisitos relacionados | RF-BI-002, RNF-DES-05, RN-LGPD-001, RN-LGPD-006, ADR-0007, ADR-0010 |

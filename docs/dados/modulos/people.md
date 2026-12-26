@@ -20,6 +20,8 @@ erDiagram
     STUDENT ||--o{ PEDAGOGICAL_ACCOMMODATION : ""
     STUDENT ||--o{ AUTHORIZED_PICKUP : ""
     PERSON ||--o{ PERSON_DOCUMENT : ""
+    PERSON ||--o{ PERSON_CHANGE_REQUEST : "alteração pedida"
+    PERSON_CHANGE_REQUEST }o--o| PERSON_DOCUMENT : "comprovante"
     USER ||--o| PERSON : "acessa como"
 
     PERSON { uuid id PK
@@ -52,9 +54,17 @@ erDiagram
         uuid student_id FK
         text description
         bool is_active }
+    PERSON_CHANGE_REQUEST { uuid id PK
+        uuid person_id FK
+        uuid requester_id FK
+        json field_names
+        json changes "esvaziado na decisão"
+        string status }
 ```
 
 > **Implementação (C1C.2):** os desvios deste modelo estão em [modulos/pessoas.md §4](../../modulos/pessoas.md#4-desvios-do-modelo-de-dados): índice trigram condicional, campos de saúde cifrados, `PersonDocument` no C1C.3 e zona com opções.
+>
+> **C8.1:** `PersonChangeRequest` guarda a alteração de campo crítico pedida no portal, com um pedido pendente por pessoa (constraint parcial) e os valores apagados na decisão ([ADR-0046](../../adr/0046-meus-dados-direto-e-campos-criticos-com-aprovacao.md)). O código está em `apps/people/models.py`.
 
 ## Justificativas
 

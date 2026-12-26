@@ -273,6 +273,8 @@ REST_FRAMEWORK = {
         "auth_sensitive": env("THROTTLE_AUTH_SENSITIVE", default="5/min"),
         # Formulário público de pré-matrícula (sem login).
         "public_form": env("THROTTLE_PUBLIC_FORM", default="30/min"),
+        # Consulta de CEP pelo portal: chama um serviço externo.
+        "address_lookup": env("THROTTLE_ADDRESS_LOOKUP", default="30/min"),
     },
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PAGINATION_CLASS": "apps.core.api.pagination.StandardPagination",
@@ -295,6 +297,8 @@ SPECTACULAR_SETTINGS = {
         "DataSubjectRequestChannelEnum": "apps.privacy.models.DataSubjectRequest.Channel",
         "DataSubjectRequestKindEnum": "apps.privacy.models.DataSubjectRequest.Kind",
         "DataSubjectRequestStatusEnum": "apps.privacy.models.DataSubjectRequest.Status",
+        "PersonChangeStatusEnum": "apps.people.models.PersonChangeRequest.Status",
+        "PersonChangeFieldEnum": "apps.people.models.CRITICAL_FIELDS",
         "ImportJobStatusEnum": "apps.imports.models.ImportJob.Status",
         "ImportRowStatusEnum": "apps.imports.models.ImportRow.Status",
         "ImportJobKindEnum": "apps.imports.models.ImportJob.Kind",

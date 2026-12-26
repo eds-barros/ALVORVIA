@@ -30,7 +30,8 @@ Documentação técnica dos módulos entregues na Etapa 7 (Parte G de cada ciclo
 | Boleto e PIX pelo gateway, baixa automática e Financeiro no portal (`finance`) | C6.3 | Aprovado | [financeiro.md](financeiro.md#cobranca-no-gateway-c63) |
 | Régua de cobrança, inadimplência e saldos importados (`finance`, `imports`) e telas | C6.4 | Aprovado | [financeiro.md](financeiro.md#regua-de-cobranca-c64) |
 | Pedidos dos titulares, consentimentos, relatório e eliminação de dados (`privacy`) e telas | C7.1 | Aprovado | [privacidade.md](privacidade.md) |
-| Relatórios em Excel e PDF: lista de alunos, frequência, atas de notas, inadimplência e parcelas | C7.2 | Aguardando aprovação | [relatorios.md](relatorios.md) |
+| Relatórios em Excel e PDF: lista de alunos, frequência, atas de notas, inadimplência e parcelas | C7.2 | Aprovado | [relatorios.md](relatorios.md) |
+| Meus dados no portal e aprovação dos campos críticos pela Secretaria (`people`) | C8.1 | Aguardando aprovação | [portal.md](portal.md#7-meus-dados-c81) |
 
 \* No C1A.1, somente os models necessários à fundação; o restante entrou no C1B.1.
 

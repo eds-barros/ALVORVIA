@@ -1,6 +1,7 @@
 "use client";
 
 import { Download, RefreshCw } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,9 @@ import type { components } from "@/lib/api/schema";
 import { bff } from "@/lib/client/bff";
 import { useAction } from "@/lib/client/use-action";
 import { contractStatus, documentStatus, renewalSituation } from "@/lib/enrollment";
+import { PORTAL_FINANCE } from "@/lib/finance";
 import { formatDate } from "@/lib/format";
+import { PORTAL_DATA } from "@/lib/my-data";
 import { ACCEPTED_FILES, browserDownloadUrl, MAX_UPLOAD_MB, uploadForm } from "@/lib/people";
 
 type S = components["schemas"];
@@ -42,7 +45,11 @@ export function ReEnrollmentCard({ offer }: { offer: Offer }) {
         ) : null}
         {offer.situation === "blocked_debt" ? (
           <InlineAlert tone="warning" title="Há parcela vencida em aberto">
-            Fale com a escola para regularizar. Depois disso, a rematrícula é liberada.
+            Pague em{" "}
+            <Link href={PORTAL_FINANCE} className="font-medium underline">
+              Financeiro
+            </Link>{" "}
+            ou fale com a escola. Depois disso, a rematrícula é liberada.
           </InlineAlert>
         ) : null}
         {offer.situation === "no_class" ? (
@@ -120,11 +127,17 @@ function RequestForm({
           checked={confirmed}
           onChange={(e) => setConfirmed(e.target.checked)}
         />
-        <span>
-          Quero rematricular {offer.student_name}, e os dados cadastrais continuam os mesmos. Se
-          algo mudou, vou avisar a secretaria.
-        </span>
+        <span>Quero rematricular {offer.student_name}, e os dados cadastrais estão corretos.</span>
       </label>
+      <p className="text-text-muted text-sm">
+        Mudou de telefone, endereço ou documento?{" "}
+        <Link
+          href={PORTAL_DATA}
+          className="text-link font-medium underline-offset-2 hover:underline"
+        >
+          Conferir meus dados
+        </Link>
+      </p>
       <div>
         <Button type="submit" loading={pending} disabled={!groupId || !confirmed}>
           <RefreshCw aria-hidden="true" />

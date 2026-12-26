@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { components } from "@/lib/api/schema";
 import { institutionUrl, type PortalContext } from "@/lib/portal";
+import { PORTAL_DATA } from "@/lib/my-data";
 import { PORTAL_PRIVACY } from "@/lib/privacy";
 import { getTenantAccess, loadOrRedirect } from "@/lib/server/session";
 
@@ -32,6 +33,19 @@ export default async function PortalMorePage() {
     <>
       <PageHeader title="Mais" description={context.display_name} />
       <div className="flex flex-col gap-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>Meus dados</CardTitle>
+            <CardDescription>
+              Mantenha telefone e endereço em dia e peça correção de nome ou documentos.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="secondary">
+              <Link href={PORTAL_DATA}>Abrir meus dados</Link>
+            </Button>
+          </CardContent>
+        </Card>
         <Card>
           <CardHeader>
             <CardTitle>Minhas instituições</CardTitle>

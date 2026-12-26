@@ -138,7 +138,7 @@ Todas as listas respeitam o escopo por unidade do perfil.
 - A capacidade da turma pode ser reduzida abaixo da ocupação.
 - Matrículas pendentes não expiram sozinhas.
 - Não há adaptador real de assinatura eletrônica.
-- Rematrícula: não há lembretes às famílias, edição de dados cadastrais no portal (RF-POR-006), escolha de plano de pagamento, primeira parcela, nem o número de famílias que acessaram a campanha.
+- Rematrícula: não há lembretes às famílias, escolha de plano de pagamento, primeira parcela, nem o número de famílias que acessaram a campanha.
 - Pré-matrícula: quem perde o código de acesso precisa enviar outro pedido.
 
 ## 8. Pré-matrícula online (C4.3)

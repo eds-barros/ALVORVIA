@@ -200,6 +200,29 @@ def data_subject_request_opened(event: OutboxEvent) -> None:
     )
 
 
+@on_event("PersonChangeReviewed")
+def person_change_reviewed(event: OutboxEvent) -> None:
+    """Avisa quem pediu a alteração cadastral, sem dizer de quem nem quais dados (HU-POR-003)."""
+    approved = event.payload["approved"]
+    body = (
+        "A escola aprovou a alteração cadastral que você pediu. Os dados já estão atualizados."
+        if approved
+        else "A escola não aprovou a alteração cadastral que você pediu. O motivo está no portal."
+    )
+    notify(
+        {uuid.UUID(event.payload["requester_user_id"])},
+        Notice(
+            category=Category.PRIVACY,
+            source_type=event.event_type,
+            source_id=event.id,
+            title="Alteração cadastral aprovada" if approved else "Alteração cadastral não aprovada",
+            body=f"{body}\n\nVeja no portal, em Mais > Meus dados.",
+            push_body="A escola respondeu ao seu pedido de alteração. Abra o ALVORVIA para ver.",
+            url="/portal/dados",
+        ),
+    )
+
+
 @on_event("DataSubjectRequestClosed")
 def data_subject_request_closed(event: OutboxEvent) -> None:
     """A mensagem não traz o conteúdo da resposta: ele só aparece no portal."""

@@ -80,7 +80,45 @@ sequenceDiagram
 | `/portal` | Aluno selecionado (parentesco, RA, unidade), próxima prova, próxima parcela e resumo de avisos |
 | `/portal/academico` | Calendário de provas, notas, boletim e frequência ([academico.md](academico.md)) |
 | `/portal/avisos` | Avisos com leitura e confirmação; ativar ou desativar notificações neste aparelho |
-| `/portal/mais` | Instituições do usuário e preferências de notificação |
+| `/portal/mais` | Acesso a Meus dados, instituições do usuário e preferências de notificação |
+| `/portal/dados` | Meus dados: identificação, contatos, endereço e contatos de emergência (C8.1, §7) |
 | `/portal/financeiro` | Parcelas, PIX e boleto. Só para o responsável financeiro (C6.3, [financeiro.md](financeiro.md)) |
 
 A área Acadêmico aparece no menu quando o módulo está contratado; a área Financeiro, só para quem paga alguma matrícula.
+
+## 7. Meus dados (C8.1)
+
+Atende RF-POR-006 e HU-POR-003. Decisão: [ADR-0046](../adr/0046-meus-dados-direto-e-campos-criticos-com-aprovacao.md). O código fica no app `people` (`self_service.py`, `api/my_data_views.py`).
+
+| Dado | Como muda |
+|---|---|
+| Contatos, endereço principal e contatos de emergência do aluno | Na hora, com auditoria |
+| Nome civil, nome social, nascimento, CPF, RG e filiação | Pedido à Secretaria, com comprovante opcional |
+
+**Quem edita:** a própria pessoa e, pelo aluno menor, o responsável legal. O aluno menor vê a orientação de pedir ao responsável. Para os demais, a API responde 404.
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending: família pede no portal
+    pending --> approved: Secretaria aprova (ficha atualizada)
+    pending --> rejected: Secretaria recusa, com motivo
+    pending --> cancelled: quem pediu desiste (comprovante removido)
+```
+
+- Há um pedido pendente por pessoa. Os valores pedidos são apagados na decisão.
+- Na aprovação valem as regras do cadastro. Se o CPF já for de outra pessoa, só a Secretaria vê esse aviso.
+- Quem pediu recebe um aviso, na categoria "Privacidade e dados pessoais", sem os dados alterados.
+- O endereço pode ser salvo de uma vez para os alunos de quem a pessoa cuida.
+- O e-mail principal da lista de contatos também atualiza o e-mail da ficha. O e-mail de login não muda.
+- A consulta de CEP no portal aceita 30 chamadas por minuto por usuário (`THROTTLE_ADDRESS_LOOKUP`).
+
+| Rota da API (`/api/v1/people/`) | Uso |
+|---|---|
+| `portal/`, `portal/{id}/` | Pessoas que o usuário edita e os dados de cada uma |
+| `portal/{id}/contacts/`, `address/`, `emergency-contacts/` | Alteração direta |
+| `portal/{id}/changes/`, `portal/changes/{id}/cancel/` | Pedir e cancelar |
+| `change-requests/`, `summary/`, `{id}/`, `{id}/approve/`, `{id}/reject/` | Fila da Secretaria (`people.person.manage`) |
+
+No backoffice, a fila fica em **Pessoas > Alterações pedidas** (`/app/pessoas/alteracoes`), e o painel de início mostra quantos pedidos aguardam. O detalhe avisa quando quem pediu deixou de responder pelo aluno.
+
+**A VALIDAR:** lista de campos críticos, inclusive o nome social (Product Owner); apagamento dos valores após a decisão (DPO); mudança de endereço e de contatos de emergência por um só responsável em disputa de guarda (Jurídico).

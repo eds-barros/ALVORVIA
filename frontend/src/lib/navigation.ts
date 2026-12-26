@@ -397,7 +397,7 @@ export const PORTAL_NAV: readonly NavItem[] = [
     id: "more",
     label: "Mais",
     href: "/portal/mais",
-    aliases: ["/portal/privacidade"],
+    aliases: ["/portal/dados", "/portal/privacidade"],
     icon: "more",
   },
 ];

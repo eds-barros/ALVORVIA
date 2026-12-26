@@ -2,6 +2,7 @@
 
 from django.urls import path
 
+from apps.people.api import my_data_views as my
 from apps.people.api import views
 
 app_name = "people"
@@ -27,6 +28,29 @@ urlpatterns = [
     path("teachers/<uuid:teacher_id>/", views.TeacherDetailView.as_view(), name="teacher-detail"),
     path("staff/", views.StaffListView.as_view(), name="staff"),
     path("staff/<uuid:staff_id>/", views.StaffDetailView.as_view(), name="staff-detail"),
+    path("change-requests/", my.ChangeRequestListView.as_view(), name="change-requests"),
+    path("change-requests/summary/", my.ChangeRequestSummaryView.as_view(), name="change-requests-summary"),
+    path("change-requests/<uuid:request_id>/", my.ChangeRequestDetailView.as_view(), name="change-request"),
+    path(
+        "change-requests/<uuid:request_id>/approve/",
+        my.ChangeRequestApproveView.as_view(),
+        name="change-request-approve",
+    ),
+    path(
+        "change-requests/<uuid:request_id>/reject/", my.ChangeRequestRejectView.as_view(), name="change-request-reject"
+    ),
+    path("portal/", my.MyDataListView.as_view(), name="my-data-list"),
+    path("portal/address-lookup/<str:postal_code>/", my.MyAddressLookupView.as_view(), name="my-address-lookup"),
+    path("portal/changes/<uuid:request_id>/cancel/", my.MyChangeCancelView.as_view(), name="my-change-cancel"),
+    path("portal/<uuid:person_id>/", my.MyDataDetailView.as_view(), name="my-data"),
+    path("portal/<uuid:person_id>/contacts/", my.MyContactsView.as_view(), name="my-contacts"),
+    path("portal/<uuid:person_id>/address/", my.MyAddressView.as_view(), name="my-address"),
+    path(
+        "portal/<uuid:person_id>/emergency-contacts/",
+        my.MyEmergencyContactsView.as_view(),
+        name="my-emergency-contacts",
+    ),
+    path("portal/<uuid:person_id>/changes/", my.MyChangeView.as_view(), name="my-change"),
     path("<uuid:person_id>/", views.PersonDetailView.as_view(), name="person-detail"),
     path("<uuid:person_id>/contacts/", views.PersonContactsView.as_view(), name="person-contacts"),
     path("<uuid:person_id>/addresses/", views.PersonAddressesView.as_view(), name="person-addresses"),

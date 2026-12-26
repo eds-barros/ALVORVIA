@@ -877,6 +877,7 @@ def anonymize_person(person_id: uuid.UUID, *, reason: str, keep_identity: bool =
     person.contacts.all().delete()
     person.addresses.all().delete()
     person.emergency_contacts.all().delete()
+    person.change_requests.all().delete()
     HealthRecord.objects.filter(person=person).delete()
     student = Student.objects.filter(person=person).first()
     if student:

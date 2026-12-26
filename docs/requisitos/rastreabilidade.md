@@ -53,7 +53,7 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-FIN-005 | Régua de cobrança | RF-FIN-008, RN-FIN-009 | `apps/finance/dunning.py`, `delinquency.py`; telas `/app/financeiro/regua`, `/app/financeiro/inadimplencia` | `test_dunning_api.py`; `finance-dunning.test.tsx` | Implementada (C6.4) |
 | HU-POR-001 | Visão de vários filhos | RF-POR-001 | `apps/portal` (§12) | `apps/portal/tests/test_portal_api.py` | Implementada (C3.2) |
 | HU-POR-002 | Financeiro no portal | RF-POR-003 | `api/charge_views.py`, `/portal/financeiro` | `test_charges_api.py`, `finance-charges.test.tsx` | Implementada (C6.3) |
-| HU-POR-003 | Atualizar dados cadastrais | RF-POR-006 | _pendente_ | _pendente_ | Especificada |
+| HU-POR-003 | Atualizar dados cadastrais | RF-POR-006 | `apps/people/self_service.py`; `/portal/dados`, `/app/pessoas/alteracoes` | `test_my_data_api.py`; `my-data.test.tsx` | Implementada (C8.1) |
 | HU-POR-004 | Direitos do titular | RF-POR-011, RN-LGPD-007 | `apps/privacy`; `/portal/privacidade`, `/app/privacidade` | `test_privacy_api.py`, `test_report.py`; `privacy.test.tsx` | Implementada (C7.1; prazo AV-01) |
 | HU-COM-001 | Comunicado segmentado | RF-COM-001, RF-COM-002, RF-COM-003 | `apps/communication` (§11) | `apps/communication/tests/test_communication_api.py` | Implementada (C3.1; push no C3.2) |
 | HU-IMP-001 | Importar cadastros legados | RF-IMP-001, RF-IMP-002, RF-IMP-004 | `apps/imports` (§13) | `apps/imports/tests/test_imports_api.py` | Implementada (C3.3) |
@@ -372,3 +372,15 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | RN-LGPD-006 (permissão específica e auditoria) | `audit/exports.py`, `access.interfaces.common_units` | `::test_lista_de_alunos_e_auditoria`, `::test_inadimplentes`, `::test_exporta_so_onde_consulta` |
 | RNF-DES-05 (limite do que sai na requisição) | `core/tabular.py::ensure_exportable` | `apps/core/tests/test_tabular.py`, `::test_limite_de_linhas` |
 | Telas (T-195, T-142, T-150, T-151) | `/app/relatorios`, `components/reports/*`, `lib/reports.ts` | `frontend/src/components/__tests__/reports.test.tsx` |
+
+## 27. Meus dados no portal (ciclo C8.1)
+
+| Requisito | Implementação | Testes (`apps/people/tests/test_my_data_api.py`) |
+|---|---|---|
+| RF-POR-006 (quem altera) | `people.interfaces.titulars_for_user`; `self_service.titular` | `::test_quem_altera_os_dados_de_quem` |
+| RF-POR-006 (alteração direta) | `self_service.save_contacts`, `save_address`, `save_emergency_contacts` | `::test_contatos_mudam_na_hora_com_auditoria`, `::test_endereco_da_familia_de_uma_vez`, `::test_contato_de_emergencia_e_cep` |
+| HU-POR-003 (campo crítico pendente) | `request_change`, `approve_change` | `::test_campo_critico_espera_a_secretaria` |
+| Recusa e desistência | `reject_change`, `cancel_change` | `::test_recusa_com_motivo_e_cancelamento` |
+| RN-CAD-001 (CPF único, sem expor o cadastro) | `approve_change` → `services.update_person` | `::test_cpf_de_outra_pessoa_so_aparece_para_a_secretaria` |
+| RN-CAD-005, RN-LGPD-007 (guarda que mudou; relatório do titular) | `requester_is_entitled`; `personal_data.py` | `::test_guarda_que_mudou_e_dados_do_titular` |
+| Telas (T-114, T-406) | `/app/pessoas/alteracoes`, `/portal/dados` | `frontend/src/components/__tests__/my-data.test.tsx` |

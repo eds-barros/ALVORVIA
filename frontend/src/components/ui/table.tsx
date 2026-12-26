@@ -16,7 +16,7 @@ export function Table({
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn("border-border bg-surface overflow-x-auto border-b", className)}>
+    <div className={cn("border-border bg-surface relative overflow-x-auto border-b", className)}>
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         {children}

@@ -8,7 +8,7 @@ from django.db.models import Q
 
 from apps.core.personal_data import DataSubject, Erased, PersonalDataSource, Section, pairs, table
 from apps.people import services
-from apps.people.models import GuardianshipLink, HealthRecord, Person, Staff, Student, Teacher
+from apps.people.models import CRITICAL_FIELDS, GuardianshipLink, HealthRecord, Person, Staff, Student, Teacher
 
 
 def data_subject(person_id: uuid.UUID) -> DataSubject | None:
@@ -58,6 +58,14 @@ class PeopleData(PersonalDataSource):
             table(
                 "Contatos de emergência", ["Nome", "Relação", "Telefone"],
                 [(c.name, c.relationship, c.phone) for c in p.emergency_contacts.order_by("priority")],
+            ),
+            table(
+                "Alterações pedidas no portal", ["Pedido em", "Dados", "Situação", "Decidido em"],
+                [
+                    (r.created_at, ", ".join(CRITICAL_FIELDS.get(f, f) for f in r.field_names),
+                     r.get_status_display(), r.decided_at)
+                    for r in p.change_requests.order_by("created_at")
+                ],
             ),
         ]  # fmt: skip
         sections += self._health(p)

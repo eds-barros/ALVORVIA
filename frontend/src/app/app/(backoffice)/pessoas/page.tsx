@@ -1,4 +1,4 @@
-import { Plus, Users } from "lucide-react";
+import { ClipboardCheck, Plus, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -11,6 +11,7 @@ import { Select } from "@/components/ui/select";
 import { Table, TBody, Td, Th, THead } from "@/components/ui/table";
 import type { components } from "@/lib/api/schema";
 import { formatDate } from "@/lib/format";
+import { CHANGES } from "@/lib/my-data";
 import { formatCpf, ROLE_LABELS, rolesLabel } from "@/lib/people";
 import { param, queryString, type SearchParams } from "@/lib/server/params";
 import { getTenantAccess, loadOrRedirect, requirePermission } from "@/lib/server/session";
@@ -39,12 +40,20 @@ export default async function PeoplePage({
         description="Cadastro único: a mesma pessoa pode ser aluno, responsável, professor e funcionário."
         actions={
           canManage ? (
-            <Button asChild>
-              <Link href="/app/pessoas/nova">
-                <Plus aria-hidden="true" />
-                Nova pessoa
-              </Link>
-            </Button>
+            <>
+              <Button asChild variant="secondary">
+                <Link href={CHANGES}>
+                  <ClipboardCheck aria-hidden="true" />
+                  Alterações pedidas
+                </Link>
+              </Button>
+              <Button asChild>
+                <Link href="/app/pessoas/nova">
+                  <Plus aria-hidden="true" />
+                  Nova pessoa
+                </Link>
+              </Button>
+            </>
           ) : undefined
         }
       />

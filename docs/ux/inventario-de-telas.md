@@ -32,6 +32,7 @@
 | T-111 | Cadastro de aluno (assistente) | Secretaria | HU-CAD-001..004, 006 | 1 | M | [✓](wireframes/backoffice.md#t-111-cadastro-de-aluno) |
 | T-112 | Ficha do aluno (abas) | Conforme a aba | HU-CAD-*, HU-AUD-002 | 1 | M | [✓](wireframes/backoffice.md#t-112-ficha-do-aluno) |
 | T-113 | Responsáveis, professores e funcionários | Secretaria | HU-CAD-003, 005 | 1 | M | — |
+| T-114 | Alterações pedidas no portal (fila e detalhe) | Secretaria | HU-POR-003 | 1 | S | — |
 | T-120 | Matrículas (lista) | Secretaria | HU-MAT-002 | 1 | M | — |
 | T-121 | Nova matrícula (assistente) | Secretaria | HU-MAT-002, 006 | 1 | M | [✓](wireframes/backoffice.md#t-121-nova-matricula) |
 | T-122 | Pré-matrículas (fila de conferência) | Secretaria | HU-MAT-001 | 1 | M | — |
@@ -85,11 +86,11 @@
 | T-403 | Notas e boletim | Aluno, Responsável | HU-ACA-005, RF-POR-002 | 2 | M | [✓](wireframes/portal.md#t-403-notas-e-boletim) |
 | T-404 | Frequência e calendário de provas | Aluno, Responsável | RF-POR-002, HU-ACA-006, HU-ACA-007 | 2 | M | — |
 | T-405 | Avisos | Aluno, Responsável | RF-POR-004 | 1 | M | — |
-| T-406 | Meus dados | Aluno, Responsável | HU-POR-003 | 1 | S | — |
+| T-406 | Meus dados | Aluno maior, Responsável | HU-POR-003 | 1 | S | [✓](wireframes/portal.md#t-406-meus-dados) |
 | T-407 | Preferências de notificação | Todos | RF-COM-003 | 1 | M | — |
 | T-410 | Financeiro (parcelas) | Responsável financeiro | HU-POR-002 | 1 | M | [✓](wireframes/portal.md#t-410-financeiro) |
 | T-411 | Parcela: PIX e boleto | Responsável financeiro | HU-POR-002, HU-FIN-002 | 1 | M | [✓](wireframes/portal.md#t-411-parcela) |
 | T-420..424 | Rematrícula (verificação, dados, turma/plano, resumo, concluído) | Responsável financeiro | HU-MAT-004, HU-MAT-003 | 1 | M | [✓](wireframes/portal.md#t-420-a-t-424-rematricula) |
 | T-430 | Privacidade (direitos do titular) | Aluno, Responsável | HU-POR-004 | 1 | M | — |
 
-**Total:** 62 telas (T-420..424 contam como 5), sendo 50 da Onda 1 e 12 da Onda 2. Há wireframe para 32 delas, cobrindo todas as jornadas críticas.
+**Total:** 68 telas (T-420..424 contam como 5), sendo 56 da Onda 1 e 12 da Onda 2. Há wireframe para 33 delas, cobrindo todas as jornadas críticas.

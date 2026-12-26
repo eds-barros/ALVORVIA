@@ -88,6 +88,8 @@ Campos técnicos (`id`, `created_at`, `updated_at`, `created_by`, `updated_by`, 
 | `SpecialNeed.diagnosis_description`, `cid_code` | SENSITIVE | Criptografados |
 | `PedagogicalAccommodation.description` | SENSITIVE | Visível ao professor (perfis.md, nota 3); redigido sem diagnóstico |
 | `AuthorizedPickup.*` | RESTRICTED | Dado de terceiro com documento |
+| `PersonChangeRequest.changes` | RESTRICTED | Valores pedidos no portal; apagados na decisão |
+| `PersonChangeRequest.person`, `requester`, `document`, `rejection_reason` | PERSONAL | |
 | `PersonDocument.number` | RESTRICTED | |
 | `PersonDocument.*` (demais) | PERSONAL | Documentos de laudo herdam SENSITIVE pela categoria |
 

@@ -176,6 +176,32 @@ Cadastro único de pessoas do tenant
 - Restrição `person_cpf_uniq` (UniqueConstraint): cpf — condição: `(AND: ('cpf__isnull', False), ('deleted_at__isnull', True))`
 - Índice `person_birth_date_idx`: birth_date
 
+## `people_person_change_request` — PersonChangeRequest
+
+Alterações cadastrais pedidas no portal
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `person` | `person_id` | FK → people.Person | não | não | — | Pessoal | não | Pessoa a alterar |
+| `requester` | `requester_id` | FK → people.Person | não | não | — | Pessoal | não | Quem pediu: a própria pessoa ou o responsável |
+| `field_names` | `field_names` | JSONField | não | não | `list()` | Não pessoal | não | Campos pedidos |
+| `changes` | `changes` | JSONField | não | não | `dict()` | Pessoal restrito | não | Valores pedidos; esvaziado na decisão |
+| `document` | `document_id` | FK → people.PersonDocument | sim | não | — | Pessoal | não | Comprovante |
+| `status` | `status` | CharField(10) | não | não | `PersonChangeRequest.Status.PENDING` | Não pessoal | não | Situação |
+| `decided_by` | `decided_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que decidiu ou cancelou |
+| `decided_at` | `decided_at` | DateTimeField | sim | não | — | Não pessoal | não | Data da decisão |
+| `rejection_reason` | `rejection_reason` | CharField(500) | não | não | — | Pessoal | não | Motivo da recusa, visível a quem pediu |
+
+**Restrições e índices**
+
+- Restrição `person_change_one_pending` (UniqueConstraint): person — condição: `(AND: ('status', 'pending'))`
+- Índice `person_change_status_idx`: status, created_at
+
 ## `people_person_contact` — PersonContact
 
 Contatos das pessoas

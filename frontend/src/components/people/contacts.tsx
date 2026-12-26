@@ -4,6 +4,7 @@ import { Plus, Search, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
+import { CardTitle } from "@/components/ui/card";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -11,6 +12,7 @@ import type { components } from "@/lib/api/schema";
 import { bff } from "@/lib/client/bff";
 import { useAction } from "@/lib/client/use-action";
 import { ADDRESS_KINDS, CONTACT_KINDS, formatCep, formatPhone, labelOf } from "@/lib/people";
+import { cn } from "@/lib/utils";
 
 type PersonDetail = components["schemas"]["PersonDetail"];
 type AddressLookup = components["schemas"]["AddressLookup"];
@@ -58,16 +60,28 @@ const EMPTY_ADDRESS: AddressRow = {
 function Section({
   title,
   description,
+  asCard = false,
   children,
 }: {
   title: string;
   description?: string;
+  /** Cartão de página, como os vizinhos no portal; na ficha, é uma seção dentro da aba. */
+  asCard?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <section className="border-border bg-surface flex flex-col gap-3 rounded-md border p-4">
-      <div>
-        <h3 className="text-sm font-semibold">{title}</h3>
+    <section
+      className={cn(
+        "border-border bg-surface flex flex-col gap-3 border",
+        asCard ? "rounded-lg p-5" : "rounded-md p-4",
+      )}
+    >
+      <div className={cn(asCard && "flex flex-col gap-1")}>
+        {asCard ? (
+          <CardTitle>{title}</CardTitle>
+        ) : (
+          <h3 className="text-sm font-semibold">{title}</h3>
+        )}
         {description ? <p className="text-text-muted text-sm">{description}</p> : null}
       </div>
       {children}
@@ -76,7 +90,11 @@ function Section({
 }
 
 function ErrorAlert({ detail, fields }: { detail: string; fields: Record<string, string> }) {
-  const messages = Object.entries(fields).map(([k, v]) => `${k}: ${v}`);
+  // A API aponta a linha pelo índice (`contacts.0.value`); quem lê a tela conta a partir de 1.
+  const messages = Object.entries(fields).map(([k, v]) => {
+    const row = /\.(\d+)\./.exec(k)?.[1];
+    return row === undefined ? v : `Item ${Number(row) + 1}: ${v}`;
+  });
   return (
     <InlineAlert tone="danger" title="Não foi possível salvar">
       {messages.length ? messages.join(" · ") : detail}
@@ -84,8 +102,18 @@ function ErrorAlert({ detail, fields }: { detail: string; fields: Record<string,
   );
 }
 
-/** Telefones e e-mails (um principal por tipo). */
-export function ContactsEditor({ person, canEdit }: { person: PersonDetail; canEdit: boolean }) {
+/** Telefones e e-mails (um principal por tipo). `path`: no portal, a rota de Meus dados. */
+export function ContactsEditor({
+  person,
+  canEdit,
+  path = `people/${person.id}/contacts`,
+  asCard,
+}: {
+  person: Pick<PersonDetail, "id" | "contacts">;
+  canEdit: boolean;
+  path?: string;
+  asCard?: boolean;
+}) {
   const { run, pending, error } = useAction();
   const [rows, setRows] = useState<ContactRow[]>(
     person.contacts.map((c) => ({ kind: c.kind, value: c.value, is_primary: c.is_primary })),
@@ -95,7 +123,7 @@ export function ContactsEditor({ person, canEdit }: { person: PersonDetail; canE
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    await run(() => bff("PUT", `people/${person.id}/contacts`, { contacts: rows }));
+    await run(() => bff("PUT", path, { contacts: rows }));
   }
 
   if (!canEdit) {
@@ -119,7 +147,11 @@ export function ContactsEditor({ person, canEdit }: { person: PersonDetail; canE
   }
 
   return (
-    <Section title="Contatos" description="Telefones com DDD. Marque um principal por tipo.">
+    <Section
+      title="Contatos"
+      description="Telefones com DDD. Marque um principal por tipo."
+      asCard={asCard}
+    >
       <form onSubmit={onSubmit} className="flex flex-col gap-3" noValidate>
         {error ? <ErrorAlert detail={error.detail} fields={error.fieldErrors} /> : null}
         {rows.map((row, i) => (
@@ -159,7 +191,7 @@ export function ContactsEditor({ person, canEdit }: { person: PersonDetail; canE
             </Button>
           </div>
         ))}
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             type="button"
             variant="secondary"
@@ -328,7 +360,7 @@ export function AddressesEditor({ person, canEdit }: { person: PersonDetail; can
             </Button>
           </fieldset>
         ))}
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             type="button"
             variant="secondary"
@@ -350,9 +382,13 @@ export function AddressesEditor({ person, canEdit }: { person: PersonDetail; can
 export function EmergencyContactsEditor({
   person,
   canEdit,
+  path = `people/${person.id}/emergency-contacts`,
+  asCard,
 }: {
-  person: PersonDetail;
+  person: Pick<PersonDetail, "id" | "emergency_contacts">;
   canEdit: boolean;
+  path?: string;
+  asCard?: boolean;
 }) {
   const { run, pending, error } = useAction();
   const [rows, setRows] = useState<EmergencyRow[]>(
@@ -367,7 +403,7 @@ export function EmergencyContactsEditor({
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    await run(() => bff("PUT", `people/${person.id}/emergency-contacts`, { contacts: rows }));
+    await run(() => bff("PUT", path, { contacts: rows }));
   }
 
   if (!canEdit) {
@@ -389,7 +425,11 @@ export function EmergencyContactsEditor({
   }
 
   return (
-    <Section title="Contatos de emergência" description="Na ordem em que devem ser acionados.">
+    <Section
+      title="Contatos de emergência"
+      description="Na ordem em que devem ser acionados."
+      asCard={asCard}
+    >
       <form onSubmit={onSubmit} className="flex flex-col gap-3" noValidate>
         {error ? <ErrorAlert detail={error.detail} fields={error.fieldErrors} /> : null}
         {rows.map((row, i) => (
@@ -423,7 +463,7 @@ export function EmergencyContactsEditor({
             </Button>
           </div>
         ))}
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             type="button"
             variant="secondary"

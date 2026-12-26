@@ -4,6 +4,22 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C8.1 (2026-12-26)
+
+- Meus dados no portal: contatos, endereço e contatos de emergência mudam na hora; nome, nascimento, CPF, RG e filiação viram pedido à Secretaria, com comprovante opcional (RF-POR-006, HU-POR-003).
+- Fila "Alterações pedidas" em Pessoas, com aprovação, recusa com motivo e aviso a quem pediu; pendência no painel de início.
+- ADR-0046 (proposto).
+
+### Alterado — ciclo C8.1
+
+- ADR-0045 aceito; C7.2 aprovada pelo Product Owner.
+- A rematrícula leva a Meus dados e, com parcela em aberto, ao Financeiro.
+- O erro em contatos e endereços diz qual item precisa de correção.
+
+### Corrigido — ciclo C8.1
+
+- No celular, o detalhe do curso e os modelos de mensagem passavam da largura da tela.
+
 ### Adicionado — ciclo C7.2 (2026-12-26)
 
 - Relatórios em Excel e PDF: lista de alunos, frequência por turma, ata de notas da etapa, ata de resultados finais, inadimplência e parcelas por período (RF-BI-002).

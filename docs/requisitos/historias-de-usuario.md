@@ -698,6 +698,8 @@ Cenário: Campo crítico
   Então a alteração fica pendente de aprovação da Secretaria
 ```
 
+No C8.1, contatos, endereço e contatos de emergência mudam na hora. Nome, nascimento, CPF, RG e filiação esperam a Secretaria ([ADR-0046](../adr/0046-meus-dados-direto-e-campos-criticos-com-aprovacao.md)). O responsável legal edita os dados do aluno menor.
+
 ### HU-POR-004 — Direitos do titular · C · M
 **Como** titular de dados, **quero** solicitar acesso, correção ou exclusão dos meus dados, **para** exercer meus direitos previstos na LGPD.
 Requisitos: RF-POR-011, RN-LGPD-007.
@@ -709,7 +711,7 @@ Cenário: Solicitação de acesso
   E recebo o relatório em formato legível quando atendido
 ```
 
-No C7.1, o relatório sai em PDF e JSON e fica disponível por 15 dias. O responsável legal pede pelo aluno menor. A correção é pedida por texto; editar o cadastro no portal é a HU-POR-003.
+No C7.1, o relatório sai em PDF e JSON e fica disponível por 15 dias. O responsável legal pede pelo aluno menor. A correção é pedida por texto; desde o C8.1, o cadastro também pode ser editado no portal (HU-POR-003).
 
 ## 10. Comunicação e Importação (COM, IMP)
 

@@ -98,6 +98,35 @@ PWA instalável, a partir de 360 px.
 1. ⓵ Desconto de pontualidade (RN-FIN-003), se houver.
 2. ⓶ Após copiar, aparece o toast "Código copiado. Cole no app do seu banco", anunciado por `aria-live`.
 
+## T-406 Meus dados
+
+```text
+┌──────────────────────────────┐
+│ Meus dados                   │
+│ [Maria (você)] [Ana Beatriz] │
+│──────────────────────────────│
+│ Identificação                │
+│ ! Aguardando a Secretaria ⓵  │
+│   Nome civil: Maria S. Lima  │
+│   [ Cancelar pedido ]        │
+│ Nome civil   Maria Souza     │
+│ CPF          000.000.000-00  │
+│ [ ✎ Pedir alteração ]        │
+│──────────────────────────────│
+│ Contatos                     │
+│ Celular (11) 90000-0000      │
+│ [ + Adicionar ] [[ Salvar ]] │
+│──────────────────────────────│
+│ Endereço                     │
+│ CEP, rua, número, bairro     │
+│ [x] Usar para Ana Beatriz ⓶  │
+│ [[ Salvar endereço ]]        │
+└──────────────────────────────┘
+```
+
+1. ⓵ Com um pedido aguardando, "Pedir alteração" some. Depois de uma recusa, o motivo aparece aqui.
+2. ⓶ Só aparece para quem é responsável legal de aluno menor. O aluno tem ainda os contatos de emergência.
+
 ## T-420 a T-424 Rematrícula
 
 ```text
@@ -130,7 +159,7 @@ T-423 Resumo e contrato        T-424 Concluído
 ```
 
 1. ⓵ A escolha da turma ou do turno pelo responsável depende da configuração da campanha (**A VALIDAR** com o piloto).
-2. ⓶ Alterações em campos críticos (nome, CPF, responsáveis) vão para aprovação da secretaria (RF-POR-006). O endereço é atualizado direto, com auditoria.
+2. ⓶ Alterações em campos críticos (nome, nascimento, CPF, RG, filiação) vão para aprovação da secretaria (RF-POR-006). O endereço é atualizado direto, com auditoria. Desde o C8.1, a rematrícula leva a Meus dados (T-406); responsáveis só mudam na secretaria.
 3. ⓷ A cobrança da 1ª parcela no ato segue a configuração do plano.
 4. ⓸ Ou "Rematrícula confirmada", se a campanha usa confirmação automática.
 

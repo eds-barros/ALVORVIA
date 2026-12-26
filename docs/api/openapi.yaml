@@ -7799,6 +7799,117 @@ paths:
           description: ''
         '404':
           description: No response body
+  /api/v1/people/change-requests/:
+    get:
+      operationId: people_change_requests
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - closed
+          - pending
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonChangePage'
+          description: ''
+  /api/v1/people/change-requests/{request_id}/:
+    get:
+      operationId: people_change_request
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangeRequestDetail'
+          description: ''
+  /api/v1/people/change-requests/{request_id}/approve/:
+    post:
+      operationId: people_change_request_approve
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangeRequestDetail'
+          description: ''
+  /api/v1/people/change-requests/{request_id}/reject/:
+    post:
+      operationId: people_change_request_reject
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeReject'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangeReject'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangeReject'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangeRequestDetail'
+          description: ''
+  /api/v1/people/change-requests/summary/:
+    get:
+      operationId: people_change_requests_summary
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangeSummary'
+          description: ''
   /api/v1/people/documents/{item_id}/:
     delete:
       operationId: people_documents_delete
@@ -8020,6 +8131,209 @@ paths:
       parameters:
       - in: path
         name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/people/portal/:
+    get:
+      operationId: people_my_data_list
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MyDataPerson'
+          description: ''
+  /api/v1/people/portal/{person_id}/:
+    get:
+      operationId: people_my_data
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyData'
+          description: ''
+  /api/v1/people/portal/{person_id}/address/:
+    put:
+      operationId: people_my_address_update
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MyAddressWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MyAddressWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MyAddressWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyData'
+          description: ''
+  /api/v1/people/portal/{person_id}/changes/:
+    post:
+      operationId: people_my_change_create
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangeWrite'
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyData'
+          description: ''
+  /api/v1/people/portal/{person_id}/contacts/:
+    put:
+      operationId: people_my_contacts_update
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MyContactsWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MyContactsWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MyContactsWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyData'
+          description: ''
+  /api/v1/people/portal/{person_id}/emergency-contacts/:
+    put:
+      operationId: people_my_emergency_contacts_update
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MyEmergencyWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MyEmergencyWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MyEmergencyWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyData'
+          description: ''
+  /api/v1/people/portal/address-lookup/{postal_code}/:
+    get:
+      operationId: people_my_address_lookup
+      description: 'Mesma consulta de CEP do cadastro, com limite por usuário: a porta
+        chama um serviço externo.'
+      parameters:
+      - in: path
+        name: postal_code
+        schema:
+          type: string
+        required: true
+      tags:
+      - people
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddressLookup'
+          description: ''
+        '404':
+          description: No response body
+  /api/v1/people/portal/changes/{request_id}/cancel/:
+    post:
+      operationId: people_my_change_cancel
+      parameters:
+      - in: path
+        name: request_id
         schema:
           type: string
           format: uuid
@@ -10542,6 +10856,198 @@ components:
         * `cancel_future` - Cancelar as dos meses seguintes
         * `prorate` - Cancelar as seguintes e cobrar o mês pelos dias
         * `keep` - Manter todas
+    ChangeReject:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+      required:
+      - reason
+    ChangeRequestDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        person_id:
+          type: string
+          format: uuid
+        person_name:
+          type: string
+        registration_number:
+          type: string
+          nullable: true
+          description: RA, se a pessoa é aluno
+        wards:
+          type: array
+          items:
+            type: string
+          description: Alunos por quem a pessoa responde
+        requester_name:
+          type: string
+        is_self:
+          type: boolean
+          description: A própria pessoa pediu
+        field_names:
+          type: array
+          items:
+            $ref: '#/components/schemas/PersonChangeFieldEnum'
+        status:
+          $ref: '#/components/schemas/PersonChangeStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+        decided_at:
+          type: string
+          format: date-time
+          nullable: true
+        values:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChangeValue'
+          description: 'Vazio depois da decisão: os valores são apagados'
+        requester_is_entitled:
+          type: boolean
+          description: Quem pediu ainda responde pela pessoa
+        document:
+          allOf:
+          - $ref: '#/components/schemas/PersonDocument'
+          nullable: true
+        decided_by_name:
+          type: string
+        rejection_reason:
+          type: string
+      required:
+      - created_at
+      - decided_at
+      - decided_by_name
+      - document
+      - field_names
+      - id
+      - is_self
+      - person_id
+      - person_name
+      - registration_number
+      - rejection_reason
+      - requester_is_entitled
+      - requester_name
+      - status
+      - values
+      - wards
+    ChangeRequestRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        person_id:
+          type: string
+          format: uuid
+        person_name:
+          type: string
+        registration_number:
+          type: string
+          nullable: true
+          description: RA, se a pessoa é aluno
+        wards:
+          type: array
+          items:
+            type: string
+          description: Alunos por quem a pessoa responde
+        requester_name:
+          type: string
+        is_self:
+          type: boolean
+          description: A própria pessoa pediu
+        field_names:
+          type: array
+          items:
+            $ref: '#/components/schemas/PersonChangeFieldEnum'
+        status:
+          $ref: '#/components/schemas/PersonChangeStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+        decided_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - created_at
+      - decided_at
+      - field_names
+      - id
+      - is_self
+      - person_id
+      - person_name
+      - registration_number
+      - requester_name
+      - status
+      - wards
+    ChangeSummary:
+      type: object
+      properties:
+        pending:
+          type: integer
+        oldest_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - oldest_at
+      - pending
+    ChangeValue:
+      type: object
+      properties:
+        field:
+          $ref: '#/components/schemas/PersonChangeFieldEnum'
+        current:
+          type: string
+          nullable: true
+        requested:
+          type: string
+          nullable: true
+      required:
+      - current
+      - field
+      - requested
+    ChangeWrite:
+      type: object
+      description: Só os campos enviados entram no pedido.
+      properties:
+        full_name:
+          type: string
+          maxLength: 200
+        social_name:
+          type: string
+          maxLength: 200
+        birth_date:
+          type: string
+          format: date
+        cpf:
+          type: string
+          maxLength: 14
+        rg_number:
+          type: string
+          maxLength: 20
+        rg_issuer:
+          type: string
+          maxLength: 20
+        rg_state:
+          type: string
+          maxLength: 2
+        mother_name:
+          type: string
+          maxLength: 200
+        father_name:
+          type: string
+          maxLength: 200
+        proof_kind:
+          $ref: '#/components/schemas/ProofKindEnum'
+        file:
+          type: string
+          format: uri
     ChargeAttention:
       type: object
       properties:
@@ -13373,6 +13879,40 @@ components:
           type: string
           default: ''
           maxLength: 8000
+    Identity:
+      type: object
+      properties:
+        full_name:
+          type: string
+        social_name:
+          type: string
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+        cpf:
+          type: string
+          nullable: true
+        rg_number:
+          type: string
+        rg_issuer:
+          type: string
+        rg_state:
+          type: string
+        mother_name:
+          type: string
+        father_name:
+          type: string
+      required:
+      - birth_date
+      - cpf
+      - father_name
+      - full_name
+      - mother_name
+      - rg_issuer
+      - rg_number
+      - rg_state
+      - social_name
     ImportJob:
       type: object
       properties:
@@ -14564,6 +15104,219 @@ components:
       - effective_date
       - kind
       - reason
+    MyAddress:
+      type: object
+      properties:
+        postal_code:
+          type: string
+        street:
+          type: string
+        number:
+          type: string
+        complement:
+          type: string
+        district:
+          type: string
+        city_ibge_code:
+          type: string
+        city_name:
+          type: string
+        state:
+          type: string
+      required:
+      - city_ibge_code
+      - city_name
+      - complement
+      - district
+      - number
+      - postal_code
+      - state
+      - street
+    MyAddressWrite:
+      type: object
+      properties:
+        postal_code:
+          type: string
+          maxLength: 9
+        street:
+          type: string
+          maxLength: 150
+        number:
+          type: string
+          maxLength: 20
+        complement:
+          type: string
+          default: ''
+          maxLength: 80
+        district:
+          type: string
+          maxLength: 80
+        city_ibge_code:
+          type: string
+          default: ''
+          maxLength: 7
+        city_name:
+          type: string
+          maxLength: 80
+        state:
+          type: string
+          maxLength: 2
+        also_for:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Outras pessoas de quem cuida e que passam a ter o mesmo endereço
+          maxItems: 20
+      required:
+      - city_name
+      - district
+      - number
+      - postal_code
+      - state
+      - street
+    MyContact:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/ContactKindEnum'
+        value:
+          type: string
+        is_primary:
+          type: boolean
+      required:
+      - is_primary
+      - kind
+      - value
+    MyContactsWrite:
+      type: object
+      properties:
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContactWrite'
+      required:
+      - contacts
+    MyData:
+      type: object
+      properties:
+        person_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        is_self:
+          type: boolean
+        is_student:
+          type: boolean
+        identity:
+          $ref: '#/components/schemas/Identity'
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyContact'
+        address:
+          allOf:
+          - $ref: '#/components/schemas/MyAddress'
+          nullable: true
+        emergency_contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyEmergencyContact'
+        pending_change:
+          allOf:
+          - $ref: '#/components/schemas/MyPendingChange'
+          nullable: true
+        last_decision:
+          allOf:
+          - $ref: '#/components/schemas/MyLastDecision'
+          nullable: true
+      required:
+      - address
+      - contacts
+      - emergency_contacts
+      - identity
+      - is_self
+      - is_student
+      - last_decision
+      - name
+      - pending_change
+      - person_id
+    MyDataPerson:
+      type: object
+      properties:
+        person_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        is_self:
+          type: boolean
+      required:
+      - is_self
+      - name
+      - person_id
+    MyEmergencyContact:
+      type: object
+      properties:
+        name:
+          type: string
+        relationship:
+          type: string
+        phone:
+          type: string
+      required:
+      - name
+      - phone
+      - relationship
+    MyEmergencyWrite:
+      type: object
+      properties:
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/EmergencyContactWrite'
+      required:
+      - contacts
+    MyLastDecision:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/PersonChangeStatusEnum'
+        decided_at:
+          type: string
+          format: date-time
+        fields_changed:
+          type: array
+          items:
+            $ref: '#/components/schemas/PersonChangeFieldEnum'
+        rejection_reason:
+          type: string
+      required:
+      - decided_at
+      - fields_changed
+      - rejection_reason
+      - status
+    MyPendingChange:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        values:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequestedValue'
+        has_proof:
+          type: boolean
+      required:
+      - created_at
+      - has_proof
+      - id
+      - values
     NotificationCategoryEnum:
       enum:
       - announcement
@@ -15424,6 +16177,62 @@ components:
       - code
       - description
       - module
+    PersonChangeFieldEnum:
+      enum:
+      - full_name
+      - social_name
+      - birth_date
+      - cpf
+      - rg_number
+      - rg_issuer
+      - rg_state
+      - mother_name
+      - father_name
+      type: string
+      description: |-
+        * `full_name` - full_name
+        * `social_name` - social_name
+        * `birth_date` - birth_date
+        * `cpf` - cpf
+        * `rg_number` - rg_number
+        * `rg_issuer` - rg_issuer
+        * `rg_state` - rg_state
+        * `mother_name` - mother_name
+        * `father_name` - father_name
+    PersonChangePage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChangeRequestRow'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    PersonChangeStatusEnum:
+      enum:
+      - pending
+      - approved
+      - rejected
+      - cancelled
+      type: string
+      description: |-
+        * `pending` - Aguardando a Secretaria
+        * `approved` - Aprovado
+        * `rejected` - Recusado
+        * `cancelled` - Cancelado por quem pediu
     PersonCreate:
       type: object
       properties:
@@ -17212,6 +18021,18 @@ components:
       - code
       - education_level
       - name
+    ProofKindEnum:
+      enum:
+      - rg
+      - cpf
+      - birth_certificate
+      - other
+      type: string
+      description: |-
+        * `rg` - RG
+        * `cpf` - CPF
+        * `birth_certificate` - Certidão de nascimento
+        * `other` - Outro
     PushConfig:
       type: object
       properties:
@@ -17809,6 +18630,17 @@ components:
       - next_due_date
       - overdue
       - running
+    RequestedValue:
+      type: object
+      properties:
+        field:
+          $ref: '#/components/schemas/PersonChangeFieldEnum'
+        value:
+          type: string
+          nullable: true
+      required:
+      - field
+      - value
     RequiredDocument:
       type: object
       properties:

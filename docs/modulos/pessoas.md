@@ -24,6 +24,7 @@ App `apps.people`, no schema do tenant. Esta entrega cobre só o backend; as tel
 | Adaptações pedagógicas, visíveis ao Professor sem diagnóstico | `/students/{id}/accommodations/` | RF-CAD-007, HU-CAD-004 |
 | Contatos de emergência e autorizados a buscar | `/{id}/emergency-contacts/`, `/students/{id}/pickups/` | RF-CAD-006, RF-CAD-008 |
 | Professor (titulação, regime, formação) e funcionário (cargo, setor, lotação) na mesma pessoa | `/{id}/teacher/`, `/teachers/`, `/{id}/staff/`, `/staff/` | RF-CAD-009, RF-CAD-010, RN-CAD-008 |
+| Alterações pedidas no portal: aprovação ou recusa (C8.1, [portal.md §7](portal.md#7-meus-dados-c81)) | `/change-requests/`, `/portal/` | RF-POR-006 |
 | Anonimização, bloqueada por vínculo ativo | `/{id}/anonymize/` | RF-CAD-016, RN-CAD-007, RN-LGPD-004 |
 
 ## 2. Regras

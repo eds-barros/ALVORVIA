@@ -3821,6 +3821,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/people/change-requests/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["people_change_requests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/change-requests/{request_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["people_change_request"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/change-requests/{request_id}/approve/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["people_change_request_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/change-requests/{request_id}/reject/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["people_change_request_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/change-requests/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["people_change_requests_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/people/documents/{item_id}/": {
         parameters: {
             query?: never;
@@ -3930,6 +4010,135 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["people_pickups_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/portal/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["people_my_data_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/portal/{person_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["people_my_data"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/portal/{person_id}/address/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["people_my_address_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/portal/{person_id}/changes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["people_my_change_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/portal/{person_id}/contacts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["people_my_contacts_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/portal/{person_id}/emergency-contacts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["people_my_emergency_contacts_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/portal/address-lookup/{postal_code}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Mesma consulta de CEP do cadastro, com limite por usuário: a porta chama um serviço externo. */
+        get: operations["people_my_address_lookup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/portal/changes/{request_id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["people_my_change_cancel"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -5109,6 +5318,82 @@ export interface components {
          * @enum {string}
          */
         ChangePolicyEnum: "cancel_future" | "prorate" | "keep";
+        ChangeReject: {
+            reason: string;
+        };
+        ChangeRequestDetail: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            person_id: string;
+            person_name: string;
+            /** @description RA, se a pessoa é aluno */
+            registration_number: string | null;
+            /** @description Alunos por quem a pessoa responde */
+            wards: string[];
+            requester_name: string;
+            /** @description A própria pessoa pediu */
+            is_self: boolean;
+            field_names: components["schemas"]["PersonChangeFieldEnum"][];
+            status: components["schemas"]["PersonChangeStatusEnum"];
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            decided_at: string | null;
+            /** @description Vazio depois da decisão: os valores são apagados */
+            values: components["schemas"]["ChangeValue"][];
+            /** @description Quem pediu ainda responde pela pessoa */
+            requester_is_entitled: boolean;
+            document: components["schemas"]["PersonDocument"] | null;
+            decided_by_name: string;
+            rejection_reason: string;
+        };
+        ChangeRequestRow: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            person_id: string;
+            person_name: string;
+            /** @description RA, se a pessoa é aluno */
+            registration_number: string | null;
+            /** @description Alunos por quem a pessoa responde */
+            wards: string[];
+            requester_name: string;
+            /** @description A própria pessoa pediu */
+            is_self: boolean;
+            field_names: components["schemas"]["PersonChangeFieldEnum"][];
+            status: components["schemas"]["PersonChangeStatusEnum"];
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            decided_at: string | null;
+        };
+        ChangeSummary: {
+            pending: number;
+            /** Format: date-time */
+            oldest_at: string | null;
+        };
+        ChangeValue: {
+            field: components["schemas"]["PersonChangeFieldEnum"];
+            current: string | null;
+            requested: string | null;
+        };
+        /** @description Só os campos enviados entram no pedido. */
+        ChangeWrite: {
+            full_name?: string;
+            social_name?: string;
+            /** Format: date */
+            birth_date?: string;
+            cpf?: string;
+            rg_number?: string;
+            rg_issuer?: string;
+            rg_state?: string;
+            mother_name?: string;
+            father_name?: string;
+            proof_kind?: components["schemas"]["ProofKindEnum"];
+            /** Format: uri */
+            file?: string;
+        };
         ChargeAttention: {
             /** Format: uuid */
             id: string;
@@ -6307,6 +6592,18 @@ export interface components {
             /** @default  */
             clinical_notes: string;
         };
+        Identity: {
+            full_name: string;
+            social_name: string;
+            /** Format: date */
+            birth_date: string | null;
+            cpf: string | null;
+            rg_number: string;
+            rg_issuer: string;
+            rg_state: string;
+            mother_name: string;
+            father_name: string;
+        };
         ImportJob: {
             /** Format: uuid */
             readonly id: string;
@@ -6828,6 +7125,80 @@ export interface components {
             /** @default  */
             over_capacity_reason: string;
         };
+        MyAddress: {
+            postal_code: string;
+            street: string;
+            number: string;
+            complement: string;
+            district: string;
+            city_ibge_code: string;
+            city_name: string;
+            state: string;
+        };
+        MyAddressWrite: {
+            postal_code: string;
+            street: string;
+            number: string;
+            /** @default  */
+            complement: string;
+            district: string;
+            /** @default  */
+            city_ibge_code: string;
+            city_name: string;
+            state: string;
+            /** @description Outras pessoas de quem cuida e que passam a ter o mesmo endereço */
+            also_for?: string[];
+        };
+        MyContact: {
+            kind: components["schemas"]["ContactKindEnum"];
+            value: string;
+            is_primary: boolean;
+        };
+        MyContactsWrite: {
+            contacts: components["schemas"]["ContactWrite"][];
+        };
+        MyData: {
+            /** Format: uuid */
+            person_id: string;
+            name: string;
+            is_self: boolean;
+            is_student: boolean;
+            identity: components["schemas"]["Identity"];
+            contacts: components["schemas"]["MyContact"][];
+            address: components["schemas"]["MyAddress"] | null;
+            emergency_contacts: components["schemas"]["MyEmergencyContact"][];
+            pending_change: components["schemas"]["MyPendingChange"] | null;
+            last_decision: components["schemas"]["MyLastDecision"] | null;
+        };
+        MyDataPerson: {
+            /** Format: uuid */
+            person_id: string;
+            name: string;
+            is_self: boolean;
+        };
+        MyEmergencyContact: {
+            name: string;
+            relationship: string;
+            phone: string;
+        };
+        MyEmergencyWrite: {
+            contacts: components["schemas"]["EmergencyContactWrite"][];
+        };
+        MyLastDecision: {
+            status: components["schemas"]["PersonChangeStatusEnum"];
+            /** Format: date-time */
+            decided_at: string;
+            fields_changed: components["schemas"]["PersonChangeFieldEnum"][];
+            rejection_reason: string;
+        };
+        MyPendingChange: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            created_at: string;
+            values: components["schemas"]["RequestedValue"][];
+            has_proof: boolean;
+        };
         /**
          * @description * `announcement` - Comunicados
          *     * `attendance` - Alertas de frequência
@@ -7186,6 +7557,35 @@ export interface components {
             description: string;
             is_sensitive?: boolean;
         };
+        /**
+         * @description * `full_name` - full_name
+         *     * `social_name` - social_name
+         *     * `birth_date` - birth_date
+         *     * `cpf` - cpf
+         *     * `rg_number` - rg_number
+         *     * `rg_issuer` - rg_issuer
+         *     * `rg_state` - rg_state
+         *     * `mother_name` - mother_name
+         *     * `father_name` - father_name
+         * @enum {string}
+         */
+        PersonChangeFieldEnum: "full_name" | "social_name" | "birth_date" | "cpf" | "rg_number" | "rg_issuer" | "rg_state" | "mother_name" | "father_name";
+        PersonChangePage: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["ChangeRequestRow"][];
+        };
+        /**
+         * @description * `pending` - Aguardando a Secretaria
+         *     * `approved` - Aprovado
+         *     * `rejected` - Recusado
+         *     * `cancelled` - Cancelado por quem pediu
+         * @enum {string}
+         */
+        PersonChangeStatusEnum: "pending" | "approved" | "rejected" | "cancelled";
         PersonCreate: {
             full_name: string;
             /** @default  */
@@ -7892,6 +8292,14 @@ export interface components {
             /** @default true */
             is_active: boolean;
         };
+        /**
+         * @description * `rg` - RG
+         *     * `cpf` - CPF
+         *     * `birth_certificate` - Certidão de nascimento
+         *     * `other` - Outro
+         * @enum {string}
+         */
+        ProofKindEnum: "rg" | "cpf" | "birth_certificate" | "other";
         PushConfig: {
             enabled: boolean;
             public_key: string;
@@ -8138,6 +8546,10 @@ export interface components {
             overdue: number;
             /** Format: date */
             next_due_date: string | null;
+        };
+        RequestedValue: {
+            field: components["schemas"]["PersonChangeFieldEnum"];
+            value: string | null;
         };
         RequiredDocument: {
             kind: string;
@@ -16175,6 +16587,115 @@ export interface operations {
             };
         };
     };
+    people_change_requests: {
+        parameters: {
+            query?: {
+                status?: "closed" | "pending";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonChangePage"];
+                };
+            };
+        };
+    };
+    people_change_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeRequestDetail"];
+                };
+            };
+        };
+    };
+    people_change_request_approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeRequestDetail"];
+                };
+            };
+        };
+    };
+    people_change_request_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeReject"];
+                "application/x-www-form-urlencoded": components["schemas"]["ChangeReject"];
+                "multipart/form-data": components["schemas"]["ChangeReject"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeRequestDetail"];
+                };
+            };
+        };
+    };
+    people_change_requests_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeSummary"];
+                };
+            };
+        };
+    };
     people_documents_delete: {
         parameters: {
             query?: never;
@@ -16371,6 +16892,200 @@ export interface operations {
             header?: never;
             path: {
                 item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    people_my_data_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDataPerson"][];
+                };
+            };
+        };
+    };
+    people_my_data: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyData"];
+                };
+            };
+        };
+    };
+    people_my_address_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MyAddressWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["MyAddressWrite"];
+                "multipart/form-data": components["schemas"]["MyAddressWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyData"];
+                };
+            };
+        };
+    };
+    people_my_change_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["ChangeWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyData"];
+                };
+            };
+        };
+    };
+    people_my_contacts_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MyContactsWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["MyContactsWrite"];
+                "multipart/form-data": components["schemas"]["MyContactsWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyData"];
+                };
+            };
+        };
+    };
+    people_my_emergency_contacts_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MyEmergencyWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["MyEmergencyWrite"];
+                "multipart/form-data": components["schemas"]["MyEmergencyWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyData"];
+                };
+            };
+        };
+    };
+    people_my_address_lookup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postal_code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddressLookup"];
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    people_my_change_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
             };
             cookie?: never;
         };
