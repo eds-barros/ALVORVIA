@@ -1,0 +1,119 @@
+# Manual da Secretaria
+
+Cadastro de pessoas, matrícula, rematrícula, movimentações e documentos.
+
+## Cadastrar uma pessoa
+
+O cadastro é único: a mesma pessoa pode ser aluno, responsável, professor e funcionário.
+
+1. Abra **Secretaria > Pessoas** e busque pelo nome ou CPF, para não duplicar.
+2. Se não encontrar, toque em **Nova pessoa**.
+3. Preencha o **Nome civil** e os dados que tiver. O **Nome social**, quando informado, é o nome exibido.
+4. Salve. Se o CPF já existir, o sistema mostra o cadastro existente. Se houver alguém com o mesmo nome, nascimento e mãe, ele pede confirmação.
+
+![Cadastro de uma pessoa](imagens/pessoa.jpg)
+
+As demais informações ficam nas abas **Contatos e endereços**, **Aluno**, **Saúde**, **Professor e funcionário**, **Documentos** e **Privacidade**.
+
+## Vincular os responsáveis
+
+1. Abra a pessoa e a aba **Aluno**.
+2. Em responsáveis, toque em **Vincular responsável**, busque a pessoa e escolha o parentesco.
+3. Marque se ele é responsável legal, pedagógico ou financeiro.
+4. Toque em **Vincular**.
+
+O aluno menor de idade precisa de um responsável legal. Sem ele, o cadastro fica incompleto e a matrícula não avança. Na mesma aba, registre quem está autorizado a buscar o aluno.
+
+> Se houver restrição judicial, registre o motivo e anexe o documento. A pessoa com restrição não vê os dados do aluno no portal.
+
+## Matricular um aluno
+
+1. Abra **Secretaria > Matrículas** e toque em **Nova matrícula**.
+2. Em **1. Aluno**, busque e escolha o aluno.
+3. Em **2. Turma**, escolha a unidade, o período e a turma. A tela mostra as vagas livres.
+4. Em **3. Responsável financeiro**, escolha quem paga.
+5. Toque em **Registrar matrícula**.
+
+A matrícula fica **pendente**, com a vaga reservada. Se a turma estiver lotada, só a Direção pode autorizar a vaga excedente.
+
+![Nova matrícula, com as vagas de cada turma](imagens/mat-nova.jpg)
+
+## Efetivar a matrícula
+
+1. Abra a matrícula pendente. O aviso **Falta para efetivar** lista as pendências.
+2. Em **Documentos exigidos**, envie e confira cada documento.
+3. Em **Contrato**, gere o contrato para assinar em papel e registre a assinatura.
+4. Quando não houver pendências, toque em **Efetivar matrícula**.
+
+Ao efetivar, o aluno entra nos diários da turma e as parcelas são geradas, se a escola usa o Financeiro.
+
+![Matrícula aguardando a assinatura do contrato](imagens/mat-contrato.jpg)
+
+> A assinatura eletrônica depende de um provedor contratado e configurado. Enquanto isso, use o contrato em papel.
+
+## Atender as pré-matrículas da internet
+
+A página pública de pré-matrícula é ligada por unidade, em **Parâmetros**.
+
+1. Abra **Matrículas > Pré-matrículas** e escolha um pedido em análise.
+2. Confira os dados e os documentos.
+3. Converta em matrícula ou recuse. Se já houver um cadastro parecido, o sistema pede confirmação.
+
+O pedido não reserva vaga antes da conversão. O motivo da recusa é interno e não aparece para a família.
+
+## Abrir a rematrícula
+
+1. Abra **Matrículas > Rematrícula** e crie a campanha.
+2. Escolha a **Unidade**, os **Alunos do período** e o período em **Rematricular para**.
+3. Informe **Abre em** e **Encerra em** e salve.
+
+As famílias passam a pedir a rematrícula pelo portal. A campanha mostra quem não iniciou, quem pediu, quem foi efetivado e quem está bloqueado por débito, se a escola usa essa regra.
+
+![Campanha de rematrícula](imagens/remat-det.jpg)
+
+Para rematricular pelo balcão, use o atalho **Rematricular** na linha do aluno.
+
+## Registrar uma movimentação
+
+1. Abra a matrícula do aluno e toque em **Registrar movimentação**.
+2. Escolha o **Tipo**, a **Data de efetivação** e o **Motivo**.
+3. Confira o resumo e confirme.
+
+| Tipo | O que acontece |
+|---|---|
+| Transferência interna | O aluno muda de turma ou de unidade, na mesma série |
+| Trancamento | O aluno sai das aulas e a vaga continua reservada |
+| Reingresso | O aluno volta para a mesma turma |
+| Transferência para outra escola | A vaga é liberada e a **Declaração** fica disponível em PDF |
+| Cancelamento | A vaga é liberada |
+
+As parcelas são ajustadas conforme a regra do plano de pagamento. Uma saída pode ser agendada para uma data futura e desfeita até lá.
+
+## Conferir as alterações pedidas pelas famílias
+
+A família altera contatos e endereço direto no portal. Nome, nascimento, CPF, RG e filiação passam pela Secretaria.
+
+1. Abra **Pessoas > Alterações pedidas**.
+2. Compare o valor atual com o pedido e veja o comprovante.
+3. Toque em **Aprovar e atualizar** ou **Recusar**, com o motivo.
+
+## Emitir boletim e histórico
+
+- **Boletim da turma:** em **Diários > Resultado final**, abra a turma, escolha a etapa e toque em **Baixar boletins da turma**.
+- **Histórico escolar:** abra o aluno em **Pessoas** e toque em **Histórico escolar**. Inclua os anos cursados em outras escolas em **Ano de outra escola** e toque em **Emitir histórico**.
+
+A inadimplência não bloqueia boletim nem histórico.
+
+![Histórico escolar](imagens/historico.jpg)
+
+## Importar alunos de outro sistema
+
+1. Abra **Escola > Importação** e baixe o **Modelo XLSX** ou **Modelo CSV**.
+2. Preencha uma linha por aluno, com até dois responsáveis.
+3. Informe o **Sistema de origem**, escolha a **Planilha** e toque em **Enviar e validar**.
+4. Leia o relatório. As linhas rejeitadas trazem o motivo.
+5. Confirme. Só então os cadastros são gravados.
+
+O limite é de 5 MB e 5.000 linhas por arquivo.
+
+![Importação com validação antes de gravar](imagens/import.jpg)

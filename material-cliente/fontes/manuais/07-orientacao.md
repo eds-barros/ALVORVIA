@@ -1,0 +1,32 @@
+# Manual da Orientação e da Psicopedagogia
+
+Saúde, necessidades especiais e adaptações dos alunos.
+
+## Consultar a saúde de um aluno
+
+1. Abra **Secretaria > Pessoas** e escolha o aluno.
+2. Abra a aba **Saúde** e toque em **Exibir dados de saúde**.
+
+Os dados de saúde ficam cifrados e cada consulta é registrada com o nome de quem consultou. Direção e Administrador também podem consultar, mas precisam justificar.
+
+## Atualizar a ficha
+
+1. Na aba **Saúde**, preencha alergias, medicamentos, restrições alimentares e observações.
+2. Em **Adicionar necessidade**, registre as necessidades especiais. O laudo pode ser anexado.
+3. Toque em **Salvar ficha de saúde**.
+
+## Orientar o professor
+
+1. Abra a aba **Aluno** e vá até as adaptações.
+2. Descreva a adaptação em linguagem prática, por exemplo: "sentar perto do quadro" ou "prova com letra ampliada".
+3. Escolha onde ela se aplica e toque em **Adicionar**.
+
+> O professor vê esta orientação. Não escreva diagnóstico nem CID.
+
+## Conselho de classe
+
+Você pode registrar o conselho em **Diários > Resultado final**, na turma, em **Conselho de classe**. Informe a data, os participantes, o registro da reunião e a decisão de cada aluno. **Salvar e gerar ata** cria o PDF.
+
+## Acompanhar faltas
+
+**Diários > Alertas de faltas** lista os alunos que chegaram a 50% e a 80% do limite.

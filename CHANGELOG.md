@@ -9,6 +9,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 - Medição de desempenho em `backend/perf`: base com 4.500 alunos (piloto × 3) e tempo e número de consultas de cada leitura do contrato (RNF-DES-01).
 - `GET enrollment/enrollments/summary/` e `GET academic/overview/`: contagens do painel de início feitas no banco.
 - Filtro `only_open` e totais da etapa em `GET academic/closings/`.
+- Pasta `material-cliente`: apresentação comercial, documentação da aplicação e dez manuais por perfil, com telas de uma escola fictícia.
 
 ### Alterado — ciclo C9.1
 

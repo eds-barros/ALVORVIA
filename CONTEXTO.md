@@ -124,6 +124,8 @@ A VALIDAR da C8.2: quais planos oferecer às famílias (Product Owner e Financei
 | **C9.3** | Segurança (preparo do pentest) e testes de ponta a ponta | Não iniciada; o pentest depende de fornecedor |
 | **C9.4** | Produção, migração do legado e treinamento | Não iniciada; depende da conta AWS, da escola piloto e do AV-01 |
 
+O material para clientes fica em `material-cliente/` (apresentação, documentação e manuais). Revise-o quando uma tela ou regra mudar.
+
 A medição fica em `backend/perf` e usa um banco próprio (`alvorvia_perf`), nunca o de desenvolvimento.
 
 Depois do C6, o Product Owner quer um **assistente de IA** no sistema (o roadmap previa a R4). Proposta: só consulta, uso interno, com as permissões do próprio usuário. Exige ADR próprio e avaliação do DPO antes de enviar dados a um provedor.
