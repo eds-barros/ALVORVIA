@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito (aprovado em 2026-12-25) |
 | Data | 2026-12-25 |
 | Decisores | Arquitetura, Product Owner, Financeiro, Jurídico |
 | Requisitos relacionados | RF-IMP-003, RF-IMP-004, RN-FIN-007, HU-IMP-002, ADR-0031, ADR-0039, ADR-0041 |

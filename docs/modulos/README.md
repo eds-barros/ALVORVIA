@@ -28,7 +28,7 @@ Documentação técnica dos módulos entregues na Etapa 7 (Parte G de cada ciclo
 | Planos de pagamento, parcelas e ajuste nas movimentações (`finance`) e telas | C6.1 | Aprovado | [financeiro.md](financeiro.md) |
 | Descontos com alçada, encargos, baixa manual e estorno (`finance`) e telas | C6.2 | Aprovado | [financeiro.md](financeiro.md) |
 | Boleto e PIX pelo gateway, baixa automática e Financeiro no portal (`finance`) | C6.3 | Aprovado | [financeiro.md](financeiro.md#cobranca-no-gateway-c63) |
-| Régua de cobrança, inadimplência e saldos importados (`finance`, `imports`) e telas | C6.4 | Em revisão | [financeiro.md](financeiro.md#regua-de-cobranca-c64) |
+| Régua de cobrança, inadimplência e saldos importados (`finance`, `imports`) e telas | C6.4 | Aprovado | [financeiro.md](financeiro.md#regua-de-cobranca-c64) |
 
 \* No C1A.1, somente os models necessários à fundação; o restante entrou no C1B.1.
 

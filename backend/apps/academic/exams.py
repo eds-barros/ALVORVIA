@@ -11,16 +11,18 @@ import uuid
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date, time
-from typing import Any
+from typing import Any, ClassVar
 
 from django.db import transaction
+from django.utils import timezone
 
 from apps.academic.diary import CLOSED, get_section
 from apps.academic.models import Exam
 from apps.audit.interfaces import AuditAction, record
+from apps.core.events import DomainEvent, publish
 from apps.core.exceptions import ConflictError, DomainError, NotFoundError
-from apps.curriculum.interfaces import SectionInfo
-from apps.enrollment.interfaces import enrollment_members, student_enrollments
+from apps.curriculum.interfaces import SectionInfo, section_infos
+from apps.enrollment.interfaces import enrollment_infos, enrollment_members, section_members, student_enrollments
 from apps.institution.interfaces import period_info, period_school_dates
 
 NAME_MAX = 60
@@ -36,6 +38,72 @@ class ExamInput:
     start_time: time | None = None
     content: str = ""
     is_published: bool = False
+
+
+@dataclass(frozen=True, kw_only=True)
+class ExamCalendarChanged(DomainEvent):
+    """Provas publicadas, alteradas ou retiradas do calendário de um aluno, em uma única operação."""
+
+    event_type: ClassVar[str] = "ExamCalendarChanged"
+    aggregate_type: ClassVar[str] = "enrollment.Enrollment"
+    student_id: uuid.UUID
+    unit_id: uuid.UUID
+    kind: str
+    exams: list[dict[str, str]]
+
+
+PUBLISHED, CHANGED, REMOVED = "published", "changed", "removed"
+
+
+@dataclass(frozen=True, slots=True)
+class _Notified:
+    """O que a família precisa saber da prova, e as datas em que o aluno precisa estar na turma."""
+
+    exam: Exam
+    dates: frozenset[date]
+
+
+def _announce(kind: str, items: Sequence[_Notified]) -> None:
+    """Avisa cada aluno uma vez por operação, com todas as provas dele. Prova passada não gera aviso."""
+    today = timezone.localdate()
+    upcoming = [x for x in items if max(x.dates) >= today]
+    if not upcoming:
+        return
+    sections = section_infos({x.exam.section_id for x in upcoming})
+    members = section_members({x.exam.section_id for x in upcoming})
+    enrollments = enrollment_infos({m.enrollment_id for m in members})
+    found: dict[uuid.UUID, list[Exam]] = {}
+    for x in sorted(upcoming, key=lambda n: (n.exam.date, n.exam.start_time or time.min)):
+        reached = {
+            m.enrollment_id
+            for m in members
+            if m.section_id == x.exam.section_id and any(m.is_member_on(d) for d in x.dates)
+        }
+        for enrollment_id in reached:
+            info = enrollments.get(enrollment_id)
+            if info is not None and info.status == ACTIVE and x.exam.section_id in sections:
+                found.setdefault(enrollment_id, []).append(x.exam)
+    for enrollment_id, exams in found.items():
+        publish(
+            ExamCalendarChanged(
+                aggregate_id=enrollment_id,
+                student_id=enrollments[enrollment_id].student_id,
+                unit_id=exams[0].unit_id,
+                kind=kind,
+                exams=[
+                    {
+                        "subject_name": sections[e.section_id].subject_name, "name": e.name,
+                        "date": e.date.isoformat(),
+                        "start_time": e.start_time.strftime("%H:%M") if e.start_time else "",
+                    }
+                    for e in exams
+                ],
+            )
+        )  # fmt: skip
+
+
+def _on_date(exam: Exam, *others: date) -> _Notified:
+    return _Notified(exam, frozenset({exam.date, *others}))
 
 
 def _invalid(field: str, message: str, code: str = "validation_error") -> DomainError:
@@ -101,7 +169,13 @@ def create_exams(rows: Sequence[tuple[SectionInfo, ExamInput]]) -> list[Exam]:
     for section, data in rows:
         _check_date(section, data.date, dates[section.academic_period_id])
         created.append(_save(section, data))
+    _announce(PUBLISHED, [_on_date(x) for x in created if x.is_published])
     return created
+
+
+def _shown(exam: Exam) -> tuple[Any, ...]:
+    """O que o portal mostra da prova: mudar qualquer um destes campos gera aviso."""
+    return (exam.name, exam.date, exam.start_time, exam.content)
 
 
 @transaction.atomic
@@ -110,13 +184,23 @@ def update_exam(exam_id: uuid.UUID, data: ExamInput) -> Exam:
     section = get_section(item.section_id)
     if data.date != item.date:  # prova já aplicada continua editável depois que o calendário muda
         _check_date(section, data.date, period_school_dates(section.academic_period_id))
-    return _save(section, data, item)
+    was_published, before, old_date = item.is_published, _shown(item), item.date
+    if was_published and not data.is_published:
+        _announce(REMOVED, [_on_date(item)])  # antes de gravar: a família só conhece os dados antigos
+    saved = _save(section, data, item)
+    if saved.is_published and not was_published:
+        _announce(PUBLISHED, [_on_date(saved)])
+    elif saved.is_published and _shown(saved) != before:
+        _announce(CHANGED, [_on_date(saved, old_date)])
+    return saved
 
 
 @transaction.atomic
 def delete_exam(exam_id: uuid.UUID) -> None:
     item = get_exam(exam_id, lock=True)
     _audit(AuditAction.DELETE, item, {"name": [item.name, None], "date": [str(item.date), None]})
+    if item.is_published:
+        _announce(REMOVED, [_on_date(item)])
     item.delete()
 
 
@@ -128,6 +212,7 @@ def publish_exams(exam_ids: Iterable[uuid.UUID]) -> int:
         item.is_published = True
         item.save()
         _audit(AuditAction.UPDATE, item, {"is_published": ["False", "True"]})
+    _announce(PUBLISHED, [_on_date(x) for x in drafts])
     return len(drafts)
 
 

@@ -32,6 +32,7 @@ class SystemRole:
 DEFAULT_ROLES: tuple[SystemRole, ...] = (
     SystemRole("admin", "Administrador", "Gestão integral da instituição, usuários e perfis.", requires_mfa=True),
     SystemRole("director", "Direção/Coordenação", "Gestão pedagógica e aprovação de exceções acadêmicas."),
+    SystemRole("supervisor", "Supervisão escolar", "Calendário de provas e consulta de turmas e diários."),
     SystemRole("secretary", "Secretaria", "Cadastros, matrícula, documentos e histórico.", requires_mfa=True),
     SystemRole("finance", "Financeiro", "Planos de pagamento, cobrança, baixas e negociação.", requires_mfa=True),
     SystemRole("teacher", "Professor", "Diário de classe, notas, frequência e planos de aula."),
@@ -68,6 +69,11 @@ def collect_permissions() -> dict[str, PermissionDef]:
                 raise ValueError(f"Permissão duplicada no catálogo: {definition.code}")
             catalog[definition.code] = definition
     return catalog
+
+
+def delegated_to_admin() -> set[str]:
+    """Permissões que o Administrador não tem, mas pode conceder pelos perfis padrão (RN-IAM-006)."""
+    return {code for code, d in collect_permissions().items() if d.admin_delegates}
 
 
 @transaction.atomic

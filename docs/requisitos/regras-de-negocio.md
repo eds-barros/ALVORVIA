@@ -25,7 +25,7 @@
 | RN-IAM-003 | MFA obrigatório para perfis Administrador, Secretaria, Financeiro, Orientação e todos os perfis da plataforma. | C |
 | RN-IAM-004 | Access token com validade de 15 min; refresh token de 7 dias, rotativo, revogado em troca de senha ou logout global. | C |
 | RN-IAM-005 | Usuário sem perfil ativo em nenhum tenant não acessa nenhuma área além do próprio cadastro de identidade. | C |
-| RN-IAM-006 | Um usuário não pode alterar os próprios perfis nem conceder permissões que não possui. | C |
+| RN-IAM-006 | Um usuário não pode alterar os próprios perfis nem conceder permissões que não possui. Exceção: o Administrador atribui e retira o perfil padrão Orientação, sem ganhar a edição de dados de saúde (ADR-0007). | C |
 | RN-IAM-007 | Desativar o vínculo de um usuário com o tenant revoga imediatamente as sessões naquele tenant. | C |
 
 ## 4. Núcleo (NUC)

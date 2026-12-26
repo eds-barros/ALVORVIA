@@ -59,7 +59,7 @@ sequenceDiagram
 | `POST sections/{id}/reopening/` | Direção | Reabre, com justificativa |
 | `GET closings/` | Coordenação | Situação e pendências de cada diário (`?unit_id=`, `?sequence=`) |
 | `grading-schemes/`, `options/`, `simulate/` | Direção (`academic.grading.manage`) | Sistemas de avaliação e simulador |
-| `GET`, `POST exams/`, `PUT`, `DELETE exams/{id}/` | Direção e Secretaria (`academic.exam.manage`); professor e Coordenação só consultam as publicadas | Calendário de provas; o cadastro é por turma, em lote |
+| `GET`, `POST exams/`, `PUT`, `DELETE exams/{id}/` | Direção, Supervisão e Secretaria (`academic.exam.manage`); professor e Coordenação só consultam as publicadas | Calendário de provas; o cadastro é por turma, em lote |
 | `GET exams/options/`, `POST exams/publish/` | Direção e Secretaria | Turmas e disciplinas disponíveis; publica rascunhos |
 | `GET portal/students/{id}/exams/` | Aluno e responsável com vínculo | Provas publicadas do aluno |
 | `GET portal/students/{id}/frequency/` | Aluno e responsável com vínculo | Frequência no período em andamento |
@@ -193,7 +193,12 @@ A gestão marca as provas em `/app/calendario`; as publicadas aparecem no portal
 | Rascunho | Só quem tem `academic.exam.manage` vê. |
 | Portal | Só provas das turmas em que o aluno está na data da prova, com matrícula ativa. |
 | Auditoria | Cadastro, alteração, publicação e remoção. |
+| Aviso | E-mail e push ao aluno e aos responsáveis com acesso ao portal quando a prova é publicada, muda (nome, data, horário ou matéria) ou sai do calendário. |
+| Repetição do aviso | Uma mensagem por aluno e operação, com todas as provas dele. Salvar sem mudar nada não avisa. |
+| Quem não recebe | Vínculo com acesso restrito, matrícula não ativa e quem desligou a categoria "Calendário de provas". Rascunho e prova passada não geram aviso. |
 
 **Decisão:** a prova (`Exam`) é separada da avaliação do diário (`Assessment`). A avaliação tem peso e nota, é do professor e pode nem ter data; a prova é um aviso da escola à família. Marcar a prova não cria a avaliação no diário.
 
-**Limites atuais:** a família não recebe e-mail nem push quando a prova é publicada ou muda de data. Se um feriado for cadastrado depois sobre o dia de uma prova, ela não muda sozinha.
+O push não traz nome nem disciplina, porque aparece com a tela bloqueada. O evento é `ExamCalendarChanged`.
+
+**Limites atuais:** cada alteração salva gera uma mensagem; não há agrupamento de várias edições seguidas. Quem não tem acesso ao portal não é avisado. Se um feriado for cadastrado depois sobre o dia de uma prova, ela não muda sozinha.

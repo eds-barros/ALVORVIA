@@ -53,7 +53,7 @@
 | T-158 | Importar saldos | Financeiro | HU-IMP-002 | 1 | M | — |
 | T-160 | Comunicados (lista e criação) | Secretaria, Coordenação | HU-COM-001 | 1 | M | — |
 | T-161 | Acompanhamento de leitura | Secretaria, Coordenação | HU-COM-001 | 1 | M | — |
-| T-170 | Instituição, unidades, períodos e calendário (com provas) | Administrador, Direção, Secretaria | HU-NUC-001..004, HU-ACA-007 | 1 | M | — |
+| T-170 | Instituição, unidades, períodos e calendário (com provas) | Administrador, Direção, Supervisão (provas), Secretaria | HU-NUC-001..004, HU-ACA-007 | 1 | M | — |
 | T-171 | Sistema de avaliação | Administrador, Coordenação | HU-ACA-002 | 2 | M | [✓](wireframes/backoffice.md#t-171-sistema-de-avaliacao) |
 | T-172 | Usuários e perfis | Administrador | HU-IAM-005, 006 | 1 | M | — |
 | T-173 | Integrações (gateway, assinatura) | Administrador | ADR-0017, ADR-0018 | 1 | M | — |

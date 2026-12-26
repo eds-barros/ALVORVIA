@@ -12,6 +12,7 @@ from django_tenants.utils import schema_context
 from apps.academic.models import Exam
 from apps.academic.tests.test_diary_api import END, TODAY, _call, school  # noqa: F401
 from apps.audit.models import AuditEntry
+from apps.communication.models import EmailDelivery, PushDelivery, PushSubscription
 from apps.enrollment.models import Enrollment, SectionEnrollment
 from apps.enrollment.tests.test_enrollment_api import _member, _session, world  # noqa: F401
 from apps.institution.models import AcademicPeriod, CalendarEvent
@@ -153,3 +154,85 @@ def test_responsavel_ve_so_as_provas_publicadas_do_aluno(
 def test_vinculo_restrito_nao_ve_provas(api: Any, school: dict[str, Any], make_member: Any) -> None:  # noqa: F811
     _guardian_login(api, school, make_member, restricted=True)
     assert _call(api, school, "get", f"/portal/students/{school['child']}/exams/").status_code == 404
+
+
+def _mails(w: dict[str, Any]) -> list[tuple[str, str]]:
+    """Avisos do calendário desde a última leitura."""
+    with schema_context(w["tenant"].schema_name):
+        rows = EmailDelivery.objects.filter(category="exams")
+        found = [(m.subject, m.body) for m in rows.order_by("created_at")]
+        rows.delete()
+        return found
+
+
+def test_supervisao_marca_provas_e_nao_configura_o_calendario(
+    api: Any, school: dict[str, Any], make_member: Any  # noqa: F811
+) -> None:  # fmt: skip
+    _login(api, school, make_member, "supervisor")
+    [exam] = _call(api, school, "post", "/exams/", _batch(school, "math", published=False)).json()
+    assert _call(api, school, "post", "/exams/publish/", {"ids": [exam["id"]]}).json() == {"published": 1}
+    assert _call(api, school, "delete", f"/exams/{exam['id']}/").status_code == 204
+    host = {"HTTP_HOST": school["host"]}
+    assert api.get("/api/v1/institution/events/", **host).status_code == 200
+    assert api.post("/api/v1/institution/events/", {}, format="json", **host).status_code == 403
+    assert api.get("/api/v1/people/", **host).status_code == 403
+
+
+def test_familia_e_avisada_ao_publicar_alterar_e_retirar(
+    api: Any, school: dict[str, Any], make_member: Any  # noqa: F811
+) -> None:  # fmt: skip
+    guardian = _member(school["tenant"], make_member, "guardian")
+    with schema_context(school["tenant"].schema_name):
+        Person.objects.filter(id=school["mother"]).update(user_id=guardian.id)
+        PushSubscription.objects.create(user_id=guardian.id, endpoint="https://push.test/1", p256dh="k", auth="a")
+    _login(api, school, make_member, "secretary")
+    drafts = _call(api, school, "post", "/exams/", _batch(school, "math", "port", published=False)).json()
+    assert _mails(school) == []  # rascunho não avisa
+
+    _call(api, school, "post", "/exams/publish/", {"ids": [x["id"] for x in drafts]})
+    [(subject, body)] = _mails(school)  # duas provas, uma mensagem
+    assert subject == "Provas marcadas"
+    assert f"- Matemática: Prova bimestral, {NEXT:%d/%m/%Y}" in body and "- Português:" in body
+    with schema_context(school["tenant"].schema_name):
+        push = PushDelivery.objects.get(category="exams")
+        assert (push.body, push.url) == (
+            "Há provas novas no calendário. Abra o ALVORVIA para ver.", "/portal/academico",
+        )  # fmt: skip
+
+    path = f"/exams/{drafts[0]['id']}/"
+    same = {"name": "Prova bimestral", "date": str(NEXT), "content": "", "is_published": True}
+    assert _call(api, school, "put", path, same).status_code == 200
+    assert _mails(school) == []  # salvar sem mudar nada não avisa
+    moved = {**same, "date": str(NEXT + timedelta(days=1)), "start_time": "09:30"}
+    _call(api, school, "put", path, moved)
+    [(subject, body)] = _mails(school)
+    assert subject == "Prova alterada" and f"{NEXT + timedelta(days=1):%d/%m/%Y}, às 09:30" in body
+
+    _call(api, school, "put", path, {**moved, "date": str(NEXT + timedelta(days=2)), "is_published": False})
+    [(subject, body)] = _mails(school)  # volta a rascunho: a família conhece a data antiga
+    assert subject == "Prova retirada do calendário" and f"{NEXT + timedelta(days=1):%d/%m/%Y}" in body
+    assert _call(api, school, "delete", path).status_code == 204
+    assert _mails(school) == []  # era rascunho
+    assert _call(api, school, "delete", f"/exams/{drafts[1]['id']}/").status_code == 204
+    assert [s for s, _ in _mails(school)] == ["Prova retirada do calendário"]
+
+
+def test_quem_nao_recebe_aviso_de_prova(api: Any, school: dict[str, Any], make_member: Any) -> None:  # noqa: F811
+    _guardian_login(api, school, make_member, restricted=True)
+    _login(api, school, make_member, "secretary")
+    _call(api, school, "post", "/exams/", _batch(school, "math"))
+    assert _mails(school) == []  # vínculo restrito
+
+    with schema_context(school["tenant"].schema_name):
+        GuardianshipLink.objects.filter(guardian_id=school["mother"]).update(
+            access_restricted=False, restriction_document_id=None
+        )
+    past = _batch(school, "port")
+    past["items"][0]["date"] = str(TODAY - timedelta(days=1))
+    assert _call(api, school, "post", "/exams/", past).status_code == 201
+    assert _mails(school) == []  # prova que já passou
+
+    with schema_context(school["tenant"].schema_name):
+        Enrollment.objects.filter(id=school["child_enrollment"]).update(status="transferred")
+    _call(api, school, "post", "/exams/", {**_batch(school, "port"), "name": "Outra"})
+    assert _mails(school) == []  # matrícula encerrada

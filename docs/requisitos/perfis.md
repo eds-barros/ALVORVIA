@@ -22,6 +22,7 @@
 |---|---|---|---|
 | **Administrador** | C | Gestão integral da instituição, parametrização, usuários e perfis | Unidades atribuídas |
 | **Direção/Coordenação** | C | Gestão pedagógica, aprovação de exceções acadêmicas | Unidades/cursos atribuídos |
+| **Supervisão escolar** | C | Calendário de provas e consulta de turmas e diários | Unidades atribuídas |
 | **Secretaria** | C | Cadastros, matrícula, documentos e histórico | Unidades atribuídas |
 | **Financeiro** | C | Planos de pagamento, cobrança, baixas, negociação | Unidades atribuídas |
 | **Professor** | C | Diário de classe, notas, frequência, planos de aula | Turmas/disciplinas em que leciona |
@@ -30,7 +31,7 @@
 | **Responsável** | E (C quando aluno menor no superior) | Consulta e ações sobre alunos vinculados | Alunos com vínculo ativo |
 | **Funcionário** | C | Acesso a funcionalidades operacionais conforme permissões adicionais | Unidade de lotação |
 
-> Os perfis Administrador, Secretaria, Financeiro, Professor, Aluno e Responsável são exigidos pelo escopo. Direção/Coordenação, Orientação/Psicopedagogia e Funcionário foram propostos para viabilizar as regras de LGPD e o PEI e **aprovados pelo Product Owner em 2026-12-18**.
+> Os perfis Administrador, Secretaria, Financeiro, Professor, Aluno e Responsável são exigidos pelo escopo. Direção/Coordenação, Orientação/Psicopedagogia e Funcionário foram propostos para viabilizar as regras de LGPD e o PEI e **aprovados pelo Product Owner em 2026-12-18**. A Supervisão escolar entrou em 2026-12-25, quando o Product Owner decidiu que a Supervisora também marca provas; as demais consultas do perfil estão **A VALIDAR**, e por isso ele não aparece na matriz inicial abaixo.
 
 ## 4. Matriz inicial de permissões (R1)
 

@@ -6343,9 +6343,10 @@ export interface components {
          *     * `grades` - Correções de resultado
          *     * `payments` - Pagamentos
          *     * `billing` - Lembretes de pagamento
+         *     * `exams` - Calendário de provas
          * @enum {string}
          */
-        NotificationCategoryEnum: "announcement" | "attendance" | "grades" | "payments" | "billing";
+        NotificationCategoryEnum: "announcement" | "attendance" | "grades" | "payments" | "billing" | "exams";
         /**
          * @description * `email` - E-mail
          *     * `push` - Push

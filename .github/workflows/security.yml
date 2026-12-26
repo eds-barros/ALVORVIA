@@ -30,10 +30,19 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
+      # Exceção temporária aprovada pelo Product Owner em 2026-12-25 (ADR-0033): pillow sem versão corrigida.
+      # Vale só para esta CVE e vence na data abaixo; depois dela, o job reprova até a exceção ser revista.
       - name: SCA das dependências Python (pip-audit)
+        env:
+          EXCEPTION_ID: CVE-2026-137940
+          EXCEPTION_UNTIL: "2027-03-31"
         run: |
           uv export --frozen --no-hashes --no-emit-project --extra dev -o /tmp/requirements.txt
-          uvx pip-audit -r /tmp/requirements.txt --strict
+          ignore=()
+          if [[ ! "$(date -u +%F)" > "$EXCEPTION_UNTIL" ]]; then
+            ignore=(--ignore-vuln "$EXCEPTION_ID")
+          fi
+          uvx pip-audit -r /tmp/requirements.txt --strict "${ignore[@]}"
 
   frontend-dependencies:
     runs-on: ubuntu-latest

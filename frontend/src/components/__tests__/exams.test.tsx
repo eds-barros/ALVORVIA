@@ -232,8 +232,12 @@ describe("ExamSchedule", () => {
       },
     });
     await user.click(screen.getByRole("button", { name: /^Remover .* Matemática/ }));
+    expect(screen.getByText(/alunos e responsáveis são avisados/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Remover prova" }));
     expect(calls.at(-1)).toMatchObject({ url: "/api/bff/academic/exams/e1", method: "DELETE" });
+    await user.click(screen.getByRole("button", { name: /^Remover .* Português/ }));
+    expect(screen.queryByText(/são avisados/)).not.toBeInTheDocument(); // rascunho
+    await user.click(screen.getByRole("button", { name: "Cancelar" }));
     await user.click(screen.getByRole("button", { name: "Publicar 1 em rascunho" }));
     await user.click(screen.getByRole("button", { name: "Publicar provas" }));
     expect(calls.at(-1)).toMatchObject({

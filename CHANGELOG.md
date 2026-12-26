@@ -4,6 +4,17 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — decisões do Product Owner (2026-12-25)
+
+- Aviso por e-mail e push ao aluno e aos responsáveis quando uma prova é publicada, alterada ou retirada do calendário; preferência "Calendário de provas" (HU-ACA-007).
+- Perfil padrão Supervisão escolar, que marca provas e consulta turmas e diários.
+
+### Alterado — decisões do Product Owner (2026-12-25)
+
+- O Administrador atribui e retira o perfil Orientação sem ganhar a edição de dados de saúde (exceção da RN-IAM-006, ADR-0007).
+- Exceção no portão `security` só para a CVE-2026-137940 do `pillow`, válida até 2027-03-31 (ADR-0033).
+- ADR-0042 e ADR-0043 aceitos.
+
 ### Adicionado — ciclo C6.4 (2026-12-25)
 
 - Régua de cobrança: até 10 lembretes antes e depois do vencimento, uma mensagem por responsável e etapa, só no horário de contato (RF-FIN-008, HU-FIN-005, RN-FIN-009).

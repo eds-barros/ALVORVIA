@@ -24,7 +24,7 @@ Contrato: [OpenAPI](../api/openapi.yaml), tags `auth`, `access` e `audit`.
 | Convite | Convite por e-mail (validade de 7 dias, A VALIDAR); usuário novo define a senha; usuário existente confirma a própria | RF-IAM-009 |
 | Sessões | Logout, logout global (`tokens_valid_after`) e revogação imediata ao suspender ou revogar o vínculo | RF-IAM-010, RN-IAM-007 |
 | Perfis | Catálogo de permissões declarado em `permissions.py` de cada app e sincronizado após a migração de cada tenant; 9 perfis padrão e 1 oculto (suporte); perfis personalizados | RF-IAM-005, RF-IAM-006 |
-| Regras | Ninguém altera os próprios perfis, concede permissão que não possui ou age sobre usuário com mais permissões; sem perfil vigente, sem acesso | RN-IAM-005, RN-IAM-006 |
+| Regras | Ninguém altera os próprios perfis, concede permissão que não possui ou age sobre usuário com mais permissões (exceção: o Administrador atribui a Orientação, ADR-0007); sem perfil vigente, sem acesso | RN-IAM-005, RN-IAM-006 |
 | ABAC | Escopo por unidade (`unit_id`, `None` = todas); `scope_queryset` e `can_access_unit` para os módulos | RF-IAM-007 (base) |
 | Suporte | O Administrador autoriza o suporte por prazo (máximo de 72 h, A VALIDAR); o acesso é somente leitura, com MFA e trilha `actor_type=support` | RF-PLT-008 |
 | Auditoria | Login, falha, bloqueio, MFA, troca de senha, logout, negativas e alterações de permissão; consulta com filtros e exportação CSV (auditada e protegida contra injeção de fórmulas) | RF-AUD-003, RF-AUD-004 |
@@ -108,6 +108,7 @@ Perfis criados em todo tenant (`Role.is_system`):
 
 - Administrador;
 - Direção/Coordenação;
+- Supervisão escolar;
 - Secretaria;
 - Financeiro;
 - Professor;

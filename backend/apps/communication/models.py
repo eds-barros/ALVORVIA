@@ -31,6 +31,7 @@ class Category(models.TextChoices):
     GRADES = "grades", "Correções de resultado"
     PAYMENTS = "payments", "Pagamentos"
     BILLING = "billing", "Lembretes de pagamento"
+    EXAMS = "exams", "Calendário de provas"
 
 
 class MessageTemplate(BaseModel):

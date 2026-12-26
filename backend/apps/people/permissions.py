@@ -7,7 +7,8 @@ Origem: matriz de perfis (docs/requisitos/perfis.md §4):
 - "Documentos de identificação" (T/L/E/L): ``identity.view``; sem ela, CPF e RG saem mascarados.
 - "Dados de saúde/necessidades especiais" (L²/L²/—/—/L³/E): ``health.view`` com leitura auditada e
   justificativa obrigatória para quem não edita (nota 2); ``health.manage`` só da Orientação; o
-  Administrador apenas lê (``admin=False`` na escrita). Professor vê só as adaptações (nota 3).
+  Administrador apenas lê (``admin=False`` na escrita),
+  mas atribui o perfil (``admin_delegates``). Professor vê só as adaptações (nota 3).
 - Anonimização (RN-LGPD-004): Administrador até o perfil de Encarregado existir (C7).
 """
 
@@ -38,6 +39,7 @@ PERMISSIONS = [
         is_sensitive=True,
         roles=("counselor",),
         admin=False,
+        admin_delegates=True,
     ),
     PermissionDef(
         "people.accommodation.view",

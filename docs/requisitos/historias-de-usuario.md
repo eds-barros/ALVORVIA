@@ -176,6 +176,12 @@ Cenário: Escopo por unidade
 Cenário: Autoconcessão proibida
   Quando um usuário tenta atribuir a si mesmo o perfil "Administrador"
   Então a operação é recusada com 403
+
+Cenário: Administrador atribui a Orientação
+  Dado um Administrador, que não edita dados de saúde
+  Quando atribui o perfil "Orientação/Psicopedagogia" a outra pessoa
+  Então a atribuição é aceita e auditada
+  E o Administrador continua sem editar dados de saúde
 ```
 
 ### HU-IAM-006 — Perfis personalizados · C · S
@@ -556,7 +562,7 @@ Cenário: 80% do limite
 ```
 
 ### HU-ACA-007 — Calendário de provas · C · S
-**Como** Secretaria ou Direção, **quero** marcar as provas de cada turma no calendário, **para** que as famílias saibam com antecedência o dia e a matéria.
+**Como** Secretaria, Supervisão ou Direção, **quero** marcar as provas de cada turma no calendário, **para** que as famílias saibam com antecedência o dia e a matéria.
 Requisitos: RF-ACA-019, RF-POR-002.
 
 ```gherkin
@@ -569,6 +575,12 @@ Cenário: Rascunho
   Dado uma prova em rascunho
   Quando o responsável abre o portal
   Então a prova não aparece
+
+Cenário: Aviso à família
+  Dado duas provas do 5º A publicadas de uma vez
+  Quando a publicação é salva
+  Então o responsável recebe uma única mensagem com as duas provas
+  E recebe outra se uma delas mudar ou sair do calendário
 ```
 
 ## 8. Financeiro essencial (FIN)

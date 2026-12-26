@@ -11,6 +11,8 @@ from django.utils import timezone
 from django_tenants.utils import schema_context
 
 from apps.access.models import Permission, Role, RoleAssignment
+from apps.access.services import RoleInput, assign_role, create_role
+from apps.core.exceptions import PermissionDeniedError
 from conftest import DEFAULT_PASSWORD, enable_mfa, next_totp, tenant_host
 
 pytestmark = pytest.mark.postgres
@@ -121,8 +123,6 @@ def test_cannot_change_own_roles(tenants: list[Any], admin: tuple[Any, str], api
 
 
 def test_cannot_grant_permissions_not_owned(tenants: list[Any], make_member: Any, api: Any) -> None:
-    from apps.access.services import RoleInput, create_role
-
     alpha = tenants[0]
     with schema_context(alpha.schema_name):
         admin_user = make_member(alpha, roles=("admin",))
@@ -141,6 +141,40 @@ def test_cannot_grant_permissions_not_owned(tenants: list[Any], make_member: Any
         f"/api/v1/access/users/{admin_user.id}/status/", {"status": "suspended"}, format="json", HTTP_HOST=host
     )
     assert response.status_code == 403
+
+
+def test_admin_assigns_counselor_without_holding_health_write(
+    tenants: list[Any], admin: tuple[Any, str], make_member: Any, api: Any
+) -> None:
+    from apps.access.selectors import effective_access
+
+    alpha = tenants[0]
+    user, secret = admin
+    host = _session(api, alpha, user, secret)
+    target = make_member(alpha, roles=("teacher",))
+    url = f"/api/v1/access/users/{target.id}"
+    granted = api.post(f"{url}/roles/", {"role": "counselor"}, format="json", HTTP_HOST=host)
+    assert granted.status_code == 201, granted.content
+    with schema_context(alpha.schema_name):
+        assert not effective_access(user.id).has("people.health.manage")
+        assignment = RoleAssignment.objects.get(user_id=target.id, role__code="counselor")
+    for status in ("suspended", "active"):  # quem atribui também administra o usuário
+        response = api.post(f"{url}/status/", {"status": status}, format="json", HTTP_HOST=host)
+        assert response.status_code == 204, response.content
+    assert api.delete(f"{url}/roles/{assignment.id}/", HTTP_HOST=host).status_code == 204
+
+    # A exceção não vale para perfil personalizado, para o próprio usuário, nem para quem não é administrador.
+    body = {"code": "saude", "name": "Saúde", "permissions": ["people.health.manage"]}
+    custom = api.post("/api/v1/access/roles/", body, format="json", HTTP_HOST=host)
+    assert custom.json()["code"] == "cannot_grant_permission"
+    own = api.post(f"/api/v1/access/users/{user.id}/roles/", {"role": "counselor"}, format="json", HTTP_HOST=host)
+    assert own.json()["code"] == "cannot_change_own_roles"
+    with schema_context(alpha.schema_name):
+        everything = sorted(effective_access(user.id).permissions)
+        create_role(RoleInput("quase_admin", "Quase admin", "", everything), actor_id=user.id)
+    manager = make_member(alpha, roles=("quase_admin",))
+    with schema_context(alpha.schema_name), pytest.raises(PermissionDeniedError):
+        assign_role(user_id=target.id, role_code="counselor", unit_id=None, actor_id=manager.id)
 
 
 def test_system_roles_are_immutable(tenants: list[Any], admin: tuple[Any, str], api: Any) -> None:

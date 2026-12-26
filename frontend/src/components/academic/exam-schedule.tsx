@@ -40,7 +40,8 @@ function PublishField({ defaultChecked }: { defaultChecked: boolean }) {
       <span>
         Publicar no portal
         <span className="text-text-muted block">
-          Alunos, responsáveis e professores passam a ver. Desmarcado, fica em rascunho.
+          Alunos, responsáveis e professores passam a ver. Alunos e responsáveis são avisados agora
+          e a cada mudança. Desmarcado, fica em rascunho.
         </span>
       </span>
     </label>
@@ -413,7 +414,11 @@ export function ExamSchedule({
         open={removing !== null}
         onOpenChange={(value) => (value ? undefined : setRemoving(null))}
         title={`Remover ${removing?.name ?? "prova"} de ${removing?.subject_name ?? ""}?`}
-        consequence="A prova sai do calendário e do portal. A remoção fica registrada na auditoria."
+        consequence={
+          removing?.is_published
+            ? "A prova sai do calendário e do portal, e alunos e responsáveis são avisados. A remoção fica registrada na auditoria."
+            : "A prova sai do calendário. A remoção fica registrada na auditoria."
+        }
         confirmLabel="Remover prova"
         destructive
         loading={action.pending}
@@ -423,7 +428,7 @@ export function ExamSchedule({
         open={publishing}
         onOpenChange={setPublishing}
         title={`Publicar ${drafts.length} prova(s)?`}
-        consequence="Alunos, responsáveis e professores das turmas passam a ver estas provas. São as provas em rascunho da lista, conforme os filtros."
+        consequence="Alunos, responsáveis e professores das turmas passam a ver estas provas, e alunos e responsáveis são avisados. São as provas em rascunho da lista, conforme os filtros."
         confirmLabel="Publicar provas"
         loading={action.pending}
         onConfirm={publish}

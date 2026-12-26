@@ -2,14 +2,14 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-25 · C6.4 em revisão
+**Última atualização:** 2026-12-25 · C6 concluído; próximo ciclo: C7
 
 ## Etapas
 
 | Etapa | Situação |
 |---|---|
 | 1 Descoberta · 2 Requisitos · 3 Arquitetura · 4 Dados · 5 Roadmap · 6 Protótipos | Aprovadas (ADRs 0001–0020 aceitos) |
-| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3, C3.4, C4.1, C4.2, C4.3, C4.4, C5.1, C5.2, C5.3, C6.1, C6.2 e C6.3 aprovados, com o novo visual, o menu por categoria e o calendário de provas (ADRs 0021 a 0041 aceitos); C6.4 em revisão (ADR-0042 e ADR-0043 propostos) |
+| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3, C3.4, C4.1, C4.2, C4.3, C4.4, C5.1, C5.2, C5.3, C6.1, C6.2, C6.3 e C6.4 aprovados, com o novo visual, o menu por categoria e o calendário de provas (ADRs 0021 a 0043 aceitos); C7 a iniciar |
 | 8 Qualidade e implantação | Não iniciada |
 
 ## Ciclo C1A dividido em duas entregas
@@ -87,7 +87,7 @@ Bolsas e descontos (RF-MAT-011) e o spike do gateway (ADR-0017) passaram para ju
 | **C6.1** | App `finance`: planos de pagamento, geração de parcelas e ajuste nas movimentações; telas | RF-FIN-001, RF-FIN-002, RF-FIN-014; ADR-0039 — **Aprovado** ([financeiro.md](docs/modulos/financeiro.md)) |
 | **C6.2** | Descontos e bolsas com alçada, encargos, baixa manual, estorno e bloqueio da rematrícula por débito | RF-FIN-003, RF-FIN-006, RF-MAT-011, RN-MAT-003; ADR-0040 — **Aprovado** ([financeiro.md](docs/modulos/financeiro.md)) |
 | **C6.3** | Gateway (boleto, PIX, webhook) e Financeiro no portal. Homologação do Asaas **depende de conta de sandbox aberta pelo Product Owner** | RF-FIN-004, RF-FIN-005, RF-POR-003; ADR-0017, ADR-0041 — **Aprovado** ([financeiro.md](docs/modulos/financeiro.md)) |
-| **C6.4** | Régua de cobrança, saldos em aberto importados e inadimplência no painel | RF-FIN-008, RF-IMP-003; ADR-0042, ADR-0043 — **Em revisão** ([financeiro.md](docs/modulos/financeiro.md), [importacao.md](docs/modulos/importacao.md)) |
+| **C6.4** | Régua de cobrança, saldos em aberto importados e inadimplência no painel | RF-FIN-008, RF-IMP-003; ADR-0042, ADR-0043 — **Aprovado** ([financeiro.md](docs/modulos/financeiro.md), [importacao.md](docs/modulos/importacao.md)) |
 
 Depois do C6, o Product Owner quer um **assistente de IA** no sistema (o roadmap previa a R4). Proposta: só consulta, uso interno, com as permissões do próprio usuário. Exige ADR próprio e avaliação do DPO antes de enviar dados a um provedor.
 
@@ -221,6 +221,11 @@ Resultado do C1B.2 em 2026-12-18:
 - Dependências entre módulos.
 - Tag da imagem `axllent/mailpit:v1.29` (não conferida sem Docker).
 
+## A VALIDAR (decisões de 2026-12-25)
+
+- Perfil Supervisão escolar: consultas além do calendário de provas e MFA opcional.
+- DPO: nome do aluno e disciplinas no e-mail do calendário de provas.
+
 ## A VALIDAR (C6.3)
 
 - ADR-0041.
@@ -275,7 +280,7 @@ Resultado do C1B.2 em 2026-12-18:
 - Aula só em dia letivo: reposição exige evento letivo no calendário.
 - Falta justificada conta como falta, sem abono automático, inclusive nos casos previstos em lei (Jurídico).
 - Quem pode ler o motivo da falta (DPO); prazo de lançamento do professor.
-- O Administrador corrige diários com justificativa, por causa da RN-IAM-006. Pelo mesmo motivo, ele **não consegue** atribuir o perfil Orientação (falta `people.health.manage`): decidir entre dar essa permissão ao Administrador ou abrir exceção na regra.
+- O Administrador corrige diários com justificativa, por causa da RN-IAM-006. A atribuição do perfil Orientação foi resolvida em 2026-12-25 por exceção na regra (ADR-0007).
 
 ## A VALIDAR (C4.4)
 
@@ -308,7 +313,7 @@ Resultado do C1B.2 em 2026-12-18:
 - Laudo médico, decisão judicial e "outro" não podem ser exigidos.
 - Texto do contrato: responsabilidade do jurídico de cada escola.
 - Adaptador real (Clicksign ou ZapSign): depende das contas de sandbox.
-- Portão `security` do CI reprovado pela CVE-2026-137940 do `pillow` (via `reportlab`), sem correção publicada: decidir a exceção temporária (ADR-0033).
+- Exceção do `pillow` (CVE-2026-137940) no portão `security`, aprovada em 2026-12-25 e **válida até 2027-03-31**: atualizar o pacote quando houver correção (ADR-0033).
 
 ## A VALIDAR (C4.1)
 
@@ -393,5 +398,5 @@ Resultado do C1B.2 em 2026-12-18:
 ## Próximos passos
 
 1. Respostas aos itens A VALIDAR pendentes.
-2. Conta de sandbox do Asaas (Product Owner), para homologar a C6.3; depois, C6.4.
-3. Abrir as contas de sandbox da Clicksign e da ZapSign (Product Owner), para escrever o adaptador real.
+2. C7 (LGPD e relatórios), com a exportação dos inadimplentes.
+3. Em **2026-12-28**, o Product Owner abre as contas de sandbox do Asaas (homologar a C6.3) e do provedor de assinatura, Clicksign ou ZapSign (escrever o adaptador real).

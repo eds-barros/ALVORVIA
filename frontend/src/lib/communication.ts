@@ -25,6 +25,7 @@ const CATEGORIES: Record<string, string> = {
   grades: "Correções de resultado",
   payments: "Pagamentos",
   billing: "Lembretes de pagamento",
+  exams: "Calendário de provas",
 };
 
 export const channelLabel = (value: string) => CHANNELS[value] ?? value;

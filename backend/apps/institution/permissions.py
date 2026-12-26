@@ -14,7 +14,7 @@ PERMISSIONS = [
     PermissionDef(
         "institution.calendar.view",
         "Consultar períodos letivos, etapas e calendário",
-        roles=("director", "secretary", "finance", "teacher", "counselor", "student", "guardian"),
+        roles=("director", "supervisor", "secretary", "finance", "teacher", "counselor", "student", "guardian"),
     ),
     PermissionDef(
         "institution.calendar.manage",

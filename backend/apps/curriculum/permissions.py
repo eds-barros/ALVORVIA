@@ -2,7 +2,7 @@
 
 A matriz de perfis (docs/requisitos/perfis.md §4) não tem linha para a estrutura acadêmica.
 Proposta A VALIDAR: a Secretaria cadastra (HU-CAD-007) e a Direção/Coordenação também, por ser
-gestão pedagógica; Professor e Orientação consultam.
+gestão pedagógica; Supervisão, Professor e Orientação consultam.
 """
 
 from apps.core.permissions_catalog import PermissionDef
@@ -11,7 +11,7 @@ PERMISSIONS = [
     PermissionDef(
         "curriculum.structure.view",
         "Consultar cursos, matrizes curriculares e disciplinas",
-        roles=("director", "secretary", "teacher", "counselor"),
+        roles=("director", "supervisor", "secretary", "teacher", "counselor"),
     ),
     PermissionDef(
         "curriculum.structure.manage",
@@ -21,7 +21,7 @@ PERMISSIONS = [
     PermissionDef(
         "curriculum.class.view",
         "Consultar turmas, turmas-disciplina e professores alocados",
-        roles=("director", "secretary", "counselor"),
+        roles=("director", "supervisor", "secretary", "counselor"),
     ),
     PermissionDef(
         "curriculum.class.manage",

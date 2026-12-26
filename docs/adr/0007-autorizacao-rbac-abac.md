@@ -35,6 +35,12 @@ App `access` (tenant) com `Permission` (código `<modulo>.<recurso>.<acao>`, dec
 
 - Necessário manter catálogo de permissões sincronizado (migração de dados por app)
 
+**Exceção à RN-IAM-006 (aprovada em 2026-12-25)**
+
+- Ninguém concede permissão que não possui. O Administrador não tem `people.health.manage` e, por isso, não conseguia atribuir a Orientação.
+- A permissão marcada com `admin_delegates=True` no catálogo pode ser concedida e retirada por quem tem o perfil Administrador, **só por meio dos perfis padrão** e dentro das unidades dele. Perfis personalizados com essa permissão e a autoatribuição continuam recusados.
+- Risco: um Administrador mal-intencionado pode atribuir a Orientação a outra conta sob seu controle. A atribuição fica na auditoria, e o perfil exige MFA.
+
 **Ações decorrentes**
 
 - Matriz de permissões em `docs/seguranca/matriz-permissoes.md` gerada a partir do catálogo

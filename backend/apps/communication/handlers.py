@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from datetime import date
 
 from django.utils import timezone
 
@@ -136,5 +137,41 @@ def payment_received(event: OutboxEvent) -> None:
             body=(f"Recebemos o pagamento {what} de {student.name}.\n\nVeja os detalhes no portal, em Financeiro."),
             push_body="Um pagamento foi confirmado. Abra o ALVORVIA para ver.",
             url="/portal/financeiro",
+        ),
+    )
+
+
+_EXAM_TEXTS = {
+    "published": ("Provas marcadas", "A escola marcou provas para", "Há provas novas no calendário."),
+    "changed": ("Prova alterada", "A escola alterou a prova de", "Uma prova do calendário mudou."),
+    "removed": (
+        "Prova retirada do calendário",
+        "A escola retirou do calendário a prova de",
+        "Uma prova saiu do calendário.",
+    ),
+}
+
+
+@on_event("ExamCalendarChanged")
+def exam_calendar_changed(event: OutboxEvent) -> None:
+    """Avisa o aluno e os responsáveis: uma mensagem por aluno, com todas as provas da operação (HU-ACA-007)."""
+    student = student_info(uuid.UUID(event.payload["student_id"]))
+    if student is None:
+        return
+    title, intro, push = _EXAM_TEXTS[event.payload["kind"]]
+    lines = []
+    for exam in event.payload["exams"]:
+        hour = f", às {exam['start_time']}" if exam["start_time"] else ""
+        lines.append(f"- {exam['subject_name']}: {exam['name']}, {date.fromisoformat(exam['date']):%d/%m/%Y}{hour}")
+    notify(
+        portal_user_ids(student.id, timezone.localdate()),
+        Notice(
+            category=Category.EXAMS,
+            source_type=event.event_type,
+            source_id=event.id,
+            title=title,
+            body=f"{intro} {student.name}:\n\n" + "\n".join(lines) + "\n\nVeja o calendário no portal, em Acadêmico.",
+            push_body=f"{push} Abra o ALVORVIA para ver.",
+            url="/portal/academico",
         ),
     )

@@ -13695,6 +13695,7 @@ components:
       - grades
       - payments
       - billing
+      - exams
       type: string
       description: |-
         * `announcement` - Comunicados
@@ -13702,6 +13703,7 @@ components:
         * `grades` - Correções de resultado
         * `payments` - Pagamentos
         * `billing` - Lembretes de pagamento
+        * `exams` - Calendário de provas
     NotificationChannelEnum:
       enum:
       - email

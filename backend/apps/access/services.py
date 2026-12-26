@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
 
 from django.db import transaction
 from django.db.models import F
 
+from apps.access.catalog import delegated_to_admin
 from apps.access.models import Permission, Role, RoleAssignment, RolePermission, UserAccessState
 from apps.access.selectors import EffectiveAccess, bump_epoch, effective_access
 from apps.audit.interfaces import AuditAction, record
@@ -16,6 +18,7 @@ from apps.core.exceptions import ConflictError, DomainError, NotFoundError, Perm
 from apps.institution.interfaces import unit_exists
 
 MANAGE_USERS = "access.user.manage"
+ADMIN_ROLE = "admin"
 
 
 def bump_roles_version(user_id: uuid.UUID) -> None:
@@ -23,6 +26,20 @@ def bump_roles_version(user_id: uuid.UUID) -> None:
     updated = UserAccessState.objects.filter(user_id=user_id).update(roles_version=F("roles_version") + 1)
     if not updated:
         UserAccessState.objects.create(user_id=user_id, roles_version=2)
+
+
+def grantable_beyond_own(actor: EffectiveAccess, roles: Iterable[Role]) -> set[str]:
+    """Exceção da RN-IAM-006 aprovada em 2026-12-25: o Administrador atribui e retira perfis padrão com
+    permissões que ele não tem (a Orientação, por causa dos dados de saúde).
+
+    Vale só para perfis padrão: a mesma permissão em perfil personalizado continua recusada.
+    """
+    if ADMIN_ROLE not in actor.roles:
+        return set()
+    standard = [r.id for r in roles if r.is_system]
+    return delegated_to_admin() & set(
+        RolePermission.objects.filter(role_id__in=standard).values_list("permission_id", flat=True)
+    )
 
 
 def _assert_can_grant(actor: EffectiveAccess, permission_codes: set[str], unit_id: uuid.UUID | None) -> None:
@@ -159,7 +176,8 @@ def assign_role(
         if actor_id == user_id:
             raise PermissionDeniedError("Você não pode alterar os próprios perfis.", code="cannot_change_own_roles")
         perms = set(RolePermission.objects.filter(role=role).values_list("permission_id", flat=True))
-        _assert_can_grant(effective_access(actor_id, use_cache=False), perms | {MANAGE_USERS}, unit_id)
+        actor = effective_access(actor_id, use_cache=False)
+        _assert_can_grant(actor, (perms - grantable_beyond_own(actor, [role])) | {MANAGE_USERS}, unit_id)
     if valid_from and valid_until and valid_until < valid_from:
         raise DomainError("Vigência inválida.", code="invalid_validity")
     if RoleAssignment.objects.filter(user_id=user_id, role=role, unit_id=unit_id).exists():
@@ -193,7 +211,9 @@ def revoke_assignment(assignment_id: uuid.UUID, *, actor_id: uuid.UUID) -> None:
     if assignment.user_id == actor_id:
         raise PermissionDeniedError("Você não pode alterar os próprios perfis.", code="cannot_change_own_roles")
     perms = set(RolePermission.objects.filter(role=assignment.role).values_list("permission_id", flat=True))
-    _assert_can_grant(effective_access(actor_id, use_cache=False), perms | {MANAGE_USERS}, assignment.unit_id)
+    actor = effective_access(actor_id, use_cache=False)
+    allowed = grantable_beyond_own(actor, [assignment.role])
+    _assert_can_grant(actor, (perms - allowed) | {MANAGE_USERS}, assignment.unit_id)
     _remove(assignment)
 
 

@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito (aprovado em 2026-12-25) |
 | Data | 2026-12-25 |
 | Decisores | Arquitetura, Product Owner, Financeiro, Jurídico, DPO |
 | Requisitos relacionados | RF-FIN-008, RF-COM-003, RN-FIN-009, RN-CAD-005, HU-FIN-005, ADR-0030, ADR-0040 |

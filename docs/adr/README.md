@@ -47,8 +47,8 @@ Ciclo de vida: **Proposto** → **Aceito** → (**Substituído por ADR-XXXX** | 
 | [0039](0039-planos-de-pagamento-e-parcelas-recalculadas-pelo-historico.md) | Gerar as parcelas na efetivação da matrícula e recalculá-las pelo histórico de movimentações | Aceito | 2026-12-24 |
 | [0040](0040-descontos-com-alcada-encargos-e-baixa-por-lancamento.md) | Conceder descontos com alçada sobre o total da matrícula, calcular encargos na data do pagamento e estornar por lançamento contrário | Aceito | 2026-12-24 |
 | [0041](0041-cobranca-no-gateway-acompanha-a-parcela.md) | Emitir uma cobrança por parcela no gateway, conferir o pagamento por consulta e baixar sozinho só o valor certo | Aceito | 2026-12-24 |
-| [0042](0042-regua-de-cobranca-por-responsavel-e-etapa.md) | Enviar uma mensagem de cobrança por responsável e etapa, só em horário de contato, com a trava de repetição no banco | Proposto | 2026-12-25 |
-| [0043](0043-saldos-importados-como-parcelas-sem-matricula.md) | Importar saldos de outro sistema como parcelas sem matrícula e sem encargos novos | Proposto | 2026-12-25 |
+| [0042](0042-regua-de-cobranca-por-responsavel-e-etapa.md) | Enviar uma mensagem de cobrança por responsável e etapa, só em horário de contato, com a trava de repetição no banco | Aceito | 2026-12-25 |
+| [0043](0043-saldos-importados-como-parcelas-sem-matricula.md) | Importar saldos de outro sistema como parcelas sem matrícula e sem encargos novos | Aceito | 2026-12-25 |
 
 ## ADRs previstos
 

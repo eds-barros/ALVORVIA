@@ -11,7 +11,7 @@ PERMISSIONS = [
     PermissionDef(
         "academic.diary.view",
         "Consultar diários e a frequência das unidades",
-        roles=("director", "secretary", "counselor"),
+        roles=("director", "supervisor", "secretary", "counselor"),
     ),
     PermissionDef(
         "academic.diary.edit",
@@ -41,6 +41,6 @@ PERMISSIONS = [
     PermissionDef(
         "academic.exam.manage",
         "Montar e publicar o calendário de provas",
-        roles=("director", "secretary"),
+        roles=("director", "supervisor", "secretary"),
     ),
 ]
