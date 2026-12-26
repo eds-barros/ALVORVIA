@@ -13,3 +13,7 @@ class CommunicationConfig(AppConfig):
 
     def ready(self) -> None:
         from apps.communication import handlers  # noqa: F401 (registra os handlers de eventos)
+        from apps.communication.personal_data import CommunicationData
+        from apps.core.personal_data import register_personal_data
+
+        register_personal_data(CommunicationData())

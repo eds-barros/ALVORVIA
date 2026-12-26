@@ -4,6 +4,19 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C7.1 (2026-12-26)
+
+- Privacidade: pedidos dos titulares com protocolo e prazo, no portal ou registrados pela escola; relatório em PDF e JSON; resposta, recusa e histórico (RF-POR-011, HU-POR-004).
+- Eliminação de dados em todos os módulos, na mesma transação, com a lista do que foi eliminado e mantido (RF-CAD-016, HU-CAD-008).
+- Termos de consentimento por finalidade e versão, com autorização e revogação no portal (RN-LGPD-003).
+- Perfil padrão Encarregado de dados, com MFA obrigatório; permissões `privacy.request.manage` e `privacy.consent.manage`; parâmetros `privacy.request_days` e `privacy.report_days`; preferência "Privacidade e dados pessoais".
+- Pedido em aberto ou fora do prazo no painel de início; ADR-0044 (proposto).
+
+### Alterado — ciclo C7.1
+
+- A anonimização pelo cadastro também é bloqueada por parcela em aberto, matrícula em andamento, pré-matrícula em análise e pedido de titular em andamento. Sem registro a manter, elimina também nome, nascimento, CPF e documentos.
+- Documentos eliminados saem também do armazenamento.
+
 ### Adicionado — decisões do Product Owner (2026-12-25)
 
 - Aviso por e-mail e push ao aluno e aos responsáveis quando uma prova é publicada, alterada ou retirada do calendário; preferência "Calendário de provas" (HU-ACA-007).

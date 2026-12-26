@@ -26,6 +26,7 @@ const GROUPS: Record<string, string> = {
   finance: "Financeiro",
   registration: "Matrícula",
   enrollment: "Matrícula",
+  privacy: "Privacidade",
 };
 
 const INVALID: BffError = {

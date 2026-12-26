@@ -14,6 +14,7 @@ from apps.documents.services import (
     delete_document,
     download_url,
     publish_template,
+    purge_document,
     read_document,
     transfer_document,
 )
@@ -64,6 +65,7 @@ __all__ = [
     "download_url",
     "find_document",
     "publish_template",
+    "purge_document",
     "read_document",
     "transfer_document",
     "versions_of",

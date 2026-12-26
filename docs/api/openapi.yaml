@@ -8791,6 +8791,475 @@ paths:
               schema:
                 $ref: '#/components/schemas/PortalStudent'
           description: ''
+  /api/v1/privacy/consents/{consent_id}/revoke/:
+    post:
+      operationId: privacy_consent_revoke
+      parameters:
+      - in: path
+        name: consent_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - privacy
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Reason'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Reason'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/privacy/portal/:
+    get:
+      operationId: privacy_portal
+      tags:
+      - privacy
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalPrivacy'
+          description: ''
+  /api/v1/privacy/portal/consents/:
+    post:
+      operationId: privacy_portal_grant
+      tags:
+      - privacy
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Grant'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Grant'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Grant'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/privacy/portal/consents/{consent_id}/revoke/:
+    post:
+      operationId: privacy_portal_revoke
+      parameters:
+      - in: path
+        name: consent_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - privacy
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/privacy/portal/requests/:
+    post:
+      operationId: privacy_portal_request_create
+      tags:
+      - privacy
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RequestCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RequestCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalRequest'
+          description: ''
+  /api/v1/privacy/portal/requests/{request_id}/files/{extension}/:
+    post:
+      operationId: privacy_portal_download
+      parameters:
+      - in: path
+        name: extension
+        schema:
+          type: string
+          pattern: ^pdf|json$
+        required: true
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - privacy
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/File'
+          description: ''
+  /api/v1/privacy/requests/:
+    get:
+      operationId: privacy_requests
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - closed
+          - overdue
+          - running
+      tags:
+      - privacy
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrivacyRequestPage'
+          description: ''
+    post:
+      operationId: privacy_request_create
+      tags:
+      - privacy
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RequestCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RequestCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestDetail'
+          description: ''
+  /api/v1/privacy/requests/{request_id}/:
+    get:
+      operationId: privacy_request
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - privacy
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestDetail'
+          description: ''
+  /api/v1/privacy/requests/{request_id}/answer/:
+    post:
+      operationId: privacy_request_answer
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - privacy
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Resolution'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Resolution'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Resolution'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestDetail'
+          description: ''
+  /api/v1/privacy/requests/{request_id}/erase/:
+    post:
+      operationId: privacy_request_erase
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - privacy
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Reason'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Reason'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestDetail'
+          description: ''
+  /api/v1/privacy/requests/{request_id}/files/{extension}/:
+    post:
+      operationId: privacy_request_download
+      parameters:
+      - in: path
+        name: extension
+        schema:
+          type: string
+          pattern: ^pdf|json$
+        required: true
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      tags:
+      - privacy
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/File'
+          description: ''
+  /api/v1/privacy/requests/{request_id}/reject/:
+    post:
+      operationId: privacy_request_reject
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - privacy
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Resolution'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Resolution'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Resolution'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestDetail'
+          description: ''
+  /api/v1/privacy/requests/{request_id}/report/:
+    post:
+      operationId: privacy_request_report
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - privacy
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestDetail'
+          description: ''
+  /api/v1/privacy/requests/{request_id}/start/:
+    post:
+      operationId: privacy_request_start
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - privacy
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestDetail'
+          description: ''
+  /api/v1/privacy/requests/summary/:
+    get:
+      operationId: privacy_requests_summary
+      tags:
+      - privacy
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestSummary'
+          description: ''
+  /api/v1/privacy/terms/:
+    get:
+      operationId: privacy_terms
+      tags:
+      - privacy
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Term'
+          description: ''
+    post:
+      operationId: privacy_term_publish
+      tags:
+      - privacy
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TermWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TermWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TermWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Term'
+          description: ''
+  /api/v1/privacy/terms/{term_id}/consents/:
+    get:
+      operationId: privacy_term_consents
+      parameters:
+      - in: path
+        name: term_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - privacy
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentPage'
+          description: ''
+  /api/v1/privacy/terms/{term_id}/retire/:
+    post:
+      operationId: privacy_term_retire
+      parameters:
+      - in: path
+        name: term_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - privacy
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Term'
+          description: ''
   /api/v1/webhooks/{provider}/{token}/:
     post:
       operationId: signature_webhook
@@ -10346,6 +10815,51 @@ components:
       required:
       - subject_id
       - workload_hours
+    ConsentPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsentRow'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    ConsentRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        subject_name:
+          type: string
+        granted_by_name:
+          type: string
+        granted_at:
+          type: string
+          format: date-time
+        revoked_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - granted_at
+      - granted_by_name
+      - id
+      - revoked_at
+      - subject_name
     Contact:
       type: object
       properties:
@@ -10801,6 +11315,40 @@ components:
       required:
       - code
       - valid_from_year
+    DataSubjectRequestChannelEnum:
+      enum:
+      - portal
+      - in_person
+      type: string
+      description: |-
+        * `portal` - Portal
+        * `in_person` - Recebido pela escola
+    DataSubjectRequestKindEnum:
+      enum:
+      - access
+      - correction
+      - portability
+      - erasure
+      - information
+      type: string
+      description: |-
+        * `access` - Acesso aos dados
+        * `correction` - Correção
+        * `portability` - Portabilidade
+        * `erasure` - Eliminação
+        * `information` - Informação sobre o uso dos dados
+    DataSubjectRequestStatusEnum:
+      enum:
+      - open
+      - in_progress
+      - answered
+      - rejected
+      type: string
+      description: |-
+        * `open` - Aberto
+        * `in_progress` - Em atendimento
+        * `answered` - Atendido
+        * `rejected` - Recusado
     Debtor:
       type: object
       properties:
@@ -11674,6 +12222,20 @@ components:
       - class_group_id
       - financial_guardian_id
       - student_id
+    ErasureSummary:
+      type: object
+      properties:
+        removed:
+          type: array
+          items:
+            type: string
+        kept:
+          type: array
+          items:
+            type: string
+      required:
+      - kept
+      - removed
     Event:
       type: object
       properties:
@@ -11998,6 +12560,19 @@ components:
           default: ''
       required:
       - scores
+    File:
+      type: object
+      properties:
+        url:
+          type: string
+        expires_in:
+          type: integer
+        filename:
+          type: string
+      required:
+      - expires_in
+      - filename
+      - url
     FileUpload:
       type: object
       properties:
@@ -12323,6 +12898,18 @@ components:
         * `half_up` - Arredonda 5 para cima
         * `truncate` - Corta as casas excedentes
         * `half_step` - Aproxima para o meio ponto
+    Grant:
+      type: object
+      properties:
+        term_id:
+          type: string
+          format: uuid
+        person_id:
+          type: string
+          format: uuid
+      required:
+      - person_id
+      - term_id
     GuardianOption:
       type: object
       properties:
@@ -13696,6 +14283,7 @@ components:
       - payments
       - billing
       - exams
+      - privacy
       type: string
       description: |-
         * `announcement` - Comunicados
@@ -13704,6 +14292,7 @@ components:
         * `payments` - Pagamentos
         * `billing` - Lembretes de pagamento
         * `exams` - Calendário de provas
+        * `privacy` - Privacidade e dados pessoais
     NotificationChannelEnum:
       enum:
       - email
@@ -15219,6 +15808,45 @@ components:
       - permissions
       - roles
       - user_id
+    PortalConsent:
+      type: object
+      properties:
+        term_id:
+          type: string
+          format: uuid
+        purpose:
+          type: string
+        version:
+          type: integer
+        body:
+          type: string
+        is_active:
+          type: boolean
+          description: 'Falso: não é mais oferecido, mas pode ser revogado'
+        person_id:
+          type: string
+          format: uuid
+        subject_name:
+          type: string
+        consent_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Nulo: ainda não aceitou esta versão'
+        granted_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - body
+      - consent_id
+      - granted_at
+      - is_active
+      - person_id
+      - purpose
+      - subject_name
+      - term_id
+      - version
     PortalContext:
       type: object
       properties:
@@ -15515,6 +16143,28 @@ components:
       - current
       - domain
       - name
+    PortalPrivacy:
+      type: object
+      properties:
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/PortalSubject'
+        request_days:
+          type: integer
+        requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/PortalRequest'
+        consents:
+          type: array
+          items:
+            $ref: '#/components/schemas/PortalConsent'
+      required:
+      - consents
+      - request_days
+      - requests
+      - subjects
     PortalReEnrollment:
       type: object
       properties:
@@ -15599,6 +16249,50 @@ components:
       - result
       - stages
       - subjects
+    PortalRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        protocol:
+          type: string
+        kind:
+          $ref: '#/components/schemas/DataSubjectRequestKindEnum'
+        status:
+          $ref: '#/components/schemas/DataSubjectRequestStatusEnum'
+        subject_name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        due_date:
+          type: string
+          format: date
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        resolution:
+          type: string
+        can_download:
+          type: boolean
+        result_expires_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - can_download
+      - closed_at
+      - created_at
+      - due_date
+      - id
+      - kind
+      - protocol
+      - resolution
+      - result_expires_at
+      - status
+      - subject_name
     PortalStudent:
       type: object
       properties:
@@ -15629,6 +16323,20 @@ components:
       - relationship
       - status
       - unit_name
+    PortalSubject:
+      type: object
+      properties:
+        person_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        is_self:
+          type: boolean
+      required:
+      - is_self
+      - name
+      - person_id
     PortalSubjectFrequency:
       type: object
       properties:
@@ -16075,6 +16783,28 @@ components:
       - school_name
       - state
       - year
+    PrivacyRequestPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequestRow'
+      required:
+      - count
+      - next
+      - previous
+      - results
     Program:
       type: object
       properties:
@@ -16287,6 +17017,14 @@ components:
         * `yellow` - Amarela
         * `indigenous` - Indígena
         * `not_declared` - Não declarada
+    Reason:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
     RecipientStatus:
       type: object
       properties:
@@ -16533,6 +17271,218 @@ components:
       - final
       - stages
       - subject_name
+    RequestCreate:
+      type: object
+      properties:
+        person_id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/DataSubjectRequestKindEnum'
+        details:
+          type: string
+          default: ''
+          maxLength: 2000
+      required:
+      - kind
+      - person_id
+    RequestDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        protocol:
+          type: string
+        kind:
+          $ref: '#/components/schemas/DataSubjectRequestKindEnum'
+        status:
+          $ref: '#/components/schemas/DataSubjectRequestStatusEnum'
+        channel:
+          $ref: '#/components/schemas/DataSubjectRequestChannelEnum'
+        subject_name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        due_date:
+          type: string
+          format: date
+        is_overdue:
+          type: boolean
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        subject_person_id:
+          type: string
+          format: uuid
+        subject_exists:
+          type: boolean
+          description: Falso depois da eliminação
+        requester_name:
+          type: string
+          description: Vazio nos pedidos recebidos pela escola
+        requester_is_entitled:
+          type: boolean
+          description: Falso se o vínculo com o titular deixou de valer
+        details:
+          type: string
+        resolution:
+          type: string
+        has_report:
+          type: boolean
+        result_expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        erased_at:
+          type: string
+          format: date-time
+          nullable: true
+        erasure:
+          allOf:
+          - $ref: '#/components/schemas/ErasureSummary'
+          nullable: true
+        review_notes:
+          type: array
+          items:
+            type: string
+          description: Avisos para quem atende
+        blockers:
+          type: array
+          items:
+            type: string
+          description: O que impede a eliminação
+        retentions:
+          type: array
+          items:
+            type: string
+          description: O que será mantido (AV-09)
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequestStep'
+      required:
+      - blockers
+      - channel
+      - closed_at
+      - created_at
+      - details
+      - due_date
+      - erased_at
+      - erasure
+      - events
+      - has_report
+      - id
+      - is_overdue
+      - kind
+      - protocol
+      - requester_is_entitled
+      - requester_name
+      - resolution
+      - result_expires_at
+      - retentions
+      - review_notes
+      - status
+      - subject_exists
+      - subject_name
+      - subject_person_id
+    RequestRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        protocol:
+          type: string
+        kind:
+          $ref: '#/components/schemas/DataSubjectRequestKindEnum'
+        status:
+          $ref: '#/components/schemas/DataSubjectRequestStatusEnum'
+        channel:
+          $ref: '#/components/schemas/DataSubjectRequestChannelEnum'
+        subject_name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        due_date:
+          type: string
+          format: date
+        is_overdue:
+          type: boolean
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - channel
+      - closed_at
+      - created_at
+      - due_date
+      - id
+      - is_overdue
+      - kind
+      - protocol
+      - status
+      - subject_name
+    RequestStep:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/RequestStepKindEnum'
+        title:
+          type: string
+        note:
+          type: string
+        actor_name:
+          type: string
+          description: Vazio quando foi o sistema
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - actor_name
+      - created_at
+      - kind
+      - note
+      - title
+    RequestStepKindEnum:
+      enum:
+      - opened
+      - started
+      - report
+      - erased
+      - answered
+      - rejected
+      - files_purged
+      - access_ended
+      type: string
+      description: |-
+        * `opened` - Pedido aberto
+        * `started` - Atendimento iniciado
+        * `report` - Relatório gerado
+        * `erased` - Dados eliminados
+        * `answered` - Pedido atendido
+        * `rejected` - Pedido recusado
+        * `files_purged` - Arquivos eliminados
+        * `access_ended` - Acesso ao portal encerrado
+    RequestSummary:
+      type: object
+      properties:
+        running:
+          type: integer
+        overdue:
+          type: integer
+        next_due_date:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - next_due_date
+      - overdue
+      - running
     RequiredDocument:
       type: object
       properties:
@@ -16633,6 +17583,14 @@ components:
           default: prerequisite
       required:
       - required_id
+    Resolution:
+      type: object
+      properties:
+        resolution:
+          type: string
+          maxLength: 4000
+      required:
+      - resolution
     ReviewReasonEnum:
       enum:
       - amount
@@ -18459,6 +19417,48 @@ components:
         * `active` - active
         * `suspended` - suspended
         * `cancelled` - cancelled
+    Term:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        purpose:
+          type: string
+        version:
+          type: integer
+        body:
+          type: string
+        published_at:
+          type: string
+          format: date-time
+        is_active:
+          type: boolean
+        active_consents:
+          type: integer
+        revoked_consents:
+          type: integer
+      required:
+      - active_consents
+      - body
+      - id
+      - is_active
+      - published_at
+      - purpose
+      - revoked_consents
+      - version
+    TermWrite:
+      type: object
+      properties:
+        purpose:
+          type: string
+          maxLength: 80
+        body:
+          type: string
+          maxLength: 10000
+      required:
+      - body
+      - purpose
     Today:
       type: object
       properties:

@@ -572,7 +572,7 @@ describe("extras", () => {
     await userEvent.click(screen.getByRole("button", { name: "Anonimizar" }));
     await userEvent.type(screen.getByLabelText("Motivo e protocolo do pedido"), "Pedido 2026/001");
     await userEvent.click(screen.getByRole("button", { name: "Anonimizar definitivamente" }));
-    expect(await screen.findByText(/tem vínculo ativo/)).toBeInTheDocument();
+    expect(await screen.findByText(/É aluno ativo/)).toBeInTheDocument();
   });
 });
 

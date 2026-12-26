@@ -32,7 +32,7 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-CAD-005 | Professores e funcionários | RF-CAD-009, RF-CAD-010, RN-CAD-008 | `apps/people/services.py::create_teacher`, `::create_staff` | `apps/people/tests/test_people_api.py::test_guardian_becomes_teacher_and_staff` | Implementada (backend; perfis de acesso do usuário vinculados no C1C.3) |
 | HU-CAD-006 | Documentos digitalizados | RF-CAD-011 | `apps/documents/services.py::create_document`, `::add_version`, `::download_url`; `apps/people/services.py::add_person_document`, `::review_document`, `::set_photo` | `apps/people/tests/test_people_documents.py` | Implementada (S3 e GuardDuty fora do Terraform) |
 | HU-CAD-007 | Estrutura acadêmica da escola | RF-CAD-013, RF-CAD-015 | `apps/curriculum/services.py::create_program`, `::create_curriculum`, `::add_level`, `::add_component`, `::activate_curriculum`, `::create_room` | `apps/curriculum/tests/test_curriculum_api.py::test_curriculum_lifecycle_and_versions`, `::test_rooms_follow_unit_scope` | Implementada parcialmente (turmas no C2.2) |
-| HU-CAD-008 | Anonimização a pedido do titular | RF-CAD-016, RN-CAD-007, RN-LGPD-004 | `apps/people/services.py::anonymize_person`, `::anonymization_blockers` | `apps/people/tests/test_people_api.py::test_anonymization_blocked_by_active_link_then_applied`, `::test_secretary_cannot_anonymize` | Implementada (serviço; fluxo do titular no C7; AV-09) |
+| HU-CAD-008 | Anonimização a pedido do titular | RF-CAD-016, RN-CAD-007, RN-LGPD-004 | `apps/core/personal_data.py::erase`; `apps/privacy/services.py::erase`; `apps/people/services.py::anonymize_person`; tela `/app/privacidade/{id}` | `test_privacy_api.py::test_eliminacao_completa_e_fim_do_acesso`, `::test_eliminacao_impedida_e_guarda_da_identificacao`; `test_people_api.py::test_anonymization_blocked_by_active_link_then_applied`; `privacy.test.tsx` | Implementada (C7.1; prazos AV-09) |
 | HU-MAT-001 | Pré-matrícula online | RF-MAT-004 | _pendente_ | _pendente_ | Especificada |
 | HU-MAT-002 | Efetivar matrícula | RF-MAT-005, RF-MAT-012, RN-MAT-001, RN-MAT-006, RN-MAT-008 | `apps/enrollment` (C4.1; RN-MAT-006 na C4.2) | `apps/enrollment/tests/test_enrollment_api.py`, `test_contracts_api.py`, `test_review_c41.py` | Em revisão |
 | HU-MAT-003 | Contrato com assinatura eletrônica | RF-MAT-006 | `apps/enrollment/contracts.py` (C4.2) | `apps/enrollment/tests/test_contracts_api.py` | Em revisão; parcial (falta o adaptador real) |
@@ -54,7 +54,7 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-POR-001 | Visão de vários filhos | RF-POR-001 | `apps/portal` (§12) | `apps/portal/tests/test_portal_api.py` | Implementada (C3.2) |
 | HU-POR-002 | Financeiro no portal | RF-POR-003 | `api/charge_views.py`, `/portal/financeiro` | `test_charges_api.py`, `finance-charges.test.tsx` | Implementada (C6.3) |
 | HU-POR-003 | Atualizar dados cadastrais | RF-POR-006 | _pendente_ | _pendente_ | Especificada |
-| HU-POR-004 | Direitos do titular | RF-POR-011, RN-LGPD-007 | _pendente_ | _pendente_ | Especificada |
+| HU-POR-004 | Direitos do titular | RF-POR-011, RN-LGPD-007 | `apps/privacy`; `/portal/privacidade`, `/app/privacidade` | `test_privacy_api.py`, `test_report.py`; `privacy.test.tsx` | Implementada (C7.1; prazo AV-01) |
 | HU-COM-001 | Comunicado segmentado | RF-COM-001, RF-COM-002, RF-COM-003 | `apps/communication` (§11) | `apps/communication/tests/test_communication_api.py` | Implementada (C3.1; push no C3.2) |
 | HU-IMP-001 | Importar cadastros legados | RF-IMP-001, RF-IMP-002, RF-IMP-004 | `apps/imports` (§13) | `apps/imports/tests/test_imports_api.py` | Implementada (C3.3) |
 | HU-IMP-002 | Importar saldos em aberto | RF-IMP-003, RF-IMP-004 | `apps/imports/balances.py`, `apps/finance/receivables.py`; tela `/app/financeiro/saldos` | `test_balances_api.py`; `imports.test.tsx` | Implementada (C6.4) |
@@ -348,3 +348,16 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | Aviso à família (RF-COM-002) | `exams.ExamCalendarChanged`, `communication/handlers.py::exam_calendar_changed` | `::test_familia_e_avisada_ao_publicar_alterar_e_retirar`, `::test_quem_nao_recebe_aviso_de_prova` |
 | RF-POR-002, RN-CAD-005 (portal) | `exams.student_exams` | `::test_responsavel_ve_so_as_provas_publicadas_do_aluno`, `::test_vinculo_restrito_nao_ve_provas` |
 | Telas (T-170, T-401, T-404) | `/app/calendario`, `/portal`, `/portal/academico` | `frontend/src/components/__tests__/exams.test.tsx`, `month-calendar.test.tsx` |
+
+## 25. Privacidade (ciclo C7.1)
+
+| Requisito | Implementação | Testes (`apps/privacy/tests/`) |
+|---|---|---|
+| RN-LGPD-002 (quem pede pelo menor) | `people.interfaces.titulars_for_user`; `privacy.services._titular` | `test_privacy_api.py::test_quem_pode_pedir_e_vinculo_que_muda` |
+| RN-LGPD-003 (consentimento versionado e revogável) | `services.publish_term`, `grant_consent`, `revoke_from_portal`, `revoke_by_school` | `::test_consentimentos_por_versao_e_revogacao` |
+| RN-LGPD-004 (eliminação com guarda) | `core.personal_data.erase`; `personal_data.py` de cada módulo | `::test_eliminacao_completa_e_fim_do_acesso`, `::test_eliminacao_impedida_e_guarda_da_identificacao` |
+| RN-LGPD-006 (exportação com permissão e auditoria) | `services._file`; ação `export` | `::test_pedido_de_acesso_do_protocolo_ao_relatorio` |
+| RN-LGPD-007 (prazo, protocolo e trilha) | `services._open`, `DataSubjectRequestEvent` | `::test_pedido_de_acesso_do_protocolo_ao_relatorio`, `::test_historico_nao_muda` |
+| Arquivos por tempo limitado | `services.close_expired`; tarefa `privacy-close-expired` | `::test_arquivos_vencidos_somem_do_armazenamento` |
+| Permissão em todas as unidades | `PrivacyView.check_permissions` | `::test_permissoes_e_escopo` |
+| Telas T-190 e T-430 | `components/privacy/*`, `lib/privacy.ts` | `frontend/src/components/__tests__/privacy.test.tsx` |

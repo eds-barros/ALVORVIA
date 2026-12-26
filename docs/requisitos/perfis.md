@@ -30,8 +30,9 @@
 | **Aluno** | C | Consulta da própria vida acadêmica e financeira (quando responsável financeiro de si) | Próprio registro |
 | **Responsável** | E (C quando aluno menor no superior) | Consulta e ações sobre alunos vinculados | Alunos com vínculo ativo |
 | **Funcionário** | C | Acesso a funcionalidades operacionais conforme permissões adicionais | Unidade de lotação |
+| **Encarregado de dados** | C | Pedidos dos titulares, consentimentos e eliminação de dados (LGPD) | Todas as unidades |
 
-> Os perfis Administrador, Secretaria, Financeiro, Professor, Aluno e Responsável são exigidos pelo escopo. Direção/Coordenação, Orientação/Psicopedagogia e Funcionário foram propostos para viabilizar as regras de LGPD e o PEI e **aprovados pelo Product Owner em 2026-12-18**. A Supervisão escolar entrou em 2026-12-25, quando o Product Owner decidiu que a Supervisora também marca provas; as demais consultas do perfil estão **A VALIDAR**, e por isso ele não aparece na matriz inicial abaixo.
+> Os perfis Administrador, Secretaria, Financeiro, Professor, Aluno e Responsável são exigidos pelo escopo. Direção/Coordenação, Orientação/Psicopedagogia e Funcionário foram propostos para viabilizar as regras de LGPD e o PEI e **aprovados pelo Product Owner em 2026-12-18**. A Supervisão escolar entrou em 2026-12-25, quando o Product Owner decidiu que a Supervisora também marca provas; as demais consultas do perfil estão **A VALIDAR**, e por isso ele não aparece na matriz inicial abaixo. O Encarregado de dados entrou no C7.1, conforme a HU-CAD-008 (**A VALIDAR** com o DPO).
 
 ## 4. Matriz inicial de permissões (R1)
 
@@ -50,6 +51,7 @@ Legenda: **T** total · **E** escrita (criar/editar) · **L** leitura · **P** p
 | Diário, notas e frequência | L | E⁵ | L | — | E (turmas) | L | P | P |
 | Financeiro do aluno | L | — | L | E | — | — | P⁶ | P⁶ |
 | Trilhas de auditoria | T | — | — | — | — | — | — | — |
+| Pedidos dos titulares e consentimentos⁷ | T | — | — | — | — | — | P | P |
 
 Notas:
 1. Professor vê nome, foto e matrícula dos alunos das suas turmas.
@@ -58,5 +60,6 @@ Notas:
 4. Pré-matrícula/rematrícula online e assinatura de contrato.
 5. Coordenação pode reabrir diário fechado e lançar nota em exceção, com justificativa auditada.
 6. Somente o responsável financeiro (ou o aluno quando for seu próprio responsável financeiro).
+7. O Encarregado de dados também tem acesso total a esta linha e leitura do cadastro de pessoas. No portal, o aluno maior pede por si, e o responsável legal, pelo menor.
 
 A matriz completa por permissão atômica (`<módulo>.<recurso>.<ação>`) será mantida em `docs/seguranca/matriz-permissoes.md` a partir da Etapa 7.

@@ -337,6 +337,30 @@ REGISTRY: tuple[ParameterDef, ...] = (
         group="finance",
         pending_validation="Regra sugerida — A VALIDAR com o Jurídico (CDC, art. 42).",
     ),
+    ParameterDef(
+        "privacy.request_days",
+        "Prazo para responder pedidos de titulares (dias)",
+        "Conta da abertura do pedido e aparece para o titular no portal (RN-LGPD-007).",
+        INT,
+        15,
+        group="privacy",
+        unit_scope=False,
+        min_value=1,
+        max_value=60,
+        pending_validation="AV-01 (LGPD, art. 19: prazo por tipo de pedido, com o Encarregado).",
+    ),
+    ParameterDef(
+        "privacy.report_days",
+        "Relatório do titular disponível por (dias)",
+        "Depois desse prazo, contado da resposta, os arquivos com os dados do titular são eliminados.",
+        INT,
+        15,
+        group="privacy",
+        unit_scope=False,
+        min_value=1,
+        max_value=90,
+        pending_validation="AV-09 (prazo sugerido, com o Encarregado).",
+    ),
 )
 
 _BY_CODE = {d.code: d for d in REGISTRY}

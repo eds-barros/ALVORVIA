@@ -397,6 +397,8 @@ Cenário: Anonimização com guarda obrigatória
   E a operação é auditada
 ```
 
+No C7.1, sem registro a manter, nome, nascimento, CPF e documentos também são eliminados.
+
 ## 6. Matrícula (MAT)
 
 ### HU-MAT-001 — Pré-matrícula online · C · M
@@ -706,6 +708,8 @@ Cenário: Solicitação de acesso
   Então é aberto protocolo e o Encarregado é notificado
   E recebo o relatório em formato legível quando atendido
 ```
+
+No C7.1, o relatório sai em PDF e JSON e fica disponível por 15 dias. O responsável legal pede pelo aluno menor. A correção é pedida por texto; editar o cadastro no portal é a HU-POR-003.
 
 ## 10. Comunicação e Importação (COM, IMP)
 

@@ -12,9 +12,9 @@ from django_tenants.utils import get_public_schema_name, get_tenant_model, schem
 
 from apps.communication.email import email_provider
 from apps.communication.models import EmailDelivery, PushDelivery, PushSubscription
-from apps.communication.services import current_tenant_id
 from apps.communication.webpush import PushGoneError, push_provider
 from apps.core.tasks import TenantAtomicTask
+from apps.core.tenancy import current_tenant_id
 from apps.identity.interfaces import active_member_contacts
 
 logger = structlog.get_logger(__name__)

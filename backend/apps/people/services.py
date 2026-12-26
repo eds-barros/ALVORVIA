@@ -31,6 +31,7 @@ from apps.documents.interfaces import (
     delete_document,
     document_owned_by,
     download_url,
+    purge_document,
     transfer_document,
 )
 from apps.institution.interfaces import next_registration_number, unit_exists
@@ -835,8 +836,12 @@ ACTIVE_STUDENT = (Student.Status.PROSPECT, Student.Status.ACTIVE)
 ANONYMIZED_DOCUMENT_KINDS = ("medical_report", "proof_of_address", "vaccination_card", "other")
 
 
+#: Nome de quem não tem nenhum registro de guarda obrigatória.
+ANONYMOUS_NAME = "Titular anonimizado"
+
+
 def anonymization_blockers(person: Person) -> list[str]:
-    """Vínculos ativos que impedem a anonimização (RN-CAD-007). Financeiro entra no C4."""
+    """Vínculos ativos do cadastro que impedem a anonimização (RN-CAD-007)."""
     blockers = []
     student = Student.objects.filter(person=person).first()
     if student and student.status in ACTIVE_STUDENT:
@@ -851,11 +856,13 @@ def anonymization_blockers(person: Person) -> list[str]:
 
 
 @transaction.atomic
-def anonymize_person(person_id: uuid.UUID, *, reason: str) -> Person:
+def anonymize_person(person_id: uuid.UUID, *, reason: str, keep_identity: bool = True) -> Person:
     """Elimina contatos, endereços, foto, saúde e dados não necessários à guarda (RN-LGPD-004).
 
-    Permanecem nome civil, data de nascimento, CPF e RA, necessários ao histórico escolar; ficam
-    bloqueados para outras finalidades (fora das listas e da busca). Prazos de guarda: AV-09.
+    Com ``keep_identity``, permanecem nome civil, data de nascimento e CPF, necessários aos registros de
+    guarda obrigatória; ficam bloqueados para outras finalidades (fora das listas e da busca). Sem ela,
+    também são eliminados. Prazos de guarda: AV-09. A eliminação completa, com os demais módulos, é a de
+    ``apps.core.personal_data.erase``.
     """
     if len(reason.strip()) < MIN_REASON:
         raise _invalid("reason", "Informe o motivo (pedido do titular, protocolo).")
@@ -867,32 +874,49 @@ def anonymize_person(person_id: uuid.UUID, *, reason: str) -> Person:
             code="person_has_active_links",
             errors={"blockers": blockers},
         )
-    before = _snapshot(person, PERSON_FIELDS)
     person.contacts.all().delete()
     person.addresses.all().delete()
     person.emergency_contacts.all().delete()
-    person.special_needs.all().delete()
     HealthRecord.objects.filter(person=person).delete()
     student = Student.objects.filter(person=person).first()
     if student:
         student.accommodations.all().delete()
+        for photo_id in student.authorized_pickups.values_list("photo_document_id", flat=True):
+            if photo_id:
+                purge_document(photo_id)
         student.authorized_pickups.all().delete()
+        student.previous_school = ""
+        student.save(update_fields=["previous_school", "updated_at"])
     for name in ("social_name", "rg_number", "rg_issuer", "rg_state", "mother_name", "father_name", "email",
                  "birth_city_ibge", "birth_state"):  # fmt: skip
         setattr(person, name, "")
     person.sex = Person.Sex.NOT_INFORMED
     person.race_color = Person.RaceColor.NOT_DECLARED
     if person.photo_document_id:
-        delete_document(person.photo_document_id, actor_id=None)
+        purge_document(person.photo_document_id)
+    for report_id in person.special_needs.values_list("report_document_id", flat=True):
+        if report_id:
+            purge_document(report_id)
+    person.special_needs.all().delete()
     # Laudos e comprovantes saem; documentos de identificação e histórico ficam para a guarda (AV-09).
-    for item in person.documents.filter(kind__in=ANONYMIZED_DOCUMENT_KINDS):
-        delete_document(item.document_id, actor_id=None)
+    documents = person.documents.all()
+    for item in documents.filter(kind__in=ANONYMIZED_DOCUMENT_KINDS) if keep_identity else documents:
+        purge_document(item.document_id)
         item.delete()
+    if not keep_identity:
+        person.full_name, person.birth_date, person.cpf = ANONYMOUS_NAME, None, None
     person.photo_document_id = None
     person.user = None
     person.anonymized_at = timezone.now()
     person.save()
-    _audit(AuditAction.UPDATE, person, before, _snapshot(person, PERSON_FIELDS), reason=reason.strip())
+    # Sem o antes e o depois: gravá-los na trilha manteria o que o titular pediu para eliminar.
+    record(
+        AuditAction.UPDATE,
+        entity_type=Person._meta.label,
+        entity_id=person.id,
+        changes={"anonymized_at": {"from": None, "to": person.anonymized_at.isoformat()}},
+        reason=reason.strip(),
+    )
     return person
 
 

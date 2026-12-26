@@ -20,6 +20,7 @@ SYSTEM_ROLES = (
     "finance",
     "teacher",
     "counselor",
+    "dpo",
     "student",
     "guardian",
     "staff",

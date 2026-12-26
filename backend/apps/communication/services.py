@@ -15,10 +15,9 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
-from django.db import connection, transaction
+from django.db import transaction
 from django.db.models import Model
 from django.utils import timezone
-from django_tenants.utils import get_tenant_model
 
 from apps.access.interfaces import users_with_roles
 from apps.audit.interfaces import AuditAction, compute_changes, record
@@ -34,6 +33,7 @@ from apps.communication.models import (
     PushSubscription,
 )
 from apps.core.exceptions import DomainError, NotFoundError
+from apps.core.tenancy import current_tenant_id
 from apps.curriculum.interfaces import class_group_teacher_ids, class_group_units
 from apps.identity.interfaces import active_member_contacts
 from apps.people.interfaces import teacher_user_ids
@@ -168,15 +168,6 @@ def resolve_audience(announcement: Announcement | AnnouncementInput, tenant_id: 
     if announcement.class_group_ids:
         users &= teacher_user_ids(class_group_teacher_ids(list(announcement.class_group_ids), on))
     return set(active_member_contacts(tenant_id, sorted(users)))
-
-
-def current_tenant_id() -> uuid.UUID:
-    """Tenant do schema corrente (``schema_context`` usa um tenant sem ``id``: busca pelo schema)."""
-    tenant = connection.tenant  # type: ignore[attr-defined]
-    tenant_id = getattr(tenant, "id", None)
-    if tenant_id is None:
-        tenant_id = get_tenant_model().objects.values_list("id", flat=True).get(schema_name=connection.schema_name)  # type: ignore[attr-defined]
-    return uuid.UUID(str(tenant_id))
 
 
 @transaction.atomic

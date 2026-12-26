@@ -17,3 +17,8 @@ class FinanceConfig(AppConfig):
         from apps.finance.payments import FinancialStanding
 
         register_financial_standing(FinancialStanding())
+
+        from apps.core.personal_data import register_personal_data
+        from apps.finance.personal_data import FinanceData
+
+        register_personal_data(FinanceData())

@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import Link from "next/link";
 
 import { PreferencesForm } from "@/components/communication/announcements";
 import { PageHeader } from "@/components/layout/page-header";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { components } from "@/lib/api/schema";
 import { institutionUrl, type PortalContext } from "@/lib/portal";
+import { PORTAL_PRIVACY } from "@/lib/privacy";
 import { getTenantAccess, loadOrRedirect } from "@/lib/server/session";
 
 export const metadata: Metadata = { title: "Mais" };
@@ -66,6 +69,19 @@ export default async function PortalMorePage() {
             </CardContent>
           </Card>
         ) : null}
+        <Card>
+          <CardHeader>
+            <CardTitle>Privacidade</CardTitle>
+            <CardDescription>
+              Autorize usos opcionais dos dados e peça cópia, correção ou eliminação.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="secondary">
+              <Link href={PORTAL_PRIVACY}>Abrir privacidade</Link>
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     </>
   );

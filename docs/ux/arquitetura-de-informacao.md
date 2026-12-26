@@ -52,7 +52,7 @@ Os itens aparecem conforme as permissões do perfil e os módulos contratados (H
 | Financeiro | Parcelas e cobranças, Aprovar descontos, Inadimplência, Régua de cobrança, Importar saldos |
 | Comunicação | Comunicados, Meus comunicados |
 | Escola | Unidades, Salas, Períodos letivos, Parâmetros, Importação |
-| Acesso e segurança | Usuários, Perfis, Acesso do suporte, Auditoria |
+| Acesso e segurança | Usuários, Perfis, Acesso do suporte, Auditoria, Privacidade |
 
 Categoria sem item visível para o perfil não aparece. Todas começam abertas e podem ser fechadas; ao recarregar a página, voltam abertas. A categoria fechada que contém a página atual fica em negrito.
 

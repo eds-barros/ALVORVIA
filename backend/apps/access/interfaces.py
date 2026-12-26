@@ -9,12 +9,14 @@ from apps.access.policies import (
     scope_queryset,
 )
 from apps.access.selectors import EffectiveAccess, users_with_roles, visible_roles
+from apps.access.services import end_portal_access
 
 __all__ = [
     "EffectiveAccess",
     "HasPermission",
     "ModuleEnabled",
     "can_access_unit",
+    "end_portal_access",
     "request_access",
     "required_permission_for",
     "scope_queryset",

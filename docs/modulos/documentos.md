@@ -26,7 +26,7 @@ Apps `apps.documents` e `apps.people`, no schema do tenant, e telas em `/app/pes
 | Laudo médico | `people.health.view`; quem só lê informa justificativa | `people.health.manage` |
 | Demais | `people.identity.view` | `people.person.manage` |
 
-O documento citado por uma restrição judicial ou por um registro de saúde não pode ser excluído (409 `document_in_use`). A anonimização apaga a foto e os documentos de laudo, comprovante de endereço, vacinação e outros.
+O documento citado por uma restrição judicial ou por um registro de saúde não pode ser excluído (409 `document_in_use`). A anonimização apaga a foto e os documentos de laudo, comprovante de endereço, vacinação e outros; sem registro a manter, apaga todos. Desde o C7.1, o arquivo também sai do armazenamento (`purge_document`).
 
 ## 3. Fluxo
 

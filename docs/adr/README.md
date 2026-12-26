@@ -49,6 +49,7 @@ Ciclo de vida: **Proposto** → **Aceito** → (**Substituído por ADR-XXXX** | 
 | [0041](0041-cobranca-no-gateway-acompanha-a-parcela.md) | Emitir uma cobrança por parcela no gateway, conferir o pagamento por consulta e baixar sozinho só o valor certo | Aceito | 2026-12-24 |
 | [0042](0042-regua-de-cobranca-por-responsavel-e-etapa.md) | Enviar uma mensagem de cobrança por responsável e etapa, só em horário de contato, com a trava de repetição no banco | Aceito | 2026-12-25 |
 | [0043](0043-saldos-importados-como-parcelas-sem-matricula.md) | Importar saldos de outro sistema como parcelas sem matrícula e sem encargos novos | Aceito | 2026-12-25 |
+| [0044](0044-direitos-do-titular-por-registro-de-fontes.md) | Atender os direitos do titular por um registro de fontes de dados, na mesma transação | Proposto | 2026-12-26 |
 
 ## ADRs previstos
 

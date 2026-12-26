@@ -57,6 +57,7 @@ TENANT_APPS = [
     "apps.enrollment",
     "apps.academic",
     "apps.finance",
+    "apps.privacy",
 ]
 
 INSTALLED_APPS = SHARED_APPS + [app for app in TENANT_APPS if app not in SHARED_APPS]
@@ -241,6 +242,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.enrollment.tasks.purge_pre_enrollments_all_tenants",
         "schedule": 24 * 60 * 60.0,
     },
+    "privacy-close-expired": {
+        "task": "apps.privacy.tasks.close_expired_all_tenants",
+        "schedule": 24 * 60 * 60.0,
+    },
     "imports-purge-expired": {
         "task": "apps.imports.tasks.purge_expired_all_tenants",
         "schedule": 24 * 60 * 60.0,
@@ -287,6 +292,9 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "AnnouncementStatusEnum": "apps.communication.models.Announcement.Status",
         "EmailDeliveryStatusEnum": "apps.communication.models.EmailDelivery.Status",
+        "DataSubjectRequestChannelEnum": "apps.privacy.models.DataSubjectRequest.Channel",
+        "DataSubjectRequestKindEnum": "apps.privacy.models.DataSubjectRequest.Kind",
+        "DataSubjectRequestStatusEnum": "apps.privacy.models.DataSubjectRequest.Status",
         "ImportJobStatusEnum": "apps.imports.models.ImportJob.Status",
         "ImportRowStatusEnum": "apps.imports.models.ImportRow.Status",
         "ImportJobKindEnum": "apps.imports.models.ImportJob.Kind",

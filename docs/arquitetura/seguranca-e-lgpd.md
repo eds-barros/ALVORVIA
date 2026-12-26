@@ -54,7 +54,7 @@ Decisão: [ADR-0010](../adr/0010-auditoria-append-only.md).
 | Mascaramento | Serializers exibem CPF mascarado por padrão (`***.982.247-**`) salvo permissão `people.document.view_full` |
 | Logs | Processador do structlog remove/mascara campos classificados |
 | Ambientes não produtivos | Somente dados sintéticos (factories) ou anonimizados por comando dedicado |
-| Exclusão/anonimização | Serviço `privacy` orquestra, via evento, a anonimização em cada módulo dono dos dados (RN-LGPD-004) |
+| Exclusão/anonimização | `privacy` decide e `core.personal_data` executa em todos os módulos na mesma transação (RN-LGPD-004, [ADR-0044](../adr/0044-direitos-do-titular-por-registro-de-fontes.md)) |
 | Consentimentos | `privacy.Consent` versionado por termo (RN-LGPD-003) |
 | Suporte da plataforma | Sem acesso a dados de tenant, salvo `SupportAccessGrant` temporário e auditado (RF-PLT-008) |
 

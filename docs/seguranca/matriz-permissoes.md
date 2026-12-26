@@ -10,51 +10,53 @@ Legenda: ● concedida · — não concedida · **S** permissão sensível, que 
 
 Situação em C3.1. Os documentos de pessoas não têm permissão própria: o laudo médico segue `people.health.*`, os demais seguem `people.identity.view` e `people.person.manage`. As permissões dos módulos acadêmicos, financeiros e demais entram nos ciclos seguintes.
 
-| Permissão | S | Admin | Direção | Supervisão | Secretaria | Financeiro | Professor | Orientação | Aluno | Responsável | Funcionário | Suporte¹ |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `access.user.view` |  | ● | — | — | ● | — | — | — | — | — | — | ● |
-| `access.user.manage` |  | ● | — | — | — | — | — | — | — | — | — | — |
-| `access.role.view` |  | ● | — | — | ● | — | — | — | — | — | — | ● |
-| `access.role.manage` |  | ● | — | — | — | — | — | — | — | — | — | — |
-| `access.support_grant.manage` |  | ● | — | — | — | — | — | — | — | — | — | — |
-| `audit.entry.view` | S | ● | — | — | — | — | — | — | — | — | — | — |
-| `audit.entry.export` | S | ● | — | — | — | — | — | — | — | — | — | — |
-| `institution.unit.view` |  | ● | ● | — | ● | — | — | — | — | — | — | — |
-| `institution.unit.manage` |  | ● | — | — | — | — | — | — | — | — | — | — |
-| `institution.parameter.view` |  | ● | ● | — | ● | — | — | — | — | — | — | — |
-| `institution.parameter.manage` |  | ● | — | — | — | — | — | — | — | — | — | — |
-| `institution.calendar.view` |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | — | — |
-| `institution.calendar.manage` |  | ● | ● | — | ● | — | — | — | — | — | — | — |
-| `institution.period.reopen` |  | ● | ● | — | — | — | — | — | — | — | — | — |
-| `people.person.view` |  | ● | ● | — | ● | ● | — | ● | — | — | — | — |
-| `people.person.manage` |  | ● | — | — | ● | — | — | — | — | — | — | — |
-| `people.identity.view` | S | ● | ● | — | ● | ● | — | — | — | — | — | — |
-| `people.health.view` | S | ● | ● | — | — | — | — | ● | — | — | — | — |
-| `people.health.manage` | S | — | — | — | — | — | — | ● | — | — | — | — |
-| `people.accommodation.view` |  | ● | ● | — | — | — | ● | ● | — | — | — | — |
-| `people.person.anonymize` | S | ● | — | — | — | — | — | — | — | — | — | — |
-| `curriculum.structure.view` |  | ● | ● | ● | ● | — | ● | ● | — | — | — | — |
-| `curriculum.structure.manage` |  | ● | ● | — | ● | — | — | — | — | — | — | — |
-| `curriculum.room.view` |  | ● | ● | — | ● | — | ● | — | — | — | — | — |
-| `curriculum.room.manage` |  | ● | ● | — | ● | — | — | — | — | — | — | — |
-| `curriculum.class.view` |  | ● | ● | ● | ● | — | —² | ● | — | — | — | — |
-| `curriculum.class.manage` |  | ● | ● | — | ● | — | — | — | — | — | — | — |
-| `communication.announcement.view` |  | ● | ● | — | ● | — | — | — | — | — | — | — |
-| `communication.announcement.manage` |  | ● | ● | — | ● | — | — | — | — | — | — | — |
-| `communication.template.manage` |  | ● | ● | — | — | — | — | — | — | — | — | — |
-| `imports.job.manage` |  | ● | — | — | ● | — | — | — | — | — | — | — |
-| `enrollment.enrollment.view` |  | ● | ● | — | ● | — | — | ● | — | — | — | — |
-| `enrollment.enrollment.manage` |  | ● | ● | — | ● | — | — | — | — | — | — | — |
-| `enrollment.capacity.override` |  | ● | ● | — | — | — | — | — | — | — | — | — |
-| `enrollment.document.waive` |  | ● | ● | — | — | — | — | — | — | — | — | — |
-| `enrollment.settings.manage` |  | ● | ● | — | — | — | — | — | — | — | — | — |
-| `academic.diary.view` |  | ● | ● | ● | ● | — | — | ● | — | — | — | — |
-| `academic.diary.edit` |  | ● | — | — | — | — | ● | — | — | — | — | — |
-| `academic.diary.override` |  | ● | ● | — | — | — | — | — | — | — | — | — |
-| `academic.grading.manage` |  | ● | ● | — | — | — | — | — | — | — | — | — |
-| `academic.result.manage` |  | ● | ● | — | ● | — | — | — | — | — | — | — |
-| `academic.council.manage` |  | ● | ● | — | — | — | — | ● | — | — | — | — |
-| `academic.exam.manage` |  | ● | ● | ● | ● | — | — | — | — | — | — | — |
+| Permissão | S | Admin | Direção | Supervisão | Secretaria | Financeiro | Professor | Orientação | Aluno | Responsável | Funcionário | Encarregado | Suporte¹ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `access.user.view` |  | ● | — | — | ● | — | — | — | — | — | — | — | ● |
+| `access.user.manage` |  | ● | — | — | — | — | — | — | — | — | — | — | — |
+| `access.role.view` |  | ● | — | — | ● | — | — | — | — | — | — | — | ● |
+| `access.role.manage` |  | ● | — | — | — | — | — | — | — | — | — | — | — |
+| `access.support_grant.manage` |  | ● | — | — | — | — | — | — | — | — | — | — | — |
+| `audit.entry.view` | S | ● | — | — | — | — | — | — | — | — | — | — | — |
+| `audit.entry.export` | S | ● | — | — | — | — | — | — | — | — | — | — | — |
+| `institution.unit.view` |  | ● | ● | — | ● | — | — | — | — | — | — | — | — |
+| `institution.unit.manage` |  | ● | — | — | — | — | — | — | — | — | — | — | — |
+| `institution.parameter.view` |  | ● | ● | — | ● | — | — | — | — | — | — | — | — |
+| `institution.parameter.manage` |  | ● | — | — | — | — | — | — | — | — | — | — | — |
+| `institution.calendar.view` |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | — | — | — |
+| `institution.calendar.manage` |  | ● | ● | — | ● | — | — | — | — | — | — | — | — |
+| `institution.period.reopen` |  | ● | ● | — | — | — | — | — | — | — | — | — | — |
+| `people.person.view` |  | ● | ● | — | ● | ● | — | ● | — | — | — | ● | — |
+| `people.person.manage` |  | ● | — | — | ● | — | — | — | — | — | — | — | — |
+| `people.identity.view` | S | ● | ● | — | ● | ● | — | — | — | — | — | — | — |
+| `people.health.view` | S | ● | ● | — | — | — | — | ● | — | — | — | — | — |
+| `people.health.manage` | S | — | — | — | — | — | — | ● | — | — | — | — | — |
+| `people.accommodation.view` |  | ● | ● | — | — | — | ● | ● | — | — | — | — | — |
+| `people.person.anonymize` | S | ● | — | — | — | — | — | — | — | — | — | ● | — |
+| `curriculum.structure.view` |  | ● | ● | ● | ● | — | ● | ● | — | — | — | — | — |
+| `curriculum.structure.manage` |  | ● | ● | — | ● | — | — | — | — | — | — | — | — |
+| `curriculum.room.view` |  | ● | ● | — | ● | — | ● | — | — | — | — | — | — |
+| `curriculum.room.manage` |  | ● | ● | — | ● | — | — | — | — | — | — | — | — |
+| `curriculum.class.view` |  | ● | ● | ● | ● | — | —² | ● | — | — | — | — | — |
+| `curriculum.class.manage` |  | ● | ● | — | ● | — | — | — | — | — | — | — | — |
+| `communication.announcement.view` |  | ● | ● | — | ● | — | — | — | — | — | — | — | — |
+| `communication.announcement.manage` |  | ● | ● | — | ● | — | — | — | — | — | — | — | — |
+| `communication.template.manage` |  | ● | ● | — | — | — | — | — | — | — | — | — | — |
+| `imports.job.manage` |  | ● | — | — | ● | — | — | — | — | — | — | — | — |
+| `enrollment.enrollment.view` |  | ● | ● | — | ● | — | — | ● | — | — | — | — | — |
+| `enrollment.enrollment.manage` |  | ● | ● | — | ● | — | — | — | — | — | — | — | — |
+| `enrollment.capacity.override` |  | ● | ● | — | — | — | — | — | — | — | — | — | — |
+| `enrollment.document.waive` |  | ● | ● | — | — | — | — | — | — | — | — | — | — |
+| `enrollment.settings.manage` |  | ● | ● | — | — | — | — | — | — | — | — | — | — |
+| `academic.diary.view` |  | ● | ● | ● | ● | — | — | ● | — | — | — | — | — |
+| `academic.diary.edit` |  | ● | — | — | — | — | ● | — | — | — | — | — | — |
+| `academic.diary.override` |  | ● | ● | — | — | — | — | — | — | — | — | — | — |
+| `academic.grading.manage` |  | ● | ● | — | — | — | — | — | — | — | — | — | — |
+| `academic.result.manage` |  | ● | ● | — | ● | — | — | — | — | — | — | — | — |
+| `academic.council.manage` |  | ● | ● | — | — | — | — | ● | — | — | — | — | — |
+| `academic.exam.manage` |  | ● | ● | ● | ● | — | — | — | — | — | — | — | — |
+| `privacy.request.manage` | S | ● | — | — | — | — | — | — | — | — | — | ● | — |
+| `privacy.consent.manage` | S | ● | — | — | — | — | — | — | — | — | — | ● | — |
 
 ¹ O perfil **Suporte da plataforma** é oculto e só vale durante uma autorização temporária concedida pelo Administrador (HU-IAM-005). Mesmo com permissões de consulta, a sessão de suporte é **somente leitura**: o `HasPermission` recusa métodos de escrita (escopo a validar, marcado **A VALIDAR**).
 
@@ -64,7 +66,9 @@ Situação em C3.1. Os documentos de pessoas não têm permissão própria: o la
 
 **Pessoas (`people`):** derivado de [perfis.md §4](../requisitos/perfis.md). "Cadastro de pessoas" e "Vínculos familiares" → `person.view`/`person.manage`; sem `identity.view`, CPF e RG saem mascarados. Saúde: Direção e Administrador leem com justificativa obrigatória (nota 2); a Orientação edita e lê; toda leitura gera `view_sensitive`. O Administrador não edita saúde (`admin=False`), mas atribui e retira o perfil Orientação (`admin_delegates=True`, exceção da RN-IAM-006 no [ADR-0007](../adr/0007-autorizacao-rbac-abac.md)). O Professor vê só adaptações (nota 3); a visão "nome, foto e matrícula das suas turmas" (nota 1) entra no C2. Aluno e Responsável (P) entram com o portal. Anonimização: Administrador até existir o perfil de Encarregado (C7). Por serem sensíveis, `identity.view` e `health.view` exigem MFA de Direção, Secretaria, Financeiro e Orientação.
 
-**MFA obrigatório por perfil (RN-IAM-003):** Administrador, Secretaria, Financeiro, Orientação e Suporte.
+**Privacidade (`privacy`, C7.1):** `privacy.request.manage` atende os pedidos dos titulares; `privacy.consent.manage` publica termos e revoga consentimentos. Cabem ao perfil Encarregado de dados, que também consulta e anonimiza pessoas, e ao Administrador. Só valem com o perfil em todas as unidades (403 `unit_out_of_scope`). O relatório do titular traz dados de saúde. No portal não há permissão: valem o próprio titular e o responsável legal do menor. Distribuição **A VALIDAR (DPO)**.
+
+**MFA obrigatório por perfil (RN-IAM-003):** Administrador, Secretaria, Financeiro, Orientação, Encarregado de dados e Suporte.
 
 **Perfis personalizados:** a instituição pode criar perfis próprios com qualquer subconjunto das permissões ativas (RF-IAM-006). Os perfis padrão não são editáveis.
 

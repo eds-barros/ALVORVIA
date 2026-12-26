@@ -73,6 +73,7 @@ export default async function BackofficeHomePage() {
     discountRequests,
     charges,
     delinquency,
+    privacyRequests,
   ] = await Promise.all([
     load<DashboardPeriod[]>(calendar, { label: "períodos", path: "institution/periods/" }, failed),
     load<DashboardAnnouncement[]>(
@@ -148,6 +149,11 @@ export default async function BackofficeHomePage() {
       { label: "inadimplência", path: "finance/delinquency/?page_size=1" },
       failed,
     ),
+    load<NonNullable<DashboardInput["privacyRequests"]>>(
+      can("privacy.request.manage"),
+      { label: "pedidos de titulares", path: "privacy/requests/summary/" },
+      failed,
+    ),
   ]);
 
   const dashboard = buildDashboard({
@@ -167,6 +173,7 @@ export default async function BackofficeHomePage() {
     discountRequests,
     charges,
     delinquency,
+    privacyRequests,
   });
   const firstName = access.display_name.split(" ")[0] ?? "";
 

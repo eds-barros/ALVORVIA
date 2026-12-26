@@ -28,7 +28,7 @@ class SystemRole:
     is_hidden: bool = False
 
 
-# RN-IAM-003: MFA obrigatório para Administrador, Secretaria, Financeiro e Orientação.
+# RN-IAM-003: MFA obrigatório para Administrador, Secretaria, Financeiro, Orientação e Encarregado.
 DEFAULT_ROLES: tuple[SystemRole, ...] = (
     SystemRole("admin", "Administrador", "Gestão integral da instituição, usuários e perfis.", requires_mfa=True),
     SystemRole("director", "Direção/Coordenação", "Gestão pedagógica e aprovação de exceções acadêmicas."),
@@ -37,6 +37,7 @@ DEFAULT_ROLES: tuple[SystemRole, ...] = (
     SystemRole("finance", "Financeiro", "Planos de pagamento, cobrança, baixas e negociação.", requires_mfa=True),
     SystemRole("teacher", "Professor", "Diário de classe, notas, frequência e planos de aula."),
     SystemRole("counselor", "Orientação/Psicopedagogia", "Ocorrências, atendimentos e PEI.", requires_mfa=True),
+    SystemRole("dpo", "Encarregado de dados", "Pedidos de titulares, consentimentos e LGPD.", requires_mfa=True),
     SystemRole("student", "Aluno", "Consulta da própria vida acadêmica e financeira."),
     SystemRole("guardian", "Responsável", "Consulta e ações sobre alunos vinculados."),
     SystemRole("staff", "Funcionário", "Funcionalidades operacionais conforme permissões adicionais."),

@@ -12,6 +12,7 @@ import type { components } from "@/lib/api/schema";
 import { bff } from "@/lib/client/bff";
 import { useAction } from "@/lib/client/use-action";
 import { ACCEPTED_IMAGES, browserDownloadUrl, uploadForm } from "@/lib/people";
+import { blockerLabel } from "@/lib/privacy";
 
 type DownloadInfo = components["schemas"]["Download"];
 
@@ -99,16 +100,17 @@ export function AnonymizePerson({ personId, name }: { personId: string; name: st
     if (result.ok) router.push("/app/pessoas");
   }
 
-  const blockers = error?.code === "person_has_active_links";
+  const blocker =
+    error?.code === "person_has_active_links" ? (error.fieldErrors["blockers"] ?? null) : null;
 
   return (
     <section className="border-danger/40 bg-surface flex max-w-2xl flex-col gap-3 rounded-md border p-4">
       <h3 className="text-sm font-semibold">Anonimizar pessoa</h3>
       <p className="text-text-muted text-sm">
-        Para pedidos de eliminação do titular. Contatos, endereços, foto, saúde, laudos e
-        comprovantes são eliminados. Nome civil, data de nascimento, CPF, RA e documentos de
-        identificação ficam guardados para o histórico escolar. A pessoa sai das listas e da busca.
-        Não é possível desfazer.
+        Se o titular pediu a eliminação, atenda em Privacidade, que guarda o protocolo e a resposta.
+        Aqui, contatos, endereços, foto, saúde e laudos são eliminados. Nome, nascimento, CPF e
+        documentos de identificação só ficam se houver registro a manter, como histórico escolar,
+        contrato assinado ou pagamento. A pessoa sai das listas e da busca. Não é possível desfazer.
       </p>
       <div>
         <Button type="button" variant="danger" onClick={() => setOpen(true)}>
@@ -124,8 +126,8 @@ export function AnonymizePerson({ personId, name }: { personId: string; name: st
           </DialogDescription>
           {error ? (
             <InlineAlert tone="danger" title="Anonimização bloqueada">
-              {blockers
-                ? "A pessoa tem vínculo ativo (aluno, professor, funcionário ou responsável por aluno ativo). Encerre o vínculo antes."
+              {blocker
+                ? blockerLabel(blocker)
                 : (Object.values(error.fieldErrors)[0] ?? error.detail)}
             </InlineAlert>
           ) : null}

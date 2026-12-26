@@ -9,7 +9,7 @@ Origem: matriz de perfis (docs/requisitos/perfis.md §4):
   justificativa obrigatória para quem não edita (nota 2); ``health.manage`` só da Orientação; o
   Administrador apenas lê (``admin=False`` na escrita),
   mas atribui o perfil (``admin_delegates``). Professor vê só as adaptações (nota 3).
-- Anonimização (RN-LGPD-004): Administrador até o perfil de Encarregado existir (C7).
+- Anonimização (RN-LGPD-004): Administrador e Encarregado de dados, que também consulta o cadastro.
 """
 
 from apps.core.permissions_catalog import PermissionDef
@@ -18,7 +18,7 @@ PERMISSIONS = [
     PermissionDef(
         "people.person.view",
         "Consultar pessoas, alunos, responsáveis, professores e funcionários",
-        roles=("director", "secretary", "finance", "counselor"),
+        roles=("director", "secretary", "finance", "counselor", "dpo"),
     ),
     PermissionDef("people.person.manage", "Cadastrar e alterar pessoas e vínculos", roles=("secretary",)),
     PermissionDef(
@@ -46,5 +46,5 @@ PERMISSIONS = [
         "Consultar adaptações pedagógicas dos alunos",
         roles=("director", "counselor", "teacher"),
     ),
-    PermissionDef("people.person.anonymize", "Anonimizar pessoa (RN-LGPD-004)", is_sensitive=True),
+    PermissionDef("people.person.anonymize", "Anonimizar pessoa (RN-LGPD-004)", is_sensitive=True, roles=("dpo",)),
 ]

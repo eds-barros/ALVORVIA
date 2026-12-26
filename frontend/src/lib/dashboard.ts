@@ -1,5 +1,5 @@
 import type { StatusTone } from "@/components/ui/status-badge";
-import { formatMoney } from "@/lib/format";
+import { formatDate, formatMoney } from "@/lib/format";
 
 /**
  * Painel da tela de início (direção e equipe): transforma os dados já expostos pela API em
@@ -71,6 +71,8 @@ export interface DashboardInput {
     count: number;
     buckets: { installments: number }[];
   } | null;
+  /** Pedidos de titulares sem resposta (LGPD). */
+  privacyRequests?: { running: number; overdue: number; next_due_date: string | null } | null;
   attendanceAlerts?: { enrollment_id: string; created_at: string }[] | null;
 }
 
@@ -460,6 +462,23 @@ export function buildDashboard(input: DashboardInput): Dashboard {
           : "Falta criar o plano de pagamento da série.",
       href: "/app/financeiro/pendentes",
       cta: "Ver matrículas",
+    });
+  }
+  if (input.privacyRequests && input.privacyRequests.running > 0) {
+    const { running, overdue: late, next_due_date: due } = input.privacyRequests;
+    actions.push({
+      key: "privacy-requests",
+      tone: late > 0 ? "danger" : "warning",
+      title:
+        late > 0
+          ? plural(late, "pedido de titular fora do prazo", "pedidos de titular fora do prazo")
+          : plural(running, "pedido de titular em aberto", "pedidos de titular em aberto"),
+      detail:
+        late > 0
+          ? "Responda o quanto antes: o titular aguarda uma posição da escola."
+          : `O próximo prazo vence em ${formatDate(due)}.`,
+      href: late > 0 ? "/app/privacidade?status=overdue" : "/app/privacidade",
+      cta: "Atender",
     });
   }
   const toPublish = (input.results ?? []).filter((r) => r.status === "computed").length;

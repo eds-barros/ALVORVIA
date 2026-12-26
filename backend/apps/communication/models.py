@@ -32,6 +32,7 @@ class Category(models.TextChoices):
     PAYMENTS = "payments", "Pagamentos"
     BILLING = "billing", "Lembretes de pagamento"
     EXAMS = "exams", "Calendário de provas"
+    PRIVACY = "privacy", "Privacidade e dados pessoais"
 
 
 class MessageTemplate(BaseModel):

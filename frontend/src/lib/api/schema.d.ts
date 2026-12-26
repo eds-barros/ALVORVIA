@@ -4223,6 +4223,294 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/privacy/consents/{consent_id}/revoke/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["privacy_consent_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/portal/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["privacy_portal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/portal/consents/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["privacy_portal_grant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/portal/consents/{consent_id}/revoke/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["privacy_portal_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/portal/requests/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["privacy_portal_request_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/portal/requests/{request_id}/files/{extension}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["privacy_portal_download"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["privacy_requests"];
+        put?: never;
+        post: operations["privacy_request_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests/{request_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["privacy_request"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests/{request_id}/answer/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["privacy_request_answer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests/{request_id}/erase/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["privacy_request_erase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests/{request_id}/files/{extension}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["privacy_request_download"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests/{request_id}/reject/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["privacy_request_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests/{request_id}/report/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["privacy_request_report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests/{request_id}/start/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["privacy_request_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["privacy_requests_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/terms/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["privacy_terms"];
+        put?: never;
+        post: operations["privacy_term_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/terms/{term_id}/consents/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["privacy_term_consents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/terms/{term_id}/retire/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["privacy_term_retire"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/webhooks/{provider}/{token}/": {
         parameters: {
             query?: never;
@@ -4914,6 +5202,24 @@ export interface components {
             /** @default true */
             counts_for_attendance: boolean;
         };
+        ConsentPage: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["ConsentRow"][];
+        };
+        ConsentRow: {
+            /** Format: uuid */
+            id: string;
+            subject_name: string;
+            granted_by_name: string;
+            /** Format: date-time */
+            granted_at: string;
+            /** Format: date-time */
+            revoked_at: string | null;
+        };
         Contact: {
             /** Format: uuid */
             readonly id: string;
@@ -5088,6 +5394,29 @@ export interface components {
             min_credits_per_period?: number | null;
             max_credits_per_period?: number | null;
         };
+        /**
+         * @description * `portal` - Portal
+         *     * `in_person` - Recebido pela escola
+         * @enum {string}
+         */
+        DataSubjectRequestChannelEnum: "portal" | "in_person";
+        /**
+         * @description * `access` - Acesso aos dados
+         *     * `correction` - Correção
+         *     * `portability` - Portabilidade
+         *     * `erasure` - Eliminação
+         *     * `information` - Informação sobre o uso dos dados
+         * @enum {string}
+         */
+        DataSubjectRequestKindEnum: "access" | "correction" | "portability" | "erasure" | "information";
+        /**
+         * @description * `open` - Aberto
+         *     * `in_progress` - Em atendimento
+         *     * `answered` - Atendido
+         *     * `rejected` - Recusado
+         * @enum {string}
+         */
+        DataSubjectRequestStatusEnum: "open" | "in_progress" | "answered" | "rejected";
         Debtor: {
             /** Format: uuid */
             payer_id: string;
@@ -5468,6 +5797,10 @@ export interface components {
             /** @default  */
             notes: string;
         };
+        ErasureSummary: {
+            removed: string[];
+            kept: string[];
+        };
         Event: {
             /** Format: uuid */
             readonly id: string;
@@ -5598,6 +5931,11 @@ export interface components {
             scores: components["schemas"]["ExamEntry"][];
             /** @default  */
             reason: string;
+        };
+        File: {
+            url: string;
+            expires_in: number;
+            filename: string;
         };
         FileUpload: {
             /** Format: uri */
@@ -5742,6 +6080,12 @@ export interface components {
          * @enum {string}
          */
         GradingRoundingEnum: "half_up" | "truncate" | "half_step";
+        Grant: {
+            /** Format: uuid */
+            term_id: string;
+            /** Format: uuid */
+            person_id: string;
+        };
         GuardianOption: {
             /** Format: uuid */
             person_id: string;
@@ -6344,9 +6688,10 @@ export interface components {
          *     * `payments` - Pagamentos
          *     * `billing` - Lembretes de pagamento
          *     * `exams` - Calendário de provas
+         *     * `privacy` - Privacidade e dados pessoais
          * @enum {string}
          */
-        NotificationCategoryEnum: "announcement" | "attendance" | "grades" | "payments" | "billing" | "exams";
+        NotificationCategoryEnum: "announcement" | "attendance" | "grades" | "payments" | "billing" | "exams" | "privacy";
         /**
          * @description * `email` - E-mail
          *     * `push` - Push
@@ -6948,6 +7293,25 @@ export interface components {
             roles: string[];
             permissions: string[];
         };
+        PortalConsent: {
+            /** Format: uuid */
+            term_id: string;
+            purpose: string;
+            version: number;
+            body: string;
+            /** @description Falso: não é mais oferecido, mas pode ser revogado */
+            is_active: boolean;
+            /** Format: uuid */
+            person_id: string;
+            subject_name: string;
+            /**
+             * Format: uuid
+             * @description Nulo: ainda não aceitou esta versão
+             */
+            consent_id: string | null;
+            /** Format: date-time */
+            granted_at: string | null;
+        };
         PortalContext: {
             display_name: string;
             students: components["schemas"]["PortalStudent"][];
@@ -7075,6 +7439,12 @@ export interface components {
             domain: string;
             current: boolean;
         };
+        PortalPrivacy: {
+            subjects: components["schemas"]["PortalSubject"][];
+            request_days: number;
+            requests: components["schemas"]["PortalRequest"][];
+            consents: components["schemas"]["PortalConsent"][];
+        };
         PortalReEnrollment: {
             /** Format: uuid */
             student_id: string;
@@ -7111,6 +7481,24 @@ export interface components {
             /** Format: decimal */
             attendance_pct: string | null;
         };
+        PortalRequest: {
+            /** Format: uuid */
+            id: string;
+            protocol: string;
+            kind: components["schemas"]["DataSubjectRequestKindEnum"];
+            status: components["schemas"]["DataSubjectRequestStatusEnum"];
+            subject_name: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date */
+            due_date: string;
+            /** Format: date-time */
+            closed_at: string | null;
+            resolution: string;
+            can_download: boolean;
+            /** Format: date-time */
+            result_expires_at: string | null;
+        };
         PortalStudent: {
             /** Format: uuid */
             id: string;
@@ -7122,6 +7510,12 @@ export interface components {
             is_financial: boolean;
             /** @description Tem parcelas deste aluno em nome do usuário (HU-POR-002) */
             is_payer: boolean;
+        };
+        PortalSubject: {
+            /** Format: uuid */
+            person_id: string;
+            name: string;
+            is_self: boolean;
         };
         PortalSubjectFrequency: {
             subject_name: string;
@@ -7300,6 +7694,14 @@ export interface components {
             attendance_pct?: string | null;
             subjects?: components["schemas"]["TranscriptSubject"][];
         };
+        PrivacyRequestPage: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["RequestRow"][];
+        };
         Program: {
             /** Format: uuid */
             readonly id: string;
@@ -7380,6 +7782,9 @@ export interface components {
          * @enum {string}
          */
         RaceColorEnum: "white" | "black" | "brown" | "yellow" | "indigenous" | "not_declared";
+        Reason: {
+            reason: string;
+        };
         RecipientStatus: {
             /** Format: uuid */
             user_id: string;
@@ -7484,6 +7889,95 @@ export interface components {
             stages: components["schemas"]["ReportCardCell"][];
             final: components["schemas"]["ReportCardFinal"] | null;
         };
+        RequestCreate: {
+            /** Format: uuid */
+            person_id: string;
+            kind: components["schemas"]["DataSubjectRequestKindEnum"];
+            /** @default  */
+            details: string;
+        };
+        RequestDetail: {
+            /** Format: uuid */
+            id: string;
+            protocol: string;
+            kind: components["schemas"]["DataSubjectRequestKindEnum"];
+            status: components["schemas"]["DataSubjectRequestStatusEnum"];
+            channel: components["schemas"]["DataSubjectRequestChannelEnum"];
+            subject_name: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date */
+            due_date: string;
+            is_overdue: boolean;
+            /** Format: date-time */
+            closed_at: string | null;
+            /** Format: uuid */
+            subject_person_id: string;
+            /** @description Falso depois da eliminação */
+            subject_exists: boolean;
+            /** @description Vazio nos pedidos recebidos pela escola */
+            requester_name: string;
+            /** @description Falso se o vínculo com o titular deixou de valer */
+            requester_is_entitled: boolean;
+            details: string;
+            resolution: string;
+            has_report: boolean;
+            /** Format: date-time */
+            result_expires_at: string | null;
+            /** Format: date-time */
+            erased_at: string | null;
+            erasure: components["schemas"]["ErasureSummary"] | null;
+            /** @description Avisos para quem atende */
+            review_notes: string[];
+            /** @description O que impede a eliminação */
+            blockers: string[];
+            /** @description O que será mantido (AV-09) */
+            retentions: string[];
+            events: components["schemas"]["RequestStep"][];
+        };
+        RequestRow: {
+            /** Format: uuid */
+            id: string;
+            protocol: string;
+            kind: components["schemas"]["DataSubjectRequestKindEnum"];
+            status: components["schemas"]["DataSubjectRequestStatusEnum"];
+            channel: components["schemas"]["DataSubjectRequestChannelEnum"];
+            subject_name: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date */
+            due_date: string;
+            is_overdue: boolean;
+            /** Format: date-time */
+            closed_at: string | null;
+        };
+        RequestStep: {
+            kind: components["schemas"]["RequestStepKindEnum"];
+            title: string;
+            note: string;
+            /** @description Vazio quando foi o sistema */
+            actor_name: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        /**
+         * @description * `opened` - Pedido aberto
+         *     * `started` - Atendimento iniciado
+         *     * `report` - Relatório gerado
+         *     * `erased` - Dados eliminados
+         *     * `answered` - Pedido atendido
+         *     * `rejected` - Pedido recusado
+         *     * `files_purged` - Arquivos eliminados
+         *     * `access_ended` - Acesso ao portal encerrado
+         * @enum {string}
+         */
+        RequestStepKindEnum: "opened" | "started" | "report" | "erased" | "answered" | "rejected" | "files_purged" | "access_ended";
+        RequestSummary: {
+            running: number;
+            overdue: number;
+            /** Format: date */
+            next_due_date: string | null;
+        };
         RequiredDocument: {
             kind: string;
             kind_label: string;
@@ -7522,6 +8016,9 @@ export interface components {
             required_id: string;
             /** @default prerequisite */
             kind: components["schemas"]["RequisiteKindEnum"];
+        };
+        Resolution: {
+            resolution: string;
         };
         /**
          * @description * `amount` - Valor pago diferente do devido
@@ -8334,6 +8831,22 @@ export interface components {
          * @enum {string}
          */
         TenantStatusStatusEnum: "active" | "suspended" | "cancelled";
+        Term: {
+            /** Format: uuid */
+            id: string;
+            purpose: string;
+            version: number;
+            body: string;
+            /** Format: date-time */
+            published_at: string;
+            is_active: boolean;
+            active_consents: number;
+            revoked_consents: number;
+        };
+        TermWrite: {
+            purpose: string;
+            body: string;
+        };
         Today: {
             /** Format: date */
             date: string;
@@ -16413,6 +16926,459 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortalStudent"];
+                };
+            };
+        };
+    };
+    privacy_consent_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                consent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reason"];
+                "application/x-www-form-urlencoded": components["schemas"]["Reason"];
+                "multipart/form-data": components["schemas"]["Reason"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    privacy_portal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalPrivacy"];
+                };
+            };
+        };
+    };
+    privacy_portal_grant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Grant"];
+                "application/x-www-form-urlencoded": components["schemas"]["Grant"];
+                "multipart/form-data": components["schemas"]["Grant"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    privacy_portal_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                consent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    privacy_portal_request_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestCreate"];
+                "application/x-www-form-urlencoded": components["schemas"]["RequestCreate"];
+                "multipart/form-data": components["schemas"]["RequestCreate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalRequest"];
+                };
+            };
+        };
+    };
+    privacy_portal_download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                extension: string;
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["File"];
+                };
+            };
+        };
+    };
+    privacy_requests: {
+        parameters: {
+            query?: {
+                status?: "closed" | "overdue" | "running";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequestPage"];
+                };
+            };
+        };
+    };
+    privacy_request_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestCreate"];
+                "application/x-www-form-urlencoded": components["schemas"]["RequestCreate"];
+                "multipart/form-data": components["schemas"]["RequestCreate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestDetail"];
+                };
+            };
+        };
+    };
+    privacy_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestDetail"];
+                };
+            };
+        };
+    };
+    privacy_request_answer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Resolution"];
+                "application/x-www-form-urlencoded": components["schemas"]["Resolution"];
+                "multipart/form-data": components["schemas"]["Resolution"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestDetail"];
+                };
+            };
+        };
+    };
+    privacy_request_erase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reason"];
+                "application/x-www-form-urlencoded": components["schemas"]["Reason"];
+                "multipart/form-data": components["schemas"]["Reason"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestDetail"];
+                };
+            };
+        };
+    };
+    privacy_request_download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                extension: string;
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["File"];
+                };
+            };
+        };
+    };
+    privacy_request_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Resolution"];
+                "application/x-www-form-urlencoded": components["schemas"]["Resolution"];
+                "multipart/form-data": components["schemas"]["Resolution"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestDetail"];
+                };
+            };
+        };
+    };
+    privacy_request_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestDetail"];
+                };
+            };
+        };
+    };
+    privacy_request_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestDetail"];
+                };
+            };
+        };
+    };
+    privacy_requests_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestSummary"];
+                };
+            };
+        };
+    };
+    privacy_terms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Term"][];
+                };
+            };
+        };
+    };
+    privacy_term_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TermWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["TermWrite"];
+                "multipart/form-data": components["schemas"]["TermWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Term"];
+                };
+            };
+        };
+    };
+    privacy_term_consents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                term_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentPage"];
+                };
+            };
+        };
+    };
+    privacy_term_retire: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                term_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Term"];
                 };
             };
         };

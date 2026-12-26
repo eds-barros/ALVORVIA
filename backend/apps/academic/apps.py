@@ -16,3 +16,8 @@ class AcademicConfig(AppConfig):
         from apps.core.ports import register_academic_outcome
 
         register_academic_outcome(AcademicOutcome())
+
+        from apps.academic.personal_data import AcademicData
+        from apps.core.personal_data import register_personal_data
+
+        register_personal_data(AcademicData())

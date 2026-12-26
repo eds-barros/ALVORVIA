@@ -180,6 +180,8 @@ flowchart TD
     B -->|Acesso/exportação| C[Solicitação registrada<br/>prazo exibido]
     B -->|Correção| D[Formulário de correção]
     B -->|Exclusão/anonimização| E[Aviso: dados com guarda obrigatória serão mantidos<br/>prazos A VALIDAR · AV-09]
-    C & D & E --> F[T-190 Fila LGPD no backoffice<br/>Administrador/encarregado]
-    F --> G[Atender] --> H[Titular notificado<br/>arquivo disponível por tempo limitado]
+    C & D & E --> F[T-190 Fila LGPD no backoffice<br/>Encarregado ou Administrador]
+    F --> G[Atender: relatório, eliminação ou resposta] --> H[Titular notificado<br/>arquivo disponível por tempo limitado]
 ```
+
+Pedidos recebidos no balcão, por telefone ou e-mail entram pela própria fila. Implementado no C7.1 ([privacidade.md](../modulos/privacidade.md)).

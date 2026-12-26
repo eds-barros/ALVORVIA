@@ -15,6 +15,8 @@ from apps.access.models import Permission, Role, RoleAssignment, RolePermission,
 from apps.access.selectors import EffectiveAccess, bump_epoch, effective_access
 from apps.audit.interfaces import AuditAction, record
 from apps.core.exceptions import ConflictError, DomainError, NotFoundError, PermissionDeniedError
+from apps.core.tenancy import current_tenant_id
+from apps.identity.interfaces import MembershipStatus, get_member, set_membership_status
 from apps.institution.interfaces import unit_exists
 
 MANAGE_USERS = "access.user.manage"
@@ -234,3 +236,21 @@ def revoke_all(user_id: uuid.UUID) -> None:
     """Remove todas as atribuições do usuário (vínculo revogado)."""
     for assignment in RoleAssignment.objects.select_related("role").filter(user_id=user_id):
         _remove(assignment)
+
+
+#: Perfis que só existem para o portal.
+PORTAL_ROLES = frozenset({"student", "guardian"})
+
+
+@transaction.atomic
+def end_portal_access(user_id: uuid.UUID) -> bool:
+    """Encerra o acesso de quem só usava o portal. Quem trabalha na escola continua como está."""
+    codes = set(RoleAssignment.objects.filter(user_id=user_id).values_list("role__code", flat=True))
+    if not codes <= PORTAL_ROLES:
+        return False
+    tenant_id = current_tenant_id()
+    member = get_member(tenant_id, user_id)
+    revoke_all(user_id)
+    if member is not None and member.status != MembershipStatus.REVOKED:
+        set_membership_status(tenant_id, user_id, MembershipStatus.REVOKED, actor_id=None)
+    return True

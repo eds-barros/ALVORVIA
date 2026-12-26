@@ -10,3 +10,9 @@ class ImportsConfig(AppConfig):
     label = "imports"
     verbose_name = "Importação"
     default_auto_field = "django.db.models.BigAutoField"
+
+    def ready(self) -> None:
+        from apps.core.personal_data import register_personal_data
+        from apps.imports.personal_data import ImportsData
+
+        register_personal_data(ImportsData())

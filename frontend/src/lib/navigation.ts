@@ -32,7 +32,8 @@ export type NavIcon =
   | "history"
   | "door"
   | "fileUp"
-  | "clock";
+  | "clock"
+  | "privacy";
 
 export interface NavItem {
   id: string;
@@ -318,6 +319,14 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     group: "Acesso e segurança",
     permission: "audit.entry.view",
   },
+  {
+    id: "privacy",
+    label: "Privacidade",
+    href: "/app/privacidade",
+    icon: "privacy",
+    group: "Acesso e segurança",
+    permission: "privacy.request.manage",
+  },
 ];
 
 export const TEACHER_NAV: readonly NavItem[] = [
@@ -365,7 +374,13 @@ export const PORTAL_NAV: readonly NavItem[] = [
     module: "finance",
   },
   { id: "notices", label: "Avisos", href: "/portal/avisos", icon: "bell", module: "communication" },
-  { id: "more", label: "Mais", href: "/portal/mais", icon: "more" },
+  {
+    id: "more",
+    label: "Mais",
+    href: "/portal/mais",
+    aliases: ["/portal/privacidade"],
+    icon: "more",
+  },
 ];
 
 export const CONSOLE_NAV: readonly NavItem[] = [

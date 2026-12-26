@@ -22,6 +22,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.access.interfaces import HasPermission, can_access_unit, request_access, scope_queryset
+from apps.core import personal_data
 from apps.core.api.request import actor_id
 from apps.core.exceptions import DomainError, NotFoundError, PermissionDeniedError
 from apps.documents.interfaces import UploadedFile, current_versions, versions_of
@@ -39,6 +40,7 @@ from apps.people.models import (
     Student,
     Teacher,
 )
+from apps.people.personal_data import data_subject
 
 TAG = ["people"]
 VIEW = "people.person.view"
@@ -235,7 +237,11 @@ class PersonAnonymizeView(PeopleView):
 
     @extend_schema(tags=TAG, request=s.AnonymizeSerializer, responses={204: None}, operation_id="people_anonymize")
     def post(self, request: Request, person_id: uuid.UUID) -> Response:
-        services.anonymize_person(person_id, reason=_valid(s.AnonymizeSerializer, request)["reason"])
+        reason = _valid(s.AnonymizeSerializer, request)["reason"]
+        subject = data_subject(person_id)
+        if subject is None:
+            raise NotFoundError("Pessoa não encontrada.", code="person_not_found")
+        personal_data.erase(subject, reason=reason)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

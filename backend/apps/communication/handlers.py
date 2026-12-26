@@ -175,3 +175,44 @@ def exam_calendar_changed(event: OutboxEvent) -> None:
             url="/portal/academico",
         ),
     )
+
+
+@on_event("DataSubjectRequestOpened")
+def data_subject_request_opened(event: OutboxEvent) -> None:
+    """Avisa o Encarregado; sem ninguém nesse perfil, o Administrador (HU-POR-004)."""
+    today = timezone.localdate()
+    staff = users_with_roles(["dpo"], [], today) or users_with_roles(["admin"], [], today)
+    protocol, due = event.payload["protocol"], date.fromisoformat(event.payload["due_date"])
+    notify(
+        staff,
+        Notice(
+            category=Category.PRIVACY,
+            source_type=event.event_type,
+            source_id=event.id,
+            title=f"Novo pedido de titular: {protocol}",
+            body=(
+                f"Um titular fez um pedido sobre os próprios dados. Protocolo {protocol}, responder até "
+                f"{due:%d/%m/%Y}.\n\nVeja em Acesso e segurança > Privacidade."
+            ),
+            push_body="Um titular fez um pedido sobre os dados dele. Abra o ALVORVIA para ver.",
+            url="/app/privacidade",
+        ),
+    )
+
+
+@on_event("DataSubjectRequestClosed")
+def data_subject_request_closed(event: OutboxEvent) -> None:
+    """A mensagem não traz o conteúdo da resposta: ele só aparece no portal."""
+    protocol = event.payload["protocol"]
+    notify(
+        {uuid.UUID(event.payload["requester_user_id"])},
+        Notice(
+            category=Category.PRIVACY,
+            source_type=event.event_type,
+            source_id=event.id,
+            title="Seu pedido foi respondido",
+            body=f"A escola respondeu ao pedido {protocol}.\n\nVeja a resposta no portal, em Mais > Privacidade.",
+            push_body="A escola respondeu ao seu pedido. Abra o ALVORVIA para ver.",
+            url="/portal/privacidade",
+        ),
+    )

@@ -13,6 +13,7 @@ from django.db.models import Q
 from apps.documents.interfaces import UploadedFile
 from apps.people import services
 from apps.people.models import GuardianshipLink, PedagogicalAccommodation, Person, PersonDocument, Student, Teacher
+from apps.people.personal_data import data_subject
 from apps.people.selectors import mask_document
 from apps.people.services import StudentReachedMajority, is_minor
 
@@ -463,6 +464,41 @@ def move_student_unit(student_id: uuid.UUID, unit_id: uuid.UUID) -> None:
     services.move_student_unit(student_id, unit_id)
 
 
+@dataclass(frozen=True, slots=True)
+class Titular:
+    """Por quem o usuário do portal exerce direitos: ele próprio ou aluno menor sob guarda legal."""
+
+    person_id: uuid.UUID
+    name: str
+    is_self: bool
+
+
+def titulars_for_user(user_id: uuid.UUID, on: date) -> list[Titular]:
+    """RN-LGPD-002. O aluno menor não pede sozinho; o responsável precisa ser legal, vigente e sem restrição.
+
+    Quem pode pedir pelo menor e a partir de que idade ele pede sozinho: A VALIDAR (AV-01).
+    """
+    person = Person.objects.filter(user_id=user_id, anonymized_at__isnull=True).first()
+    if person is None:
+        return []
+    found = []
+    is_student = Student.objects.filter(person=person).exists()
+    if not (is_student and is_minor(person.birth_date, on)):
+        found.append(Titular(person.id, _display(person), True))
+    links = (
+        GuardianshipLink.objects.filter(
+            guardian=person, is_legal_guardian=True, access_restricted=False,
+            student__person__anonymized_at__isnull=True,
+        )
+        .filter(Q(valid_from__isnull=True) | Q(valid_from__lte=on))
+        .filter(Q(valid_until__isnull=True) | Q(valid_until__gte=on))
+        .select_related("student__person")
+    )  # fmt: skip
+    children = [x.student.person for x in links if is_minor(x.student.person.birth_date, on)]
+    found += [Titular(p.id, _display(p), False) for p in sorted(children, key=_display) if p.id != person.id]
+    return found
+
+
 __all__ = [
     "ENROLLMENT_DOCUMENT_KINDS",
     "RELATIONSHIPS",
@@ -479,10 +515,12 @@ __all__ = [
     "PortalStudent",
     "StudentInfo",
     "StudentReachedMajority",
+    "Titular",
     "active_teachers",
     "adopt_document",
     "classroom_accommodations",
     "contract_party",
+    "data_subject",
     "document_situations",
     "financial_guardian_options",
     "has_guardianship",
@@ -514,4 +552,5 @@ __all__ = [
     "teacher_is_active",
     "teacher_names",
     "teacher_user_ids",
+    "titulars_for_user",
 ]

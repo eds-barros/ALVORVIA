@@ -25,6 +25,8 @@ class FileStorage(Protocol):
 
     def download_url(self, key: str, filename: str, content_type: str) -> str: ...
 
+    def delete(self, key: str) -> None: ...
+
     def scan_verdict(self, key: str) -> str | None:
         """Resultado da varredura antimalware: ``clean``, ``infected`` ou ``None`` (ainda não)."""
         ...
@@ -61,6 +63,10 @@ class S3Storage:
             ExpiresIn=DOWNLOAD_TTL_SECONDS,
         )
         return url
+
+    def delete(self, key: str) -> None:
+        # O bucket é versionado: a versão anterior some pela regra de ciclo de vida (infra/storage).
+        self.client.delete_object(Bucket=self.bucket, Key=key)
 
     def scan_verdict(self, key: str) -> str | None:
         tags = self.client.get_object_tagging(Bucket=self.bucket, Key=key).get("TagSet", [])
@@ -106,6 +112,9 @@ class LocalStorage:
             raise signing.BadSignature("Token inválido.") from None
         data = signing.loads(signed, salt=_SALT, max_age=DOWNLOAD_TTL_SECONDS)
         return self._path(data["k"]).read_bytes(), data["f"], data["t"]
+
+    def delete(self, key: str) -> None:
+        self._path(key).unlink(missing_ok=True)
 
     def scan_verdict(self, key: str) -> str | None:
         return "clean"

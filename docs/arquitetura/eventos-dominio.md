@@ -72,8 +72,9 @@ Garantias e regras:
 | `InstallmentsGenerated` | finance | communication | Envio de carnê. Não implementado: as cobranças saem uma a uma, antes do vencimento (ADR-0041) |
 | `PaymentReceived` | finance | communication | Avisa quem paga que a parcela foi quitada (C6.3) |
 | `InstallmentOverdue` | — | — | **Não criado** (ADR-0042). A régua é uma rotina horária que usa a interface da Comunicação, e o bloqueio da rematrícula consulta as parcelas pela porta `FinancialStandingPort` |
-| `DataSubjectRequestOpened` | privacy | communication | Notifica Encarregado |
-| `DataSubjectErasureApproved` | privacy | people, documents, communication | Anonimização (RN-LGPD-004) |
+| `DataSubjectRequestOpened` | privacy | communication | Avisa o Encarregado; sem ninguém no perfil, o Administrador. Leva protocolo e prazo, sem nomes |
+| `DataSubjectRequestClosed` | privacy | communication | Avisa quem pediu que há resposta. Leva só o protocolo |
+| `DataSubjectErasureApproved` | — | — | **Não criado** (ADR-0044). A eliminação é síncrona e atômica, pelo registro `core.personal_data` |
 | `ImportCompleted` | imports | communication | Relatório ao Administrador |
 
 ## 4. Quando usar evento e quando usar interface síncrona

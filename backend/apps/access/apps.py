@@ -32,3 +32,8 @@ class AccessConfig(AppConfig):
 
         register_tenant_access(AccessPort())
         post_migrate.connect(_sync_after_migrate, sender=self, dispatch_uid="access.sync_catalog")
+
+        from apps.access.personal_data import AccessData
+        from apps.core.personal_data import register_personal_data
+
+        register_personal_data(AccessData())

@@ -72,6 +72,7 @@ describe("activeNavItemId", () => {
 
   it("considera as rotas relacionadas da seção", () => {
     expect(activeNavItemId(BACKOFFICE_NAV, "/app/matrizes/abc")).toBe("programs");
+    expect(activeNavItemId(PORTAL_NAV, "/portal/privacidade")).toBe("more");
     expect(activeNavItemId(BACKOFFICE_NAV, "/app/cursos/abc")).toBe("programs");
   });
 });

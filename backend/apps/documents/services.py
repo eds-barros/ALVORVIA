@@ -115,8 +115,10 @@ def create_document(
     upload: UploadedFile,
     data_class: str = DataClass.PERSONAL,
     images_only: bool = False,
+    generated_type: str = "",
 ) -> Document:
-    content_type = _validate(upload, images_only=images_only)
+    """``generated_type``: tipo de um arquivo gerado pelo próprio sistema, fora da lista aceita nos envios."""
+    content_type = generated_type or _validate(upload, images_only=images_only)
     document: Document = Document.objects.create(
         owner_type=owner_type, owner_id=owner_id, category=category, title=title[:200], data_class=data_class
     )
@@ -204,6 +206,28 @@ def delete_document(document_id: uuid.UUID, *, actor_id: uuid.UUID | None) -> No
     if not updated:
         raise NotFoundError("Documento não encontrado.", code="document_not_found")
     record(AuditAction.DELETE, entity_type=Document._meta.label, entity_id=document_id)
+
+
+@transaction.atomic
+def purge_document(document_id: uuid.UUID) -> None:
+    """Elimina os arquivos do armazenamento após o commit (RN-LGPD-004). O registro fica, sem o título e o nome."""
+    document = Document.all_objects.select_for_update().filter(id=document_id).first()
+    if document is None:
+        return
+    versions = DocumentVersion.objects.filter(document=document)
+    keys = list(versions.values_list("storage_key", flat=True))
+    now = timezone.now()
+    versions.update(original_filename="eliminado", updated_at=now)
+    document.title, document.deleted_at = "Arquivo eliminado", document.deleted_at or now
+    document.save(update_fields=["title", "deleted_at", "updated_at"])
+    record(AuditAction.DELETE, entity_type=Document._meta.label, entity_id=document_id, reason="Eliminação do arquivo")
+
+    def remove() -> None:
+        storage = get_storage()
+        for key in keys:
+            storage.delete(key)
+
+    transaction.on_commit(remove)
 
 
 @transaction.atomic
