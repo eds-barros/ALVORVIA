@@ -87,22 +87,43 @@ class PdfBuilder:
         *,
         spans: Iterable[tuple[tuple[int, int], tuple[int, int]]] = (),
         text_columns: set[int] = frozenset({0}),  # type: ignore[assignment]
+        bold_last: bool = False,
+        dense: bool = False,
     ) -> None:
-        """``widths``: proporções; a tabela ocupa a largura da página e repete o cabeçalho."""
+        """``widths``: proporções; a tabela ocupa a largura da página e repete o cabeçalho.
+
+        ``dense``: letra e margens menores, para tabelas com muitas colunas.
+        """
         from reportlab.lib.colors import HexColor
+        from reportlab.lib.styles import ParagraphStyle
         from reportlab.platypus import Paragraph, Table, TableStyle
 
         scale = self.width / sum(widths)
-        cells = [[Paragraph(self.text(c), self.bold if i in text_columns else self.bold_center)
+        cell, center, bold, bold_center = self.cell, self.center, self.bold, self.bold_center
+        head, head_center = bold, bold_center
+        if dense:
+            cell, center, bold, bold_center = (
+                ParagraphStyle(f"{s.name}_dense", parent=s, fontSize=7, leading=8.5)
+                for s in (cell, center, bold, bold_center)
+            )
+            head, head_center = (
+                ParagraphStyle(f"{s.name}_head", parent=s, fontSize=6, leading=7.5) for s in (bold, bold_center)
+            )
+        cells = [[Paragraph(self.text(c), head if i in text_columns else head_center)
                   for i, c in enumerate(row)] for row in header]  # fmt: skip
-        cells += [[Paragraph(self.text(c), self.cell if i in text_columns else self.center)
-                   for i, c in enumerate(row)] for row in rows]  # fmt: skip
+        body = rows[:-1] if bold_last else rows
+        cells += [[Paragraph(self.text(c), cell if i in text_columns else center)
+                   for i, c in enumerate(row)] for row in body]  # fmt: skip
+        if bold_last:
+            cells.append([Paragraph(self.text(c), bold if i in text_columns else bold_center)
+                          for i, c in enumerate(rows[-1])])  # fmt: skip
         style = [
             ("GRID", (0, 0), (-1, -1), 0.5, HexColor(GRID)),
             ("BACKGROUND", (0, 0), (-1, len(header) - 1), HexColor(HEADER)),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
             ("TOPPADDING", (0, 0), (-1, -1), 3),
             ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+            *([("LEFTPADDING", (0, 0), (-1, -1), 2), ("RIGHTPADDING", (0, 0), (-1, -1), 2)] if dense else []),
             *(("SPAN", a, b) for a, b in spans),
         ]
         self.story.append(

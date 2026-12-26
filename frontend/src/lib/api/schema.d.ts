@@ -338,6 +338,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/academic/reports/classes/{class_group_id}/frequency/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["academic_reports_frequency"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/reports/classes/{class_group_id}/grades/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Ata de notas da etapa ou, sem etapa, ata de resultados finais. */
+        get: operations["academic_reports_grades"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/academic/reports/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Períodos, turmas e etapas que o ator pode exportar. */
+        get: operations["academic_reports_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/academic/results/": {
         parameters: {
             query?: never;
@@ -2432,6 +2482,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/enrollment/reports/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Períodos e turmas que o ator pode exportar. */
+        get: operations["enrollment_reports_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/reports/students/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Alunos matriculados no período, por turma. Não traz documentos, contatos nem dados de saúde. */
+        get: operations["enrollment_reports_students"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/enrollment/students/": {
         parameters: {
             query?: never;
@@ -3047,6 +3131,66 @@ export interface paths {
          * @description Não há permissão de perfil: só quem paga a matrícula, e acompanha o aluno, vê as parcelas (HU-POR-002).
          */
         get: operations["finance_portal_students_installments_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/reports/delinquency/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Exporta a inadimplência
+         * @description Os mesmos números da tela Inadimplência (T-151), sem paginação.
+         */
+        get: operations["finance_reports_delinquency_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/reports/installments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Exporta as parcelas
+         * @description Parcelas com os mesmos filtros da lista (T-150).
+         */
+        get: operations["finance_reports_installments_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/reports/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Unidades dos relatórios
+         * @description Unidades que o ator pode exportar.
+         */
+        get: operations["finance_reports_options_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5946,6 +6090,9 @@ export interface components {
             id: string;
             name: string;
         };
+        FinanceReportOptions: {
+            units: components["schemas"]["ReportOption"][];
+        };
         Gateway: {
             /** @description Vazio se não configurado */
             provider: string;
@@ -7889,6 +8036,20 @@ export interface components {
             stages: components["schemas"]["ReportCardCell"][];
             final: components["schemas"]["ReportCardFinal"] | null;
         };
+        ReportOption: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        /** @description Período letivo de uma unidade, com o que serve de filtro nos relatórios de turma. */
+        ReportPeriod: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            unit_name: string;
+            class_groups: components["schemas"]["ReportOption"][];
+            stages: components["schemas"]["ReportOption"][];
+        };
         RequestCreate: {
             /** Format: uuid */
             person_id: string;
@@ -9695,6 +9856,77 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    academic_reports_frequency: {
+        parameters: {
+            query?: {
+                /** @description Padrão: xlsx */
+                file_format?: "pdf" | "xlsx";
+            };
+            header?: never;
+            path: {
+                class_group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    academic_reports_grades: {
+        parameters: {
+            query?: {
+                /** @description Padrão: xlsx */
+                file_format?: "pdf" | "xlsx";
+                /** @description Notas desta etapa; padrão: resultado final */
+                stage_id?: string;
+            };
+            header?: never;
+            path: {
+                class_group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    academic_reports_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportPeriod"][];
+                };
             };
         };
     };
@@ -13638,6 +13870,52 @@ export interface operations {
             };
         };
     };
+    enrollment_reports_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportPeriod"][];
+                };
+            };
+        };
+    };
+    enrollment_reports_students: {
+        parameters: {
+            query: {
+                academic_period_id: string;
+                class_group_id?: string;
+                /** @description Padrão: xlsx */
+                file_format?: "pdf" | "xlsx";
+                /** @description Padrão: active */
+                status?: "active" | "all" | "cancelled" | "completed" | "locked" | "pending" | "transferred";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
     enrollment_students_list: {
         parameters: {
             query?: {
@@ -14590,6 +14868,80 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortalInstallment"][];
+                };
+            };
+        };
+    };
+    finance_reports_delinquency_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Padrão: xlsx */
+                file_format?: "pdf" | "xlsx";
+                /** @description Aluno, RA ou responsável financeiro */
+                q?: string;
+                unit?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    finance_reports_installments_retrieve: {
+        parameters: {
+            query?: {
+                due_from?: string;
+                due_to?: string;
+                /** @description Padrão: xlsx */
+                file_format?: "pdf" | "xlsx";
+                /** @description Aluno, RA ou responsável financeiro */
+                q?: string;
+                status?: "cancelled" | "due" | "overdue" | "paid" | "review" | "waived";
+                unit?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    finance_reports_options_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceReportOptions"];
                 };
             };
         };

@@ -113,3 +113,16 @@ def can_access_unit(request: Any, permission: str, unit_id: uuid.UUID | None) ->
         return False
     units = access.units_for(permission)
     return units is None or (unit_id is not None and unit_id in units)
+
+
+def common_units(request: Any, *permissions: str) -> frozenset[uuid.UUID] | None:
+    """Unidades em que o ator tem **todas** as permissões (``None`` = todas). Sem alguma delas, nega."""
+    access = request_access(request)
+    found: frozenset[uuid.UUID] | None = None
+    for code in permissions:
+        if not access.has(code):
+            raise deny("permission_denied", "Você não tem permissão para esta operação.", permission=code)
+        units = access.units_for(code)
+        if units is not None:
+            found = units if found is None else found & units
+    return found

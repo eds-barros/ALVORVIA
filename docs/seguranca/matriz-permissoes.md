@@ -4,7 +4,7 @@ Matriz das permissões atômicas (`<módulo>.<recurso>.<ação>`) por perfil pad
 
 **Fonte da verdade:** o código. Cada app declara `PERMISSIONS` em `<app>/permissions.py`. A função `apps.access.catalog.sync_catalog` sincroniza o catálogo e os perfis padrão em cada tenant no provisionamento e após cada `migrate_schemas`. Esta página deve ser atualizada no mesmo PR que alterar um catálogo (verificação manual por enquanto; a geração automática está prevista com o dicionário de dados, conforme [ADR-0016](../adr/0016-dicionario-gerado-dos-models.md)).
 
-Legenda: ● concedida · — não concedida · **S** permissão sensível, que exige MFA na sessão e gera auditoria reforçada.
+Legenda: ● concedida · — não concedida · **S** permissão sensível, sinalizada na tela de perfis. A marca **não** exige MFA por si só: quem exige é o perfil (RN-IAM-003). Administrador, Secretaria, Financeiro, Orientação e Encarregado têm MFA obrigatório; Direção e Supervisão, opcional (**A VALIDAR**, porque também têm permissões sensíveis).
 
 ## 1. Perfis da instituição (tenant)
 
@@ -45,6 +45,7 @@ Situação em C3.1. Os documentos de pessoas não têm permissão própria: o la
 | `imports.job.manage` |  | ● | — | — | ● | — | — | — | — | — | — | — | — |
 | `enrollment.enrollment.view` |  | ● | ● | — | ● | — | — | ● | — | — | — | — | — |
 | `enrollment.enrollment.manage` |  | ● | ● | — | ● | — | — | — | — | — | — | — | — |
+| `enrollment.report.export` | S | ● | ● | — | ● | — | — | — | — | — | — | — | — |
 | `enrollment.capacity.override` |  | ● | ● | — | — | — | — | — | — | — | — | — | — |
 | `enrollment.document.waive` |  | ● | ● | — | — | — | — | — | — | — | — | — | — |
 | `enrollment.settings.manage` |  | ● | ● | — | — | — | — | — | — | — | — | — | — |
@@ -54,6 +55,7 @@ Situação em C3.1. Os documentos de pessoas não têm permissão própria: o la
 | `academic.grading.manage` |  | ● | ● | — | — | — | — | — | — | — | — | — | — |
 | `academic.result.manage` |  | ● | ● | — | ● | — | — | — | — | — | — | — | — |
 | `academic.council.manage` |  | ● | ● | — | — | — | — | ● | — | — | — | — | — |
+| `academic.report.export` | S | ● | ● | ● | ● | — | — | — | — | — | — | — | — |
 | `academic.exam.manage` |  | ● | ● | ● | ● | — | — | — | — | — | — | — | — |
 | `privacy.request.manage` | S | ● | — | — | — | — | — | — | — | — | — | ● | — |
 | `privacy.consent.manage` | S | ● | — | — | — | — | — | — | — | — | — | ● | — |
@@ -64,7 +66,9 @@ Situação em C3.1. Os documentos de pessoas não têm permissão própria: o la
 
 **Supervisão escolar:** perfil criado em 2026-12-25 para a Supervisora. Marca provas e consulta o calendário, a estrutura, as turmas e os diários; não vê o cadastro de pessoas, a saúde nem o financeiro. Fora `academic.exam.manage`, a distribuição está **A VALIDAR**. MFA opcional, como na Direção.
 
-**Pessoas (`people`):** derivado de [perfis.md §4](../requisitos/perfis.md). "Cadastro de pessoas" e "Vínculos familiares" → `person.view`/`person.manage`; sem `identity.view`, CPF e RG saem mascarados. Saúde: Direção e Administrador leem com justificativa obrigatória (nota 2); a Orientação edita e lê; toda leitura gera `view_sensitive`. O Administrador não edita saúde (`admin=False`), mas atribui e retira o perfil Orientação (`admin_delegates=True`, exceção da RN-IAM-006 no [ADR-0007](../adr/0007-autorizacao-rbac-abac.md)). O Professor vê só adaptações (nota 3); a visão "nome, foto e matrícula das suas turmas" (nota 1) entra no C2. Aluno e Responsável (P) entram com o portal. Anonimização: Administrador até existir o perfil de Encarregado (C7). Por serem sensíveis, `identity.view` e `health.view` exigem MFA de Direção, Secretaria, Financeiro e Orientação.
+**Pessoas (`people`):** derivado de [perfis.md §4](../requisitos/perfis.md). "Cadastro de pessoas" e "Vínculos familiares" → `person.view`/`person.manage`; sem `identity.view`, CPF e RG saem mascarados. Saúde: Direção e Administrador leem com justificativa obrigatória (nota 2); a Orientação edita e lê; toda leitura gera `view_sensitive`. O Administrador não edita saúde (`admin=False`), mas atribui e retira o perfil Orientação (`admin_delegates=True`, exceção da RN-IAM-006 no [ADR-0007](../adr/0007-autorizacao-rbac-abac.md)). O Professor vê só adaptações (nota 3); a visão "nome, foto e matrícula das suas turmas" (nota 1) entra no C2. Aluno e Responsável (P) entram com o portal. Anonimização: Administrador até existir o perfil de Encarregado (C7). `identity.view` e `health.view` são sensíveis; o MFA segue o perfil (na Direção, é opcional).
+
+**Relatórios (C7.2):** exportar exige a permissão de exportação do módulo **e** a da consulta, na mesma unidade. `enrollment.report.export` exporta a lista de alunos (Direção e Secretaria); `academic.report.export`, frequência e atas de notas (Direção, Supervisão e Secretaria); `finance.report.export`, inadimplência e parcelas (Direção e Financeiro). A Direção não consulta parcelas e, por isso, exporta só a inadimplência. As três são sensíveis. Distribuição **A VALIDAR**.
 
 **Privacidade (`privacy`, C7.1):** `privacy.request.manage` atende os pedidos dos titulares; `privacy.consent.manage` publica termos e revoga consentimentos. Cabem ao perfil Encarregado de dados, que também consulta e anonimiza pessoas, e ao Administrador. Só valem com o perfil em todas as unidades (403 `unit_out_of_scope`). O relatório do titular traz dados de saúde. No portal não há permissão: valem o próprio titular e o responsável legal do menor. Distribuição **A VALIDAR (DPO)**.
 

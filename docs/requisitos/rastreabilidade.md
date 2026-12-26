@@ -63,7 +63,7 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 
 Requisitos de R1 que serão detalhados em histórias na Parte A do ciclo do respectivo módulo (RF-PLT-003, RF-PLT-010, RF-IAM-009, RF-IAM-010 e RF-AUD-003 foram atendidos no C1B.1, §6):
 
-RF-NUC-007, RF-CAD-008, RF-POR-004, RF-POR-005, RF-BI-002
+RF-NUC-007, RF-CAD-008, RF-POR-004, RF-POR-005
 
 ## 3. Regras transversais
 
@@ -361,3 +361,14 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | Arquivos por tempo limitado | `services.close_expired`; tarefa `privacy-close-expired` | `::test_arquivos_vencidos_somem_do_armazenamento` |
 | Permissão em todas as unidades | `PrivacyView.check_permissions` | `::test_permissoes_e_escopo` |
 | Telas T-190 e T-430 | `components/privacy/*`, `lib/privacy.ts` | `frontend/src/components/__tests__/privacy.test.tsx` |
+
+## 26. Relatórios operacionais (ciclo C7.2)
+
+| Requisito | Implementação | Testes |
+|---|---|---|
+| RF-BI-002 (lista de alunos) | `enrollment/api/report_views.py` | `apps/enrollment/tests/test_reports_api.py` |
+| RF-BI-002 (frequência e atas de notas) | `academic/reports.py`, `academic/api/report_views.py` | `apps/academic/tests/test_reports_api.py` |
+| RF-BI-002 (inadimplência e parcelas) | `finance/api/report_views.py` | `apps/finance/tests/test_reports_api.py` |
+| RN-LGPD-006 (permissão específica e auditoria) | `audit/exports.py`, `access.interfaces.common_units` | `::test_lista_de_alunos_e_auditoria`, `::test_inadimplentes`, `::test_exporta_so_onde_consulta` |
+| RNF-DES-05 (limite do que sai na requisição) | `core/tabular.py::ensure_exportable` | `apps/core/tests/test_tabular.py`, `::test_limite_de_linhas` |
+| Telas (T-195, T-142, T-150, T-151) | `/app/relatorios`, `components/reports/*`, `lib/reports.ts` | `frontend/src/components/__tests__/reports.test.tsx` |

@@ -5,6 +5,7 @@ import {
   CalendarDays,
   CalendarRange,
   DoorOpen,
+  FileChartColumn,
   Fingerprint,
   FileUp,
   ClipboardList,
@@ -53,6 +54,7 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   school: School,
   notebook: NotebookTabs,
   privacy: Fingerprint,
+  report: FileChartColumn,
 };
 
 export function NavIcon({ name, className }: { name: NavIconName; className?: string }) {

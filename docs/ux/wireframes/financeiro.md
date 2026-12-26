@@ -35,7 +35,7 @@ O detalhe da parcela (drawer lateral) mostra a linha do tempo completa: gerada �
 
 1. ⓵ O lembrete usa os modelos da régua de cobrança (HU-FIN-005). Negociação de dívida é R2 (RF-FIN-009).
 
-Na C6.4, a lista já vem agrupada por responsável, e a taxa compara o vencido com o que venceu em 12 meses. A exportação fica para os relatórios do C7 (RF-BI-002).
+Na C6.4, a lista já vem agrupada por responsável, e a taxa compara o vencido com o que venceu em 12 meses. Desde a C7.2, os botões **Exportar em Excel** e **Exportar em PDF** usam os filtros aplicados (RF-BI-002).
 
 ## T-152 Plano de pagamento
 

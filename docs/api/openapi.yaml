@@ -741,6 +741,98 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/academic/reports/classes/{class_group_id}/frequency/:
+    get:
+      operationId: academic_reports_frequency
+      parameters:
+      - in: path
+        name: class_group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: file_format
+        schema:
+          type: string
+          enum:
+          - pdf
+          - xlsx
+        description: 'Padrão: xlsx'
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/academic/reports/classes/{class_group_id}/grades/:
+    get:
+      operationId: academic_reports_grades
+      description: Ata de notas da etapa ou, sem etapa, ata de resultados finais.
+      parameters:
+      - in: path
+        name: class_group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: file_format
+        schema:
+          type: string
+          enum:
+          - pdf
+          - xlsx
+        description: 'Padrão: xlsx'
+      - in: query
+        name: stage_id
+        schema:
+          type: string
+          format: uuid
+        description: 'Notas desta etapa; padrão: resultado final'
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/academic/reports/options/:
+    get:
+      operationId: academic_reports_options
+      description: Períodos, turmas e etapas que o ator pode exportar.
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReportPeriod'
+          description: ''
   /api/v1/academic/results/:
     get:
       operationId: academic_results_list
@@ -5039,6 +5131,77 @@ paths:
               schema:
                 $ref: '#/components/schemas/CampaignDetail'
           description: ''
+  /api/v1/enrollment/reports/options/:
+    get:
+      operationId: enrollment_reports_options
+      description: Períodos e turmas que o ator pode exportar.
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReportPeriod'
+          description: ''
+  /api/v1/enrollment/reports/students/:
+    get:
+      operationId: enrollment_reports_students
+      description: Alunos matriculados no período, por turma. Não traz documentos,
+        contatos nem dados de saúde.
+      parameters:
+      - in: query
+        name: academic_period_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: class_group_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: file_format
+        schema:
+          type: string
+          enum:
+          - pdf
+          - xlsx
+        description: 'Padrão: xlsx'
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - active
+          - all
+          - cancelled
+          - completed
+          - locked
+          - pending
+          - transferred
+        description: 'Padrão: active'
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/enrollment/students/:
     get:
       operationId: enrollment_students_list
@@ -6130,6 +6293,123 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/PortalInstallment'
+          description: ''
+  /api/v1/finance/reports/delinquency/:
+    get:
+      operationId: finance_reports_delinquency_retrieve
+      description: Os mesmos números da tela Inadimplência (T-151), sem paginação.
+      summary: Exporta a inadimplência
+      parameters:
+      - in: query
+        name: file_format
+        schema:
+          type: string
+          enum:
+          - pdf
+          - xlsx
+        description: 'Padrão: xlsx'
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Aluno, RA ou responsável financeiro
+      - in: query
+        name: unit
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/finance/reports/installments/:
+    get:
+      operationId: finance_reports_installments_retrieve
+      description: Parcelas com os mesmos filtros da lista (T-150).
+      summary: Exporta as parcelas
+      parameters:
+      - in: query
+        name: due_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: due_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: file_format
+        schema:
+          type: string
+          enum:
+          - pdf
+          - xlsx
+        description: 'Padrão: xlsx'
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Aluno, RA ou responsável financeiro
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - due
+          - overdue
+          - paid
+          - review
+          - waived
+      - in: query
+        name: unit
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/finance/reports/options/:
+    get:
+      operationId: finance_reports_options_retrieve
+      description: Unidades que o ator pode exportar.
+      summary: Unidades dos relatórios
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinanceReportOptions'
           description: ''
   /api/v1/imports/jobs/:
     get:
@@ -12592,6 +12872,15 @@ components:
       required:
       - id
       - name
+    FinanceReportOptions:
+      type: object
+      properties:
+        units:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportOption'
+      required:
+      - units
     Gateway:
       type: object
       properties:
@@ -17271,6 +17560,43 @@ components:
       - final
       - stages
       - subject_name
+    ReportOption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+    ReportPeriod:
+      type: object
+      description: Período letivo de uma unidade, com o que serve de filtro nos relatórios
+        de turma.
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        unit_name:
+          type: string
+        class_groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportOption'
+        stages:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportOption'
+      required:
+      - class_groups
+      - id
+      - name
+      - stages
+      - unit_name
     RequestCreate:
       type: object
       properties:

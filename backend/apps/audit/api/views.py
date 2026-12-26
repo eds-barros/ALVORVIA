@@ -29,6 +29,7 @@ from apps.access.interfaces import HasPermission
 from apps.audit.models import AuditEntry
 from apps.audit.services import record
 from apps.core.exceptions import DomainError
+from apps.core.tabular import safe_cell
 from apps.platform.interfaces import PlatformPermission
 
 DEFAULT_DAYS = 30
@@ -112,12 +113,6 @@ def filtered_entries(params: Any) -> tuple[QuerySet[AuditEntry], dict[str, str]]
     return qs, applied
 
 
-def _safe_cell(value: Any) -> str:
-    text = "" if value is None else str(value)
-    # Neutraliza injeção de fórmulas em planilhas (CSV injection).
-    return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
-
-
 class _Echo:
     def write(self, value: str) -> str:
         return value
@@ -148,7 +143,7 @@ class AuditExportBase(APIView):
             # search_path e consultas usem a mesma conexão no PgBouncer (multi-tenancy §9.1).
             with transaction.atomic():
                 for row in rows.iterator(chunk_size=2000):
-                    yield writer.writerow([_safe_cell(v) for v in row])
+                    yield writer.writerow([safe_cell(v) for v in row])
 
         response = StreamingHttpResponse(stream(), content_type="text/csv; charset=utf-8")
         response["Content-Disposition"] = f'attachment; filename="auditoria-{timezone.localdate():%Y%m%d}.csv"'

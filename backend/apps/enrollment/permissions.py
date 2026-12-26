@@ -18,6 +18,13 @@ PERMISSIONS = [
         roles=("director", "secretary"),
     ),
     PermissionDef(
+        # Exige também a consulta às matrículas (RN-LGPD-006).
+        "enrollment.report.export",
+        "Exportar a lista de alunos (Excel e PDF)",
+        is_sensitive=True,
+        roles=("director", "secretary"),
+    ),
+    PermissionDef(
         "enrollment.capacity.override",
         "Matricular acima da capacidade da turma, com justificativa (RN-MAT-001)",
         roles=("director",),

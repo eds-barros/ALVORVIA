@@ -4,6 +4,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C7.2 (2026-12-26)
+
+- Relatórios em Excel e PDF: lista de alunos, frequência por turma, ata de notas da etapa, ata de resultados finais, inadimplência e parcelas por período (RF-BI-002).
+- Tela Relatórios no menu e botões de exportação em Inadimplência, Parcelas e Resultado final.
+- Permissões `enrollment.report.export`, `academic.report.export` e `finance.report.export`, exigidas junto com a da consulta; toda exportação fica na auditoria (RN-LGPD-006).
+- ADR-0045 (proposto).
+
+### Alterado — ciclo C7.2
+
+- ADR-0044 aceito; C7.1 aprovada pelo Product Owner.
+- A neutralização de fórmulas em planilhas passou a ter uma implementação só, em `core.tabular`, usada por importação, auditoria e relatórios.
+
 ### Adicionado — ciclo C7.1 (2026-12-26)
 
 - Privacidade: pedidos dos titulares com protocolo e prazo, no portal ou registrados pela escola; relatório em PDF e JSON; resposta, recusa e histórico (RF-POR-011, HU-POR-004).

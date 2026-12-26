@@ -12,6 +12,7 @@ from django.db.models import QuerySet
 
 from apps.curriculum.class_services import _overlapping, teacher_sections
 from apps.curriculum.models import ClassGroup, Curriculum, CurriculumLevel, Program, Section, TeachingAssignment
+from apps.institution.interfaces import period_stages, unit_names, units_periods
 
 
 def program_offered_in(program_id: uuid.UUID, unit_id: uuid.UUID) -> bool:
@@ -166,6 +167,41 @@ def class_groups_for(unit_id: uuid.UUID, academic_period_id: uuid.UUID) -> list[
     return [_class_group_info(g) for g in qs.exclude(status=ClassGroup.Status.CLOSED).order_by("name")]
 
 
+@dataclass(frozen=True, slots=True)
+class NamedOption:
+    id: uuid.UUID
+    name: str
+
+
+@dataclass(frozen=True, slots=True)
+class ReportPeriod:
+    """Período letivo com turmas e etapas, para os filtros dos relatórios."""
+
+    id: uuid.UUID
+    name: str
+    unit_name: str
+    class_groups: list[NamedOption]
+    stages: list[NamedOption]
+
+
+def report_periods(unit_ids: Any) -> list[ReportPeriod]:
+    """Períodos com turma nas unidades, inclusive os encerrados; os que estão em andamento vêm primeiro."""
+    units = list(unit_ids)
+    groups: dict[uuid.UUID, list[NamedOption]] = {}
+    rows = ClassGroup.objects.filter(unit_id__in=units).order_by("name")
+    for group_id, name, period_id in rows.values_list("id", "name", "academic_period_id"):
+        groups.setdefault(period_id, []).append(NamedOption(group_id, name))
+    names = unit_names(units)
+    return [
+        ReportPeriod(
+            p.id, p.name, names.get(p.unit_id, ""), groups[p.id],
+            [NamedOption(s.id, s.name) for s in period_stages(p.id) if not s.is_final_assessment],
+        )
+        for p in sorted(units_periods(units), key=lambda x: x.status != "in_progress")
+        if p.id in groups
+    ]  # fmt: skip
+
+
 def class_group_names(class_group_ids: Any) -> dict[uuid.UUID, str]:
     return dict(ClassGroup.objects.filter(id__in=class_group_ids).values_list("id", "name"))
 
@@ -298,6 +334,7 @@ __all__ = [
     "program_exists",
     "program_names",
     "program_offered_in",
+    "report_periods",
     "section_allocations",
     "section_exists",
     "section_infos",

@@ -198,6 +198,7 @@ class StudentInfo:
     status: str
     is_complete: bool
     is_minor: bool
+    birth_date: date | None
 
 
 def _student_info(student: Student) -> StudentInfo:
@@ -210,6 +211,7 @@ def _student_info(student: Student) -> StudentInfo:
         status=student.status,
         is_complete=student.is_complete,
         is_minor=is_minor(student.person.birth_date),
+        birth_date=student.person.birth_date,
     )
 
 

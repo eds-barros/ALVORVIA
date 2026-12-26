@@ -45,6 +45,12 @@ def unit_periods(unit_id: uuid.UUID) -> list[PeriodInfo]:
     ]
 
 
+def units_periods(unit_ids: Any) -> list[PeriodInfo]:
+    """Todos os períodos letivos das unidades, inclusive os encerrados, do mais recente ao mais antigo."""
+    rows = AcademicPeriod.objects.filter(unit_id__in=list(unit_ids)).order_by("-start_date", "name")
+    return [PeriodInfo(p.id, p.unit_id, p.education_level, p.name, p.status, p.start_date, p.end_date) for p in rows]
+
+
 def running_periods() -> list[PeriodInfo]:
     """Períodos letivos em andamento, de todas as unidades."""
     return [

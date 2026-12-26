@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { DownloadButton } from "@/components/academic/download-button";
 import { ReasonField } from "@/components/academic/reason-field";
+import { ExportButtons } from "@/components/reports/export-buttons";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
@@ -56,7 +57,14 @@ function subjectDetail(s: Subject, stages: number): string {
 }
 
 /** Resultado final da turma: apurar, passar pelo conselho e publicar (HU-ACA-004, T-142). */
-export function ClassResultScreen({ initial }: { initial: ClassResult }) {
+export function ClassResultScreen({
+  initial,
+  canExport = false,
+}: {
+  initial: ClassResult;
+  /** Pode exportar a ata de resultados finais. */
+  canExport?: boolean;
+}) {
   const { run, pending, error, setError } = useAction();
   const [data, setData] = useState(initial);
   const [action, setAction] = useState<Exclude<Action, "compute"> | null>(null);
@@ -184,6 +192,16 @@ export function ClassResultScreen({ initial }: { initial: ClassResult }) {
             Lance a recuperação final no diário da disciplina. Quem não tem notas suficientes
             depende do conselho de classe.
           </InlineAlert>
+        ) : null}
+
+        {canExport && data.students.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-sm font-medium">Ata de resultados finais</span>
+            <ExportButtons
+              path={`academic/reports/classes/${data.class_group_id}/grades`}
+              report={`Ata de resultados finais ${data.class_group_name}`}
+            />
+          </div>
         ) : null}
 
         {data.can_manage ? (

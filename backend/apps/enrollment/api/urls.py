@@ -4,6 +4,7 @@ from django.urls import path
 
 from apps.enrollment.api import movement_views as moves
 from apps.enrollment.api import online_views as online
+from apps.enrollment.api import report_views as reports
 from apps.enrollment.api import views
 
 urlpatterns = [
@@ -39,6 +40,8 @@ urlpatterns = [
         name="document-requirement-detail",
     ),
     path("contract-template/", views.ContractTemplateView.as_view(), name="contract-template"),
+    path("reports/options/", reports.ReportOptionsView.as_view(), name="enrollment-report-options"),
+    path("reports/students/", reports.StudentListReportView.as_view(), name="enrollment-report-students"),
     path("class-groups/", views.ClassGroupOccupancyView.as_view(), name="enrollment-class-groups"),
     path("students/", views.StudentOptionsView.as_view(), name="enrollment-students"),
     path("students/<uuid:student_id>/guardians/", views.GuardianOptionsView.as_view(), name="enrollment-guardians"),

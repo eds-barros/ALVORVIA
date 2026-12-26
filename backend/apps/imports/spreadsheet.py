@@ -18,6 +18,7 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
 
 from apps.core.exceptions import DomainError
+from apps.core.tabular import safe_cell
 from apps.imports.models import ImportJob
 
 
@@ -182,11 +183,6 @@ def read_sheet(file_name: str, data: bytes, *, max_rows: int, columns: Columns =
     if name.endswith(".csv"):
         return _read_csv(data, max_rows, columns)
     raise _fail("Envie um arquivo .csv ou .xlsx.", "import_file_type")
-
-
-def safe_cell(value: str) -> str:
-    """Neutraliza fórmulas ao exportar (CWE-1236)."""
-    return f"'{value}" if value[:1] in ("=", "+", "-", "@", "\t", "\r") else value
 
 
 def build_xlsx(header: list[str], rows: list[list[str]], notes: list[list[str]] | None = None) -> bytes:

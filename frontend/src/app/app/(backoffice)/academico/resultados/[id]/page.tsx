@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { ClassResultScreen } from "@/components/academic/class-result";
 import type { ClassResult } from "@/lib/academic";
+import { canExport } from "@/lib/reports";
 import { isUuid } from "@/lib/server/params";
 import {
   getTenantAccess,
@@ -21,5 +22,11 @@ export default async function ClassResultPage({ params }: { params: Promise<{ id
   if (!isUuid(id)) notFound();
   const data = await loadOrRedirect<ClassResult>(`academic/results/${id}/`);
   // Nova apuração ou conselho: a tela recomeça com os dados do servidor.
-  return <ClassResultScreen key={JSON.stringify(data)} initial={data} />;
+  return (
+    <ClassResultScreen
+      key={JSON.stringify(data)}
+      initial={data}
+      canExport={canExport(access, "classes")}
+    />
+  );
 }

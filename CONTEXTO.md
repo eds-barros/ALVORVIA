@@ -2,14 +2,14 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-26 · C7.1 implementado, aguardando aprovação; próximo: C7.2
+**Última atualização:** 2026-12-26 · C7.1 aprovado; C7.2 implementado, aguardando aprovação; próximo: C8
 
 ## Etapas
 
 | Etapa | Situação |
 |---|---|
 | 1 Descoberta · 2 Requisitos · 3 Arquitetura · 4 Dados · 5 Roadmap · 6 Protótipos | Aprovadas (ADRs 0001–0020 aceitos) |
-| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3, C3.4, C4.1, C4.2, C4.3, C4.4, C5.1, C5.2, C5.3, C6.1, C6.2, C6.3 e C6.4 aprovados, com o novo visual, o menu por categoria e o calendário de provas (ADRs 0021 a 0043 aceitos); C7.1 aguardando aprovação (ADR-0044 proposto) |
+| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3, C3.4, C4.1, C4.2, C4.3, C4.4, C5.1, C5.2, C5.3, C6.1, C6.2, C6.3, C6.4 e C7.1 aprovados, com o novo visual, o menu por categoria e o calendário de provas (ADRs 0021 a 0044 aceitos); C7.2 aguardando aprovação (ADR-0045 proposto) |
 | 8 Qualidade e implantação | Não iniciada |
 
 ## Ciclo C1A dividido em duas entregas
@@ -93,10 +93,12 @@ Bolsas e descontos (RF-MAT-011) e o spike do gateway (ADR-0017) passaram para ju
 
 | Entrega | Escopo | Requisitos |
 |---|---|---|
-| **C7.1** | App `privacy`: pedidos dos titulares, relatório, eliminação e consentimentos; perfil Encarregado de dados; telas do backoffice e do portal | RF-CAD-016, RF-POR-011, RN-LGPD-002 a 004, 006 e 007; ADR-0044 — **Aguardando aprovação** ([privacidade.md](docs/modulos/privacidade.md)) |
-| **C7.2** | Relatórios operacionais, com a exportação dos inadimplentes | RF-BI-002 — **A iniciar** |
+| **C7.1** | App `privacy`: pedidos dos titulares, relatório, eliminação e consentimentos; perfil Encarregado de dados; telas do backoffice e do portal | RF-CAD-016, RF-POR-011, RN-LGPD-002 a 004, 006 e 007; ADR-0044 — **Aprovado** ([privacidade.md](docs/modulos/privacidade.md)) |
+| **C7.2** | Relatórios operacionais em Excel e PDF, com a exportação dos inadimplentes | RF-BI-002; ADR-0045 — **Aguardando aprovação** ([relatorios.md](docs/modulos/relatorios.md)) |
 
 A VALIDAR da C7.1 (Jurídico e DPO): prazo de 15 dias para responder e 15 dias de disponibilidade do relatório (AV-01, AV-09); quem pede pelo menor e a partir de que idade ele pede sozinho; revogação por qualquer responsável legal; acesso do Encarregado ao cadastro; leitura de saúde e atendimento de pedidos pelo Administrador; permanência da conta global, da auditoria antiga e das mensagens que citam o aluno.
+
+A VALIDAR da C7.2: MFA obrigatório para Direção e Supervisão, que também têm permissões sensíveis (Product Owner e DPO); quem exporta cada relatório (Product Owner); guarda e descarte dos arquivos baixados (DPO); conteúdo e assinaturas exigidos nas atas pela rede de ensino (Jurídico/Regulatório).
 
 Depois do C6, o Product Owner quer um **assistente de IA** no sistema (o roadmap previa a R4). Proposta: só consulta, uso interno, com as permissões do próprio usuário. Exige ADR próprio e avaliação do DPO antes de enviar dados a um provedor.
 
@@ -407,5 +409,5 @@ Resultado do C1B.2 em 2026-12-18:
 ## Próximos passos
 
 1. Respostas aos itens A VALIDAR pendentes.
-2. Aprovação da C7.1 e, depois, C7.2 (relatórios operacionais, com a exportação dos inadimplentes).
+2. Aprovação da C7.2 e do ADR-0045; depois, C8.
 3. Em **2026-12-28**, o Product Owner abre as contas de sandbox do Asaas (homologar a C6.3) e do provedor de assinatura, Clicksign ou ZapSign (escrever o adaptador real).

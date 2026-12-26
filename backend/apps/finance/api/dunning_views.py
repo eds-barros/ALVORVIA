@@ -6,7 +6,7 @@ import uuid
 from datetime import timedelta
 from typing import Any
 
-from django.db.models import Count, Q
+from django.db.models import Count, Q, QuerySet
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
@@ -27,6 +27,17 @@ DUNNING = "finance.dunning.manage"
 RECENT = timedelta(days=30)
 
 
+def delinquency_scope(request: Request) -> QuerySet[Installment]:
+    """Parcelas das unidades do perfil, com os filtros de unidade e busca."""
+    scope = scope_queryset(request, Installment.objects.all(), DELINQUENCY, unit_field="account__unit_id")
+    if unit_id := _uuid_param(request, "unit"):
+        scope = scope.filter(account__unit_id=unit_id)
+    if term := request.query_params.get("q", "").strip():
+        students, persons = find_payers(term)
+        scope = scope.filter(Q(account__student_id__in=students) | Q(account__payer_person_id__in=persons))
+    return scope
+
+
 class DelinquencyView(FinanceView):
     required_permission = DELINQUENCY
 
@@ -43,12 +54,7 @@ class DelinquencyView(FinanceView):
     )
     def get(self, request: Request) -> Response:
         today = timezone.localdate()
-        scope = scope_queryset(request, Installment.objects.all(), DELINQUENCY, unit_field="account__unit_id")
-        if unit_id := _uuid_param(request, "unit"):
-            scope = scope.filter(account__unit_id=unit_id)
-        if term := request.query_params.get("q", "").strip():
-            students, persons = find_payers(term)
-            scope = scope.filter(Q(account__student_id__in=students) | Q(account__payer_person_id__in=persons))
+        scope = delinquency_scope(request)
         found = delinquency.report(scope, today)
         paginator = StandardPagination()
         page: list[delinquency.Debtor] = list(paginator.paginate_queryset(found.debtors, request, view=self) or [])  # type: ignore[arg-type]

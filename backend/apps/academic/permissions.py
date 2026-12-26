@@ -39,6 +39,13 @@ PERMISSIONS = [
         roles=("director", "counselor"),
     ),
     PermissionDef(
+        # Exige também a consulta aos diários (RN-LGPD-006).
+        "academic.report.export",
+        "Exportar frequência e notas das turmas (Excel e PDF)",
+        is_sensitive=True,
+        roles=("director", "supervisor", "secretary"),
+    ),
+    PermissionDef(
         "academic.exam.manage",
         "Montar e publicar o calendário de provas",
         roles=("director", "supervisor", "secretary"),

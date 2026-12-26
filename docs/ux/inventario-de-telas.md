@@ -62,6 +62,7 @@
 | T-176 | Conceder acesso ao suporte | Administrador | HU-PLT-005 | 1 | M | — |
 | T-180 | Importação (envio) | Administrador, Secretaria | HU-IMP-001 | 1 | M | — |
 | T-181 | Relatório de validação da importação | Administrador, Secretaria | HU-IMP-001 | 1 | M | [✓](wireframes/backoffice.md#t-181-relatorio-de-importacao) |
+| T-195 | Relatórios (lista de alunos, frequência, atas, inadimplência e parcelas) | Direção, Supervisão, Secretaria, Financeiro | RF-BI-002 | 1 | M | — |
 | T-190 | Privacidade: pedidos dos titulares e termos | Encarregado, Administrador | HU-CAD-008, HU-POR-004 | 1 | M | — |
 
 ## Área do Professor (T-3xx)

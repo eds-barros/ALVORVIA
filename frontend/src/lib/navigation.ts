@@ -9,6 +9,8 @@
  * usam o catálogo real (docs/seguranca/matriz-permissoes.md). Os dos módulos ainda não
  * implementados são **previstos** e serão conferidos no ciclo de cada módulo.
  */
+import { REPORT_RULES, REPORTS } from "@/lib/reports";
+
 export type NavIcon =
   | "home"
   | "users"
@@ -33,7 +35,8 @@ export type NavIcon =
   | "door"
   | "fileUp"
   | "clock"
-  | "privacy";
+  | "privacy"
+  | "report";
 
 export interface NavItem {
   id: string;
@@ -42,6 +45,8 @@ export interface NavItem {
   icon: NavIcon;
   module?: string;
   permission?: string;
+  /** Alternativas: basta uma delas, com o módulo contratado e todas as permissões. */
+  anyOf?: readonly { module: string; permissions: readonly string[] }[];
   /** Categoria do menu lateral. Sem grupo, o item fica solto no topo. */
   group?: string;
   /** Outras rotas que pertencem a esta seção (ex.: a matriz, aberta a partir do curso). */
@@ -67,7 +72,13 @@ export function visibleNavItems(items: readonly NavItem[], access: AccessContext
   return items.filter(
     (item) =>
       (!item.module || access.modules.has(item.module)) &&
-      (!item.permission || access.permissions.has(item.permission)),
+      (!item.permission || access.permissions.has(item.permission)) &&
+      (!item.anyOf ||
+        item.anyOf.some(
+          (rule) =>
+            access.modules.has(rule.module) &&
+            rule.permissions.every((p) => access.permissions.has(p)),
+        )),
   );
 }
 
@@ -107,6 +118,14 @@ export function activeNavItemId(items: readonly NavItem[], pathname: string): st
 
 export const BACKOFFICE_NAV: readonly NavItem[] = [
   { id: "home", label: "Início", href: "/app", icon: "home" },
+  {
+    // Reúne relatórios de vários módulos: aparece para quem pode exportar ao menos um.
+    id: "reports",
+    label: "Relatórios",
+    href: REPORTS,
+    icon: "report",
+    anyOf: Object.values(REPORT_RULES),
+  },
   {
     id: "people",
     label: "Pessoas",

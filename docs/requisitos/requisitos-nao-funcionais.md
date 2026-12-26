@@ -30,7 +30,7 @@ Metas mensuráveis. Valores marcados com (*) são propostas a confirmar na Etapa
 | RNF-DES-02 | Suportar 5.000 usuários simultâneos na plataforma com picos de 3× em rematrícula e divulgação de notas (*). |
 | RNF-DES-03 | Paginação obrigatória em listagens (padrão 25, máximo 100 itens). |
 | RNF-DES-04 | Até ~1.000 tenants por cluster PostgreSQL; migrações de todos os tenants em janela ≤ 30 min (*). |
-| RNF-DES-05 | Geração de relatórios pesados (PDF em lote, exportações) sempre assíncrona. |
+| RNF-DES-05 | Geração de relatórios pesados (PDF em lote, exportações) sempre assíncrona. Os relatórios operacionais da R1 saem na requisição, até um limite de linhas ([ADR-0045](../adr/0045-relatorios-operacionais-gerados-na-requisicao.md), proposto). |
 
 ## Disponibilidade e recuperação (DIS)
 

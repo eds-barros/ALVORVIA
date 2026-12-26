@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { InstallmentTable } from "@/components/finance/installment-table";
 import { PageHeader } from "@/components/layout/page-header";
+import { ExportButtons } from "@/components/reports/export-buttons";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterBar } from "@/components/ui/filter-bar";
@@ -22,6 +23,7 @@ import {
   type InstallmentPage,
 } from "@/lib/finance";
 import { formatMoney } from "@/lib/format";
+import { canExport, reportPath } from "@/lib/reports";
 import { isUuid, param, queryString, type SearchParams } from "@/lib/server/params";
 import {
   getTenantAccess,
@@ -189,6 +191,14 @@ export default async function FinancePage({
               count={data.totals.paid_count}
             />
           </dl>
+          {canExport(access, "installments") ? (
+            <ExportButtons
+              path={reportPath("finance/reports/installments", filters)}
+              report="Parcelas"
+              withVerb
+              className="mb-4"
+            />
+          ) : null}
           {data.totals.review_count > 0 && filters.status !== "review" ? (
             <InlineAlert
               tone="warning"

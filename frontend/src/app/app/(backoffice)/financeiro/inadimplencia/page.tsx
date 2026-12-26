@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { ReminderButton } from "@/components/finance/reminder-button";
 import { PageHeader } from "@/components/layout/page-header";
+import { ExportButtons } from "@/components/reports/export-buttons";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterBar } from "@/components/ui/filter-bar";
@@ -21,6 +22,7 @@ import {
   type Delinquency,
 } from "@/lib/finance";
 import { formatDate, formatMoney } from "@/lib/format";
+import { canExport, reportPath } from "@/lib/reports";
 import { isUuid, param, queryString, type SearchParams } from "@/lib/server/params";
 import {
   getTenantAccess,
@@ -134,6 +136,14 @@ export default async function DelinquencyPage({
               hint="Do que venceu em 12 meses, sem saldos importados"
             />
           </dl>
+          {canExport(access, "delinquency") ? (
+            <ExportButtons
+              path={reportPath("finance/reports/delinquency", filters)}
+              report="Inadimplência"
+              withVerb
+              className="mb-6"
+            />
+          ) : null}
           <h2 className="mb-2 text-base font-semibold">Por tempo de atraso</h2>
           <dl className="border-border bg-border mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-md border lg:grid-cols-4">
             {data.buckets.map((bucket, index) => (

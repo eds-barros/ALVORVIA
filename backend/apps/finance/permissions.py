@@ -29,6 +29,13 @@ PERMISSIONS = [
         roles=("director", "finance"),
     ),
     PermissionDef(
+        # Exige também a permissão da consulta: inadimplência ou parcelas (RN-LGPD-006).
+        "finance.report.export",
+        "Exportar a inadimplência e as parcelas (Excel e PDF)",
+        is_sensitive=True,
+        roles=("director", "finance"),
+    ),
+    PermissionDef(
         "finance.dunning.manage",
         "Configurar a régua de cobrança e enviar lembretes",
         roles=("finance",),
