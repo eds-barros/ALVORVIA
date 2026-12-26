@@ -86,7 +86,7 @@ def targets(ids: dict[str, str]) -> tuple[list[str], list[str]]:
             skipped.append(f"{path} (sem {', '.join(missing)})")
             continue
         query = "&".join(f"{name}={ids[name]}" for name in required if f"{{{name}}}" not in path)
-        found.append(re.sub(r"{(\w+)}", lambda m: ids[m[1]], path) + (f"?{query}" if query else ""))
+        found.append(re.sub(r"{(\w+)}", lambda m: ids[str(m[1])], path) + (f"?{query}" if query else ""))
     return [*found, *EXTRA], skipped
 
 
