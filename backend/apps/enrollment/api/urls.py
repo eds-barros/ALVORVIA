@@ -9,6 +9,7 @@ from apps.enrollment.api import views
 
 urlpatterns = [
     path("enrollments/", views.EnrollmentListView.as_view(), name="enrollment-list"),
+    path("enrollments/summary/", views.EnrollmentSummaryView.as_view(), name="enrollment-summary"),
     path("enrollments/<uuid:enrollment_id>/", views.EnrollmentDetailView.as_view(), name="enrollment-detail"),
     path("enrollments/<uuid:enrollment_id>/confirm/", views.EnrollmentConfirmView.as_view(), name="enrollment-confirm"),
     path("enrollments/<uuid:enrollment_id>/cancel/", views.EnrollmentCancelView.as_view(), name="enrollment-cancel"),

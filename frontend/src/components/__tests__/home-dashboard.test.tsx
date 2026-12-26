@@ -122,13 +122,14 @@ describe("buildDashboard", () => {
   it("aponta matrículas pendentes", () => {
     const { actions } = buildDashboard({
       today: TODAY,
-      pendingEnrollments: [{ id: "1" }, { id: "2" }],
+      pendingEnrollments: { pending: 2, contracts_failed: 0, failed_enrollment_id: null },
     });
     expect(actions[0]).toMatchObject({
       key: "enrollments-pending",
       title: "2 matrículas pendentes de efetivação",
     });
-    expect(buildDashboard({ today: TODAY, pendingEnrollments: [] }).actions).toEqual([]);
+    const none = { pending: 0, contracts_failed: 0, failed_enrollment_id: null };
+    expect(buildDashboard({ today: TODAY, pendingEnrollments: none }).actions).toEqual([]);
   });
 
   it("lista eventos dos próximos dias em ordem", () => {

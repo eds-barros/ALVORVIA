@@ -352,23 +352,42 @@ def _clean_student(data: StudentInput) -> None:
         raise _invalid("inep_student_code", "ID do Educacenso com 12 dígitos.")
 
 
+def _valid_on(today: date) -> Q:
+    return (Q(valid_until__isnull=True) | Q(valid_until__gte=today)) & (
+        Q(valid_from__isnull=True) | Q(valid_from__lte=today)
+    )
+
+
 def _legal_guardian_active(student: Student, today: date) -> bool:
-    return student.guardianships.filter(
-        Q(valid_until__isnull=True) | Q(valid_until__gte=today),
-        Q(valid_from__isnull=True) | Q(valid_from__lte=today),
-        is_legal_guardian=True,
-    ).exists()
+    return student.guardianships.filter(_valid_on(today), is_legal_guardian=True).exists()
 
 
-def completeness_issues(student: Student, today: date | None = None) -> list[str]:
+def completeness_issues(
+    student: Student, today: date | None = None, *, has_legal_guardian: bool | None = None
+) -> list[str]:
     """Pendências que impedem concluir o cadastro (RN-CAD-003)."""
     today = today or timezone.localdate()
     issues = []
     if student.person.birth_date is None:
         issues.append("birth_date_missing")
-    if is_minor(student.person.birth_date, today) and not _legal_guardian_active(student, today):
+    if is_minor(student.person.birth_date, today) and not (
+        _legal_guardian_active(student, today) if has_legal_guardian is None else has_legal_guardian
+    ):
         issues.append("legal_guardian_missing")
     return issues
+
+
+def students_with_issues(students: list[Student]) -> list[Student]:
+    """Preenche ``pending`` de vários alunos com uma consulta só (mesma regra de ``completeness_issues``)."""
+    today = timezone.localdate()
+    covered = set(
+        GuardianshipLink.objects.filter(_valid_on(today), student__in=students, is_legal_guardian=True).values_list(
+            "student_id", flat=True
+        )
+    )
+    for student in students:
+        student.pending = completeness_issues(student, today, has_legal_guardian=student.id in covered)  # type: ignore[attr-defined]
+    return students
 
 
 def refresh_student_completeness(student_id: uuid.UUID) -> Student:

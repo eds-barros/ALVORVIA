@@ -6,7 +6,7 @@ import uuid
 from dataclasses import asdict
 from typing import Any
 
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
@@ -18,6 +18,7 @@ from apps.access.api import serializers as s
 from apps.access.models import Permission, Role, RoleAssignment
 from apps.access.policies import HasPermission, request_access
 from apps.access.selectors import active_assignments
+from apps.core.api.pagination import PAGE_PARAMS, paged, paginated_schema
 from apps.core.api.request import actor_id, tenant_of, user_of
 from apps.core.exceptions import NotFoundError
 from apps.identity.interfaces import get_member, list_members, resend_invitation, session_claims, user_display
@@ -123,8 +124,19 @@ class RoleDetailView(AccessView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+def _member_bodies(found: list[Any]) -> list[dict[str, Any]]:
+    assignments: dict[uuid.UUID, list[RoleAssignment]] = {}
+    roles = active_assignments(*(m.user_id for m in found)).filter(role__is_hidden=False).select_related("role")
+    for a in roles:
+        assignments.setdefault(a.user_id, []).append(a)
+    return [_member_row(m, assignments.get(m.user_id, [])) for m in found]
+
+
 def _member_body(member: Any) -> dict[str, Any]:
-    assignments = active_assignments(member.user_id).filter(role__is_hidden=False).select_related("role")
+    return _member_bodies([member])[0]
+
+
+def _member_row(member: Any, assignments: list[RoleAssignment]) -> dict[str, Any]:
     return {
         "user_id": member.user_id,
         "email": member.email,
@@ -134,21 +146,26 @@ def _member_body(member: Any) -> dict[str, Any]:
         "invited_at": member.invited_at,
         "activated_at": member.activated_at,
         "last_access_at": member.last_access_at,
-        "roles": list(assignments),
+        "roles": assignments,
     }
 
 
 class MemberListView(AccessView):
     permission_map = {"GET": "access.user.view", "POST": "access.user.manage"}
 
-    @extend_schema(tags=TAG, responses={200: s.MemberSerializer(many=True)}, operation_id="access_users_list")
+    @extend_schema(
+        tags=TAG,
+        parameters=[OpenApiParameter("search", str), OpenApiParameter("status", str), *PAGE_PARAMS],
+        responses={200: paginated_schema("MemberPage", s.MemberSerializer)},
+        operation_id="access_users_list",
+    )
     def get(self, request: Request) -> Response:
         found = list_members(
             tenant_of(request).id,
             status=request.query_params.get("status") or None,
             search=request.query_params.get("search", "")[:100],
         )
-        return Response(s.MemberSerializer([_member_body(m) for m in found], many=True).data)
+        return paged(self, request, found, lambda page: s.MemberSerializer(_member_bodies(page), many=True).data)
 
     @extend_schema(
         tags=TAG, request=s.InviteSerializer, responses={201: s.MemberSerializer}, operation_id="access_users_invite"

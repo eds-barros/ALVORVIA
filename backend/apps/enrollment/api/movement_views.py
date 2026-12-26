@@ -12,13 +12,13 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.access.interfaces import can_access_unit, scope_queryset
+from apps.core.api.pagination import PAGE_PARAMS, paged, paginated_schema
 from apps.core.api.request import actor_id
 from apps.core.exceptions import DomainError, NotFoundError
 from apps.curriculum.interfaces import class_group_info, class_group_names
 from apps.enrollment import movements
 from apps.enrollment.api import serializers as s
 from apps.enrollment.api.views import (
-    LIST_LIMIT,
     MANAGE,
     OVERRIDE,
     TAG,
@@ -152,8 +152,9 @@ class MovementListView(EnrollmentView):
             OpenApiParameter("unit_id", uuid.UUID, required=False),
             OpenApiParameter("kind", str, required=False, enum=EnrollmentMovement.Kind.values),
             OpenApiParameter("status", str, required=False, enum=EnrollmentMovement.Status.values),
+            *PAGE_PARAMS,
         ],
-        responses={200: s.MovementSerializer(many=True)},
+        responses={200: paginated_schema("MovementPage", s.MovementSerializer)},
         operation_id="movements_list",
     )
     def get(self, request: Request) -> Response:
@@ -165,8 +166,8 @@ class MovementListView(EnrollmentView):
                 if value not in values:
                     raise DomainError("Filtro inválido.", code="validation_error", errors={name: ["Valor inválido."]})
                 qs = qs.filter(**{name: value})
-        rows = _rows(qs.order_by("-effective_date", "-created_at")[:LIST_LIMIT])
-        return Response(s.MovementSerializer(rows, many=True).data)
+        qs = qs.order_by("-effective_date", "-created_at")
+        return paged(self, request, qs, lambda page: s.MovementSerializer(_rows(page), many=True).data)
 
 
 class MovementWithdrawView(EnrollmentView):

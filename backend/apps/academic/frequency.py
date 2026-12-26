@@ -15,6 +15,7 @@ from decimal import Decimal
 from typing import ClassVar
 
 from django.db import transaction
+from django.db.models import Count, Max, Q
 
 from apps.academic.models import Attendance, AttendanceAlert, Lesson
 from apps.core.events import DomainEvent, publish
@@ -193,9 +194,9 @@ class LessonSummary:
 
 def lesson_summaries(section_ids: list[uuid.UUID], today: date) -> dict[uuid.UUID, LessonSummary]:
     """Aulas até hoje, quantas sem chamada e a data da última, por turma-disciplina."""
-    rows: dict[uuid.UUID, LessonSummary] = {}
-    lessons = Lesson.objects.filter(section_id__in=section_ids, date__lte=today).order_by("date")
-    for section_id, on, taken in lessons.values_list("section_id", "date", "attendance_taken_at"):
-        old = rows.get(section_id, LessonSummary())
-        rows[section_id] = LessonSummary(old.total + 1, old.pending + (taken is None), on)
-    return rows
+    rows = (
+        Lesson.objects.filter(section_id__in=section_ids, date__lte=today)
+        .values("section_id")
+        .annotate(total=Count("id"), pending=Count("id", filter=Q(attendance_taken_at__isnull=True)), last=Max("date"))
+    )
+    return {r["section_id"]: LessonSummary(r["total"], r["pending"], r["last"]) for r in rows}

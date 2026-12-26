@@ -14,7 +14,6 @@ from rest_framework.response import Response
 from apps.academic import calc, diary, grading, schemes
 from apps.academic.api import grading_serializers as s
 from apps.academic.api.views import (
-    LIST_LIMIT,
     NO_STORE,
     TAG,
     VIEW,
@@ -28,6 +27,7 @@ from apps.academic.api.views import (
 )
 from apps.academic.models import DiaryClosure, GradingScheme
 from apps.access.interfaces import can_access_unit
+from apps.core.api.pagination import PAGE_PARAMS, paged
 from apps.core.exceptions import NotFoundError
 from apps.curriculum.interfaces import SectionInfo, curriculum_options, sections_in
 from apps.institution.interfaces import StageInfo, active_units, period_stages, running_periods
@@ -310,15 +310,17 @@ class ClosingListView(AcademicView):
         parameters=[
             OpenApiParameter("unit_id", uuid.UUID, required=False),
             OpenApiParameter("sequence", int, required=False, description="Ordem da etapa; padrão: a em aberto"),
+            OpenApiParameter("only_open", bool, required=False, description="Só os diários não fechados"),
+            *PAGE_PARAMS,
         ],
-        responses={200: s.ClosingRowSerializer(many=True)},
+        responses={200: s.ClosingPageSerializer},
         operation_id="academic_closings",
     )
     def get(self, request: Request) -> Response:
         units = [u for u, _ in active_units() if can_access_unit(request, VIEW, u)]
         if unit_id := _uuid_param(request, "unit_id"):
             units = [u for u in units if u == unit_id]
-        sections = sections_in(units, [p.id for p in running_periods()])[:LIST_LIMIT]
+        sections = sections_in(units, [p.id for p in running_periods()])
         raw = request.query_params.get("sequence", "")
         if raw.isdigit():
             by_period = {
@@ -328,6 +330,18 @@ class ClosingListView(AcademicView):
             stages = {x.id: st for x in sections if (st := by_period[x.academic_period_id])}
         else:
             stages = grading.default_stages(sections)
+        sections = [x for x in sections if x.id in stages]
+        closed = grading.closed_sections(stages)
+        listed = sections
+        if request.query_params.get("only_open") in {"true", "1"}:
+            listed = [x for x in sections if x.id not in closed]
+        return paged(
+            self, request, listed, lambda page: self._rows(page, stages),
+            closed_total=len(closed), sections_total=len(sections),
+        )  # fmt: skip
+
+    @staticmethod
+    def _rows(sections: list[SectionInfo], stages: dict[uuid.UUID, StageInfo]) -> Any:
         found = grading.sheets(sections, stages)
         rows = {r["id"]: r for r in _section_rows([x.section for x in found])}
         today = timezone.localdate()
@@ -338,4 +352,4 @@ class ClosingListView(AcademicView):
             }
             for x in found
         ]  # fmt: skip
-        return Response(s.ClosingRowSerializer(body, many=True).data)
+        return s.ClosingRowSerializer(body, many=True).data

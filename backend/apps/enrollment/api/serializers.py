@@ -443,3 +443,9 @@ class RenewalRequestSerializer(serializers.Serializer[Any]):
         required=False, allow_null=True, default=None, help_text="Obrigatório quando a turma tem planos"
     )
     payment_plan_version = serializers.CharField(required=False, allow_blank=True, default="", max_length=40)
+
+
+class EnrollmentSummarySerializer(serializers.Serializer):  # type: ignore[type-arg]
+    pending = serializers.IntegerField(help_text="Aguardando efetivação")
+    contracts_failed = serializers.IntegerField(help_text="Das pendentes, com falha no envio do contrato")
+    failed_enrollment_id = serializers.UUIDField(allow_null=True, help_text="Preenchido quando há uma só falha")

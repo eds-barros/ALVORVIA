@@ -94,7 +94,7 @@ def test_admin_invites_user_with_role(tenants: list[Any], admin: tuple[Any, str]
     assert response.json()["status"] == "invited"
     assert [r["role"] for r in response.json()["roles"]] == ["teacher"]
     assert len(mail.outbox) == 1
-    listing = api.get("/api/v1/access/users/", HTTP_HOST=host).json()
+    listing = api.get("/api/v1/access/users/", HTTP_HOST=host).json()["results"]
     assert {m["email"] for m in listing} >= {"nova@example.com", user.email}
 
 

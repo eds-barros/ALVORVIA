@@ -68,6 +68,7 @@ ignore = [
 "**/tests/**" = ["S101", "S105", "S106", "PLR2004", "PT018"]
 "conftest.py" = ["S101", "S105", "PLR2004"]
 "config/settings/*.py" = ["F405", "F403"]
+"perf/**" = ["PLR2004", "PLR0915", "PLR0912", "S311", "S608"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["apps", "config"]

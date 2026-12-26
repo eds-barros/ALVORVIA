@@ -83,7 +83,10 @@ def _info(e: Enrollment) -> EnrollmentInfo:
 def active_enrollments(period_ids: Iterable[uuid.UUID]) -> list[EnrollmentInfo]:
     """Matrículas ativas dos períodos letivos."""
     qs = Enrollment.objects.filter(academic_period_id__in=list(period_ids), status=Enrollment.Status.ACTIVE)
-    return [_info(e) for e in qs]
+    # Só as colunas usadas por ``_info``: são todas as matrículas do período.
+    fields = ("student_id", "unit_id", "academic_period_id", "level_id", "class_group_id", "status",
+              "financial_guardian_id", "confirmed_at", "payment_plan_id")  # fmt: skip
+    return [_info(e) for e in qs.only(*fields)]
 
 
 def class_enrollments(class_group_ids: Iterable[uuid.UUID]) -> list[EnrollmentInfo]:

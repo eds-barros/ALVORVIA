@@ -22,6 +22,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.access.interfaces import HasPermission, ModuleEnabled, can_access_unit, request_access, scope_queryset
+from apps.core.api.pagination import PAGE_PARAMS, paged, paginated_schema
 from apps.core.api.request import actor_id
 from apps.core.exceptions import AuthenticationFailedError, DomainError, NotFoundError, PermissionDeniedError
 from apps.core.models import IntegrationConfig
@@ -37,6 +38,7 @@ from apps.enrollment.models import Contract, DocumentRequirement, Enrollment, Se
 from apps.institution.interfaces import period_info, period_names, unit_names
 from apps.people.interfaces import (
     financial_guardian_options,
+    matching_students,
     person_names,
     search_students,
     student_info,
@@ -49,7 +51,6 @@ MANAGE = "enrollment.enrollment.manage"
 OVERRIDE = "enrollment.capacity.override"
 WAIVE = "enrollment.document.waive"
 SETTINGS = "enrollment.settings.manage"
-LIST_LIMIT = 500
 
 
 def _uuid_param(request: Request, name: str) -> uuid.UUID | None:
@@ -153,8 +154,8 @@ class EnrollmentListView(EnrollmentView):
 
     @extend_schema(
         tags=TAG,
-        parameters=LIST_PARAMS,
-        responses={200: s.EnrollmentSerializer(many=True)},
+        parameters=[*LIST_PARAMS, *PAGE_PARAMS],
+        responses={200: paginated_schema("EnrollmentPage", s.EnrollmentSerializer)},
         operation_id="enrollment_enrollments_list",
     )
     def get(self, request: Request) -> Response:
@@ -170,9 +171,8 @@ class EnrollmentListView(EnrollmentView):
                 )
             qs = qs.filter(status=state)
         if term := request.query_params.get("q", "").strip():
-            ids = [st.id for st in search_students(term, None, limit=LIST_LIMIT)]
-            qs = qs.filter(student_id__in=ids)
-        return Response(_rows(qs.order_by("-created_at")[:LIST_LIMIT]))
+            qs = qs.filter(student_id__in=matching_students(term))
+        return paged(self, request, qs.order_by("-created_at", "-id"), _rows)
 
     @extend_schema(
         tags=TAG,
@@ -195,6 +195,24 @@ class EnrollmentListView(EnrollmentView):
             can_override_capacity=can_access_unit(request, OVERRIDE, group.unit_id),
         )
         return Response(_rows([enrollment])[0], status=status.HTTP_201_CREATED)
+
+
+class EnrollmentSummaryView(EnrollmentView):
+    """Pendências de matrícula para o painel de início."""
+
+    required_permission = VIEW
+
+    @extend_schema(
+        tags=TAG, responses={200: s.EnrollmentSummarySerializer}, operation_id="enrollment_enrollments_summary"
+    )
+    def get(self, request: Request) -> Response:
+        waiting = scope_queryset(request, Enrollment.objects.filter(status=Enrollment.Status.PENDING), VIEW)
+        failed = list(waiting.filter(contracts__status=Contract.Status.FAILED).values_list("id", flat=True).distinct())
+        body = {
+            "pending": waiting.count(), "contracts_failed": len(failed),
+            "failed_enrollment_id": failed[0] if len(failed) == 1 else None,
+        }  # fmt: skip
+        return Response(s.EnrollmentSummarySerializer(body).data)
 
 
 class EnrollmentDetailView(EnrollmentView):

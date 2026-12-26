@@ -196,7 +196,7 @@ def test_cancelamento_agendado_aplica_na_data(api: Any, active: dict[str, Any]) 
         assert _state(active) == ("cancelled", "inactive", 0)
         assert _events("EnrollmentCancelled")[0]["effective_date"] == str(today)
         assert Enrollment.objects.get(id=active["enrollment"]).cancel_reason == "A pedido da família"
-    listed = api.get(f"{BASE}/movements/?kind=cancel&status=applied", HTTP_HOST=active["host"]).json()
+    listed = api.get(f"{BASE}/movements/?kind=cancel&status=applied", HTTP_HOST=active["host"]).json()["results"]
     assert [m["student_name"] for m in listed] == ["Lia Souza"]
     assert api.get(f"{BASE}/movements/?kind=x", HTTP_HOST=active["host"]).status_code == 422
 

@@ -152,3 +152,11 @@ class PortalFrequencySerializer(serializers.Serializer):  # type: ignore[type-ar
     limit_hours = serializers.DecimalField(**HOURS)
     min_attendance_pct = serializers.DecimalField(max_digits=5, decimal_places=2)
     subjects = PortalSubjectFrequencySerializer(many=True)
+
+
+class AcademicOverviewSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    lessons_pending = serializers.IntegerField(help_text="Aulas até hoje sem chamada")
+    students_flagged = serializers.IntegerField(help_text="Alunos com alerta de faltas nos últimos 7 dias")
+    closings_overdue = serializers.IntegerField(help_text="Diários com o prazo da etapa vencido")
+    results_to_compute = serializers.IntegerField(help_text="Turmas prontas para apurar")
+    results_to_publish = serializers.IntegerField(help_text="Turmas apuradas e não publicadas")

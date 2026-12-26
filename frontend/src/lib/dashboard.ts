@@ -1,5 +1,8 @@
 import type { StatusTone } from "@/components/ui/status-badge";
+import type { components } from "@/lib/api/schema";
 import { formatDate, formatMoney } from "@/lib/format";
+
+type S = components["schemas"];
 
 /**
  * Painel da tela de início (direção e equipe): transforma os dados já expostos pela API em
@@ -49,15 +52,11 @@ export interface DashboardInput {
   imports?: DashboardImportJob[] | null;
   events?: DashboardEvent[] | null;
   /** Matrículas pendentes (vaga reservada, aguardando efetivação). */
-  pendingEnrollments?: { id: string; contract_status?: string | null }[] | null;
+  pendingEnrollments?: S["EnrollmentSummary"] | null;
   /** Pré-matrículas online aguardando análise. */
-  preEnrollments?: { id: string }[] | null;
-  /** Diários com a contagem de aulas sem chamada. */
-  diaries?: { lessons_pending: number }[] | null;
-  /** Situação dos diários na etapa em aberto. */
-  closings?: { is_overdue: boolean }[] | null;
-  /** Apuração do resultado final por turma. */
-  results?: { status: string; pending_total: number }[] | null;
+  preEnrollments?: number | null;
+  /** Pendências acadêmicas dos períodos em andamento, contadas no servidor. */
+  academic?: S["AcademicOverview"] | null;
   /** Descontos acima da alçada que este usuário pode decidir. */
   discountRequests?: { can_decide: boolean }[] | null;
   /** Pagamentos a conferir e cobranças que falharam no gateway. */
@@ -75,7 +74,6 @@ export interface DashboardInput {
   privacyRequests?: { running: number; overdue: number; next_due_date: string | null } | null;
   /** Alterações cadastrais pedidas no portal. */
   personChanges?: { pending: number; oldest_at: string | null } | null;
-  attendanceAlerts?: { enrollment_id: string; created_at: string }[] | null;
 }
 
 export interface ActionItem {
@@ -289,30 +287,25 @@ export function buildDashboard(input: DashboardInput): Dashboard {
     });
   }
 
-  const contractFailures = (input.pendingEnrollments ?? []).filter(
-    (e) => e.contract_status === "failed",
-  );
-  if (contractFailures.length > 0) {
-    const first = contractFailures[0]!;
+  const contractFailures = input.pendingEnrollments?.contracts_failed ?? 0;
+  if (contractFailures > 0) {
+    const only = input.pendingEnrollments?.failed_enrollment_id;
     actions.push({
       key: "contracts-failed",
       tone: "danger",
       title: plural(
-        contractFailures.length,
+        contractFailures,
         "contrato não foi enviado para assinatura",
         "contratos não foram enviados para assinatura",
       ),
       detail:
         "O provedor não respondeu após várias tentativas. Reenvie ou use a assinatura em papel.",
-      href:
-        contractFailures.length === 1
-          ? `/app/matriculas/${first.id}`
-          : "/app/matriculas?status=pending",
+      href: only ? `/app/matriculas/${only}` : "/app/matriculas?status=pending",
       cta: "Resolver",
     });
   }
-  if (input.preEnrollments && input.preEnrollments.length > 0) {
-    const total = input.preEnrollments.length;
+  if (input.preEnrollments) {
+    const total = input.preEnrollments;
     actions.push({
       key: "pre-enrollments",
       tone: "warning",
@@ -322,8 +315,8 @@ export function buildDashboard(input: DashboardInput): Dashboard {
       cta: "Analisar",
     });
   }
-  if (input.pendingEnrollments && input.pendingEnrollments.length > 0) {
-    const total = input.pendingEnrollments.length;
+  if (input.pendingEnrollments?.pending) {
+    const total = input.pendingEnrollments.pending;
     actions.push({
       key: "enrollments-pending",
       tone: "warning",
@@ -338,12 +331,7 @@ export function buildDashboard(input: DashboardInput): Dashboard {
     });
   }
 
-  const since = addDays(today, -ALERT_DAYS);
-  const flagged = new Set(
-    (input.attendanceAlerts ?? [])
-      .filter((a) => a.created_at.slice(0, 10) >= since)
-      .map((a) => a.enrollment_id),
-  ).size;
+  const flagged = input.academic?.students_flagged ?? 0;
   if (flagged > 0) {
     actions.push({
       key: "attendance-alerts",
@@ -354,7 +342,7 @@ export function buildDashboard(input: DashboardInput): Dashboard {
       cta: "Ver alunos",
     });
   }
-  const missing = (input.diaries ?? []).reduce((sum, s) => sum + s.lessons_pending, 0);
+  const missing = input.academic?.lessons_pending ?? 0;
   if (missing > 0) {
     actions.push({
       key: "attendance-missing",
@@ -366,7 +354,7 @@ export function buildDashboard(input: DashboardInput): Dashboard {
     });
   }
 
-  const overdue = (input.closings ?? []).filter((c) => c.is_overdue).length;
+  const overdue = input.academic?.closings_overdue ?? 0;
   if (overdue > 0) {
     actions.push({
       key: "closings-overdue",
@@ -378,13 +366,13 @@ export function buildDashboard(input: DashboardInput): Dashboard {
     });
   }
 
-  const toCompute = (input.results ?? []).filter((r) => r.status === "open" && !r.pending_total);
-  if (toCompute.length > 0) {
+  const toCompute = input.academic?.results_to_compute ?? 0;
+  if (toCompute > 0) {
     actions.push({
       key: "results-compute",
       tone: "info",
       title: plural(
-        toCompute.length,
+        toCompute,
         "turma pronta para apurar o resultado",
         "turmas prontas para apurar o resultado",
       ),
@@ -494,7 +482,7 @@ export function buildDashboard(input: DashboardInput): Dashboard {
       cta: "Atender",
     });
   }
-  const toPublish = (input.results ?? []).filter((r) => r.status === "computed").length;
+  const toPublish = input.academic?.results_to_publish ?? 0;
   if (toPublish > 0) {
     actions.push({
       key: "results-publish",

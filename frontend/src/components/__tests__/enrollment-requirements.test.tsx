@@ -102,12 +102,14 @@ describe("rótulos e painel de início", () => {
     expect(documentStatus("x").label).toBe("x");
     expect(contractStatus("failed").label).toBe("Falha no envio");
     expect(contractStatus("y").tone).toBe("neutral");
-    const failed = { id: "1", contract_status: "failed" };
-    const one = buildDashboard({ today: "2026-12-23", pendingEnrollments: [failed] });
+    const one = buildDashboard({
+      today: "2026-12-23",
+      pendingEnrollments: { pending: 1, contracts_failed: 1, failed_enrollment_id: "1" },
+    });
     expect(one.actions[0]).toMatchObject({ key: "contracts-failed", href: "/app/matriculas/1" });
     const two = buildDashboard({
       today: "2026-12-23",
-      pendingEnrollments: [failed, { id: "2", contract_status: "failed" }],
+      pendingEnrollments: { pending: 2, contracts_failed: 2, failed_enrollment_id: null },
     });
     expect(two.actions[0]?.href).toBe("/app/matriculas?status=pending");
   });

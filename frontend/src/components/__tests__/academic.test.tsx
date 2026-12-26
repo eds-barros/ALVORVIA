@@ -126,15 +126,16 @@ describe("rótulos", () => {
     expect(isTeacherOnly([])).toBe(false);
   });
 
-  it("leva faltas e chamadas pendentes ao painel, sem repetir aluno nem alerta antigo", () => {
+  it("leva faltas e chamadas pendentes ao painel, com as contagens do servidor", () => {
     const { actions } = buildDashboard({
       today: TODAY,
-      diaries: [{ lessons_pending: 2 }, { lessons_pending: 0 }],
-      attendanceAlerts: [
-        { enrollment_id: "e1", created_at: "2027-03-09T10:00:00Z" },
-        { enrollment_id: "e1", created_at: "2027-03-08T10:00:00Z" },
-        { enrollment_id: "e2", created_at: "2027-01-08T10:00:00Z" },
-      ],
+      academic: {
+        lessons_pending: 2,
+        students_flagged: 1,
+        closings_overdue: 0,
+        results_to_compute: 0,
+        results_to_publish: 0,
+      },
     });
     expect(actions.map((a) => a.title)).toEqual([
       expect.stringMatching(/^1 aluno perto/),

@@ -193,7 +193,7 @@ def test_simulacao_recusa_e_efetivacao(api: Any, ready: dict[str, Any], settings
     second = _contract(api, ready, electronic=True)
     fake_provider().__init__()  # type: ignore[misc]  # reinício da API perde a memória do adaptador
     assert _post(api, host, f"/contracts/{second}/simulate/").status_code == 200
-    listed = api.get(f"{BASE}/enrollments/", HTTP_HOST=host).json()
+    listed = api.get(f"{BASE}/enrollments/", HTTP_HOST=host).json()["results"]
     assert listed[0]["contract_status"] == "signed"
     link = _post(api, host, f"/contracts/{second}/download/").json()
     assert "contrato-assinado" in link["filename"]

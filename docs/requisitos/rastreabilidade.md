@@ -84,7 +84,7 @@ RF-NUC-007, RF-CAD-008, RF-POR-004
 | RNF-LGPD-01 (classificação de campos) | `apps/core/data_classification.py`, `apps/core/checks.py` (`core.E001`/`E002`), `apps/core/data_dictionary.py` | `apps/core/tests/test_foundation_unit.py` (checks e dicionário) | Implementada |
 | RNF-LGPD-02 (mascaramento em logs e trilhas) | `apps/core/logging.py::redact_pii`, `apps/audit/services.py::compute_changes` | `test_foundation_unit.py::test_log_redaction_masks_keys_cpf_and_email`, `test_audit_unit.py` | Implementada |
 | RNF-OBS-01 (logs estruturados) | `apps/core/logging.py`, `apps/core/middleware.py::RequestContextMiddleware` | `test_foundation_unit.py::test_request_context_middleware_propagates_safe_request_id`, `::test_request_context_middleware_logs_route_status_and_duration` | Parcial: `actor_id` desde o C1B.1 e log `http_request` no C1B.2; `trace_id` com OpenTelemetry (DT-03, ADR-0026 proposto) |
-| RNF-DES-03 (paginação) | `apps/core/api/pagination.py::StandardPagination` | Verificada nos testes de API de cada módulo | Implementada |
+| RNF-DES-03 (paginação) | `apps/core/api/pagination.py::StandardPagination` | `test_people_api.py::test_lists_reach_every_row_with_constant_queries` e testes de API de cada módulo (§29) | Implementada; aplicada a todas as listas que crescem com os alunos na C9.1 |
 | ADR-0005 (outbox/inbox) | `apps/core/events/`, `apps/core/tasks.py` | `apps/core/tests/test_outbox.py` | Implementada |
 | ADR-0010 (auditoria append-only) | `apps/audit/migrations/0001_initial.py`, `apps/audit/partitions.py` | `test_audit_db.py::test_audit_entries_cannot_be_updated_or_deleted`, `test_audit_maintenance.py` | Implementada |
 
@@ -396,3 +396,12 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | RF-MAT-006 (plano no contrato) | `contract_text.plan_values`, `contracts._fixed_plan` | `::test_contrato_cita_e_fixa_o_plano`, `test_contract_text.py::test_campos_do_plano` |
 | RF-POR-002 (resumo no Início) | `report_cards.latest_grade`, `PortalAcademicSummaryView` | `test_results_api.py::test_resumo_no_inicio_do_portal` |
 | Telas (T-152, T-401, T-422) | `plan-form.tsx`, `portal-summary.tsx`, `plan-choice.tsx` | `finance.test.tsx`, `academic.test.tsx`, `enrollment-online.test.tsx` |
+
+## 29. Desempenho com volume (ciclo C9.1)
+
+| Requisito | Implementação | Testes |
+|---|---|---|
+| RNF-DES-03 (páginas em listas que crescem com os alunos) | `core/api/pagination.py::paged`, `MappedQuery`; `lib/server/params.ts` | `test_people_api.py::test_lists_reach_every_row_with_constant_queries`, `test_enrollment_api.py::test_lista_completa_e_resumo_do_painel` |
+| RNF-DES-01 (consultas não crescem com as linhas) | `people.selectors.with_roles`, `frequency.lesson_summaries`, `results.pending_by_group` | `test_diary_api.py::test_volume_nao_muda_as_consultas_e_painel_conta_aulas` e os dois acima |
+| RNF-DES-01 (medição com piloto × 3) | `perf/seed.py`, `perf/measure.py` | Resultado em [desempenho.md](../arquitetura/desempenho.md) |
+| Painel com contagens do servidor | `academic/overview.py`, `EnrollmentSummaryView`; `lib/dashboard.ts` | `::test_lista_completa_e_resumo_do_painel`, `test_grading_api.py::test_prazo_vencido_e_acompanhamento`, `test_results_api.py::test_apurar_recuperar_deliberar_e_publicar`; `home-dashboard.test.tsx` |

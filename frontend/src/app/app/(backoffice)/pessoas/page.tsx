@@ -7,13 +7,21 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Input } from "@/components/ui/input";
+import { Pagination } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
 import { Table, TBody, Td, Th, THead } from "@/components/ui/table";
 import type { components } from "@/lib/api/schema";
 import { formatDate } from "@/lib/format";
 import { CHANGES } from "@/lib/my-data";
 import { formatCpf, ROLE_LABELS, rolesLabel } from "@/lib/people";
-import { param, queryString, type SearchParams } from "@/lib/server/params";
+import {
+  param,
+  type SearchParams,
+  PAGE_SIZE,
+  type Page,
+  pageParam,
+  pageQuery,
+} from "@/lib/server/params";
 import { getTenantAccess, loadOrRedirect, requirePermission } from "@/lib/server/session";
 
 export const metadata: Metadata = { title: "Pessoas" };
@@ -31,7 +39,9 @@ export default async function PeoplePage({
   const canManage = access.permissions.includes("people.person.manage");
   const q = param(params, "q", 100);
   const role = param(params, "role", 20);
-  const people = await loadOrRedirect<PersonListItem[]>(`people/${queryString({ q, role })}`);
+  const filters = { q, role };
+  const page = pageParam(params);
+  const data = await loadOrRedirect<Page<PersonListItem>>(`people/${pageQuery(filters, page)}`);
 
   return (
     <>
@@ -74,7 +84,7 @@ export default async function PeoplePage({
           </Select>
         </label>
       </FilterBar>
-      {people.length === 0 ? (
+      {data.count === 0 ? (
         <EmptyState
           icon={Users}
           title={q || role ? "Nenhuma pessoa encontrada" : "Nenhuma pessoa cadastrada"}
@@ -85,42 +95,49 @@ export default async function PeoplePage({
           }
         />
       ) : (
-        <Table caption="Pessoas cadastradas">
-          <THead>
-            <tr>
-              <Th>Nome</Th>
-              <Th>Nascimento</Th>
-              <Th>CPF</Th>
-              <Th>RA</Th>
-              <Th>Papéis</Th>
-            </tr>
-          </THead>
-          <TBody>
-            {people.map((p) => (
-              <tr key={p.id}>
-                <Td>
-                  <Link
-                    href={`/app/pessoas/${p.id}`}
-                    className="text-link font-medium underline-offset-2 hover:underline"
-                  >
-                    {p.display_name}
-                  </Link>
-                  {p.social_name ? (
-                    <span className="text-text-muted block text-xs">Nome civil: {p.full_name}</span>
-                  ) : null}
-                </Td>
-                <Td>{formatDate(p.birth_date)}</Td>
-                <Td className="font-mono text-xs">{formatCpf(p.cpf)}</Td>
-                <Td className="font-mono text-xs">{p.registration_number ?? "—"}</Td>
-                <Td>{rolesLabel(p.roles)}</Td>
+        <>
+          <Table caption="Pessoas cadastradas">
+            <THead>
+              <tr>
+                <Th>Nome</Th>
+                <Th>Nascimento</Th>
+                <Th>CPF</Th>
+                <Th>RA</Th>
+                <Th>Papéis</Th>
               </tr>
-            ))}
-          </TBody>
-        </Table>
+            </THead>
+            <TBody>
+              {data.results.map((p) => (
+                <tr key={p.id}>
+                  <Td>
+                    <Link
+                      href={`/app/pessoas/${p.id}`}
+                      className="text-link font-medium underline-offset-2 hover:underline"
+                    >
+                      {p.display_name}
+                    </Link>
+                    {p.social_name ? (
+                      <span className="text-text-muted block text-xs">
+                        Nome civil: {p.full_name}
+                      </span>
+                    ) : null}
+                  </Td>
+                  <Td>{formatDate(p.birth_date)}</Td>
+                  <Td className="font-mono text-xs">{formatCpf(p.cpf)}</Td>
+                  <Td className="font-mono text-xs">{p.registration_number ?? "—"}</Td>
+                  <Td>{rolesLabel(p.roles)}</Td>
+                </tr>
+              ))}
+            </TBody>
+          </Table>
+          <Pagination
+            page={page}
+            pageSize={PAGE_SIZE}
+            total={data.count}
+            href={(n) => `/app/pessoas${pageQuery(filters, n)}`}
+          />
+        </>
       )}
-      {people.length >= 100 ? (
-        <p className="text-text-muted mt-2 text-sm">Exibindo os 100 primeiros. Refine a busca.</p>
-      ) : null}
     </>
   );
 }

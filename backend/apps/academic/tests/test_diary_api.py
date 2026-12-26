@@ -163,6 +163,7 @@ def test_professor_so_alcanca_as_proprias_turmas(api: Any, teacher: dict[str, An
     assert _call(api, teacher, "get", f"/sections/{uuid.uuid4()}/").status_code == 404
     assert _call(api, teacher, "get", "/sections/").status_code == 403
     assert _call(api, teacher, "get", "/attendance-alerts/").status_code == 403
+    assert _call(api, teacher, "get", "/overview/").status_code == 403
     mine = _call(api, teacher, "get", "/my-sections/").json()
     assert [(x["subject_name"], x["students_total"], x["teacher_names"]) for x in mine] == [
         ("Matemática", 2, ["Ana Docente"])
@@ -217,18 +218,18 @@ def test_direcao_corrige_com_justificativa_e_secretaria_so_consulta(
         False, "justified", "",
     )  # fmt: skip
     assert _lesson(api, school).status_code == 403
-    rows = _call(api, school, "get", f"/sections/?unit_id={school['unit']}").json()
+    rows = _call(api, school, "get", f"/sections/?unit_id={school['unit']}").json()["results"]
     assert {(r["subject_name"], r["lessons_total"], r["lessons_pending"]) for r in rows} == {
         ("Matemática", 1, 0), ("Português", 0, 0),
     }  # fmt: skip
     with schema_context(tenant.schema_name):
         AcademicPeriod.objects.filter(id=school["period"]).update(status="closed")
-    assert _call(api, school, "get", "/sections/").json() == []
-    assert len(_call(api, school, "get", f"/sections/?academic_period_id={school['period']}").json()) == 2
+    assert _call(api, school, "get", "/sections/").json()["results"] == []
+    assert len(_call(api, school, "get", f"/sections/?academic_period_id={school['period']}").json()["results"]) == 2
 
     school["host"] = _session(api, tenant, _member(tenant, make_member, "secretary", school["other"]))
     assert _call(api, school, "get", f"/sections/{school['math']}/").status_code == 403
-    assert _call(api, school, "get", "/sections/").json() == []
+    assert _call(api, school, "get", "/sections/").json()["results"] == []
 
 
 def test_hoje_mostra_turmas_e_aulas_sem_chamada(api: Any, teacher: dict[str, Any]) -> None:
@@ -294,8 +295,13 @@ def test_alerta_de_faltas_avisa_familia_e_direcao_uma_vez(api: Any, teacher: dic
         assert "Lia Souza chegaram a 80%" in mails[mother.id]
 
     teacher["host"] = _session(api, tenant, director)
-    rows = _call(api, teacher, "get", "/attendance-alerts/").json()
+    rows = _call(api, teacher, "get", "/attendance-alerts/").json()["results"]
     assert {(r["student_name"], r["threshold_pct"]) for r in rows} == {("Lia Souza", 50), ("Lia Souza", 80)}
+    # Painel: dois alertas da mesma aluna contam uma vez, e os antigos saem.
+    assert _call(api, teacher, "get", "/overview/").json()["students_flagged"] == 1
+    with schema_context(tenant.schema_name):
+        AttendanceAlert.objects.update(created_at=timezone.now() - timedelta(days=9))
+    assert _call(api, teacher, "get", "/overview/").json()["students_flagged"] == 0
 
     teacher["host"] = _session(api, tenant, mother)
     body = _call(api, teacher, "get", f"/portal/students/{teacher['child']}/frequency/").json()
@@ -313,3 +319,42 @@ def test_modulo_desligado_bloqueia(api: Any, teacher: dict[str, Any]) -> None:
     assert _call(api, teacher, "get", "/today/").status_code == 403
     with schema_context(teacher["tenant"].schema_name):
         assert not Lesson.objects.exists()
+
+
+def test_volume_nao_muda_as_consultas_e_painel_conta_aulas(
+    api: Any, school: dict[str, Any], make_member: Any, count_queries: Any
+) -> None:
+    """RNF-DES-01: diários, fechamento, resultados e painel com muitas turmas."""
+    school["host"] = _session(api, school["tenant"], _member(school["tenant"], make_member, "director"))
+    paths = ("/sections/", "/closings/", "/results/", "/overview/")
+
+    def read() -> list[int]:
+        return [count_queries(lambda path=path: _call(api, school, "get", path)) for path in paths]
+
+    few = read()
+    with schema_context(school["tenant"].schema_name):
+        base = class_services.ClassGroup.objects.get(id=school["group"])
+        for n in range(30):
+            class_services.create_class_group(
+                class_services.ClassGroupInput(
+                    unit_id=base.unit_id, academic_period_id=base.academic_period_id, level_id=base.level_id,
+                    name=f"Volume {n:02}", shift="morning", capacity=5,
+                ),
+                actor_id=uuid.uuid4(),
+            )  # fmt: skip
+        Lesson.objects.bulk_create(
+            Lesson(
+                section_id=section, unit_id=school["unit"], academic_period_id=school["period"],
+                date=TODAY + timedelta(days=ahead), class_hours=1,
+            )
+            for section in Section.objects.values_list("id", flat=True) for ahead in (0, 1)
+        )  # fmt: skip
+    assert read() == few
+    body = _call(api, school, "get", "/sections/?page=3").json()
+    assert (body["count"], len(body["results"])) == (62, 12)
+    overview = _call(api, school, "get", "/overview/").json()
+    assert (overview["lessons_pending"], overview["closings_overdue"], overview["results_to_compute"]) == (62, 62, 0)
+    school["host"] = _session(
+        api, school["tenant"], _member(school["tenant"], make_member, "secretary", school["other"])
+    )
+    assert set(_call(api, school, "get", "/overview/").json().values()) == {0}

@@ -582,12 +582,13 @@ describe("painel e rótulos", () => {
   it("leva a apuração ao painel", () => {
     const { actions } = buildDashboard({
       today: "2027-12-10",
-      results: [
-        { status: "open", pending_total: 0 },
-        { status: "open", pending_total: 2 },
-        { status: "computed", pending_total: 0 },
-        { status: "published", pending_total: 0 },
-      ],
+      academic: {
+        lessons_pending: 0,
+        students_flagged: 0,
+        closings_overdue: 0,
+        results_to_compute: 1,
+        results_to_publish: 1,
+      },
     });
     expect(actions.map((a) => a.title)).toEqual([
       "1 resultado por publicar",

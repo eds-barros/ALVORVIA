@@ -184,3 +184,12 @@ class ClosingRowSerializer(serializers.Serializer):  # type: ignore[type-arg]
     status = serializers.ChoiceField(choices=DiaryClosure.Status.choices)
     is_overdue = serializers.BooleanField(help_text="Passou do prazo e não está fechado")
     pending = serializers.ListField(child=serializers.CharField())
+
+
+class ClosingPageSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    count = serializers.IntegerField()
+    next = serializers.URLField(allow_null=True)
+    previous = serializers.URLField(allow_null=True)
+    closed_total = serializers.IntegerField(help_text="Diários fechados na etapa, em todas as páginas")
+    sections_total = serializers.IntegerField(help_text="Diários da etapa, sem o filtro de abertos")
+    results = ClosingRowSerializer(many=True)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 
+from apps.core.api.pagination import MappedQuery
 from apps.identity.authentication import session_claims
 from apps.identity.models import TenantMembership, User
 from apps.identity.services.accounts import invite_user, send_invitation, set_membership_status
@@ -28,14 +29,16 @@ class MemberInfo:
     last_access_at: object
 
 
-def list_members(tenant_id: uuid.UUID, *, status: str | None = None, search: str = "") -> list[MemberInfo]:
-    """Usuários vinculados ao tenant, ordenados pelo nome."""
+def list_members(
+    tenant_id: uuid.UUID, *, status: str | None = None, search: str = ""
+) -> MappedQuery[TenantMembership, MemberInfo]:
+    """Usuários vinculados ao tenant, ordenados pelo nome; a consulta é feita por página."""
     qs = TenantMembership.objects.filter(tenant_id=tenant_id).select_related("user", "user__totp_device")
     if status:
         qs = qs.filter(status=status)
     if search:
         qs = qs.filter(user__display_name__icontains=search) | qs.filter(user__email__icontains=search.lower())
-    return [_member(m) for m in qs.order_by("user__display_name")[:1000]]
+    return MappedQuery(qs.order_by("user__display_name", "id"), _member)
 
 
 def get_member(tenant_id: uuid.UUID, user_id: uuid.UUID) -> MemberInfo | None:

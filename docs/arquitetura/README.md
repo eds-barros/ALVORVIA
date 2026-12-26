@@ -17,6 +17,7 @@
 | [eventos-dominio.md](eventos-dominio.md) | Eventos de domínio, outbox transacional e catálogo inicial de eventos |
 | [seguranca-e-lgpd.md](seguranca-e-lgpd.md) | Autenticação, autorização RBAC+ABAC, auditoria, criptografia e proteção de dados na arquitetura |
 | [integracoes.md](integracoes.md) | Integrações externas via portas e adaptadores |
+| [desempenho.md](desempenho.md) | Medição com três vezes o volume do piloto, limites e regras para listas (C9.1) |
 | [riscos.md](riscos.md) | Riscos arquiteturais e mitigação |
 | [../adr/README.md](../adr/README.md) | Registros de Decisão de Arquitetura |
 

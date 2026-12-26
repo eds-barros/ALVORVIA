@@ -14,7 +14,7 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from django.db.models import Count, Q, QuerySet
+from django.db.models import Count, F, Q, QuerySet
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
@@ -28,6 +28,7 @@ from apps.communication import services
 from apps.communication.api import serializers as s
 from apps.communication.models import Announcement, AnnouncementRecipient, MessageTemplate
 from apps.communication.webpush import vapid_keys
+from apps.core.api.pagination import PAGE_PARAMS, paged, paginated_schema
 from apps.core.api.request import actor_id, tenant_of
 from apps.core.exceptions import NotFoundError, PermissionDeniedError
 from apps.curriculum.interfaces import open_class_groups
@@ -191,15 +192,20 @@ class AnnouncementRecipientsView(CommunicationView):
 
     @extend_schema(
         tags=TAG,
-        responses={200: s.RecipientStatusSerializer(many=True)},
+        parameters=PAGE_PARAMS,
+        responses={200: paginated_schema("RecipientPage", s.RecipientStatusSerializer)},
         operation_id="communication_announcements_recipients",
     )
     def get(self, request: Request, announcement_id: uuid.UUID) -> Response:
         _in_scope(request, announcement_id, VIEW)
-        rows = list(AnnouncementRecipient.objects.filter(announcement_id=announcement_id).order_by("id")[:5000])
-        names = user_display([r.user_id for r in rows])
-        data = s.RecipientStatusSerializer(rows, many=True, context={"user_names": names}).data
-        return Response(sorted(data, key=lambda r: r["display_name"].casefold()))
+        qs = AnnouncementRecipient.objects.filter(announcement_id=announcement_id)
+
+        def rows(page: list[AnnouncementRecipient]) -> Any:
+            names = user_display([r.user_id for r in page])
+            return s.RecipientStatusSerializer(page, many=True, context={"user_names": names}).data
+
+        # Quem ainda não leu vem primeiro: é quem a escola precisa procurar.
+        return paged(self, request, qs.order_by(F("read_at").desc(nulls_first=True), "id"), rows)
 
 
 class AudiencePreviewView(CommunicationView):

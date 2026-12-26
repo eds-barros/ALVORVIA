@@ -8,7 +8,7 @@ online (RN-MAT-003); nada aqui restringe documentos, provas ou boletim (RN-MAT-0
 from __future__ import annotations
 
 import uuid
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import date
@@ -152,18 +152,22 @@ def candidates(campaign: ReEnrollmentCampaign, student_ids: Iterable[uuid.UUID] 
     origins = Enrollment.objects.filter(
         unit_id=campaign.unit_id, academic_period_id=campaign.from_period_id, status__in=services.RENEWABLE
     )
+    renewed = Enrollment.objects.filter(
+        unit_id=campaign.unit_id, academic_period_id=campaign.to_period_id, status__in=HOLDS_SEAT
+    )
     if student_ids is not None:
         origins = origins.filter(student_id__in=list(student_ids))
+        renewed = renewed.filter(student_id__in=list(student_ids))
+    else:
+        # Campanha inteira (milhares de linhas): só as colunas usadas na situação.
+        origins = origins.only("student_id", "level_id", "program_id")
+        renewed = renewed.only("student_id", "status")
     rows = list(origins)
     ids = {e.student_id for e in rows}
-    renewals = {
-        e.student_id: e
-        for e in Enrollment.objects.filter(
-            student_id__in=ids, unit_id=campaign.unit_id, academic_period_id=campaign.to_period_id,
-            status__in=HOLDS_SEAT,
-        )
-    }  # fmt: skip
-    groups = class_groups_for(campaign.unit_id, campaign.to_period_id)
+    renewals = {e.student_id: e for e in renewed}
+    groups: dict[tuple[uuid.UUID, int], list[ClassGroupInfo]] = defaultdict(list)
+    for group in class_groups_for(campaign.unit_id, campaign.to_period_id):
+        groups[group.program_id, group.level_sequence].append(group)
     levels = level_steps({e.level_id for e in rows})
     overdue = _overdue(campaign.unit_id, ids)
     outcome = academic_outcome()
@@ -173,7 +177,7 @@ def candidates(campaign: ReEnrollmentCampaign, student_ids: Iterable[uuid.UUID] 
         sequence, level_name = levels.get(origin.level_id, (0, ""))
         # Sem resultado publicado, a série seguinte é uma proposta. Com reprovação, o aluno repete a série.
         target = sequence if origin.id in retained else sequence + 1
-        targets = [g for g in groups if g.program_id == origin.program_id and g.level_sequence == target]
+        targets = groups.get((origin.program_id, target), [])
         renewal = renewals.get(origin.student_id)
         if renewal is not None:
             situation = "requested" if renewal.status == Enrollment.Status.PENDING else "confirmed"

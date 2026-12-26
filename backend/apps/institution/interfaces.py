@@ -59,6 +59,11 @@ def running_periods() -> list[PeriodInfo]:
     ]
 
 
+def open_periods() -> dict[uuid.UUID, str]:
+    """Períodos letivos não encerrados (id, nome), de todas as unidades."""
+    return dict(AcademicPeriod.objects.exclude(status=AcademicPeriod.Status.CLOSED).values_list("id", "name"))
+
+
 @dataclass(frozen=True, slots=True)
 class StageInfo:
     """Etapa avaliativa (bimestre, trimestre) do período letivo."""

@@ -17,7 +17,6 @@ from rest_framework.response import Response
 from apps.academic import council, diary, frequency, report_cards, results, transcripts
 from apps.academic.api import result_serializers as s
 from apps.academic.api.views import (
-    LIST_LIMIT,
     NO_STORE,
     OVERRIDE,
     TAG,
@@ -33,6 +32,7 @@ from apps.academic.api.views import (
 from apps.academic.models import ClassResult, EnrollmentResult
 from apps.access.interfaces import can_access_unit
 from apps.audit.interfaces import AuditAction, record
+from apps.core.api.pagination import PAGE_PARAMS, paged, paginated_schema
 from apps.core.api.request import actor_id
 from apps.core.exceptions import NotFoundError, PermissionDeniedError
 from apps.curriculum.interfaces import (
@@ -40,7 +40,7 @@ from apps.curriculum.interfaces import (
     SectionInfo,
     class_group_names,
     class_groups_for,
-    sections_in,
+    sections_of_groups,
 )
 from apps.documents.interfaces import download_url
 from apps.enrollment.interfaces import EnrollmentInfo, class_enrollments, enrollment_info, student_enrollments
@@ -76,43 +76,45 @@ class ResultListView(AcademicView):
     required_permission = VIEW
 
     @extend_schema(
-        tags=TAG, parameters=[OpenApiParameter("unit_id", uuid.UUID, required=False)],
-        responses={200: s.ClassResultRowSerializer(many=True)}, operation_id="academic_results_list",
+        tags=TAG, parameters=[OpenApiParameter("unit_id", uuid.UUID, required=False), *PAGE_PARAMS],
+        responses={200: paginated_schema("ClassResultPage", s.ClassResultRowSerializer)},
+        operation_id="academic_results_list",
     )  # fmt: skip
     def get(self, request: Request) -> Response:
         units = {u for u, _ in active_units() if can_access_unit(request, VIEW, u)}
         if unit_id := _uuid_param(request, "unit_id"):
             units &= {unit_id}
         periods = [p for p in running_periods() if p.unit_id in units]
-        groups = [g for p in periods for g in class_groups_for(p.unit_id, p.id)][:LIST_LIMIT]
+        groups = [g for p in periods for g in class_groups_for(p.unit_id, p.id)]
+        period_name = {p.id: p.name for p in periods}
+        return paged(self, request, groups, lambda page: self._rows(page, period_name))
+
+    @staticmethod
+    def _rows(groups: list[ClassGroupInfo], period_name: dict[uuid.UUID, str]) -> Any:
         ids = [g.id for g in groups]
-        sections: dict[uuid.UUID | None, list[SectionInfo]] = {}
-        for x in sections_in(list(units), [p.id for p in periods]):
-            sections.setdefault(x.class_group_id, []).append(x)
+        pending = results.pending_by_group(groups, sections_of_groups(ids))
         found = {r.class_group_id: r.status for r in ClassResult.objects.filter(class_group_id__in=ids)}
         students = Counter(e.class_group_id for e in class_enrollments(ids))
         counts: dict[uuid.UUID, Counter[str]] = {}
         outcomes = EnrollmentResult.objects.filter(class_result__class_group_id__in=ids)
         for group_id, value in outcomes.values_list("class_result__class_group_id", "status"):
             counts.setdefault(group_id, Counter())[value] += 1
-        names, unit_name = {p.id: p.name for p in periods}, unit_names(units)
+        unit_name = unit_names({g.unit_id for g in groups})
         rows = [
             {
                 "class_group_id": g.id,
                 "class_group_name": g.name,
                 "level_name": g.level_name,
                 "unit_name": unit_name.get(g.unit_id, ""),
-                "period_name": names.get(g.academic_period_id, ""),
+                "period_name": period_name.get(g.academic_period_id, ""),
                 "status": found.get(g.id, Status.OPEN),
-                "pending_total": 0
-                if found.get(g.id) == Status.PUBLISHED
-                else len(results.pending(g, sections.get(g.id, []))),
+                "pending_total": 0 if found.get(g.id) == Status.PUBLISHED else len(pending[g.id]),
                 "students_total": students[g.id],
                 "counts": [{"status": k, "total": n} for k, n in sorted(counts.get(g.id, Counter()).items())],
             }
             for g in groups
         ]
-        return Response(s.ClassResultRowSerializer(rows, many=True).data)
+        return s.ClassResultRowSerializer(rows, many=True).data
 
 
 def _council_body(item: ClassResult | None) -> dict[str, Any] | None:

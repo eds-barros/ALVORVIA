@@ -254,6 +254,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/academic/overview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Pendências acadêmicas dos períodos em andamento, para o painel de início. */
+        get: operations["academic_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/academic/portal/students/{student_id}/exams/": {
         parameters: {
             query?: never;
@@ -2185,6 +2202,23 @@ export interface paths {
         };
         /** @description Turmas da mesma série para onde o ator pode transferir o aluno. */
         get: operations["enrollment_transfer_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/enrollments/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Pendências de matrícula para o painel de início. */
+        get: operations["enrollment_enrollments_summary"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4929,6 +4963,18 @@ export interface components {
             expires_in: number;
             filename: string;
         };
+        AcademicOverview: {
+            /** @description Aulas até hoje sem chamada */
+            lessons_pending: number;
+            /** @description Alunos com alerta de faltas nos últimos 7 dias */
+            students_flagged: number;
+            /** @description Diários com o prazo da etapa vencido */
+            closings_overdue: number;
+            /** @description Turmas prontas para apurar */
+            results_to_compute: number;
+            /** @description Turmas apuradas e não publicadas */
+            results_to_publish: number;
+        };
         /**
          * @description * `annual` - Anual
          *     * `semester` - Semestral
@@ -5161,6 +5207,14 @@ export interface components {
             limit_hours: string;
             /** Format: date-time */
             created_at: string;
+        };
+        AttendanceAlertPage: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["AttendanceAlert"][];
         };
         AttendanceEntry: {
             /** Format: uuid */
@@ -5582,6 +5636,14 @@ export interface components {
             can_council: boolean;
             can_reopen: boolean;
         };
+        ClassResultPage: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["ClassResultRow"][];
+        };
         ClassResultRow: {
             /** Format: uuid */
             class_group_id: string;
@@ -5602,6 +5664,18 @@ export interface components {
          * @enum {string}
          */
         ClassResultStatusEnum: "open" | "computed" | "published";
+        ClosingPage: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            /** @description Diários fechados na etapa, em todas as páginas */
+            closed_total: number;
+            /** @description Diários da etapa, sem o filtro de abertos */
+            sections_total: number;
+            results: components["schemas"]["ClosingRow"][];
+        };
         ClosingRow: {
             section: components["schemas"]["DiarySection"];
             stage: components["schemas"]["Stage"];
@@ -5958,6 +6032,14 @@ export interface components {
             /** Format: date */
             last_lesson_date: string | null;
         };
+        DiarySectionPage: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["DiarySection"][];
+        };
         DiscountDecision: {
             approve: boolean;
             /** @default  */
@@ -6223,6 +6305,14 @@ export interface components {
             /** @description Períodos com outra matrícula vigente do aluno */
             other_enrollments: string[];
         };
+        EnrollmentPage: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["Enrollment"][];
+        };
         /**
          * @description * `pending` - Pendente
          *     * `active` - Ativa
@@ -6233,6 +6323,17 @@ export interface components {
          * @enum {string}
          */
         EnrollmentStatusEnum: "pending" | "active" | "locked" | "cancelled" | "transferred" | "completed";
+        EnrollmentSummary: {
+            /** @description Aguardando efetivação */
+            pending: number;
+            /** @description Das pendentes, com falha no envio do contrato */
+            contracts_failed: number;
+            /**
+             * Format: uuid
+             * @description Preenchido quando há uma só falha
+             */
+            failed_enrollment_id: string | null;
+        };
         EnrollmentWrite: {
             /** Format: uuid */
             student_id: string;
@@ -7050,6 +7151,14 @@ export interface components {
             last_access_at: string | null;
             roles: components["schemas"]["Assignment"][];
         };
+        MemberPage: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["Member"][];
+        };
         MemberStatus: {
             status: components["schemas"]["MemberStatusStatusEnum"];
         };
@@ -7132,6 +7241,14 @@ export interface components {
          * @enum {string}
          */
         MovementKindEnum: "internal_transfer" | "external_transfer" | "lock" | "return" | "cancel";
+        MovementPage: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["Movement"][];
+        };
         /**
          * @description * `scheduled` - Agendada
          *     * `applied` - Efetivada
@@ -7758,6 +7875,14 @@ export interface components {
             by_cpf: boolean;
             registration_number: string;
         };
+        PersonPage: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["PersonList"][];
+        };
         PersonRef: {
             /** Format: uuid */
             readonly id: string;
@@ -8222,6 +8347,14 @@ export interface components {
             institution_name: string;
             units: components["schemas"]["OfferUnit"][];
         };
+        PreEnrollmentPage: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["PreEnrollmentRow"][];
+        };
         /** @description O que o responsável vê: nunca CPF, contato ou dados de outros cadastros. */
         PreEnrollmentPublic: {
             protocol: string;
@@ -8414,6 +8547,14 @@ export interface components {
         RaceColorEnum: "white" | "black" | "brown" | "yellow" | "indigenous" | "not_declared";
         Reason: {
             reason: string;
+        };
+        RecipientPage: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["RecipientStatus"][];
         };
         RecipientStatus: {
             /** Format: uuid */
@@ -9110,6 +9251,14 @@ export interface components {
             hired_on: string | null;
             is_active: boolean;
         };
+        StaffPage: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["Staff"][];
+        };
         StaffWrite: {
             /** Format: uuid */
             unit_id: string;
@@ -9208,6 +9357,14 @@ export interface components {
          * @enum {string}
          */
         StudentOutcomeEnum: "approved" | "approved_by_council" | "completed" | "in_recovery" | "failed_grade" | "failed_attendance" | "missing";
+        StudentPage: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["Student"][];
+        };
         StudentResult: {
             /** Format: uuid */
             enrollment_id: string;
@@ -9353,6 +9510,14 @@ export interface components {
          * @enum {string}
          */
         TeacherDegreeEnum: "high_school" | "bachelor" | "specialist" | "master" | "doctorate";
+        TeacherPage: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["Teacher"][];
+        };
         TeacherWrite: {
             highest_degree: components["schemas"]["TeacherDegreeEnum"];
             regime: components["schemas"]["RegimeEnum"];
@@ -9742,6 +9907,9 @@ export interface operations {
     academic_attendance_alerts: {
         parameters: {
             query?: {
+                page?: number;
+                /** @description Padrão 25, máximo 100 */
+                page_size?: number;
                 unit_id?: string;
             };
             header?: never;
@@ -9755,7 +9923,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AttendanceAlert"][];
+                    "application/json": components["schemas"]["AttendanceAlertPage"];
                 };
             };
         };
@@ -9763,6 +9931,11 @@ export interface operations {
     academic_closings: {
         parameters: {
             query?: {
+                /** @description Só os diários não fechados */
+                only_open?: boolean;
+                page?: number;
+                /** @description Padrão 25, máximo 100 */
+                page_size?: number;
                 /** @description Ordem da etapa; padrão: a em aberto */
                 sequence?: number;
                 unit_id?: string;
@@ -9778,7 +9951,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ClosingRow"][];
+                    "application/json": components["schemas"]["ClosingPage"];
                 };
             };
         };
@@ -10220,6 +10393,25 @@ export interface operations {
             };
         };
     };
+    academic_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademicOverview"];
+                };
+            };
+        };
+    };
     portal_exams: {
         parameters: {
             query?: never;
@@ -10450,6 +10642,9 @@ export interface operations {
     academic_results_list: {
         parameters: {
             query?: {
+                page?: number;
+                /** @description Padrão 25, máximo 100 */
+                page_size?: number;
                 unit_id?: string;
             };
             header?: never;
@@ -10463,7 +10658,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ClassResultRow"][];
+                    "application/json": components["schemas"]["ClassResultPage"];
                 };
             };
         };
@@ -10635,6 +10830,9 @@ export interface operations {
             query?: {
                 academic_period_id?: string;
                 class_group_id?: string;
+                page?: number;
+                /** @description Padrão 25, máximo 100 */
+                page_size?: number;
                 unit_id?: string;
             };
             header?: never;
@@ -10648,7 +10846,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DiarySection"][];
+                    "application/json": components["schemas"]["DiarySectionPage"];
                 };
             };
         };
@@ -11185,7 +11383,13 @@ export interface operations {
     };
     access_users_list: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                /** @description Padrão 25, máximo 100 */
+                page_size?: number;
+                search?: string;
+                status?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -11197,7 +11401,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Member"][];
+                    "application/json": components["schemas"]["MemberPage"];
                 };
             };
         };
@@ -11867,7 +12071,11 @@ export interface operations {
     };
     communication_announcements_recipients: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                /** @description Padrão 25, máximo 100 */
+                page_size?: number;
+            };
             header?: never;
             path: {
                 announcement_id: string;
@@ -11881,7 +12089,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RecipientStatus"][];
+                    "application/json": components["schemas"]["RecipientPage"];
                 };
             };
         };
@@ -13601,6 +13809,9 @@ export interface operations {
             query?: {
                 academic_period_id?: string;
                 class_group_id?: string;
+                page?: number;
+                /** @description Padrão 25, máximo 100 */
+                page_size?: number;
                 /** @description Nome ou RA do aluno */
                 q?: string;
                 status?: "active" | "cancelled" | "completed" | "locked" | "pending" | "transferred";
@@ -13617,7 +13828,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Enrollment"][];
+                    "application/json": components["schemas"]["EnrollmentPage"];
                 };
             };
         };
@@ -13882,10 +14093,32 @@ export interface operations {
             };
         };
     };
+    enrollment_enrollments_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentSummary"];
+                };
+            };
+        };
+    };
     movements_list: {
         parameters: {
             query?: {
                 kind?: "cancel" | "external_transfer" | "internal_transfer" | "lock" | "return";
+                page?: number;
+                /** @description Padrão 25, máximo 100 */
+                page_size?: number;
                 status?: "applied" | "scheduled" | "withdrawn";
                 unit_id?: string;
             };
@@ -13900,7 +14133,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Movement"][];
+                    "application/json": components["schemas"]["MovementPage"];
                 };
             };
         };
@@ -14041,6 +14274,9 @@ export interface operations {
     pre_enrollments_list: {
         parameters: {
             query?: {
+                page?: number;
+                /** @description Padrão 25, máximo 100 */
+                page_size?: number;
                 status?: "converted" | "rejected" | "submitted";
                 unit_id?: string;
             };
@@ -14055,7 +14291,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PreEnrollmentRow"][];
+                    "application/json": components["schemas"]["PreEnrollmentPage"];
                 };
             };
         };
@@ -16163,6 +16399,9 @@ export interface operations {
     people_list: {
         parameters: {
             query?: {
+                page?: number;
+                /** @description Padrão 25, máximo 100 */
+                page_size?: number;
                 q?: string;
                 role?: string;
             };
@@ -16177,7 +16416,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PersonList"][];
+                    "application/json": components["schemas"]["PersonPage"];
                 };
             };
         };
@@ -17254,7 +17493,11 @@ export interface operations {
     };
     people_staff_list: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                /** @description Padrão 25, máximo 100 */
+                page_size?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -17266,7 +17509,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Staff"][];
+                    "application/json": components["schemas"]["StaffPage"];
                 };
             };
         };
@@ -17322,6 +17565,9 @@ export interface operations {
     people_students_list: {
         parameters: {
             query?: {
+                page?: number;
+                /** @description Padrão 25, máximo 100 */
+                page_size?: number;
                 status?: string;
                 unit_id?: string;
             };
@@ -17336,7 +17582,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Student"][];
+                    "application/json": components["schemas"]["StudentPage"];
                 };
             };
         };
@@ -17535,7 +17781,11 @@ export interface operations {
     };
     people_teachers_list: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                /** @description Padrão 25, máximo 100 */
+                page_size?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -17547,7 +17797,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Teacher"][];
+                    "application/json": components["schemas"]["TeacherPage"];
                 };
             };
         };

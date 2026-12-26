@@ -25,7 +25,9 @@ from rest_framework.views import APIView
 from apps.academic import diary, frequency
 from apps.academic.api import serializers as s
 from apps.academic.models import Attendance, AttendanceAlert, Lesson
+from apps.academic.overview import overview
 from apps.access.interfaces import HasPermission, ModuleEnabled, can_access_unit, scope_queryset
+from apps.core.api.pagination import PAGE_PARAMS, paged, paginated_schema
 from apps.core.api.request import actor_id
 from apps.core.exceptions import DomainError, NotFoundError, PermissionDeniedError
 from apps.curriculum.interfaces import (
@@ -58,7 +60,6 @@ VIEW = "academic.diary.view"
 EDIT = "academic.diary.edit"
 OVERRIDE = "academic.diary.override"
 ACCOMMODATION = "people.accommodation.view"
-LIST_LIMIT = 500
 PENDING_LIMIT = 50
 NO_STORE = {"Cache-Control": "no-store"}
 
@@ -212,8 +213,9 @@ class SectionListView(AcademicView):
             OpenApiParameter("unit_id", uuid.UUID, required=False),
             OpenApiParameter("academic_period_id", uuid.UUID, required=False),
             OpenApiParameter("class_group_id", uuid.UUID, required=False),
+            *PAGE_PARAMS,
         ],
-        responses={200: s.DiarySectionSerializer(many=True)},
+        responses={200: paginated_schema("DiarySectionPage", s.DiarySectionSerializer)},
         operation_id="academic_sections",
     )
     def get(self, request: Request) -> Response:
@@ -223,7 +225,7 @@ class SectionListView(AcademicView):
         chosen = _uuid_param(request, "academic_period_id")
         periods = [chosen] if chosen else [p.id for p in running_periods()]
         found = sections_in(units, periods, _uuid_param(request, "class_group_id"))
-        return Response(s.DiarySectionSerializer(_section_rows(found[:LIST_LIMIT]), many=True).data)
+        return paged(self, request, found, lambda page: s.DiarySectionSerializer(_section_rows(page), many=True).data)
 
 
 def _frequency_rows(section_id: uuid.UUID) -> list[dict[str, Any]]:
@@ -366,15 +368,18 @@ class AttendanceAlertListView(AcademicView):
 
     @extend_schema(
         tags=TAG,
-        parameters=[OpenApiParameter("unit_id", uuid.UUID, required=False)],
-        responses={200: s.AttendanceAlertSerializer(many=True)},
+        parameters=[OpenApiParameter("unit_id", uuid.UUID, required=False), *PAGE_PARAMS],
+        responses={200: paginated_schema("AttendanceAlertPage", s.AttendanceAlertSerializer)},
         operation_id="academic_attendance_alerts",
     )
     def get(self, request: Request) -> Response:
         qs = scope_queryset(request, AttendanceAlert.objects.all(), VIEW)
         if unit_id := _uuid_param(request, "unit_id"):
             qs = qs.filter(unit_id=unit_id)
-        items = list(qs.order_by("-created_at", "-threshold_pct")[:LIST_LIMIT])
+        return paged(self, request, qs.order_by("-created_at", "-threshold_pct", "id"), self._rows)
+
+    @staticmethod
+    def _rows(items: list[AttendanceAlert]) -> Any:
         students = student_infos({a.student_id for a in items})
         units = unit_names({a.unit_id for a in items})
         periods = period_names({a.academic_period_id for a in items})
@@ -389,7 +394,7 @@ class AttendanceAlertListView(AcademicView):
                     "student_name": student.name if student else "",
                     "registration_number": student.registration_number if student else "",
                     "unit_name": units.get(a.unit_id, ""),
-                    "class_group_name": groups.get(a.class_group_id, ""),
+                    "class_group_name": groups.get(a.class_group_id, "") if a.class_group_id else "",
                     "period_name": periods.get(a.academic_period_id, ""),
                     "threshold_pct": a.threshold_pct,
                     "absent_hours": a.absent_hours,
@@ -397,7 +402,18 @@ class AttendanceAlertListView(AcademicView):
                     "created_at": a.created_at,
                 }
             )
-        return Response(s.AttendanceAlertSerializer(rows, many=True).data)
+        return s.AttendanceAlertSerializer(rows, many=True).data
+
+
+class OverviewView(AcademicView):
+    """Pendências acadêmicas dos períodos em andamento, para o painel de início."""
+
+    required_permission = VIEW
+
+    @extend_schema(tags=TAG, responses={200: s.AcademicOverviewSerializer}, operation_id="academic_overview")
+    def get(self, request: Request) -> Response:
+        units = {u for u, _ in active_units() if can_access_unit(request, VIEW, u)}
+        return Response(s.AcademicOverviewSerializer(overview(units)).data)
 
 
 class PortalFrequencyView(DiaryBaseView):

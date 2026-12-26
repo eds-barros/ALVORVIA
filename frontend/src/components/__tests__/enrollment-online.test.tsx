@@ -293,7 +293,7 @@ describe("Análise da Secretaria", () => {
   });
 
   it("aparece no painel de início", () => {
-    const actions = buildDashboard({ today: "2026-12-24", preEnrollments: [{ id: "a" }] }).actions;
+    const actions = buildDashboard({ today: "2026-12-24", preEnrollments: 1 }).actions;
     expect(actions.map((a) => a.title).join()).toMatch(/pré-matrícula em análise/);
   });
 });

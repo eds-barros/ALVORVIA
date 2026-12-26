@@ -130,11 +130,16 @@ def test_apurar_recuperar_deliberar_e_publicar(api: Any, closed: dict[str, Any],
     clerk = _as(api, closed, _member(closed["tenant"], make_member, "secretary"))
     body = _call(api, clerk, "get", _path(closed)).json()
     assert (body["status"], body["pending"], body["can_council"]) == ("open", [], False)
+    assert _call(api, clerk, "get", "/overview/").json()["results_to_compute"] == 1
     assert _call(api, clerk, "post", _path(closed, "publish/")).json()["code"] == "result_not_computed"
 
     # HU-ACA-004: 70% de frequência reprova mesmo com média 9,0.
     body = _call(api, clerk, "post", _path(closed, "compute/")).json()
     assert _status(body) == {"Caio Adulto": "failed_attendance", "Lia Souza": "in_recovery"}
+    overview = _call(api, clerk, "get", "/overview/").json()
+    assert (overview["results_to_compute"], overview["results_to_publish"]) == (0, 1)
+    closings = _call(api, clerk, "get", "/closings/?only_open=true").json()
+    assert (closings["count"], closings["closed_total"], closings["sections_total"]) == (0, 2, 2)
     lia = next(x for x in body["students"] if x["student_name"] == "Lia Souza")
     assert [(x["subject_name"], x["year_average"], x["status"]) for x in lia["subjects"]] == [
         ("Matemática", "4.50", "in_recovery"), ("Português", "7.50", "approved"),
@@ -216,7 +221,7 @@ def test_pendencias_e_acompanhamento(
         "Matemática: falta fechar 1ª etapa, 2ª etapa.", "Português: falta fechar 1ª etapa, 2ª etapa.",
     ]  # fmt: skip
     assert "prevê recuperação final" in refused.json()["errors"]["pending"][2]
-    row = _call(api, boss, "get", "/results/").json()[0]
+    row = _call(api, boss, "get", "/results/").json()["results"][0]
     assert (row["class_group_name"], row["status"], row["pending_total"], row["students_total"]) == (
         "1º A",
         "open",
@@ -225,7 +230,7 @@ def test_pendencias_e_acompanhamento(
     )
     assert _call(api, teacher, "get", "/results/").status_code == 403
     other = _as(api, teacher, _member(teacher["tenant"], make_member, "secretary", unit_id=teacher["other"]))
-    assert _call(api, other, "get", "/results/").json() == []
+    assert _call(api, other, "get", "/results/").json()["results"] == []
     assert _call(api, other, "get", _path(teacher)).status_code == 403
 
 

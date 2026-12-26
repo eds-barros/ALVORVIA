@@ -7,12 +7,20 @@ import {
 } from "@/components/communication/announcements";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Pagination } from "@/components/ui/pagination";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Table, TBody, Td, Th, THead } from "@/components/ui/table";
 import type { components } from "@/lib/api/schema";
 import { announcementStatus, audienceSummary } from "@/lib/communication";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { isUuid } from "@/lib/server/params";
+import {
+  isUuid,
+  type SearchParams,
+  PAGE_SIZE,
+  type Page,
+  pageParam,
+  pageQuery,
+} from "@/lib/server/params";
 import {
   getTenantAccess,
   loadOrRedirect,
@@ -27,18 +35,28 @@ type AudienceOptions = components["schemas"]["AudienceOptions"];
 type RecipientStatus = components["schemas"]["RecipientStatus"];
 
 /** Comunicado: texto, público, publicação e acompanhamento de leitura por destinatário. */
-export default async function AnnouncementPage({ params }: { params: Promise<{ id: string }> }) {
-  const [{ id }, access] = await Promise.all([params, getTenantAccess()]);
+export default async function AnnouncementPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<SearchParams>;
+}) {
+  const [{ id }, access, query] = await Promise.all([params, getTenantAccess(), searchParams]);
+  const filters = {};
+  const page = pageParam(query);
   requireModule(access, "communication");
   requirePermission(access, "communication.announcement.view");
   if (!isUuid(id)) notFound();
   const announcement = await loadOrRedirect<Announcement>(`communication/announcements/${id}/`);
   const canManage = access.permissions.includes("communication.announcement.manage");
-  const [options, recipients] = await Promise.all([
+  const [options, data] = await Promise.all([
     canManage ? loadOrRedirect<AudienceOptions>("communication/audience-options/") : null,
     announcement.status === "draft"
-      ? ([] as RecipientStatus[])
-      : loadOrRedirect<RecipientStatus[]>(`communication/announcements/${id}/recipients/`),
+      ? { count: 0, results: [] }
+      : loadOrRedirect<Page<RecipientStatus>>(
+          `communication/announcements/${id}/recipients/${pageQuery(filters, page)}`,
+        ),
   ]);
   const roleNames = Object.fromEntries((options?.roles ?? []).map((r) => [r.id, r.name]));
   const status = announcementStatus(announcement.status);
@@ -108,26 +126,34 @@ export default async function AnnouncementPage({ params }: { params: Promise<{ i
           </CardContent>
         </Card>
         {announcement.status === "draft" ? null : (
-          <Table caption="Destinatários">
-            <THead>
-              <tr>
-                <Th>Destinatário</Th>
-                <Th>Lido em</Th>
-                {announcement.requires_ack ? <Th>Confirmado em</Th> : null}
-              </tr>
-            </THead>
-            <TBody>
-              {recipients.map((r) => (
-                <tr key={r.user_id}>
-                  <Td>{r.display_name || "Usuário removido"}</Td>
-                  <Td>{r.read_at ? formatDateTime(r.read_at) : "Não lido"}</Td>
-                  {announcement.requires_ack ? (
-                    <Td>{r.acknowledged_at ? formatDateTime(r.acknowledged_at) : "Pendente"}</Td>
-                  ) : null}
+          <>
+            <Table caption="Destinatários">
+              <THead>
+                <tr>
+                  <Th>Destinatário</Th>
+                  <Th>Lido em</Th>
+                  {announcement.requires_ack ? <Th>Confirmado em</Th> : null}
                 </tr>
-              ))}
-            </TBody>
-          </Table>
+              </THead>
+              <TBody>
+                {data.results.map((r) => (
+                  <tr key={r.user_id}>
+                    <Td>{r.display_name || "Usuário removido"}</Td>
+                    <Td>{r.read_at ? formatDateTime(r.read_at) : "Não lido"}</Td>
+                    {announcement.requires_ack ? (
+                      <Td>{r.acknowledged_at ? formatDateTime(r.acknowledged_at) : "Pendente"}</Td>
+                    ) : null}
+                  </tr>
+                ))}
+              </TBody>
+            </Table>
+            <Pagination
+              page={page}
+              pageSize={PAGE_SIZE}
+              total={data.count}
+              href={(n) => `/app/comunicacao/${id}${pageQuery(filters, n)}`}
+            />
+          </>
         )}
       </div>
     </>

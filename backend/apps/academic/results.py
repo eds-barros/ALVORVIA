@@ -79,25 +79,44 @@ def final_stage(period_id: uuid.UUID) -> StageInfo | None:
     return next((s for s in period_stages(period_id) if s.is_final_assessment), None)
 
 
-def pending(group: ClassGroupInfo, sections: list[SectionInfo] | None = None) -> list[str]:
+def pending(group: ClassGroupInfo) -> list[str]:
     """O que impede a apuração, em texto pronto para a tela."""
-    sections = sections_in(None, class_group_id=group.id) if sections is None else sections
-    stages = regular_stages(group.academic_period_id)
-    if not stages:
-        return ["O período letivo ainda não tem etapas."]
-    if not sections:
-        return ["A turma não tem disciplinas."]
+    return pending_by_group([group], sections_in(None, class_group_id=group.id))[group.id]
+
+
+def pending_by_group(groups: list[ClassGroupInfo], sections: list[SectionInfo]) -> dict[uuid.UUID, list[str]]:
+    """O mesmo que ``pending`` para várias turmas, com o número de consultas independente de quantas são."""
+    by_group: dict[uuid.UUID | None, list[SectionInfo]] = defaultdict(list)
+    for s in sections:
+        by_group[s.class_group_id].append(s)
     closed = set(
         DiaryClosure.objects.filter(
             section_id__in=[s.id for s in sections], status=DiaryClosure.Status.CLOSED
         ).values_list("section_id", "grading_period_id")
     )
+    stages = {p: period_stages(p) for p in {g.academic_period_id for g in groups}}
+    current = schemes.schemes_for(sections)
+    return {g.id: _pending(by_group[g.id], stages[g.academic_period_id], closed, current) for g in groups}
+
+
+def _pending(
+    sections: list[SectionInfo],
+    all_stages: list[StageInfo],
+    closed: set[tuple[uuid.UUID, uuid.UUID]],
+    current: dict[uuid.UUID, GradingScheme],
+) -> list[str]:
+    stages = [st for st in all_stages if not st.is_final_assessment]
+    if not stages:
+        return ["O período letivo ainda não tem etapas."]
+    if not sections:
+        return ["A turma não tem disciplinas."]
     out = []
     for s in sections:
         if names := [st.name for st in stages if (s.id, st.id) not in closed]:
             out.append(f"{s.subject_name}: falta fechar {', '.join(names)}.")
-    if final_stage(group.academic_period_id) is None:
-        needs = {x.name for x in schemes.schemes_for(sections).values() if x.final_recovery_policy != NO_RECOVERY}
+    if not any(st.is_final_assessment for st in all_stages):
+        used = [current[s.id] for s in sections if s.id in current]
+        needs = {x.name for x in used if x.final_recovery_policy != NO_RECOVERY}
         if needs:
             out.append(
                 f"O sistema “{min(needs)}” prevê recuperação final, mas o período letivo não tem essa etapa. "

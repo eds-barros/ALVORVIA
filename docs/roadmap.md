@@ -84,7 +84,7 @@ Nos sprints 1 a 9, a equipe inteira trabalha junta no Ciclo 1.
 | **C6 — Financeiro essencial** | 15–18 | 26/07 – 17/09 | B | Planos de pagamento, geração de parcelas a partir de `EnrollmentConfirmed`, cobrança boleto/PIX via `PaymentGateway`, webhook idempotente, baixa manual, descontos, encargos (AV-08), inadimplência básica | RF-FIN-001..006, 008, 014 | Ciclo emissão → pagamento → baixa por webhook no sandbox; reconciliação de 100% em teste | 12 |
 | **C7 — LGPD e relatórios** | 17–18 | 23/08 – 17/09 | A | `privacy` (solicitações do titular, consentimentos, exportação, anonimização), relatórios operacionais. Dividido em C7.1 (LGPD) e C7.2 (relatórios) em 2026-12-26 | RF-CAD (LGPD), RF-POR-011, RF-BI-002 (R1) | Solicitação de acesso do titular atendida ponta a ponta | 6 |
 | **C8 — Portal** | 19–21 | 20/09 – 29/10 | B (19), A (19–21) | Squad B: telas de rematrícula online com assinatura do contrato e financeiro (2ª via, PIX copia e cola, histórico), sobre o shell entregue em C3; boletim, frequência e comunicados pela Squad A. Divisão aprovada em 2026-12-26: C8.1 (Meus dados, RF-POR-006) e C8.2 (resumo acadêmico no início e plano de pagamento na rematrícula); financeiro, notas e direitos do titular saíram no C5, C6 e C7 | RF-POR-002, 003, 005, 006, 011 | Responsável acessa financeiro (Onda 1) e acadêmico (Onda 2) | 12 |
-| **C9 — Estabilização e go-live** | 20; 22–24 | 04/10 – 10/12 | Todos | Onda 1: pentest externo, teste de carga, migração dry run nº 2, runbooks, go-live. Onda 2: carga acadêmica, treinamento, go-live. Sprint 24 é **contingência** | RNF de desempenho e segurança | Critérios go/no-go da §8 | 24 |
+| **C9 — Estabilização e go-live** | 20; 22–24 | 04/10 – 10/12 | Todos | Onda 1: pentest externo, teste de carga, migração dry run nº 2, runbooks, go-live. Onda 2: carga acadêmica, treinamento, go-live. Sprint 24 é **contingência**. Divisão proposta em 2026-12-26: C9.1 (desempenho com volume), C9.2 (observabilidade, backup e runbooks), C9.3 (segurança e testes de ponta a ponta) e C9.4 (produção, migração e treinamento) | RNF de desempenho e segurança | Critérios go/no-go da §8 | 24 |
 | | | | | | | **Total R1** | **144 dev·sprint** (6 devs × 24 sprints) |
 
 Em C9 estão incluídos os sprints 21 a 24 da Squad B, usados para hypercare da Onda 1 e suporte à rematrícula. Se a contingência não for consumida, começa o backlog da R2 (cartão recorrente e negociação online).
@@ -172,7 +172,7 @@ flowchart LR
 **Go/no-go de cada onda:**
 
 1. Pentest sem achados críticos ou altos em aberto.
-2. Teste de carga dentro das metas de RNF-DES-01 no perfil do piloto multiplicado por 3.
+2. Teste de carga dentro das metas de RNF-DES-01 no perfil do piloto multiplicado por 3. A medição por endpoint saiu na C9.1 ([desempenho.md](arquitetura/desempenho.md)); a carga simultânea precisa do ambiente de staging.
 3. Migração dry run com 0 rejeição não explicada.
 4. Backup e restauração testados (RPO/RTO dos RNF).
 5. Runbooks de incidente publicados.

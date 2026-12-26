@@ -213,3 +213,18 @@ def api() -> Any:
     from rest_framework.test import APIClient
 
     return APIClient()
+
+
+@pytest.fixture
+def count_queries() -> Any:
+    """Consultas ao banco de uma chamada: prova que a lista não faz uma consulta por linha."""
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    def count(call: Any) -> int:
+        with CaptureQueriesContext(connection) as captured:
+            response = call()
+        assert response.status_code == 200, response.content
+        return len(captured)
+
+    return count

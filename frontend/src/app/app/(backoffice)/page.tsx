@@ -65,10 +65,7 @@ export default async function BackofficeHomePage() {
     events,
     pendingEnrollments,
     preEnrollments,
-    diaries,
-    alerts,
-    closings,
-    results,
+    academic,
     unbilled,
     discountRequests,
     charges,
@@ -100,34 +97,19 @@ export default async function BackofficeHomePage() {
       },
       failed,
     ),
-    load<{ id: string; contract_status: string | null }[]>(
+    load<NonNullable<DashboardInput["pendingEnrollments"]>>(
       has("enrollment") && can("enrollment.enrollment.view"),
-      { label: "matrículas", path: "enrollment/enrollments/?status=pending" },
+      { label: "matrículas", path: "enrollment/enrollments/summary/" },
       failed,
     ),
-    load<{ id: string }[]>(
+    load<{ count: number }>(
       has("enrollment") && can("enrollment.enrollment.manage"),
-      { label: "pré-matrículas", path: "enrollment/pre-enrollments/?status=submitted" },
+      { label: "pré-matrículas", path: "enrollment/pre-enrollments/?status=submitted&page_size=1" },
       failed,
     ),
-    load<{ lessons_pending: number }[]>(
+    load<NonNullable<DashboardInput["academic"]>>(
       has("academic") && can("academic.diary.view"),
-      { label: "diários", path: "academic/sections/" },
-      failed,
-    ),
-    load<{ enrollment_id: string; created_at: string }[]>(
-      has("academic") && can("academic.diary.view"),
-      { label: "alertas de faltas", path: "academic/attendance-alerts/" },
-      failed,
-    ),
-    load<{ is_overdue: boolean }[]>(
-      has("academic") && can("academic.diary.view"),
-      { label: "fechamento de etapa", path: "academic/closings/" },
-      failed,
-    ),
-    load<{ status: string; pending_total: number }[]>(
-      has("academic") && can("academic.diary.view"),
-      { label: "resultados finais", path: "academic/results/" },
+      { label: "diários e resultados", path: "academic/overview/" },
       failed,
     ),
     load<{ total: number; ready_total: number }>(
@@ -170,11 +152,8 @@ export default async function BackofficeHomePage() {
     imports,
     events,
     pendingEnrollments,
-    preEnrollments,
-    diaries,
-    attendanceAlerts: alerts,
-    closings,
-    results,
+    preEnrollments: preEnrollments?.count,
+    academic,
     unbilled,
     discountRequests,
     charges,

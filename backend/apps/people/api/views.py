@@ -23,6 +23,7 @@ from rest_framework.views import APIView
 
 from apps.access.interfaces import HasPermission, can_access_unit, request_access, scope_queryset
 from apps.core import personal_data
+from apps.core.api.pagination import PAGE_PARAMS, paged, paginated_schema
 from apps.core.api.request import actor_id
 from apps.core.exceptions import DomainError, NotFoundError, PermissionDeniedError
 from apps.documents.interfaces import UploadedFile, current_versions, versions_of
@@ -50,7 +51,6 @@ HEALTH_VIEW = "people.health.view"
 HEALTH_MANAGE = "people.health.manage"
 ACCOMMODATION_VIEW = "people.accommodation.view"
 ANONYMIZE = "people.person.anonymize"
-MAX_RESULTS = 100
 
 
 class PeopleView(APIView):
@@ -113,15 +113,18 @@ class PersonListView(PeopleView):
 
     @extend_schema(
         tags=TAG,
-        parameters=[OpenApiParameter("q", OpenApiTypes.STR), OpenApiParameter("role", OpenApiTypes.STR)],
-        responses={200: s.PersonListSerializer(many=True)},
+        parameters=[OpenApiParameter("q", OpenApiTypes.STR), OpenApiParameter("role", OpenApiTypes.STR), *PAGE_PARAMS],
+        responses={200: paginated_schema("PersonPage", s.PersonListSerializer)},
         operation_id="people_list",
     )
     def get(self, request: Request) -> Response:
         qs = selectors.search_people(
             request.query_params.get("q", "")[:100], role=request.query_params.get("role", "")[:20]
         )
-        return Response(s.PersonListSerializer(qs[:MAX_RESULTS], many=True, context=_ctx(request)).data)
+        return paged(
+            self, request, qs,
+            lambda page: s.PersonListSerializer(selectors.with_roles(page), many=True, context=_ctx(request)).data,
+        )  # fmt: skip
 
     @extend_schema(
         tags=TAG,
@@ -280,8 +283,12 @@ class StudentListView(PeopleView):
 
     @extend_schema(
         tags=TAG,
-        parameters=[OpenApiParameter("unit_id", OpenApiTypes.UUID), OpenApiParameter("status", OpenApiTypes.STR)],
-        responses={200: s.StudentSerializer(many=True)},
+        parameters=[
+            OpenApiParameter("unit_id", OpenApiTypes.UUID),
+            OpenApiParameter("status", OpenApiTypes.STR),
+            *PAGE_PARAMS,
+        ],
+        responses={200: paginated_schema("StudentPage", s.StudentSerializer)},
         operation_id="people_students_list",
     )
     def get(self, request: Request) -> Response:
@@ -295,10 +302,10 @@ class StudentListView(PeopleView):
                 qs = qs.none()
         if request.query_params.get("status"):
             qs = qs.filter(status=request.query_params["status"][:12])
-        students = list(qs.order_by("person__full_name")[: MAX_RESULTS * 5])
-        for student in students:
-            student.pending = services.completeness_issues(student)
-        return Response(s.StudentSerializer(students, many=True).data)
+        return paged(
+            self, request, qs.order_by("person__full_name", "id"),
+            lambda page: s.StudentSerializer(services.students_with_issues(page), many=True).data,
+        )  # fmt: skip
 
 
 class StudentDetailView(PeopleView):
@@ -522,10 +529,13 @@ class PersonTeacherView(PeopleView):
 class TeacherListView(PeopleView):
     required_permission = VIEW
 
-    @extend_schema(tags=TAG, responses={200: s.TeacherSerializer(many=True)}, operation_id="people_teachers_list")
+    @extend_schema(
+        tags=TAG, parameters=PAGE_PARAMS, responses={200: paginated_schema("TeacherPage", s.TeacherSerializer)},
+        operation_id="people_teachers_list",
+    )  # fmt: skip
     def get(self, request: Request) -> Response:
-        qs = _teacher_qs().filter(person__anonymized_at__isnull=True).order_by("person__full_name")
-        return Response(s.TeacherSerializer(qs[: MAX_RESULTS * 5], many=True).data)
+        qs = _teacher_qs().filter(person__anonymized_at__isnull=True).order_by("person__full_name", "id")
+        return paged(self, request, qs, lambda page: s.TeacherSerializer(page, many=True).data)
 
 
 class TeacherDetailView(PeopleView):
@@ -567,11 +577,14 @@ class PersonStaffView(PeopleView):
 class StaffListView(PeopleView):
     required_permission = VIEW
 
-    @extend_schema(tags=TAG, responses={200: s.StaffSerializer(many=True)}, operation_id="people_staff_list")
+    @extend_schema(
+        tags=TAG, parameters=PAGE_PARAMS, responses={200: paginated_schema("StaffPage", s.StaffSerializer)},
+        operation_id="people_staff_list",
+    )  # fmt: skip
     def get(self, request: Request) -> Response:
         qs = scope_queryset(request, Staff.objects.select_related("person"), VIEW)
-        qs = qs.filter(person__anonymized_at__isnull=True).order_by("person__full_name")
-        return Response(s.StaffSerializer(qs[: MAX_RESULTS * 5], many=True).data)
+        qs = qs.filter(person__anonymized_at__isnull=True).order_by("person__full_name", "id")
+        return paged(self, request, qs, lambda page: s.StaffSerializer(page, many=True).data)
 
 
 class StaffDetailView(PeopleView):

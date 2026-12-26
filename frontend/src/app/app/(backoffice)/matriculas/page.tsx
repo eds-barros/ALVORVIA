@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Input } from "@/components/ui/input";
+import { Pagination } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Table, TBody, Td, Th, THead } from "@/components/ui/table";
@@ -18,7 +19,14 @@ import {
   enrollmentStatus,
 } from "@/lib/enrollment";
 import { formatDate } from "@/lib/format";
-import { param, queryString, type SearchParams } from "@/lib/server/params";
+import {
+  param,
+  type SearchParams,
+  PAGE_SIZE,
+  type Page,
+  pageParam,
+  pageQuery,
+} from "@/lib/server/params";
 import {
   getTenantAccess,
   loadOrRedirect,
@@ -45,10 +53,10 @@ export default async function EnrollmentsPage({
   const q = param(params, "q", 100);
   const unitId = param(params, "unit_id", 40);
   const status = param(params, "status", 20);
-  const [enrollments, units] = await Promise.all([
-    loadOrRedirect<Enrollment[]>(
-      `enrollment/enrollments/${queryString({ q, unit_id: unitId, status })}`,
-    ),
+  const filters = { q, unit_id: unitId, status };
+  const page = pageParam(params);
+  const [data, units] = await Promise.all([
+    loadOrRedirect<Page<Enrollment>>(`enrollment/enrollments/${pageQuery(filters, page)}`),
     loadOrRedirect<UnitOption[]>("institution/units/options/"),
   ]);
   const filtered = Boolean(q || unitId || status);
@@ -127,7 +135,7 @@ export default async function EnrollmentsPage({
           </Select>
         </label>
       </FilterBar>
-      {enrollments.length === 0 ? (
+      {data.count === 0 ? (
         <EmptyState
           icon={ClipboardList}
           title={filtered ? "Nenhuma matrícula encontrada" : "Nenhuma matrícula registrada"}
@@ -138,61 +146,69 @@ export default async function EnrollmentsPage({
           }
         />
       ) : (
-        <Table caption="Matrículas">
-          <THead>
-            <tr>
-              <Th>Aluno</Th>
-              <Th>Turma</Th>
-              <Th>Período</Th>
-              <Th>Tipo</Th>
-              <Th>Situação</Th>
-              <Th>Contrato</Th>
-              <Th>Registro</Th>
-            </tr>
-          </THead>
-          <TBody>
-            {enrollments.map((e) => {
-              const st = enrollmentStatus(e.status);
-              return (
-                <tr key={e.id}>
-                  <Td>
-                    <Link
-                      href={`/app/matriculas/${e.id}`}
-                      className="text-link font-medium underline-offset-2 hover:underline"
-                    >
-                      {e.student_name}
-                    </Link>
-                    <span className="text-text-muted block font-mono text-xs">
-                      RA {e.registration_number}
-                    </span>
-                  </Td>
-                  <Td>
-                    {e.class_group_name || "—"}
-                    <span className="text-text-muted block text-xs">{e.unit_name}</span>
-                  </Td>
-                  <Td>{e.period_name}</Td>
-                  <Td>{enrollmentKind(e.kind)}</Td>
-                  <Td>
-                    <StatusBadge tone={st.tone}>{st.label}</StatusBadge>
-                    {e.over_capacity ? (
-                      <span className="text-warning block text-xs">Vaga excedente</span>
-                    ) : null}
-                  </Td>
-                  <Td>
-                    {e.contract_status ? (
-                      <StatusBadge tone={contractStatus(e.contract_status).tone}>
-                        {contractStatus(e.contract_status).label}
-                      </StatusBadge>
-                    ) : (
-                      "—"
-                    )}
-                  </Td>
-                  <Td>{formatDate(e.created_at)}</Td>
-                </tr>
-              );
-            })}
-          </TBody>
-        </Table>
+        <>
+          <Table caption="Matrículas">
+            <THead>
+              <tr>
+                <Th>Aluno</Th>
+                <Th>Turma</Th>
+                <Th>Período</Th>
+                <Th>Tipo</Th>
+                <Th>Situação</Th>
+                <Th>Contrato</Th>
+                <Th>Registro</Th>
+              </tr>
+            </THead>
+            <TBody>
+              {data.results.map((e) => {
+                const st = enrollmentStatus(e.status);
+                return (
+                  <tr key={e.id}>
+                    <Td>
+                      <Link
+                        href={`/app/matriculas/${e.id}`}
+                        className="text-link font-medium underline-offset-2 hover:underline"
+                      >
+                        {e.student_name}
+                      </Link>
+                      <span className="text-text-muted block font-mono text-xs">
+                        RA {e.registration_number}
+                      </span>
+                    </Td>
+                    <Td>
+                      {e.class_group_name || "—"}
+                      <span className="text-text-muted block text-xs">{e.unit_name}</span>
+                    </Td>
+                    <Td>{e.period_name}</Td>
+                    <Td>{enrollmentKind(e.kind)}</Td>
+                    <Td>
+                      <StatusBadge tone={st.tone}>{st.label}</StatusBadge>
+                      {e.over_capacity ? (
+                        <span className="text-warning block text-xs">Vaga excedente</span>
+                      ) : null}
+                    </Td>
+                    <Td>
+                      {e.contract_status ? (
+                        <StatusBadge tone={contractStatus(e.contract_status).tone}>
+                          {contractStatus(e.contract_status).label}
+                        </StatusBadge>
+                      ) : (
+                        "—"
+                      )}
+                    </Td>
+                    <Td>{formatDate(e.created_at)}</Td>
+                  </tr>
+                );
+              })}
+            </TBody>
+          </Table>
+          <Pagination
+            page={page}
+            pageSize={PAGE_SIZE}
+            total={data.count}
+            href={(n) => `/app/matriculas${pageQuery(filters, n)}`}
+          />
+        </>
       )}
     </>
   );

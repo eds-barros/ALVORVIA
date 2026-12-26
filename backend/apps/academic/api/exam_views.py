@@ -31,7 +31,7 @@ from apps.access.interfaces import can_access_unit, request_access, scope_querys
 from apps.core.api.request import actor_id
 from apps.core.exceptions import DomainError, NotFoundError, PermissionDeniedError
 from apps.curriculum.interfaces import SectionInfo, section_infos, sections_in
-from apps.institution.interfaces import period_info, period_names, unit_names
+from apps.institution.interfaces import open_periods, unit_names
 from apps.people.interfaces import portal_students
 
 MANAGE = "academic.exam.manage"
@@ -173,15 +173,12 @@ class ExamOptionsView(AcademicView):
     )  # fmt: skip
     def get(self, request: Request) -> Response:
         units = request_access(request).units_for(MANAGE)
-        sections = sections_in(None if units is None else list(units))
-        periods = {p: period_info(p) for p in {x.academic_period_id for x in sections}}
+        names = open_periods()
+        sections = sections_in(None if units is None else list(units), list(names))
         groups: dict[uuid.UUID, list[SectionInfo]] = {}
         for x in sections:
-            period = periods[x.academic_period_id]
-            if period and period.status != diary.CLOSED:
-                groups.setdefault(x.class_group_id or x.id, []).append(x)
+            groups.setdefault(x.class_group_id or x.id, []).append(x)
         unit = unit_names({x.unit_id for x in sections})
-        names = period_names(periods)
         rows = [
             {
                 "id": key, "name": items[0].class_group_name or f"{items[0].subject_name} ({items[0].code})",

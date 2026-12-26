@@ -7,13 +7,21 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Field } from "@/components/ui/field";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Input } from "@/components/ui/input";
+import { Pagination } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Table, TBody, Td, Th, THead } from "@/components/ui/table";
 import type { components } from "@/lib/api/schema";
 import { formatDateTime } from "@/lib/format";
 import { MEMBERSHIP_STATUSES, membershipStatus } from "@/lib/labels";
-import { param, queryString, type SearchParams } from "@/lib/server/params";
+import {
+  param,
+  type SearchParams,
+  PAGE_SIZE,
+  type Page,
+  pageParam,
+  pageQuery,
+} from "@/lib/server/params";
 import { getTenantAccess, loadOrRedirect, requirePermission } from "@/lib/server/session";
 
 export const metadata: Metadata = { title: "Usuários" };
@@ -28,8 +36,10 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
   const canManage = access.permissions.includes("access.user.manage");
   const search = param(params, "search", 100);
   const status = param(params, "status", 20);
-  const [members, roles] = await Promise.all([
-    loadOrRedirect<Member[]>(`access/users/${queryString({ search, status })}`),
+  const filters = { search, status };
+  const page = pageParam(params);
+  const [data, roles] = await Promise.all([
+    loadOrRedirect<Page<Member>>(`access/users/${pageQuery(filters, page)}`),
     canManage ? loadOrRedirect<Role[]>("access/roles/") : Promise.resolve([] as Role[]),
   ]);
 
@@ -57,7 +67,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
           )}
         </Field>
       </FilterBar>
-      {members.length === 0 ? (
+      {data.count === 0 ? (
         <EmptyState
           icon={Users}
           title="Nenhum usuário encontrado"
@@ -66,42 +76,50 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
           }
         />
       ) : (
-        <Table caption="Usuários da instituição">
-          <THead>
-            <tr>
-              <Th>Nome</Th>
-              <Th>E-mail</Th>
-              <Th>Perfis</Th>
-              <Th>Situação</Th>
-              <Th>Verificação em duas etapas</Th>
-              <Th>Último acesso</Th>
-            </tr>
-          </THead>
-          <TBody>
-            {members.map((member) => {
-              const label = membershipStatus(member.status);
-              return (
-                <tr key={member.user_id}>
-                  <Td>
-                    <a
-                      href={`/app/usuarios/${member.user_id}`}
-                      className="text-link font-medium underline-offset-2 hover:underline"
-                    >
-                      {member.display_name || member.email}
-                    </a>
-                  </Td>
-                  <Td>{member.email}</Td>
-                  <Td>{member.roles.map((r) => r.role_name).join(", ") || "—"}</Td>
-                  <Td>
-                    <StatusBadge tone={label.tone}>{label.label}</StatusBadge>
-                  </Td>
-                  <Td>{member.has_mfa ? "Ativa" : "Inativa"}</Td>
-                  <Td>{formatDateTime(member.last_access_at)}</Td>
-                </tr>
-              );
-            })}
-          </TBody>
-        </Table>
+        <>
+          <Table caption="Usuários da instituição">
+            <THead>
+              <tr>
+                <Th>Nome</Th>
+                <Th>E-mail</Th>
+                <Th>Perfis</Th>
+                <Th>Situação</Th>
+                <Th>Verificação em duas etapas</Th>
+                <Th>Último acesso</Th>
+              </tr>
+            </THead>
+            <TBody>
+              {data.results.map((member) => {
+                const label = membershipStatus(member.status);
+                return (
+                  <tr key={member.user_id}>
+                    <Td>
+                      <a
+                        href={`/app/usuarios/${member.user_id}`}
+                        className="text-link font-medium underline-offset-2 hover:underline"
+                      >
+                        {member.display_name || member.email}
+                      </a>
+                    </Td>
+                    <Td>{member.email}</Td>
+                    <Td>{member.roles.map((r) => r.role_name).join(", ") || "—"}</Td>
+                    <Td>
+                      <StatusBadge tone={label.tone}>{label.label}</StatusBadge>
+                    </Td>
+                    <Td>{member.has_mfa ? "Ativa" : "Inativa"}</Td>
+                    <Td>{formatDateTime(member.last_access_at)}</Td>
+                  </tr>
+                );
+              })}
+            </TBody>
+          </Table>
+          <Pagination
+            page={page}
+            pageSize={PAGE_SIZE}
+            total={data.count}
+            href={(n) => `/app/usuarios${pageQuery(filters, n)}`}
+          />
+        </>
       )}
     </>
   );

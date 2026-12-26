@@ -68,6 +68,15 @@ paths:
       description: Alunos que atingiram um percentual do limite de faltas (HU-ACA-006).
       parameters:
       - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: Padrão 25, máximo 100
+      - in: query
         name: unit_id
         schema:
           type: string
@@ -81,9 +90,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/AttendanceAlert'
+                $ref: '#/components/schemas/AttendanceAlertPage'
           description: ''
   /api/v1/academic/closings/:
     get:
@@ -91,6 +98,20 @@ paths:
       description: Acompanhamento do fechamento por turma (T-140), nos períodos em
         andamento.
       parameters:
+      - in: query
+        name: only_open
+        schema:
+          type: boolean
+        description: Só os diários não fechados
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: Padrão 25, máximo 100
       - in: query
         name: sequence
         schema:
@@ -110,9 +131,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ClosingRow'
+                $ref: '#/components/schemas/ClosingPage'
           description: ''
   /api/v1/academic/enrollments/{enrollment_id}/report-card/:
     get:
@@ -581,6 +600,22 @@ paths:
                 items:
                   $ref: '#/components/schemas/DiarySection'
           description: ''
+  /api/v1/academic/overview/:
+    get:
+      operationId: academic_overview
+      description: Pendências acadêmicas dos períodos em andamento, para o painel
+        de início.
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicOverview'
+          description: ''
   /api/v1/academic/portal/students/{student_id}/exams/:
     get:
       operationId: portal_exams
@@ -862,6 +897,15 @@ paths:
       description: Situação da apuração por turma, nos períodos em andamento.
       parameters:
       - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: Padrão 25, máximo 100
+      - in: query
         name: unit_id
         schema:
           type: string
@@ -875,9 +919,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ClassResultRow'
+                $ref: '#/components/schemas/ClassResultPage'
           description: ''
   /api/v1/academic/results/{class_group_id}/:
     get:
@@ -1078,6 +1120,15 @@ paths:
           type: string
           format: uuid
       - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: Padrão 25, máximo 100
+      - in: query
         name: unit_id
         schema:
           type: string
@@ -1091,9 +1142,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/DiarySection'
+                $ref: '#/components/schemas/DiarySectionPage'
           description: ''
   /api/v1/academic/sections/{section_id}/:
     get:
@@ -1670,6 +1719,24 @@ paths:
   /api/v1/access/users/:
     get:
       operationId: access_users_list
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: Padrão 25, máximo 100
+      - in: query
+        name: search
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
       tags:
       - access
       security:
@@ -1679,9 +1746,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Member'
+                $ref: '#/components/schemas/MemberPage'
           description: ''
     post:
       operationId: access_users_invite
@@ -2441,6 +2506,15 @@ paths:
           type: string
           format: uuid
         required: true
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: Padrão 25, máximo 100
       tags:
       - communication
       security:
@@ -2450,9 +2524,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/RecipientStatus'
+                $ref: '#/components/schemas/RecipientPage'
           description: ''
   /api/v1/communication/audience-options/:
     get:
@@ -4283,6 +4355,15 @@ paths:
           type: string
           format: uuid
       - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: Padrão 25, máximo 100
+      - in: query
         name: q
         schema:
           type: string
@@ -4312,9 +4393,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Enrollment'
+                $ref: '#/components/schemas/EnrollmentPage'
           description: ''
     post:
       operationId: enrollment_enrollments_create
@@ -4610,6 +4689,21 @@ paths:
                 items:
                   $ref: '#/components/schemas/TransferOption'
           description: ''
+  /api/v1/enrollment/enrollments/summary/:
+    get:
+      operationId: enrollment_enrollments_summary
+      description: Pendências de matrícula para o painel de início.
+      tags:
+      - enrollment
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentSummary'
+          description: ''
   /api/v1/enrollment/movements/:
     get:
       operationId: movements_list
@@ -4624,6 +4718,15 @@ paths:
           - internal_transfer
           - lock
           - return
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: Padrão 25, máximo 100
       - in: query
         name: status
         schema:
@@ -4646,9 +4749,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Movement'
+                $ref: '#/components/schemas/MovementPage'
           description: ''
   /api/v1/enrollment/movements/{movement_id}/statement/:
     post:
@@ -4797,6 +4898,15 @@ paths:
       operationId: pre_enrollments_list
       parameters:
       - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: Padrão 25, máximo 100
+      - in: query
         name: status
         schema:
           type: string
@@ -4818,9 +4928,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/PreEnrollmentRow'
+                $ref: '#/components/schemas/PreEnrollmentPage'
           description: ''
   /api/v1/enrollment/pre-enrollments/{item_id}/:
     get:
@@ -7218,6 +7326,15 @@ paths:
       operationId: people_list
       parameters:
       - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: Padrão 25, máximo 100
+      - in: query
         name: q
         schema:
           type: string
@@ -7234,9 +7351,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/PersonList'
+                $ref: '#/components/schemas/PersonPage'
           description: ''
     post:
       operationId: people_create
@@ -8420,6 +8535,16 @@ paths:
   /api/v1/people/staff/:
     get:
       operationId: people_staff_list
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: Padrão 25, máximo 100
       tags:
       - people
       security:
@@ -8429,9 +8554,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Staff'
+                $ref: '#/components/schemas/StaffPage'
           description: ''
   /api/v1/people/staff/{staff_id}/:
     get:
@@ -8491,6 +8614,15 @@ paths:
       operationId: people_students_list
       parameters:
       - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: Padrão 25, máximo 100
+      - in: query
         name: status
         schema:
           type: string
@@ -8508,9 +8640,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Student'
+                $ref: '#/components/schemas/StudentPage'
           description: ''
   /api/v1/people/students/{student_id}/:
     get:
@@ -8733,6 +8863,16 @@ paths:
   /api/v1/people/teachers/:
     get:
       operationId: people_teachers_list
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: Padrão 25, máximo 100
       tags:
       - people
       security:
@@ -8742,9 +8882,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Teacher'
+                $ref: '#/components/schemas/TeacherPage'
           description: ''
   /api/v1/people/teachers/{teacher_id}/:
     get:
@@ -9973,6 +10111,30 @@ components:
       - expires_in
       - filename
       - url
+    AcademicOverview:
+      type: object
+      properties:
+        lessons_pending:
+          type: integer
+          description: Aulas até hoje sem chamada
+        students_flagged:
+          type: integer
+          description: Alunos com alerta de faltas nos últimos 7 dias
+        closings_overdue:
+          type: integer
+          description: Diários com o prazo da etapa vencido
+        results_to_compute:
+          type: integer
+          description: Turmas prontas para apurar
+        results_to_publish:
+          type: integer
+          description: Turmas apuradas e não publicadas
+      required:
+      - closings_overdue
+      - lessons_pending
+      - results_to_compute
+      - results_to_publish
+      - students_flagged
     AcademicPeriodKindEnum:
       enum:
       - annual
@@ -10497,6 +10659,28 @@ components:
       - student_name
       - threshold_pct
       - unit_name
+    AttendanceAlertPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttendanceAlert'
+      required:
+      - count
+      - next
+      - previous
+      - results
     AttendanceEntry:
       type: object
       properties:
@@ -11472,6 +11656,28 @@ components:
       - stages
       - status
       - students
+    ClassResultPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClassResultRow'
+      required:
+      - count
+      - next
+      - previous
+      - results
     ClassResultRow:
       type: object
       properties:
@@ -11517,6 +11723,36 @@ components:
         * `open` - Não apurado
         * `computed` - Apurado
         * `published` - Publicado
+    ClosingPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        closed_total:
+          type: integer
+          description: Diários fechados na etapa, em todas as páginas
+        sections_total:
+          type: integer
+          description: Diários da etapa, sem o filtro de abertos
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClosingRow'
+      required:
+      - closed_total
+      - count
+      - next
+      - previous
+      - results
+      - sections_total
     ClosingRow:
       type: object
       properties:
@@ -12374,6 +12610,28 @@ components:
       - subject_name
       - teacher_names
       - unit_name
+    DiarySectionPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiarySection'
+      required:
+      - count
+      - next
+      - previous
+      - results
     DiscountDecision:
       type: object
       properties:
@@ -12995,6 +13253,28 @@ components:
       - allowed_kinds
       - movements
       - other_enrollments
+    EnrollmentPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Enrollment'
+      required:
+      - count
+      - next
+      - previous
+      - results
     EnrollmentStatusEnum:
       enum:
       - pending
@@ -13011,6 +13291,24 @@ components:
         * `cancelled` - Cancelada
         * `transferred` - Transferida
         * `completed` - Concluída
+    EnrollmentSummary:
+      type: object
+      properties:
+        pending:
+          type: integer
+          description: Aguardando efetivação
+        contracts_failed:
+          type: integer
+          description: Das pendentes, com falha no envio do contrato
+        failed_enrollment_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Preenchido quando há uma só falha
+      required:
+      - contracts_failed
+      - failed_enrollment_id
+      - pending
     EnrollmentWrite:
       type: object
       properties:
@@ -14920,6 +15218,28 @@ components:
       - roles
       - status
       - user_id
+    MemberPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Member'
+      required:
+      - count
+      - next
+      - previous
+      - results
     MemberStatus:
       type: object
       properties:
@@ -15117,6 +15437,28 @@ components:
         * `lock` - Trancamento
         * `return` - Reingresso
         * `cancel` - Cancelamento
+    MovementPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Movement'
+      required:
+      - count
+      - next
+      - previous
+      - results
     MovementStatusEnum:
       enum:
       - scheduled
@@ -16655,6 +16997,28 @@ components:
       - name
       - person_id
       - registration_number
+    PersonPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PersonList'
+      required:
+      - count
+      - next
+      - previous
+      - results
     PersonRef:
       type: object
       properties:
@@ -17807,6 +18171,28 @@ components:
       required:
       - institution_name
       - units
+    PreEnrollmentPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PreEnrollmentRow'
+      required:
+      - count
+      - next
+      - previous
+      - results
     PreEnrollmentPublic:
       type: object
       description: 'O que o responsável vê: nunca CPF, contato ou dados de outros
@@ -18291,6 +18677,28 @@ components:
           maxLength: 300
       required:
       - reason
+    RecipientPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecipientStatus'
+      required:
+      - count
+      - next
+      - previous
+      - results
     RecipientStatus:
       type: object
       properties:
@@ -19888,6 +20296,28 @@ components:
       - job_title
       - person
       - unit_id
+    StaffPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Staff'
+      required:
+      - count
+      - next
+      - previous
+      - results
     StaffWrite:
       type: object
       properties:
@@ -20102,6 +20532,28 @@ components:
         * `failed_grade` - Reprovado por nota
         * `failed_attendance` - Reprovado por frequência
         * `missing` - Sem notas suficientes
+    StudentPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Student'
+      required:
+      - count
+      - next
+      - previous
+      - results
     StudentResult:
       type: object
       properties:
@@ -20433,6 +20885,28 @@ components:
         * `specialist` - Especialização
         * `master` - Mestrado
         * `doctorate` - Doutorado
+    TeacherPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Teacher'
+      required:
+      - count
+      - next
+      - previous
+      - results
     TeacherWrite:
       type: object
       properties:

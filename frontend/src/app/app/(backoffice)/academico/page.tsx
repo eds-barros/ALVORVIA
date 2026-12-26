@@ -13,13 +13,21 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterBar } from "@/components/ui/filter-bar";
+import { Pagination } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Table, TBody, Td, Th, THead } from "@/components/ui/table";
 import { sectionTitle, type DiarySection } from "@/lib/academic";
 import type { components } from "@/lib/api/schema";
 import { formatDate } from "@/lib/format";
-import { param, queryString, type SearchParams } from "@/lib/server/params";
+import {
+  param,
+  type SearchParams,
+  PAGE_SIZE,
+  type Page,
+  pageParam,
+  pageQuery,
+} from "@/lib/server/params";
 import {
   getTenantAccess,
   loadOrRedirect,
@@ -49,8 +57,10 @@ export default async function DiariesPage({
       : Promise.resolve([]),
   ]);
   const periodId = param(params, "period_id", 40);
-  const rows = await loadOrRedirect<DiarySection[]>(
-    `academic/sections/${queryString({ unit_id: unitId, academic_period_id: periodId })}`,
+  const filters = { unit_id: unitId, period_id: periodId };
+  const page = pageParam(params);
+  const data = await loadOrRedirect<Page<DiarySection>>(
+    `academic/sections/${pageQuery({ unit_id: unitId, academic_period_id: periodId }, page)}`,
   );
   return (
     <>
@@ -112,55 +122,63 @@ export default async function DiariesPage({
           </Select>
         </label>
       </FilterBar>
-      {rows.length === 0 ? (
+      {data.count === 0 ? (
         <EmptyState
           icon={BookOpen}
           title="Nenhum diário encontrado"
           description="Os diários aparecem quando há turmas com disciplinas no período escolhido."
         />
       ) : (
-        <Table caption="Diários">
-          <THead>
-            <tr>
-              <Th>Turma e disciplina</Th>
-              <Th>Professor</Th>
-              <Th>Alunos</Th>
-              <Th>Aulas</Th>
-              <Th>Última aula</Th>
-              <Th>Chamada</Th>
-            </tr>
-          </THead>
-          <TBody>
-            {rows.map((s) => (
-              <tr key={s.id}>
-                <Td>
-                  <Link
-                    href={`${BACKOFFICE_AREA.sections}/${s.id}`}
-                    className="text-link font-medium underline-offset-2 hover:underline"
-                  >
-                    {sectionTitle(s)}
-                  </Link>
-                  <span className="text-text-muted block text-xs">
-                    {s.unit_name} · {s.period_name}
-                  </span>
-                </Td>
-                <Td>{s.teacher_names.join(", ") || "Sem professor"}</Td>
-                <Td>{s.students_total}</Td>
-                <Td>{s.lessons_total}</Td>
-                <Td>{formatDate(s.last_lesson_date)}</Td>
-                <Td>
-                  {s.lessons_pending > 0 ? (
-                    <StatusBadge tone="warning">{`${s.lessons_pending} pendente(s)`}</StatusBadge>
-                  ) : s.lessons_total > 0 ? (
-                    <StatusBadge tone="success">Em dia</StatusBadge>
-                  ) : (
-                    <StatusBadge tone="neutral">Sem aulas</StatusBadge>
-                  )}
-                </Td>
+        <>
+          <Table caption="Diários">
+            <THead>
+              <tr>
+                <Th>Turma e disciplina</Th>
+                <Th>Professor</Th>
+                <Th>Alunos</Th>
+                <Th>Aulas</Th>
+                <Th>Última aula</Th>
+                <Th>Chamada</Th>
               </tr>
-            ))}
-          </TBody>
-        </Table>
+            </THead>
+            <TBody>
+              {data.results.map((s) => (
+                <tr key={s.id}>
+                  <Td>
+                    <Link
+                      href={`${BACKOFFICE_AREA.sections}/${s.id}`}
+                      className="text-link font-medium underline-offset-2 hover:underline"
+                    >
+                      {sectionTitle(s)}
+                    </Link>
+                    <span className="text-text-muted block text-xs">
+                      {s.unit_name} · {s.period_name}
+                    </span>
+                  </Td>
+                  <Td>{s.teacher_names.join(", ") || "Sem professor"}</Td>
+                  <Td>{s.students_total}</Td>
+                  <Td>{s.lessons_total}</Td>
+                  <Td>{formatDate(s.last_lesson_date)}</Td>
+                  <Td>
+                    {s.lessons_pending > 0 ? (
+                      <StatusBadge tone="warning">{`${s.lessons_pending} pendente(s)`}</StatusBadge>
+                    ) : s.lessons_total > 0 ? (
+                      <StatusBadge tone="success">Em dia</StatusBadge>
+                    ) : (
+                      <StatusBadge tone="neutral">Sem aulas</StatusBadge>
+                    )}
+                  </Td>
+                </tr>
+              ))}
+            </TBody>
+          </Table>
+          <Pagination
+            page={page}
+            pageSize={PAGE_SIZE}
+            total={data.count}
+            href={(n) => `/app/academico${pageQuery(filters, n)}`}
+          />
+        </>
       )}
     </>
   );

@@ -16,7 +16,7 @@ from apps.audit.models import AuditEntry
 from apps.core.models import OutboxEvent
 from apps.curriculum import class_services
 from apps.curriculum import services as curriculum
-from apps.enrollment.models import Enrollment, SectionEnrollment
+from apps.enrollment.models import Contract, Enrollment, SectionEnrollment
 from apps.institution import services as institution
 from apps.people import services as people
 from apps.people.models import Student
@@ -175,7 +175,9 @@ def test_fluxo_matricula_vagas_efetivacao_e_evento(api: Any, world: dict[str, An
     cancel_active = _post(api, host, f"/enrollments/{enrollment['id']}/cancel/", {"reason": "x"})
     assert cancel_active.status_code == 409
 
-    listed = api.get(f"{BASE}/enrollments/?status=active&q=souza&unit_id={world['unit']}", HTTP_HOST=host).json()
+    listed = api.get(f"{BASE}/enrollments/?status=active&q=souza&unit_id={world['unit']}", HTTP_HOST=host).json()[
+        "results"
+    ]
     assert [e["student_name"] for e in listed] == ["Lia Souza"]
     detail = api.get(f"{BASE}/enrollments/{enrollment['id']}/", HTTP_HOST=host)
     assert detail.json()["confirmed_at"]
@@ -265,7 +267,7 @@ def test_escopo_por_unidade_e_modulo(api: Any, world: dict[str, Any], make_membe
             program_id=uuid.uuid4(), curriculum_id=uuid.uuid4(), level_id=uuid.uuid4(),
             class_group_id=world["group"], financial_guardian_id=world["mother"],
         )  # fmt: skip
-    assert api.get(f"{BASE}/enrollments/", HTTP_HOST=host).json() == []
+    assert api.get(f"{BASE}/enrollments/", HTTP_HOST=host).json()["results"] == []
 
     teacher_host = _session(api, tenant, _member(tenant, make_member, "teacher"))
     assert api.get(f"{BASE}/enrollments/", HTTP_HOST=teacher_host).status_code == 403
@@ -274,3 +276,47 @@ def test_escopo_por_unidade_e_modulo(api: Any, world: dict[str, Any], make_membe
     host = _session(api, tenant, _member(tenant, make_member, "secretary"))
     blocked = api.get(f"{BASE}/enrollments/", HTTP_HOST=host)
     assert (blocked.status_code, blocked.json()["code"]) == (403, "module_not_enabled")
+
+
+def test_lista_completa_e_resumo_do_painel(
+    api: Any, world: dict[str, Any], make_member: Any, count_queries: Any
+) -> None:
+    """RNF-DES-01 e 03: a lista parava em 500 matrículas e o painel contava só o que recebia."""
+    tenant = world["tenant"]
+    host = _session(api, tenant, _member(tenant, make_member, "secretary"))
+
+    def fill(total: int) -> list[Enrollment]:
+        with schema_context(tenant.schema_name):
+            return Enrollment.objects.bulk_create(
+                Enrollment(
+                    student_id=world["child"], unit_id=world["unit"], academic_period_id=world["period"],
+                    program_id=uuid.uuid4(), curriculum_id=uuid.uuid4(), level_id=uuid.uuid4(),
+                    class_group_id=world["group"], financial_guardian_id=world["mother"],
+                )
+                for _ in range(total)
+            )  # fmt: skip
+
+    def summary() -> dict[str, Any]:
+        return dict(api.get(f"{BASE}/enrollments/summary/", HTTP_HOST=host).json())
+
+    assert summary() == {"pending": 0, "contracts_failed": 0, "failed_enrollment_id": None}
+    first, second = fill(2)
+    few = count_queries(lambda: api.get(f"{BASE}/enrollments/", HTTP_HOST=host))
+    fill(28)
+    assert count_queries(lambda: api.get(f"{BASE}/enrollments/", HTTP_HOST=host)) == few
+    page = api.get(f"{BASE}/enrollments/?page=2&q=souza", HTTP_HOST=host).json()
+    assert (page["count"], len(page["results"])) == (30, 5)
+
+    with schema_context(tenant.schema_name):
+        contract = {
+            "template_id": uuid.uuid4(), "template_version": 1, "document_id": uuid.uuid4(),
+            "document_sha256": "0" * 64, "signer_person_id": world["mother"], "provider": "fake", "status": "failed",
+        }  # fmt: skip
+        Contract.objects.create(enrollment=first, **contract)
+    assert summary() == {"pending": 30, "contracts_failed": 1, "failed_enrollment_id": str(first.id)}
+    with schema_context(tenant.schema_name):
+        Contract.objects.create(enrollment=second, **contract)
+    assert summary() == {"pending": 30, "contracts_failed": 2, "failed_enrollment_id": None}
+
+    other = _session(api, tenant, _member(tenant, make_member, "secretary", unit_id=world["other"]))
+    assert api.get(f"{BASE}/enrollments/summary/", HTTP_HOST=other).json()["pending"] == 0

@@ -177,11 +177,14 @@ def test_prazo_vencido_e_acompanhamento(
     )  # fmt: skip
     assert late.json()["code"] == "entry_deadline_passed"
     assert _call(api, teacher, "get", "/closings/").status_code == 403
-    rows = _call(api, boss, "get", "/closings/").json()
+    assert _call(api, boss, "get", "/overview/").json()["closings_overdue"] == 2
+    body = _call(api, boss, "get", "/closings/").json()
+    assert (body["count"], body["closed_total"], body["sections_total"]) == (2, 0, 2)
+    rows = body["results"]
     assert {(r["section"]["subject_name"], r["stage"]["sequence"], r["is_overdue"]) for r in rows} == {
         ("Matemática", 1, True), ("Português", 1, True),
     }  # fmt: skip
-    rows = _call(api, boss, "get", f"/closings/?sequence=2&unit_id={teacher['unit']}").json()
+    rows = _call(api, boss, "get", f"/closings/?sequence=2&unit_id={teacher['unit']}").json()["results"]
     assert {(r["status"], r["is_overdue"]) for r in rows} == {("open", False)}
     # Turma em que o professor não está alocado.
     assert _call(api, teacher, "get", f"/sections/{teacher['port']}/grades/").status_code == 403

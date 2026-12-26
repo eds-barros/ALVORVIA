@@ -519,6 +519,14 @@ def reopen_stage(section: SectionInfo, stage: StageInfo, author: Author) -> Diar
     return closure
 
 
+def closed_sections(stages: dict[uuid.UUID, StageInfo]) -> set[uuid.UUID]:
+    """Turmas-disciplina com o diário fechado na etapa indicada para cada uma."""
+    rows = DiaryClosure.objects.filter(
+        section_id__in=list(stages), grading_period_id__in={x.id for x in stages.values()}, status=Status.CLOSED
+    ).values_list("section_id", "grading_period_id")
+    return {section_id for section_id, stage_id in rows if stages[section_id].id == stage_id}
+
+
 def default_stages(sections: list[SectionInfo]) -> dict[uuid.UUID, StageInfo]:
     """Etapa a acompanhar em cada turma: a primeira já iniciada e não fechada; senão, a última iniciada."""
     today = timezone.localdate()

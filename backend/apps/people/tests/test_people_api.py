@@ -114,10 +114,12 @@ def test_search_by_name_cpf_and_identity_mask(tenants: list[Any], make_member: A
     host = _session(api, tenants[0], make_member(tenants[0], roles=("secretary",)))
     _create(api, host, full_name="João Pereira", cpf=VALID_CPF)
     _create(api, host, full_name="Carla Mendes")
-    assert [p["full_name"] for p in api.get(f"{BASE}/", {"q": "pereira"}, HTTP_HOST=host).json()] == ["João Pereira"]
-    assert len(api.get(f"{BASE}/", {"q": "529.982.247-25"}, HTTP_HOST=host).json()) == 1
+    assert [p["full_name"] for p in api.get(f"{BASE}/", {"q": "pereira"}, HTTP_HOST=host).json()["results"]] == [
+        "João Pereira"
+    ]
+    assert len(api.get(f"{BASE}/", {"q": "529.982.247-25"}, HTTP_HOST=host).json()["results"]) == 1
     counselor = _session(api, tenants[0], make_member(tenants[0], roles=("counselor",)))
-    found = api.get(f"{BASE}/", {"q": "joão"}, HTTP_HOST=counselor).json()
+    found = api.get(f"{BASE}/", {"q": "joão"}, HTTP_HOST=counselor).json()["results"]
     assert found[0]["cpf"] == "*********25"
 
 
@@ -242,7 +244,7 @@ def test_student_unit_scope(tenants: list[Any], make_member: Any, api: Any) -> N
         student = services.create_student(person.id, services.StudentInput(unit_id=south.id))
     host = _session(api, tenants[0], _member(tenants[0], make_member, "secretary", north))
     assert api.get(f"{BASE}/students/{student.id}/", HTTP_HOST=host).status_code == 404
-    assert api.get(f"{BASE}/students/", HTTP_HOST=host).json() == []
+    assert api.get(f"{BASE}/students/", HTTP_HOST=host).json()["results"] == []
     other = _create(api, host, full_name="Novo").json()
     response = api.post(f"{BASE}/{other['id']}/student/", {"unit_id": str(south.id)}, format="json", HTTP_HOST=host)
     assert response.status_code == 403 and response.json()["code"] == "unit_out_of_scope"
@@ -334,8 +336,8 @@ def test_guardian_becomes_teacher_and_staff(tenants: list[Any], secretary: str, 
     assert api.post(f"{BASE}/{carlos['id']}/staff/", staff, format="json", HTTP_HOST=secretary).status_code == 201
     detail = api.get(f"{BASE}/{carlos['id']}/", HTTP_HOST=secretary).json()
     assert detail["roles"] == ["teacher", "staff"] and detail["teacher_id"] and detail["staff_id"]
-    assert len(api.get(f"{BASE}/teachers/", HTTP_HOST=secretary).json()) == 1
-    assert len(api.get(f"{BASE}/", {"role": "staff"}, HTTP_HOST=secretary).json()) == 1
+    assert len(api.get(f"{BASE}/teachers/", HTTP_HOST=secretary).json()["results"]) == 1
+    assert len(api.get(f"{BASE}/", {"role": "staff"}, HTTP_HOST=secretary).json()["results"]) == 1
 
 
 # ------------------------------------------------------------------ HU-CAD-008: anonimização
@@ -367,7 +369,7 @@ def test_anonymization_blocked_by_active_link_then_applied(tenants: list[Any], m
         assert not person.contacts.exists() and not HealthRecord.objects.filter(person=person).exists()
         assert Student.objects.get(id=student.id).registration_number
     assert api.get(f"{BASE}/{person.id}/", HTTP_HOST=host).status_code == 404
-    assert api.get(f"{BASE}/", {"q": "Ex Aluno"}, HTTP_HOST=host).json() == []
+    assert api.get(f"{BASE}/", {"q": "Ex Aluno"}, HTTP_HOST=host).json()["results"] == []
 
 
 def test_secretary_cannot_anonymize(tenants: list[Any], secretary: str, api: Any) -> None:
@@ -383,4 +385,37 @@ def test_tenant_isolation(tenants: list[Any], make_member: Any, api: Any) -> Non
         other = services.create_person(services.PersonInput(full_name="Pessoa do outro tenant"))
     host = _session(api, tenants[0], make_member(tenants[0], roles=("secretary",)))
     assert api.get(f"{BASE}/{other.id}/", HTTP_HOST=host).status_code == 404
-    assert api.get(f"{BASE}/", {"q": "outro tenant"}, HTTP_HOST=host).json() == []
+    assert api.get(f"{BASE}/", {"q": "outro tenant"}, HTTP_HOST=host).json()["results"] == []
+
+
+# ------------------------------------------------------------------ RNF-DES-01 e 03: volume
+
+
+def test_lists_reach_every_row_with_constant_queries(
+    secretary: str, tenants: list[Any], api: Any, count_queries: Any
+) -> None:
+    """As listas paravam em 100 pessoas e 500 alunos, sem aviso."""
+    unit = _unit(tenants[0], "VOL")
+
+    def fill(start: int, stop: int) -> None:
+        with schema_context(tenants[0].schema_name):
+            people = Person.objects.bulk_create(
+                Person(full_name=f"Volume {n:03}", birth_date=date(2015, 1, 1)) for n in range(start, stop)
+            )
+            Student.objects.bulk_create(
+                Student(person=p, unit_id=unit.id, registration_number=f"V{p.full_name[-3:]}") for p in people
+            )
+
+    def read(path: str, **params: Any) -> Any:
+        return api.get(f"{BASE}/{path}", {"q": "volume", **params}, HTTP_HOST=secretary)
+
+    fill(0, 2)
+    few = {path: count_queries(lambda path=path: read(path)) for path in ("", "students/")}
+    fill(2, 130)
+    for path, queries in few.items():
+        assert count_queries(lambda path=path: read(path)) == queries, path
+        first, last = read(path).json(), read(path, page=6).json()
+        assert (first["count"], len(first["results"]), len(last["results"])) == (130, 25, 5), path
+        assert len(read(path, page_size=1000).json()["results"]) == 100
+        seen = {row["id"] for page in range(1, 7) for row in read(path, page=page).json()["results"]}
+        assert len(seen) == 130, path

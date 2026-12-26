@@ -67,10 +67,10 @@ def roles_version(user_id: uuid.UUID) -> int:
     return UserAccessState.objects.filter(user_id=user_id).values_list("roles_version", flat=True).first() or 0
 
 
-def active_assignments(user_id: uuid.UUID) -> QuerySet[RoleAssignment]:
-    """Atribuições vigentes hoje."""
+def active_assignments(*user_ids: uuid.UUID) -> QuerySet[RoleAssignment]:
+    """Atribuições vigentes hoje, dos usuários informados."""
     today = timezone.localdate()
-    return RoleAssignment.objects.filter(user_id=user_id).filter(
+    return RoleAssignment.objects.filter(user_id__in=user_ids).filter(
         Q(valid_from__isnull=True) | Q(valid_from__lte=today),
         Q(valid_until__isnull=True) | Q(valid_until__gte=today),
     )

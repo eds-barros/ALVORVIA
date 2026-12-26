@@ -141,7 +141,7 @@ def test_validacao_do_formulario(api: Any, online: dict[str, Any], field: str, v
 def test_conversao_cria_cadastros_documentos_e_matricula(api: Any, online: dict[str, Any], make_member: Any) -> None:
     item = _submit(api, online, student_cpf=STUDENT_CPF)
     host = _session(api, online["tenant"], _member(online["tenant"], make_member, "secretary"))
-    rows = api.get(f"{BASE}/pre-enrollments/?status=submitted", HTTP_HOST=host).json()
+    rows = api.get(f"{BASE}/pre-enrollments/?status=submitted", HTTP_HOST=host).json()["results"]
     assert [(r["id"], r["student_name"]) for r in rows] == [(item, "Nina Prado")]
     body = {"class_group_id": str(online["group"]), "is_legal_guardian": True}
     done = _call(api, host, f"/pre-enrollments/{item}/convert/", body)
@@ -230,12 +230,14 @@ def test_recusa_e_escopo_da_secretaria(api: Any, online: dict[str, Any], make_me
     tenant = online["tenant"]
     draft = _start(api, online)
     other = _session(api, tenant, _member(tenant, make_member, "secretary", unit_id=online["other"]))
-    assert api.get(f"{BASE}/pre-enrollments/", HTTP_HOST=other).json() == []
+    assert api.get(f"{BASE}/pre-enrollments/", HTTP_HOST=other).json()["results"] == []
     assert api.get(f"{BASE}/pre-enrollments/{item}/", HTTP_HOST=other).status_code == 404
     counselor = _session(api, tenant, _member(tenant, make_member, "counselor"))
     assert api.get(f"{BASE}/pre-enrollments/", HTTP_HOST=counselor).status_code == 403
     host = _session(api, tenant, _member(tenant, make_member, "secretary"))
-    assert len(api.get(f"{BASE}/pre-enrollments/", HTTP_HOST=host).json()) == 1, draft  # rascunho não aparece
+    assert len(api.get(f"{BASE}/pre-enrollments/", HTTP_HOST=host).json()["results"]) == 1, (
+        draft
+    )  # rascunho não aparece
     document = api.get(f"{BASE}/pre-enrollments/{item}/", HTTP_HOST=host).json()["documents"][0]
     link = _call(api, host, f"/pre-enrollments/{item}/documents/{document['id']}/download/", {})
     assert link.status_code == 200, link.json()

@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito (aprovado em 2026-12-26) |
 | Data | 2026-12-26 |
 | Decisores | Arquitetura, Product Owner, Financeiro |
 | Requisitos relacionados | RF-POR-005, RF-MAT-007, HU-MAT-004, RN-FIN-001, RN-FIN-002, ADR-0024, ADR-0033, ADR-0039 |

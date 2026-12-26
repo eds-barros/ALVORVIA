@@ -207,7 +207,7 @@ def test_publish_segments_by_role_and_unit_and_sends_email(
     host = _session(api, tenants[0], cast.director)
     detail = api.get(f"{BASE}/announcements/{draft['id']}/", HTTP_HOST=host).json()
     assert (detail["read_total"], detail["ack_total"]) == (1, 1)
-    recipients = api.get(f"{BASE}/announcements/{draft['id']}/recipients/", HTTP_HOST=host).json()
+    recipients = api.get(f"{BASE}/announcements/{draft['id']}/recipients/", HTTP_HOST=host).json()["results"]
     assert len(recipients) == 2
     assert sum(1 for r in recipients if r["acknowledged_at"]) == 1
 

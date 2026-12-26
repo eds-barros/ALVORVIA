@@ -20,6 +20,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.access.interfaces import ModuleEnabled, can_access_unit, request_access, scope_queryset
+from apps.core.api.pagination import PAGE_PARAMS, paged, paginated_schema
 from apps.core.api.request import actor_id, tenant_of
 from apps.core.exceptions import DomainError, NotFoundError
 from apps.core.ports import payment_plans
@@ -33,7 +34,6 @@ from apps.institution.interfaces import period_names, unit_names
 from apps.people.interfaces import mask_document, student_infos
 
 NO_STORE = {"Cache-Control": "no-store"}
-LIST_LIMIT = 500
 IDENTITY = "people.identity.view"
 
 
@@ -180,8 +180,9 @@ class PreEnrollmentListView(EnrollmentView):
         parameters=[
             OpenApiParameter("status", str, required=False, enum=["submitted", "rejected", "converted"]),
             OpenApiParameter("unit_id", uuid.UUID, required=False),
+            *PAGE_PARAMS,
         ],
-        responses={200: s.PreEnrollmentRowSerializer(many=True)},
+        responses={200: paginated_schema("PreEnrollmentPage", s.PreEnrollmentRowSerializer)},
         operation_id="pre_enrollments_list",
     )
     def get(self, request: Request) -> Response:
@@ -194,8 +195,8 @@ class PreEnrollmentListView(EnrollmentView):
             qs = qs.filter(status=state)
         if unit_id := _uuid_param(request, "unit_id"):
             qs = qs.filter(unit_id=unit_id)
-        rows = _pre_rows(qs.order_by("submitted_at")[:LIST_LIMIT])
-        return Response(s.PreEnrollmentRowSerializer(rows, many=True).data)
+        qs = qs.order_by("submitted_at", "id")
+        return paged(self, request, qs, lambda page: s.PreEnrollmentRowSerializer(_pre_rows(page), many=True).data)
 
 
 class PreEnrollmentDetailView(EnrollmentView):

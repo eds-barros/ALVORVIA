@@ -5,13 +5,21 @@ import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterBar } from "@/components/ui/filter-bar";
+import { Pagination } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Table, TBody, Td, Th, THead } from "@/components/ui/table";
 import type { components } from "@/lib/api/schema";
 import { PRE_ENROLLMENT_STATUSES, preEnrollmentStatus } from "@/lib/enrollment";
 import { formatDateTime } from "@/lib/format";
-import { param, queryString, type SearchParams } from "@/lib/server/params";
+import {
+  param,
+  type SearchParams,
+  PAGE_SIZE,
+  type Page,
+  pageParam,
+  pageQuery,
+} from "@/lib/server/params";
 import {
   getTenantAccess,
   loadOrRedirect,
@@ -35,8 +43,10 @@ export default async function PreEnrollmentsPage({
   requirePermission(access, "enrollment.enrollment.manage");
   const status = "status" in params ? param(params, "status", 20) : "submitted";
   const unitId = param(params, "unit_id", 40);
-  const [items, units] = await Promise.all([
-    loadOrRedirect<Row[]>(`enrollment/pre-enrollments/${queryString({ status, unit_id: unitId })}`),
+  const filters = { status, unit_id: unitId };
+  const page = pageParam(params);
+  const [data, units] = await Promise.all([
+    loadOrRedirect<Page<Row>>(`enrollment/pre-enrollments/${pageQuery(filters, page)}`),
     loadOrRedirect<UnitOption[]>("institution/units/options/"),
   ]);
   return (
@@ -69,53 +79,63 @@ export default async function PreEnrollmentsPage({
           </Select>
         </label>
       </FilterBar>
-      {items.length === 0 ? (
+      {data.count === 0 ? (
         <EmptyState
           icon={Inbox}
           title="Nenhuma pré-matrícula"
           description="Não há pré-matrículas com estes filtros."
         />
       ) : (
-        <Table caption="Pré-matrículas">
-          <THead>
-            <tr>
-              <Th>Aluno</Th>
-              <Th>Série</Th>
-              <Th>Responsável</Th>
-              <Th>Situação</Th>
-              <Th>Enviada em</Th>
-            </tr>
-          </THead>
-          <TBody>
-            {items.map((i) => {
-              const st = preEnrollmentStatus(i.status);
-              return (
-                <tr key={i.id}>
-                  <Td>
-                    <Link
-                      href={`/app/matriculas/pre-matriculas/${i.id}`}
-                      className="text-link font-medium underline-offset-2 hover:underline"
-                    >
-                      {i.student_name}
-                    </Link>
-                    <span className="text-text-muted block font-mono text-xs">{i.protocol}</span>
-                  </Td>
-                  <Td>
-                    {i.level_name}
-                    <span className="text-text-muted block text-xs">
-                      {i.unit_name} · {i.period_name}
-                    </span>
-                  </Td>
-                  <Td>{i.guardian_name}</Td>
-                  <Td>
-                    <StatusBadge tone={st.tone}>{st.label}</StatusBadge>
-                  </Td>
-                  <Td>{formatDateTime(i.submitted_at)}</Td>
-                </tr>
-              );
-            })}
-          </TBody>
-        </Table>
+        <>
+          <Table caption="Pré-matrículas">
+            <THead>
+              <tr>
+                <Th>Aluno</Th>
+                <Th>Série</Th>
+                <Th>Responsável</Th>
+                <Th>Situação</Th>
+                <Th>Enviada em</Th>
+              </tr>
+            </THead>
+            <TBody>
+              {data.results.map((i) => {
+                const st = preEnrollmentStatus(i.status);
+                return (
+                  <tr key={i.id}>
+                    <Td>
+                      <Link
+                        href={`/app/matriculas/pre-matriculas/${i.id}`}
+                        className="text-link font-medium underline-offset-2 hover:underline"
+                      >
+                        {i.student_name}
+                      </Link>
+                      <span className="text-text-muted block font-mono text-xs">{i.protocol}</span>
+                    </Td>
+                    <Td>
+                      {i.level_name}
+                      <span className="text-text-muted block text-xs">
+                        {i.unit_name} · {i.period_name}
+                      </span>
+                    </Td>
+                    <Td>{i.guardian_name}</Td>
+                    <Td>
+                      <StatusBadge tone={st.tone}>{st.label}</StatusBadge>
+                    </Td>
+                    <Td>{formatDateTime(i.submitted_at)}</Td>
+                  </tr>
+                );
+              })}
+            </TBody>
+          </Table>
+          <Pagination
+            page={page}
+            pageSize={PAGE_SIZE}
+            total={data.count}
+            href={(n) =>
+              `/app/matriculas/pre-matriculas?status=${encodeURIComponent(status)}${pageQuery({ unit_id: unitId }, n).replace("?", "&")}`
+            }
+          />
+        </>
       )}
     </>
   );

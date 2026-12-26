@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
@@ -11,7 +12,7 @@ from typing import Any
 from django.db.models import QuerySet
 
 from apps.curriculum.class_services import _overlapping, teacher_sections
-from apps.curriculum.models import ClassGroup, Curriculum, CurriculumLevel, Program, Section, TeachingAssignment
+from apps.curriculum.models import ClassGroup, Curriculum, CurriculumLevel, Program, Section, Shift, TeachingAssignment
 from apps.institution.interfaces import period_stages, unit_names, units_periods
 
 
@@ -245,27 +246,21 @@ class SectionInfo:
 
 
 def _section_infos(qs: QuerySet[Section]) -> list[SectionInfo]:
-    rows = qs.exclude(status=Section.Status.CANCELLED).select_related("class_group", "component__subject")
+    # Lê só as colunas usadas: uma escola grande tem mais de mil turmas-disciplina por período.
+    rows = qs.exclude(status=Section.Status.CANCELLED).order_by("class_group__name", "component__subject__name", "code")
+    shifts = dict(Shift.choices)
     return [
         SectionInfo(
-            id=s.id,
-            code=s.code,
-            unit_id=s.unit_id,
-            academic_period_id=s.academic_period_id,
-            class_group_id=s.class_group_id,
-            class_group_name=s.class_group.name if s.class_group else "",
-            subject_name=s.component.subject.name,
-            shift_label=s.get_shift_display(),
-            workload_hours=s.component.workload_hours,
-            counts_for_attendance=s.component.counts_for_attendance,
-            status=s.status,
-            curriculum_id=s.component.curriculum_id,
-            level_id=s.component.level_id,
-            assessment_type=s.component.assessment_type,
-            component_id=s.component_id,
+            id=r[0], code=r[1], unit_id=r[2], academic_period_id=r[3], class_group_id=r[4], class_group_name=r[5] or "",
+            subject_name=r[6], shift_label=str(shifts.get(r[7], r[7])), workload_hours=r[8], counts_for_attendance=r[9],
+            status=r[10], curriculum_id=r[11], level_id=r[12], assessment_type=r[13], component_id=r[14],
         )
-        for s in rows.order_by("class_group__name", "component__subject__name", "code")
-    ]
+        for r in rows.values_list(
+            "id", "code", "unit_id", "academic_period_id", "class_group_id", "class_group__name",
+            "component__subject__name", "shift", "component__workload_hours", "component__counts_for_attendance",
+            "status", "component__curriculum_id", "component__level_id", "component__assessment_type", "component_id",
+        )
+    ]  # fmt: skip
 
 
 def section_infos(section_ids: Any) -> dict[uuid.UUID, SectionInfo]:
@@ -287,6 +282,11 @@ def sections_in(
     if class_group_id is not None:
         qs = qs.filter(class_group_id=class_group_id)
     return _section_infos(qs)
+
+
+def sections_of_groups(class_group_ids: Iterable[uuid.UUID]) -> list[SectionInfo]:
+    """Turmas-disciplina de várias turmas."""
+    return _section_infos(Section.objects.filter(class_group_id__in=list(class_group_ids)))
 
 
 @dataclass(frozen=True, slots=True)

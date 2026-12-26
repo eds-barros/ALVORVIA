@@ -20,7 +20,7 @@ export function Pagination({
   return (
     <nav aria-label="Páginas" className="mt-4 flex flex-wrap items-center justify-between gap-3">
       <p className="text-text-muted text-sm">
-        Página {page} de {last} · {total} registros
+        Página {page} de {last} · {total.toLocaleString("pt-BR")} registros
       </p>
       <div className="flex gap-2">
         {page > 1 ? (

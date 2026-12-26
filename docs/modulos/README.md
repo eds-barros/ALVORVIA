@@ -32,7 +32,8 @@ Documentação técnica dos módulos entregues na Etapa 7 (Parte G de cada ciclo
 | Pedidos dos titulares, consentimentos, relatório e eliminação de dados (`privacy`) e telas | C7.1 | Aprovado | [privacidade.md](privacidade.md) |
 | Relatórios em Excel e PDF: lista de alunos, frequência, atas de notas, inadimplência e parcelas | C7.2 | Aprovado | [relatorios.md](relatorios.md) |
 | Meus dados no portal e aprovação dos campos críticos pela Secretaria (`people`) | C8.1 | Aprovado | [portal.md](portal.md#7-meus-dados-c81) |
-| Plano de pagamento na rematrícula (`finance`, `enrollment`) e resumo acadêmico no Início do portal (`academic`) | C8.2 | Aguardando aprovação | [matricula.md](matricula.md#9-rematricula-c43), [portal.md](portal.md#8-resumo-academico-no-inicio-c82) |
+| Plano de pagamento na rematrícula (`finance`, `enrollment`) e resumo acadêmico no Início do portal (`academic`) | C8.2 | Aprovado | [matricula.md](matricula.md#9-rematricula-c43), [portal.md](portal.md#8-resumo-academico-no-inicio-c82) |
+| Desempenho com volume: listas paginadas, resumos do painel e medição da API (todos os módulos) | C9.1 | Aguardando aprovação | [desempenho.md](../arquitetura/desempenho.md) |
 
 \* No C1A.1, somente os models necessários à fundação; o restante entrou no C1B.1.
 

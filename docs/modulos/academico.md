@@ -48,23 +48,24 @@ sequenceDiagram
 | Rota | Quem | O que faz |
 |---|---|---|
 | `GET today/`, `GET my-sections/` | Professor | Aulas do dia, aulas sem chamada e turmas |
-| `GET sections/`, `GET sections/{id}/` | Coordenação; professor nas próprias turmas | Diários e diário completo |
+| `GET sections/`, `GET sections/{id}/` | Coordenação; professor nas próprias turmas | Diários, em páginas, e diário completo |
 | `POST sections/{id}/lessons/` | Professor; Direção com justificativa | Registra a aula |
 | `GET`, `PUT`, `DELETE lessons/{id}/` | idem | Aula e lista de chamada |
 | `PUT lessons/{id}/attendance/` | idem | Grava a chamada inteira |
-| `GET attendance-alerts/` | Coordenação | Alunos que atingiram um percentual do limite |
+| `GET attendance-alerts/` | Coordenação | Alunos que atingiram um percentual do limite, em páginas |
+| `GET overview/` | Coordenação | Contagens do painel de início: aulas sem chamada, alunos com alerta recente, etapas atrasadas, turmas por apurar e por publicar (C9.1) |
 | `GET`, `PUT sections/{id}/grades/` | Coordenação consulta; professor e Direção lançam | Grade da etapa com médias e pendências (`?stage_id=`) |
 | `POST sections/{id}/assessments/`, `PUT`, `DELETE assessments/{id}/` | Professor; Direção com justificativa | Avaliações e recuperação |
 | `POST sections/{id}/closing/` | Professor; Direção | Fecha a etapa |
 | `POST sections/{id}/reopening/` | Direção | Reabre, com justificativa |
-| `GET closings/` | Coordenação | Situação e pendências de cada diário (`?unit_id=`, `?sequence=`) |
+| `GET closings/` | Coordenação | Situação e pendências de cada diário, em páginas (`?unit_id=`, `?sequence=`, `?only_open=true`), com o total de diários fechados e da etapa |
 | `grading-schemes/`, `options/`, `simulate/` | Direção (`academic.grading.manage`) | Sistemas de avaliação e simulador |
 | `GET`, `POST exams/`, `PUT`, `DELETE exams/{id}/` | Direção, Supervisão e Secretaria (`academic.exam.manage`); professor e Coordenação só consultam as publicadas | Calendário de provas; o cadastro é por turma, em lote |
 | `GET exams/options/`, `POST exams/publish/` | Direção e Secretaria | Turmas e disciplinas disponíveis; publica rascunhos |
 | `GET portal/students/{id}/exams/` | Aluno e responsável com vínculo | Provas publicadas do aluno |
 | `GET portal/students/{id}/frequency/` | Aluno e responsável com vínculo | Frequência no período em andamento |
 | `GET portal/students/{id}/summary/` | Aluno e responsável com vínculo | Frequência e última nota fechada, para o Início do portal (C8.2) |
-| `GET results/`, `GET results/{turma}/` | Coordenação | Situação das turmas; pendências e resultado por aluno |
+| `GET results/`, `GET results/{turma}/` | Coordenação | Situação das turmas, em páginas; pendências e resultado por aluno |
 | `POST results/{turma}/compute/`, `publish/` | Direção e Secretaria (`academic.result.manage`) | Apura e publica |
 | `POST results/{turma}/reopen/` | Direção | Reabre o resultado, com justificativa |
 | `PUT results/{turma}/council/`, `GET council/document/` | Direção e Orientação (`academic.council.manage`) | Registra o conselho e baixa a ata |

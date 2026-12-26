@@ -12,7 +12,7 @@ import uuid
 from dataclasses import dataclass
 from typing import Any
 
-from django.db.models import Q, QuerySet
+from django.db.models import Q, QuerySet, prefetch_related_objects
 
 from apps.audit.interfaces import AuditAction, record
 from apps.core.exceptions import DomainError, NotFoundError
@@ -41,7 +41,7 @@ def search_people(term: str = "", *, role: str = "") -> QuerySet[Person]:
         qs = qs.filter(staff__isnull=False, staff__deleted_at__isnull=True)
     elif role == "guardian":
         qs = qs.filter(guardianships__deleted_at__isnull=True, guardianships__isnull=False).distinct()
-    return qs.order_by("full_name")
+    return qs.order_by("full_name", "id")
 
 
 def mask_document(value: str | None) -> str | None:
@@ -89,12 +89,18 @@ def read_health(person_id: uuid.UUID, *, reason: str, reason_required: bool) -> 
     return HealthView(record=health, special_needs=needs)
 
 
+def with_roles(people: list[Person]) -> list[Person]:
+    """Carrega de uma vez os vínculos de responsável, usados por ``person_roles``."""
+    prefetch_related_objects(people, "guardianships")
+    return people
+
+
 def person_roles(person: Person) -> list[str]:
     roles = []
     for name in ("student", "teacher", "staff"):
         obj: Any = getattr(person, name, None)
         if obj is not None and obj.deleted_at is None:
             roles.append(name)
-    if person.guardianships.exists():
+    if len(person.guardianships.all()):
         roles.append("guardian")
     return roles

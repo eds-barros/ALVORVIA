@@ -4,6 +4,23 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C9.1 (2026-12-26)
+
+- Medição de desempenho em `backend/perf`: base com 4.500 alunos (piloto × 3) e tempo e número de consultas de cada leitura do contrato (RNF-DES-01).
+- `GET enrollment/enrollments/summary/` e `GET academic/overview/`: contagens do painel de início feitas no banco.
+- Filtro `only_open` e totais da etapa em `GET academic/closings/`.
+
+### Alterado — ciclo C9.1
+
+- **Contrato da API:** usuários, pessoas, alunos, professores, funcionários, matrículas, movimentações, pré-matrículas, diários, alertas de faltas, fechamento, resultados e destinatários de comunicado respondem em páginas (`count`, `next`, `previous`, `results`), com 25 itens por padrão e 100 no máximo (RNF-DES-03). As telas mostram o total e a navegação.
+- Os destinatários que ainda não leram o comunicado aparecem primeiro.
+- ADR-0047 aceito; C8.2 aprovada pelo Product Owner.
+
+### Corrigido — ciclo C9.1
+
+- As listas paravam em 100 pessoas, 500 alunos, matrículas, diários e alertas, 1.000 usuários ou 5.000 destinatários, sem aviso. O painel de início contava só o que recebia.
+- A busca por aluno, em matrículas, e por responsável, no Financeiro, considerava só os 500 primeiros nomes encontrados.
+
 ### Adicionado — ciclo C8.2 (2026-12-26)
 
 - Plano de pagamento na rematrícula: a família vê parcelas e vencimentos e escolhe entre o plano principal e as opções da série (RF-POR-005). A escolha trava as condições do plano.

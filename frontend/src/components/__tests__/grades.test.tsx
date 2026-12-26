@@ -153,7 +153,13 @@ describe("notas: leitura e rótulos", () => {
   it("leva o fechamento atrasado ao painel", () => {
     const { actions } = buildDashboard({
       today: "2027-05-10",
-      closings: [{ is_overdue: true }, { is_overdue: false }],
+      academic: {
+        lessons_pending: 0,
+        students_flagged: 0,
+        closings_overdue: 1,
+        results_to_compute: 0,
+        results_to_publish: 0,
+      },
     });
     expect(actions[0]!.title).toBe("1 diário com fechamento atrasado");
   });

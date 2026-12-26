@@ -8,7 +8,7 @@ from datetime import date
 from enum import StrEnum
 from typing import Any
 
-from django.db.models import Q
+from django.db.models import Q, QuerySet
 
 from apps.documents.interfaces import UploadedFile
 from apps.people import services
@@ -240,15 +240,19 @@ def search_students(query: str, unit_ids: list[uuid.UUID] | None, limit: int = 2
     return [_student_info(s) for s in qs.order_by("person__full_name")[:limit]]
 
 
-def find_payers(term: str, limit: int = 500) -> tuple[list[uuid.UUID], list[uuid.UUID]]:
-    """Alunos (nome, nome social ou RA) e pessoas (nome) que casam com o termo, para filtrar cobranças."""
-    students = Student.objects.filter(
+def matching_students(term: str) -> QuerySet[Student, uuid.UUID]:
+    """Ids dos alunos por nome, nome social ou RA, para filtrar listas de outros módulos (subconsulta)."""
+    return Student.objects.filter(
         Q(person__full_name__icontains=term)
         | Q(person__social_name__icontains=term)
         | Q(registration_number__icontains=term)
-    )
+    ).values_list("id", flat=True)
+
+
+def find_payers(term: str) -> tuple[list[uuid.UUID], list[uuid.UUID]]:
+    """Alunos (nome, nome social ou RA) e pessoas (nome) que casam com o termo, para filtrar cobranças."""
     persons = Person.objects.filter(Q(full_name__icontains=term) | Q(social_name__icontains=term))
-    return list(students.values_list("id", flat=True)[:limit]), list(persons.values_list("id", flat=True)[:limit])
+    return list(matching_students(term)), list(persons.values_list("id", flat=True))
 
 
 @dataclass(frozen=True, slots=True)

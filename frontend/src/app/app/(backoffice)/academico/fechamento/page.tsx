@@ -6,13 +6,21 @@ import { BACKOFFICE_AREA } from "@/components/academic/diary";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterBar } from "@/components/ui/filter-bar";
+import { Pagination } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Table, TBody, Td, Th, THead } from "@/components/ui/table";
 import { closureStatus, sectionTitle } from "@/lib/academic";
 import type { components } from "@/lib/api/schema";
 import { formatDate } from "@/lib/format";
-import { isUuid, param, queryString, type SearchParams } from "@/lib/server/params";
+import {
+  isUuid,
+  param,
+  type SearchParams,
+  PAGE_SIZE,
+  pageParam,
+  pageQuery,
+} from "@/lib/server/params";
 import {
   getTenantAccess,
   loadOrRedirect,
@@ -22,7 +30,7 @@ import {
 
 export const metadata: Metadata = { title: "Fechamento de etapa" };
 
-type Row = components["schemas"]["ClosingRow"];
+type ClosingPage = components["schemas"]["ClosingPage"];
 type UnitOption = components["schemas"]["UnitOption"];
 
 /** Quem já fechou a etapa e o que falta em cada diário (T-140). */
@@ -39,19 +47,21 @@ export default async function ClosingsPage({
   const stageParam = param(params, "sequence", 2);
   const sequence = /^\d+$/.test(stageParam) ? stageParam : "";
   const onlyOpen = param(params, "situacao", 10) === "abertos";
-  const [units, all] = await Promise.all([
+  const filters = { unit_id, sequence, situacao: onlyOpen ? "abertos" : "" };
+  const page = pageParam(params);
+  const [units, data] = await Promise.all([
     loadOrRedirect<UnitOption[]>("institution/units/options/"),
-    loadOrRedirect<Row[]>(`academic/closings/${queryString({ unit_id, sequence })}`),
+    loadOrRedirect<ClosingPage>(
+      `academic/closings/${pageQuery({ unit_id, sequence, only_open: onlyOpen ? "true" : "" }, page)}`,
+    ),
   ]);
-  const closed = all.filter((r) => r.status === "closed").length;
-  const rows = onlyOpen ? all.filter((r) => r.status !== "closed") : all;
   return (
     <>
       <PageHeader
         title="Fechamento de etapa"
         description={
-          all.length > 0
-            ? `${closed} de ${all.length} diários fechados.`
+          data.sections_total > 0
+            ? `${data.closed_total} de ${data.sections_total} diários fechados.`
             : "Situação de cada diário na etapa."
         }
         breadcrumbs={[BACKOFFICE_AREA.list, { label: "Fechamento de etapa" }]}
@@ -87,68 +97,76 @@ export default async function ClosingsPage({
           </Select>
         </label>
       </FilterBar>
-      {rows.length === 0 ? (
+      {data.count === 0 ? (
         <EmptyState
           icon={ClipboardCheck}
-          title={onlyOpen && all.length > 0 ? "Todos fechados" : "Nenhum diário na etapa"}
+          title={onlyOpen && data.sections_total > 0 ? "Todos fechados" : "Nenhum diário na etapa"}
           description="Aparecem aqui os diários dos períodos em andamento, a partir do início da etapa."
         />
       ) : (
-        <Table caption="Fechamento por diário">
-          <THead>
-            <tr>
-              <Th>Turma e disciplina</Th>
-              <Th>Professor</Th>
-              <Th>Etapa</Th>
-              <Th>Prazo</Th>
-              <Th>Situação</Th>
-              <Th>O que falta</Th>
-            </tr>
-          </THead>
-          <TBody>
-            {rows.map((r) => {
-              const status = closureStatus(r.status);
-              return (
-                <tr key={r.section.id}>
-                  <Td>
-                    <Link
-                      href={`${BACKOFFICE_AREA.sections}/${r.section.id}/notas?etapa=${r.stage.id}`}
-                      className="text-link font-medium underline-offset-2 hover:underline"
-                    >
-                      {sectionTitle(r.section)}
-                    </Link>
-                    <span className="text-text-muted block text-xs">
-                      {r.section.unit_name} · {r.section.period_name}
-                    </span>
-                  </Td>
-                  <Td>{r.section.teacher_names.join(", ") || "Sem professor"}</Td>
-                  <Td>{r.stage.name}</Td>
-                  <Td>{formatDate(r.stage.entry_deadline)}</Td>
-                  <Td>
-                    {r.is_overdue ? (
-                      <StatusBadge tone="danger">Atrasado</StatusBadge>
-                    ) : (
-                      <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
-                    )}
-                  </Td>
-                  <Td>
-                    {r.status === "closed" ? (
-                      "—"
-                    ) : r.pending.length === 0 ? (
-                      "Pronto para fechar"
-                    ) : (
-                      <ul>
-                        {r.pending.map((text) => (
-                          <li key={text}>{text}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </Td>
-                </tr>
-              );
-            })}
-          </TBody>
-        </Table>
+        <>
+          <Table caption="Fechamento por diário">
+            <THead>
+              <tr>
+                <Th>Turma e disciplina</Th>
+                <Th>Professor</Th>
+                <Th>Etapa</Th>
+                <Th>Prazo</Th>
+                <Th>Situação</Th>
+                <Th>O que falta</Th>
+              </tr>
+            </THead>
+            <TBody>
+              {data.results.map((r) => {
+                const status = closureStatus(r.status);
+                return (
+                  <tr key={r.section.id}>
+                    <Td>
+                      <Link
+                        href={`${BACKOFFICE_AREA.sections}/${r.section.id}/notas?etapa=${r.stage.id}`}
+                        className="text-link font-medium underline-offset-2 hover:underline"
+                      >
+                        {sectionTitle(r.section)}
+                      </Link>
+                      <span className="text-text-muted block text-xs">
+                        {r.section.unit_name} · {r.section.period_name}
+                      </span>
+                    </Td>
+                    <Td>{r.section.teacher_names.join(", ") || "Sem professor"}</Td>
+                    <Td>{r.stage.name}</Td>
+                    <Td>{formatDate(r.stage.entry_deadline)}</Td>
+                    <Td>
+                      {r.is_overdue ? (
+                        <StatusBadge tone="danger">Atrasado</StatusBadge>
+                      ) : (
+                        <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
+                      )}
+                    </Td>
+                    <Td>
+                      {r.status === "closed" ? (
+                        "—"
+                      ) : r.pending.length === 0 ? (
+                        "Pronto para fechar"
+                      ) : (
+                        <ul>
+                          {r.pending.map((text) => (
+                            <li key={text}>{text}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </Td>
+                  </tr>
+                );
+              })}
+            </TBody>
+          </Table>
+          <Pagination
+            page={page}
+            pageSize={PAGE_SIZE}
+            total={data.count}
+            href={(n) => `/app/academico/fechamento${pageQuery(filters, n)}`}
+          />
+        </>
       )}
     </>
   );
