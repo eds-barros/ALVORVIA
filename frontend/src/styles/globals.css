@@ -168,6 +168,14 @@
     --text-2xl: 2rem;
 }
 
+/* Telas de acesso: o sol nasce uma vez, ao abrir. */
+@keyframes alvor {
+    from {
+        transform: translateY(18%);
+        opacity: 0;
+    }
+}
+
 @layer base {
     :root {
         color-scheme: light;

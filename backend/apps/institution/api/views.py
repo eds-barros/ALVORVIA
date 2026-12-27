@@ -21,7 +21,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.access.interfaces import HasPermission, can_access_unit, request_access, scope_queryset
-from apps.core.api.request import actor_id
+from apps.core.api.request import actor_id, tenant_of
 from apps.core.exceptions import DomainError, NotFoundError, PermissionDeniedError
 from apps.institution import services
 from apps.institution.api import serializers as s
@@ -372,7 +372,7 @@ class EventDetailView(InstitutionView):
 
 
 class BrandingView(APIView):
-    """Cor da escola. Pública: a tela de entrada usa a marca antes do login (HU-PLT-004)."""
+    """Nome e cor da escola. Pública: a tela de entrada usa a marca antes do login (HU-PLT-004)."""
 
     authentication_classes: list[Any] = []
     permission_classes = [AllowAny]
@@ -384,7 +384,9 @@ class BrandingView(APIView):
         operation_id="institution_branding_retrieve",
     )
     def get(self, request: Request) -> Response:
-        return Response({"primary_color": resolve_parameter(BRAND_COLOR)})
+        return Response(
+            {"primary_color": resolve_parameter(BRAND_COLOR), "display_name": tenant_of(request).display_name}
+        )
 
 
 class ParameterListView(InstitutionView):

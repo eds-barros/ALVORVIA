@@ -22,6 +22,8 @@
 └──────────────────────────────────┘
 ```
 
+**Aparência (2026-12-27):** a tela se divide em duas. De um lado, o nome da escola sobre um amanhecer em arcos, na cor dela; do outro, só o formulário. No celular, o amanhecer vira uma faixa no topo. Vale também para recuperar senha, criar senha e aceitar convite, nos temas claro e escuro. O logo da escola ainda não é enviado ao sistema; por isso aparece o nome.
+
 1. ⓵ No domínio do tenant, mostra o logo e a cor da instituição. No domínio genérico, mostra a marca ALVORVIA.
 2. ⓶ O link de privacidade aponta para o aviso de privacidade **da instituição** (controladora, AV-01).
 3. Em caso de erro, a mensagem é sempre "E-mail ou senha incorretos". Após o bloqueio, aparece "Acesso bloqueado temporariamente. Tente novamente em 15 minutos ou redefina sua senha" (RN-IAM-002).

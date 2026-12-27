@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { AuthCard } from "@/components/auth/auth-card";
 import { ResetPasswordForm } from "@/components/auth/password-forms";
 import { InlineAlert } from "@/components/ui/inline-alert";
-import { getPageRequestContext } from "@/lib/server/request-context";
+import { getBrandName } from "@/lib/server/branding";
 
 export const metadata: Metadata = { title: "Nova senha", referrer: "no-referrer" };
 
@@ -12,17 +12,11 @@ export default async function ResetPasswordPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [{ hostKind, tenantSlug }, params] = await Promise.all([
-    getPageRequestContext(),
-    searchParams,
-  ]);
+  const [brand, params] = await Promise.all([getBrandName(), searchParams]);
   const uid = typeof params.uid === "string" ? params.uid : "";
   const token = typeof params.token === "string" ? params.token : "";
   return (
-    <AuthCard
-      brand={hostKind === "console" ? "ALVORVIA · Console" : (tenantSlug ?? "ALVORVIA")}
-      title="Criar nova senha"
-    >
+    <AuthCard brand={brand} title="Criar nova senha">
       {uid && token ? (
         <ResetPasswordForm uid={uid} token={token} />
       ) : (

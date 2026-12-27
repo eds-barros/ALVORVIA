@@ -148,17 +148,25 @@ function CredentialsStep({ onResult }: { onResult: (result: AuthClientResult) =>
         </InlineAlert>
       ) : null}
       <Field id="login" label="E-mail ou CPF">
-        {(control) => <Input {...control} name="login" autoComplete="username" />}
+        {(control) => <Input {...control} name="login" autoComplete="username" className="h-12" />}
       </Field>
       <Field id="password" label="Senha">
         {(control) => (
-          <PasswordInput {...control} name="password" autoComplete="current-password" />
+          <PasswordInput
+            {...control}
+            name="password"
+            autoComplete="current-password"
+            className="h-12"
+          />
         )}
       </Field>
-      <Button type="submit" size="lg" loading={submitting}>
+      <Button type="submit" size="lg" className="mt-1 h-12" loading={submitting}>
         Entrar
       </Button>
-      <a href="/esqueci-senha" className="text-link text-sm font-medium underline">
+      <a
+        href="/esqueci-senha"
+        className="text-link self-center py-1 text-sm font-medium underline-offset-4 hover:underline"
+      >
         Esqueci minha senha
       </a>
     </form>
@@ -228,7 +236,7 @@ function MfaStep({
           )}
         </Field>
       )}
-      <Button type="submit" size="lg" loading={submitting}>
+      <Button type="submit" size="lg" className="mt-1 h-12" loading={submitting}>
         Verificar
       </Button>
       <button

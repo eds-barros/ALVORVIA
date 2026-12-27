@@ -6793,8 +6793,8 @@ paths:
   /api/v1/institution/branding/:
     get:
       operationId: institution_branding_retrieve
-      description: 'Cor da escola. Pública: a tela de entrada usa a marca antes do
-        login (HU-PLT-004).'
+      description: 'Nome e cor da escola. Pública: a tela de entrada usa a marca antes
+        do login (HU-PLT-004).'
       tags:
       - institution
       responses:
@@ -10950,7 +10950,10 @@ components:
         primary_color:
           type: string
           nullable: true
+        display_name:
+          type: string
       required:
+      - display_name
       - primary_color
     CalendarEventKindEnum:
       enum:

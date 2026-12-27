@@ -320,9 +320,11 @@ def test_branding_is_public_and_validated(tenants: list[Any], admin: str, api: A
     scoped = api.put(url, {"value": "#7a2438", "unit_id": str(unit.id)}, format="json", HTTP_HOST=admin)
     assert scoped.json()["code"] == "parameter_scope"
     anonymous = type(api)()
-    assert anonymous.get(f"{BASE}/branding/", HTTP_HOST=admin).json() == {"primary_color": None}
+    name = tenants[0].display_name
+    assert anonymous.get(f"{BASE}/branding/", HTTP_HOST=admin).json() == {"primary_color": None, "display_name": name}
     assert api.put(url, {"value": "#7a2438"}, format="json", HTTP_HOST=admin).status_code == 200
-    assert anonymous.get(f"{BASE}/branding/", HTTP_HOST=admin).json() == {"primary_color": "#7a2438"}
+    body = anonymous.get(f"{BASE}/branding/", HTTP_HOST=admin).json()
+    assert body == {"primary_color": "#7a2438", "display_name": name}
 
 
 def test_director_cannot_change_parameters(director: str, api: Any) -> None:

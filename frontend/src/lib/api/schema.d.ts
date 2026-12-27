@@ -3411,7 +3411,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Cor da escola. Pública: a tela de entrada usa a marca antes do login (HU-PLT-004). */
+        /** @description Nome e cor da escola. Pública: a tela de entrada usa a marca antes do login (HU-PLT-004). */
         get: operations["institution_branding_retrieve"];
         put?: never;
         post?: never;
@@ -5363,6 +5363,7 @@ export interface components {
         BlankEnum: "";
         Branding: {
             primary_color: string | null;
+            display_name: string;
         };
         /**
          * @description * `holiday` - Feriado

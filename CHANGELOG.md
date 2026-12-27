@@ -4,6 +4,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Alterado — telas de acesso (2026-12-27)
+
+- Login, recuperação de senha, nova senha e convite com novo visual, na cor da escola, nos temas claro e escuro.
+- As telas de acesso mostram o nome da escola, e não mais o código do endereço. `GET /institution/branding/` passa a trazer `display_name`.
+
 ### Adicionado — preparo do go/no-go (2026-12-27)
 
 - Teste de intrusão interno (`perf/intrusion.py`), carga simultânea (`perf/load.py`) e ensaio de recuperação pontual (`ops/pitr_drill.py`), com os resultados locais.

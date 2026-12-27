@@ -175,6 +175,7 @@ class ParameterSerializer(serializers.Serializer):  # type: ignore[type-arg]
 
 class BrandingSerializer(serializers.Serializer):  # type: ignore[type-arg]
     primary_color = serializers.CharField(allow_null=True)
+    display_name = serializers.CharField()
 
 
 class ParameterWriteSerializer(serializers.Serializer):  # type: ignore[type-arg]
