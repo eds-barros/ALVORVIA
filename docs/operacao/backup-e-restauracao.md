@@ -4,7 +4,7 @@
 |---|---|
 | Requisitos | RNF-DIS-02 (RPO de 15 min, RTO de 4 h), RNF-DIS-03 (35 dias, segunda cópia, teste trimestral) |
 | Decisão | [ADR-0048](../adr/0048-copia-de-seguranca-em-outra-conta-no-brasil.md) |
-| Código | `backend/ops/restore_drill.py`, `infra/terraform/modules/backup` |
+| Código | `backend/ops/restore_drill.py`, `backend/ops/pitr_drill.py`, `infra/terraform/modules/backup` |
 
 ## 1. O que é copiado
 
@@ -93,8 +93,27 @@ Teste de 2026-12-27, na máquina de desenvolvimento, com dados fictícios:
 
 Só o banco de desenvolvimento tem campos cifrados gravados; nos outros dois, as chaves não foram postas à prova.
 
-!!! warning "O que este teste não prova"
-    O RPO de 15 min e o RTO de 4 h dependem do RDS. Só podem ser medidos com o ambiente de staging na AWS, que ainda não existe. **O item 4 do go/no-go continua aberto até lá.**
+### Perda e tempo de recuperação
+
+Ensaio de 2026-12-27, em um PostgreSQL próprio na máquina de desenvolvimento, com o WAL arquivado como no RDS e um sinal gravado por segundo. Banco de 1.218 MB; cópia de base em 56,6 s.
+
+| Cenário | Perda de dados | Recuperação | Conferência |
+|---|---|---|---|
+| Servidor derrubado sem aviso e dados descartados | 42,4 s | 57,3 s | 0,6 s, sem problemas |
+| Volta ao instante anterior a um erro | 0,5 s antes do instante pedido; o erro não voltou | 56,4 s | 0,4 s, sem problemas |
+
+A perda depende do intervalo de envio do WAL: no ensaio, 60 s; na pior hipótese, quase esse intervalo inteiro. O tempo cresce com o tamanho do banco e com o WAL a reaplicar.
+
+```bash
+DATABASE_URL=<banco de teste> python -m ops.pitr_drill --bin <pasta-do-postgresql> --archive-seconds 60
+```
+
+Leva cerca de 8 minutos, em pasta temporária própria, que apaga no fim.
+
+!!! warning "O que estes testes não provam"
+    Mostram que o procedimento funciona, não que a meta foi atingida. O RPO de 15 min e o RTO de 4 h dependem do RDS: envio do WAL pela AWS, criação da instância, troca do endereço e decisão das pessoas. Só podem ser medidos no staging, que ainda não existe. **O item 4 do go/no-go continua aberto até lá.**
+
+**No staging, meça assim:** anote a hora, derrube o acesso à instância, siga a seção 3 até a escola abrir na tela e anote de novo. A diferença é o RTO. O RPO é a hora da queda menos o `LatestRestorableTime`, confirmado pela última linha da auditoria que o `check` mostra.
 
 ## 6. Se a cópia diária falhar
 

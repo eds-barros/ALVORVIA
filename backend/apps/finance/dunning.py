@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
-from django.db import connection, transaction
+from django.db import IntegrityError, connection, transaction
 from django.db.models import Exists, OuterRef, Q, QuerySet
 from django.utils import timezone
 
@@ -87,7 +87,11 @@ def save_step(data: StepInput, step: DunningStep | None = None) -> DunningStep:
     }
     for key, value in values.items():
         setattr(target, key, value)
-    target.save()
+    try:
+        with transaction.atomic():
+            target.save()
+    except IntegrityError:  # outro pedido criou a mesma etapa entre a conferência e a gravação
+        raise _invalid("offset_days", "Já existe uma etapa neste dia.") from None
     action = AuditAction.UPDATE if step else AuditAction.CREATE
     record(action, entity_type=DunningStep._meta.label, entity_id=target.id, changes=changes)
     return target
@@ -103,9 +107,14 @@ def delete_step(step: DunningStep) -> None:
 @transaction.atomic
 def create_suggested() -> list[DunningStep]:
     """Régua inicial, desligada: a escola confere os textos antes de ativar."""
+    exists = ConflictError("A régua já tem etapas.", code="dunning_not_empty")
     if DunningStep.objects.exists():
-        raise ConflictError("A régua já tem etapas.", code="dunning_not_empty")
-    return [save_step(StepInput(offset, subject, message)) for offset, subject, message in SUGGESTED]
+        raise exists
+    try:
+        with transaction.atomic():
+            return [save_step(StepInput(offset, subject, message)) for offset, subject, message in SUGGESTED]
+    except DomainError:  # os textos são válidos: outro pedido, ao mesmo tempo, criou a etapa primeiro
+        raise exists from None
 
 
 # ------------------------------------------------------------------------------------------ horário

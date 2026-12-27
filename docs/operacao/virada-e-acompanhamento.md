@@ -8,13 +8,13 @@ Reunião com Product Owner, liderança técnica, DPO e direção da escola, cinc
 
 | # | Critério | Evidência | Situação |
 |---|---|---|---|
-| 1 | Pentest sem achado crítico ou alto em aberto | Relatório do fornecedor | Não iniciado: falta fornecedor |
-| 2 | Carga simultânea dentro das metas | Medição em staging | Falta staging |
+| 1 | Pentest sem achado crítico ou alto em aberto | Relatório do fornecedor | **Aberto.** Teste interno feito ([relatório](../seguranca/pentest-interno.md)); falta fornecedor |
+| 2 | Carga simultânea dentro das metas | Medição em staging | **Aberto.** Ensaio local e roteiro prontos ([carga](../arquitetura/teste-de-carga.md)); falta staging |
 | 3 | Ensaio nº 2 com 0 rejeição sem explicação | Saída do `migration_report` | Ferramenta pronta; falta o piloto |
-| 4 | Backup e restauração testados | RPO e RTO medidos no RDS | Só a parte lógica |
+| 4 | Backup e restauração testados | RPO e RTO medidos no RDS | **Aberto.** Recuperação pontual ensaiada fora da AWS ([resultados](backup-e-restauracao.md#perda-e-tempo-de-recuperacao)); falta o RDS |
 | 5 | Runbooks, plantão e contatos | [Operação](README.md) | Faltam contatos, escala e prazos legais |
-| 6 | Aceite formal do piloto | Ata assinada | Pendente |
-| 7 | AV-01 respondido e contrato de tratamento de dados assinado | Contrato | Pendente |
+| 6 | Aceite formal do piloto | Ata assinada | **Aberto.** Roteiro e termo prontos ([aceite](aceite-do-piloto.md)); falta a escola |
+| 7 | AV-01 respondido e contrato de tratamento de dados assinado | Contrato | **Aberto.** Minuta técnica pronta ([contrato](../seguranca/contrato-de-tratamento-de-dados.md)); faltam Jurídico, DPO e escola |
 | 8 | Alarmes recebidos por uma pessoa | Alarme de teste | Falta o ambiente |
 | 9 | E-mail fora da sandbox | Convite recebido fora da equipe | Falta o ambiente |
 | 10 | PIX e boleto homologados | Cobrança paga no sandbox | Contas previstas para 28/12/2026 |

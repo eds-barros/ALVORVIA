@@ -7,6 +7,7 @@ from collections.abc import Iterator
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
+from unittest import mock
 
 import pytest
 from django.utils import timezone
@@ -271,6 +272,10 @@ def test_configurar_a_regua(api: Any, owing: dict[str, Any], make_member: Any) -
     created = _call(api, owing, "post", "/dunning/suggested/")
     assert [(x["offset_days"], x["is_active"]) for x in created.json()] == [(-3, False), (0, False), (5, False)]
     assert _call(api, owing, "post", "/dunning/suggested/").json()["code"] == "dunning_not_empty"
+    # Dois cliques juntos: a conferência não viu o outro pedido, e o banco recusou a etapa repetida.
+    with mock.patch("apps.finance.dunning.DunningStep.objects.exists", return_value=False):
+        raced = _call(api, owing, "post", "/dunning/suggested/")
+    assert (raced.status_code, raced.json()["code"]) == (409, "dunning_not_empty")
     first = created.json()[0]
     body = {"offset_days": -5, "subject": "Lembrete", "message": "Oi", "is_active": True}
     changed = _call(api, owing, "put", f"/dunning/steps/{first['id']}/", body)

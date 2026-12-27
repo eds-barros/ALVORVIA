@@ -11,6 +11,7 @@ from collections.abc import Iterator
 from datetime import datetime, time, timedelta
 from typing import Any
 
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import QuerySet
 from django.http import StreamingHttpResponse
@@ -34,6 +35,8 @@ from apps.platform.interfaces import PlatformPermission
 
 DEFAULT_DAYS = 30
 MAX_DAYS = 366
+#: Antes disso não há registro, e o cálculo do período sairia do calendário.
+MIN_YEAR = 1900
 EXPORT_LIMIT = 100_000
 FILTERS = [
     OpenApiParameter("from", OpenApiTypes.DATETIME, description="Início (padrão: 30 dias atrás)"),
@@ -82,14 +85,16 @@ class AuditCursorPagination(CursorPagination):
 def _parse_bound(value: str | None, *, end: bool) -> datetime | None:
     if not value:
         return None
-    parsed = parse_datetime(value)
-    if parsed is None:
-        day = parse_date(value)
-        if day is None:
-            raise DomainError(
-                "Data inválida.", code="validation_error", errors={"to" if end else "from": ["Data inválida."]}
-            )
-        parsed = datetime.combine(day, time.max if end else time.min)
+    try:
+        parsed = parse_datetime(value)
+        if parsed is None and (day := parse_date(value)):
+            parsed = datetime.combine(day, time.max if end else time.min)
+    except ValueError:  # formato certo, data impossível (2027-13-45)
+        parsed = None
+    if parsed is None or parsed.year < MIN_YEAR:
+        raise DomainError(
+            "Data inválida.", code="validation_error", errors={"to" if end else "from": ["Data inválida."]}
+        )
     return parsed if timezone.is_aware(parsed) else timezone.make_aware(parsed)
 
 
@@ -105,11 +110,12 @@ def filtered_entries(params: Any) -> tuple[QuerySet[AuditEntry], dict[str, str]]
         value = params.get(name)
         if value:
             applied[name] = value[:120]
-            qs = qs.filter(**{name: value[:120]})
-    try:
-        qs.exists()  # valida UUIDs informados antes de paginar
-    except Exception as exc:  # ValidationError de UUID inválido
-        raise DomainError("Filtro inválido.", code="validation_error") from exc
+            try:
+                qs = qs.filter(**{name: value[:120]})
+            except ValidationError as exc:
+                raise DomainError(
+                    "Filtro inválido.", code="validation_error", errors={name: ["UUID inválido."]}
+                ) from exc
     return qs, applied
 
 

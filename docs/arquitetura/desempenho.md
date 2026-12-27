@@ -12,7 +12,7 @@ Com três vezes o volume do piloto, das 135 leituras medidas na C9.1, 131 ficam 
 
 O teste mostrou um defeito mais grave que a lentidão: **as listas paravam em um número fixo de linhas, sem aviso**. Uma escola com mais de 500 alunos não via todos os alunos, matrículas e diários, e o painel de início contava só o que recebia. A C9.1 corrigiu isso com páginas e contagens feitas no banco.
 
-Esta medição é de **uma requisição por vez**. Ela mostra o custo de cada tela, não quantos usuários simultâneos o sistema suporta. O RNF-DES-02 (5.000 usuários) precisa do ambiente de staging na AWS e continua em aberto.
+Esta medição é de **uma requisição por vez**. Ela mostra o custo de cada tela, não quantos usuários simultâneos o sistema suporta. O RNF-DES-02 (5.000 usuários) precisa do ambiente de staging na AWS e continua em aberto; veja o [ensaio local de carga](teste-de-carga.md).
 
 ## 2. Volume usado
 
@@ -117,4 +117,4 @@ Leituras sem registro na base (sala, pré-matrícula, importação, pedido de ti
 ## 7. A VALIDAR
 
 - Volume real do piloto, quando a escola for identificada (PR-03).
-- Carga simultânea no staging, com 3× o pico esperado (RNF-DES-02).
+- Carga simultânea no staging, com 3× o pico esperado (RNF-DES-02). O ensaio local e o roteiro estão em [teste-de-carga.md](teste-de-carga.md).

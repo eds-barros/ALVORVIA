@@ -77,6 +77,7 @@ MIDDLEWARE = [
     "apps.core.middleware.HealthCheckMiddleware",
     # Antes da resolução de tenant: erros do middleware também levam o request_id.
     "apps.core.middleware.RequestContextMiddleware",
+    "apps.core.middleware.RequestHardeningMiddleware",
     # Resolve o tenant por domínio ou, no host interno do BFF, por X-Tenant (DT-09, ADR-0023).
     "apps.platform.middleware.TenantResolutionMiddleware",
     "django.middleware.security.SecurityMiddleware",

@@ -220,7 +220,8 @@ class AudiencePreviewView(CommunicationView):
         operation_id="communication_audience_preview",
     )
     def post(self, request: Request) -> Response:
-        payload = {"title": "-", "body": "-", **request.data}
+        # Corpo que não é objeto segue adiante, para o serializer recusar.
+        payload = {"title": "-", "body": "-", **request.data} if isinstance(request.data, dict) else request.data
         serializer = s.AnnouncementWriteSerializer(data=payload)
         serializer.is_valid(raise_exception=True)
         data = services.AnnouncementInput(**serializer.validated_data)

@@ -26,7 +26,7 @@ from apps.core.events.publisher import OutsideTransactionError
 from apps.core.events.registry import clear_registry, get_handler, handler_name, handlers_for, on_event
 from apps.core.exceptions import DomainError
 from apps.core.logging import REDACTED, redact_pii
-from apps.core.middleware import HealthCheckMiddleware, RequestContextMiddleware
+from apps.core.middleware import HealthCheckMiddleware, RequestContextMiddleware, RequestHardeningMiddleware
 from apps.core.models import BaseModel, new_uuid
 
 # ------------------------------------------------------------------ UUIDv7
@@ -161,6 +161,27 @@ def test_bound_context_restores_previous_actor() -> None:
     with bound_context(actor_id=actor, actor_type="user"):
         assert get_context().actor_id == actor
     assert get_context().actor_id is None
+
+
+@pytest.mark.parametrize("url", ["/api/v1/people/?q=%00", "/api/v1/people/%00/"])
+def test_caractere_nulo_no_endereco_e_recusado(url: str) -> None:
+    def fail(request: HttpRequest) -> HttpResponse:
+        raise AssertionError("não deveria chegar à consulta")
+
+    response = RequestHardeningMiddleware(fail)(RequestFactory().get(url))
+    assert response.status_code == 400
+    assert json.loads(response.content)["code"] == "validation_error"
+
+
+def test_resposta_da_api_nao_fica_em_cache() -> None:
+    def cached(request: HttpRequest) -> HttpResponse:
+        return HttpResponse(headers={"Cache-Control": "public, max-age=60"})
+
+    plain = RequestHardeningMiddleware(lambda _: HttpResponse())
+    assert plain(RequestFactory().get("/api/v1/people/"))["Cache-Control"] == "no-store"
+    assert "Cache-Control" not in plain(RequestFactory().get("/healthz"))
+    own = RequestHardeningMiddleware(cached)(RequestFactory().get("/api/v1/branding/"))
+    assert own["Cache-Control"] == "public, max-age=60"
 
 
 def test_healthz_answers_before_tenant_resolution() -> None:

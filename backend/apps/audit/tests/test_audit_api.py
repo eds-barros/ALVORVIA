@@ -84,3 +84,21 @@ def test_teacher_cannot_read_trail(tenants: list[Any], make_member: Any, api: An
     ).json()
     api.credentials(HTTP_AUTHORIZATION=f"Bearer {body['access']}")
     assert api.get("/api/v1/audit/entries/", HTTP_HOST=tenant_host(alpha)).status_code == 403
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "actor_id=nao-e-uuid",
+        "entity_id=1",
+        "from=2027-13-45",
+        "to=2027-13-45",
+        "to=0001-01-01",
+        "from=2027-02-30T10:00:00",
+    ],
+)
+@pytest.mark.parametrize("path", ["entries/", "entries/export/"])
+def test_filtro_invalido_e_recusado(tenants: list[Any], make_member: Any, api: Any, path: str, query: str) -> None:
+    host = _admin_session(api, tenants[0], make_member)
+    response = api.get(f"/api/v1/audit/{path}?{query}", HTTP_HOST=host)
+    assert (response.status_code, response.json()["code"]) == (422, "validation_error")

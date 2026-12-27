@@ -4,6 +4,16 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — preparo do go/no-go (2026-12-27)
+
+- Teste de intrusão interno (`perf/intrusion.py`), carga simultânea (`perf/load.py`) e ensaio de recuperação pontual (`ops/pitr_drill.py`), com os resultados locais.
+- Minuta do contrato de tratamento de dados e roteiro com termo de aceite do piloto, ambos para revisão e assinatura.
+
+### Corrigido — preparo do go/no-go
+
+- Erro 500 com caractere nulo no endereço, com filtro inválido na auditoria, com corpo inválido na prévia de comunicado e com cliques simultâneos na régua sugerida.
+- **Segurança:** a API passa a enviar `Cache-Control: no-store` por padrão.
+
 ### Adicionado — ciclo C9.4 (2026-12-27)
 
 - Importação das matrículas em vigor (`/app/importacao/matriculas`): o aluno migrado entra na turma, ativo, sem contrato nem parcelas. ADR-0050 proposto.

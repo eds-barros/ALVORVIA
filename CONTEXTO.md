@@ -457,6 +457,14 @@ Resultado do C1B.2 em 2026-12-18:
 - Rejeitar senhas vazadas (DT-17) e MFA da Direção e da Supervisão antes da produção (Product Owner).
 - Pentest: fornecedor, orçamento, contrato e autorização (Jurídico), prazo de correção por gravidade ([escopo](docs/seguranca/escopo-do-pentest.md)).
 
+## A VALIDAR (preparo do go/no-go, 2026-12-27)
+
+- Secretaria de uma unidade pode alterar a estrutura curricular da escola inteira? Recomendação: não ([achado 6](docs/seguranca/pentest-interno.md#2-achados)) (Product Owner).
+- Oito pontos da [minuta do contrato de tratamento de dados](docs/seguranca/contrato-de-tratamento-de-dados.md#pontos-a-resolver) (Jurídico e DPO).
+- Exportar e eliminar os dados de uma escola inteira (RN-LGPD-005) ainda não existe; o contrato depende disso (Product Owner).
+- Regra de decisão do [aceite do piloto](docs/operacao/aceite-do-piloto.md#3-regra-de-decisao) e mistura de perfis do [teste de carga](docs/arquitetura/teste-de-carga.md) (Product Owner e piloto).
+- **Continuam abertos no go/no-go:** pentest independente, carga em staging, RPO e RTO no RDS, contrato assinado e aceite do piloto.
+
 ## A VALIDAR (C9.4)
 
 - Contas AWS (produção e cópia, na mesma organização), domínio, orçamento de produção e quem recebe os alarmes.

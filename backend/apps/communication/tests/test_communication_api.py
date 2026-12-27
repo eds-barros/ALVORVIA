@@ -172,6 +172,7 @@ def test_publish_segments_by_role_and_unit_and_sends_email(
 
     preview = _post(api, host, "/audience-preview/", {"unit_ids": [str(world.unit_id)], "role_codes": ["teacher"]})
     assert preview.json() == {"recipients": 2}
+    assert _post(api, host, "/audience-preview/", ["lista"]).status_code == 400
 
     mail.outbox.clear()
     published = _post(api, host, f"/announcements/{draft['id']}/publish/")

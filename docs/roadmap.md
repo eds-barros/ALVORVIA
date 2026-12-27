@@ -171,13 +171,13 @@ flowchart LR
 
 **Go/no-go de cada onda:**
 
-1. Pentest sem achados críticos ou altos em aberto.
-2. Teste de carga dentro das metas de RNF-DES-01 no perfil do piloto multiplicado por 3. A medição por endpoint saiu na C9.1 ([desempenho.md](arquitetura/desempenho.md)); a carga simultânea precisa do ambiente de staging.
+1. Pentest sem achados críticos ou altos em aberto. O [teste interno](seguranca/pentest-interno.md) foi feito em 2026-12-27; falta o independente.
+2. Teste de carga dentro das metas de RNF-DES-01 no perfil do piloto multiplicado por 3. A medição por endpoint saiu na C9.1 ([desempenho.md](arquitetura/desempenho.md)); a carga simultânea foi ensaiada só localmente ([teste-de-carga.md](arquitetura/teste-de-carga.md)) e precisa do ambiente de staging.
 3. Migração dry run com 0 rejeição não explicada. O roteiro e o comando de conferência saíram na C9.4 ([migração](operacao/migracao-do-legado.md)); os ensaios dependem do piloto.
-4. Backup e restauração testados (RPO/RTO dos RNF). A restauração lógica foi testada na C9.2 ([resultados](operacao/backup-e-restauracao.md#resultados)); RPO e RTO precisam do RDS em staging.
+4. Backup e restauração testados (RPO/RTO dos RNF). A restauração lógica foi testada na C9.2 ([resultados](operacao/backup-e-restauracao.md#resultados)); a recuperação pontual foi ensaiada fora da AWS. RPO e RTO precisam do RDS em staging.
 5. Runbooks de incidente publicados. Prontos desde a C9.2 ([operação](operacao/README.md)); faltam contatos, escala de plantão e prazos legais (**A VALIDAR**).
-6. Aceite formal do piloto.
-7. AV-01 (papéis LGPD) respondido e contrato de tratamento de dados assinado.
+6. Aceite formal do piloto ([roteiro e termo](operacao/aceite-do-piloto.md)).
+7. AV-01 (papéis LGPD) respondido e contrato de tratamento de dados assinado ([minuta](seguranca/contrato-de-tratamento-de-dados.md)).
 
 Lista completa, com a situação de cada item: [virada §1](operacao/virada-e-acompanhamento.md#1-gono-go).
 

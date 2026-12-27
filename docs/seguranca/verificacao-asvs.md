@@ -19,7 +19,7 @@ Situação: **Atende** (com teste ou configuração verificável), **Parcial** (
 | V11 Criptografia | Atende | Fernet nos campos sensíveis, HMAC para busca de CPF, troca de chave testada | `identity/tests/test_rotate_field_keys.py`, [rotação de chaves](../operacao/rotacao-de-chaves.md) |
 | V12 Comunicação | Parcial | TLS 1.2 ou superior, HTTP redirecionado, TLS até o banco e o Redis | Terraform validado; falta conferir no ambiente criado |
 | V13 Configuração | Parcial | Segredos fora do código, varredura de segredos e de dependências no CI | `security.yml`. Uma exceção aberta: pillow, até 2027-03-31. Redis sem senha (DT-11) |
-| V14 Proteção de dados | Atende | Campos classificados, CPF mascarado, saúde com leitura auditada, `Cache-Control: no-store` na API | [Privacidade](../modulos/privacidade.md), dicionário de dados |
+| V14 Proteção de dados | Atende | Campos classificados, CPF mascarado, saúde com leitura auditada, `Cache-Control: no-store` na API (corrigido em 2026-12-27; antes, só o BFF enviava) | [Privacidade](../modulos/privacidade.md), dicionário de dados |
 | V15 Arquitetura | Atende | Fronteiras entre módulos verificadas no CI; SAST | `lint-imports`, `security.yml` |
 | V16 Logs e erros | Atende | Dados pessoais mascarados; auditoria que não aceita alteração; erro sem detalhe interno | `core/tests/test_foundation_unit.py`, `core/tests/test_telemetry.py`, `audit/tests` |
 | V17 WebRTC | Não se aplica | Não é usado | — |
@@ -46,6 +46,8 @@ A varredura usa identificadores inexistentes: prova a permissão, não o alcance
 | 4 | Sem teto de duração: a sessão usada todo dia nunca pede a senha de novo | Aparelho compartilhado ou perdido | **A VALIDAR** com o Product Owner |
 | 5 | Senhas vazadas conhecidas são aceitas (DT-17) | Contas invadidas por reaproveitamento de senha | **A VALIDAR** |
 | 6 | MFA opcional para Direção e Supervisão | Perfil com acesso amplo protegido só por senha | Aceito por enquanto pelo Product Owner; rever antes da produção |
+
+O [teste de intrusão interno](pentest-interno.md), do mesmo dia, traz mais sete achados: cinco corrigidos, um a decidir e um informativo.
 
 ## Fora do alcance desta verificação
 

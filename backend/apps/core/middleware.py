@@ -12,6 +12,7 @@ from django.conf import settings
 from django.http import HttpRequest, HttpResponse
 
 from apps.core import telemetry
+from apps.core.api.exceptions import problem_json_response
 from apps.core.api.health import healthz, readyz
 from apps.core.context import RequestContext, reset_context, set_context
 
@@ -91,6 +92,25 @@ class RequestContextMiddleware:
         finally:
             reset_context(token)
         response["X-Request-ID"] = request_id
+        return response
+
+
+class RequestHardeningMiddleware:
+    """Recusa o caractere nulo no endereço e impede que respostas da API fiquem em cache.
+
+    O PostgreSQL não aceita o caractere nulo em texto: sem esta recusa, um filtro com ``%00`` viraria erro 500. O BFF
+    já manda ``no-store`` ao navegador; aqui vale para quem falar direto com a API.
+    """
+
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
+        self.get_response = get_response
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        if "\x00" in request.path or "%00" in request.META.get("QUERY_STRING", ""):
+            return problem_json_response("validation_error", "Endereço inválido.", 400)
+        response = self.get_response(request)
+        if request.path.startswith("/api/") and "Cache-Control" not in response:
+            response["Cache-Control"] = "no-store"
         return response
 
 

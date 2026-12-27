@@ -443,3 +443,13 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | RNF-DIS-04, DT-14 (deploy e volta) | `ops/deploy.py`, `.github/workflows/deploy.yml` | `ops/tests/test_deploy.py`, contra ECS simulado; execução real pendente da AWS |
 | RNF-DIS-03 em produção (35 dias e segunda conta) | `envs/prod`, `backup-account`, módulo `kms` | `modules/environment/tests/plan.tftest.hcl`; restauração real pendente da AWS |
 | Treinamento por perfil | `material-cliente/4-treinamento` | Planilhas de treino importadas na escola fictícia |
+
+## 33. Preparo do go/no-go (2026-12-27)
+
+| Requisito | Implementação | Evidência |
+|---|---|---|
+| RNF-SEG-03 (teste de intrusão) | `perf/intrusion.py`; `core/middleware.py::RequestHardeningMiddleware` | [Teste interno](../seguranca/pentest-interno.md); `test_foundation_unit.py`, `test_audit_api.py::test_filtro_invalido_e_recusado`. Pentest independente pendente |
+| RNF-DES-02 (carga simultânea) | `perf/load.py` | [Ensaio local](../arquitetura/teste-de-carga.md); staging pendente |
+| RNF-DIS-02 (RPO e RTO) | `ops/pitr_drill.py` | [Ensaio local](../operacao/backup-e-restauracao.md#perda-e-tempo-de-recuperacao); RDS pendente |
+| AV-01 (contrato de tratamento de dados) | — | [Minuta](../seguranca/contrato-de-tratamento-de-dados.md), sem revisão jurídica |
+| Aceite do piloto | — | [Roteiro e termo](../operacao/aceite-do-piloto.md), sem escola definida |

@@ -70,12 +70,15 @@ def second_school() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8020)
+    parser.add_argument("--only-prepare", action="store_true", help="recria a escola e termina")
     options = parser.parse_args()
     django.setup()
     from django.core.management import call_command
 
     prepare(seed_all(STUDENTS, audit_total=500))
     second_school()
+    if options.only_prepare:
+        return
     call_command("runserver", f"127.0.0.1:{options.port}", use_reloader=False)
 
 
