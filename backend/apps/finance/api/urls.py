@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from apps.finance.api import charge_views, dunning_views, report_views, views
+from apps.finance.api import charge_views, dunning_views, payable_views, report_views, views
 
 urlpatterns = [
     path("options/", views.PlanOptionsView.as_view(), name="finance-options"),
@@ -65,6 +65,31 @@ urlpatterns = [
     path("reports/options/", report_views.ReportOptionsView.as_view(), name="finance-report-options"),
     path("reports/delinquency/", report_views.DelinquencyReportView.as_view(), name="finance-report-delinquency"),
     path("reports/installments/", report_views.InstallmentReportView.as_view(), name="finance-report-installments"),
+    path("reports/payables/", payable_views.PayableReportView.as_view(), name="finance-report-payables"),
+    path("payables/", payable_views.PayableListView.as_view(), name="finance-payables"),
+    path("payables/options/", payable_views.PayableOptionsView.as_view(), name="finance-payable-options"),
+    path("payables/<uuid:payable_id>/", payable_views.PayableView.as_view(), name="finance-payable"),
+    path(
+        "payables/<uuid:payable_id>/decision/",
+        payable_views.PayableDecisionView.as_view(),
+        name="finance-payable-decision",
+    ),
+    path(
+        "payables/<uuid:payable_id>/cancel/", payable_views.PayableCancelView.as_view(), name="finance-payable-cancel"
+    ),
+    path("payables/<uuid:payable_id>/payment/", payable_views.PayablePayView.as_view(), name="finance-payable-payment"),
+    path(
+        "payables/<uuid:payable_id>/reversal/",
+        payable_views.PayableReversalView.as_view(),
+        name="finance-payable-reversal",
+    ),
+    path("suppliers/", payable_views.SupplierListView.as_view(), name="finance-suppliers"),
+    path("suppliers/<uuid:supplier_id>/", payable_views.SupplierView.as_view(), name="finance-supplier"),
+    path("expense-categories/", payable_views.CategoryListView.as_view(), name="finance-expense-categories"),
+    path(
+        "expense-categories/<uuid:category_id>/", payable_views.CategoryView.as_view(), name="finance-expense-category"
+    ),
+    path("cash-flow/", payable_views.CashFlowView.as_view(), name="finance-cash-flow"),
     path("dunning/", dunning_views.DunningView.as_view(), name="finance-dunning"),
     path("dunning/steps/", dunning_views.DunningStepListView.as_view(), name="finance-dunning-steps"),
     path("dunning/suggested/", dunning_views.DunningSuggestedView.as_view(), name="finance-dunning-suggested"),

@@ -136,12 +136,16 @@ Isso confirma a proposta do C1C: RF-CAD-013 e RF-CAD-015 entram no C2.1, no app 
 
 | Entrega | Escopo | Situação |
 |---|---|---|
-| **C10.1** | Contas a pagar | RF-FIN-010, em parte |
+| **C10.1** | Contas a pagar, fornecedores e fluxo de caixa | RF-FIN-010, em parte; ADR-0052 (proposto) — **aguardando aprovação** ([financeiro.md](docs/modulos/financeiro.md#contas-a-pagar-e-fluxo-de-caixa-c101)) |
 | **C10.2** | Ocorrências disciplinares, com ciência do responsável | RF-EAD-002 |
 | **C10.3** | Tela única de documentos pendentes | Sem requisito próprio; amplia RF-MAT |
 | **C10.4** | Quadro de horários | Previsto para a R2 |
 | **C10.5** | Estoque e vendas | RF-SUP-001; vendas sem requisito aprovado |
 | **C10.6** | Férias e afastamentos | RF-RH-003, sem ponto |
+
+A VALIDAR da C10.1: limite de R$ 1.000 sem aprovação (Direção); quem lança, aprova e consulta (Product Owner); Financeiro de uma só unidade alterar fornecedores e categorias da escola inteira (Product Owner); retenção de tributos e guarda de comprovantes (Contabilidade); dados do fornecedor pessoa física (DPO).
+
+**Tela de login:** aprovada no funcionamento em 2026-12-27, mas o Product Owner não gostou do visual. Refazer depois, a partir de uma imagem de referência dele.
 
 ## Decisões tomadas na implementação (não exigiram ADR novo)
 

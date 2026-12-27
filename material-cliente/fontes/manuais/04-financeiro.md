@@ -1,6 +1,6 @@
 # Manual do Financeiro
 
-Planos de pagamento, parcelas, descontos, cobrança e inadimplência.
+Planos de pagamento, parcelas, descontos, cobrança, inadimplência e contas a pagar.
 
 ## Criar um plano de pagamento
 
@@ -89,6 +89,37 @@ A família recebe uma mensagem por etapa, com todas as parcelas dela. Quem não 
 
 Os saldos entram pelo valor informado, sem multa nem juros novos.
 
+## Lançar uma conta a pagar
+
+1. Na primeira vez, cadastre os **Fornecedores** e as **Categorias** pelos botões de **Financeiro > Contas a pagar**.
+2. Toque em **Nova conta**.
+3. Preencha a descrição, o fornecedor, a categoria, a unidade, o valor e o vencimento.
+4. Em **Quantos meses**, use 1 para uma conta só. Para mais meses, escolha:
+    - **Repetir o valor todo mês:** aluguel, internet, contratos;
+    - **Dividir o valor em parcelas:** uma compra paga em partes.
+5. Toque em **Salvar**.
+
+Se o total passar do limite da escola (R$ 1.000,00 no padrão), a conta fica **Aguardando aprovação** até a decisão da Direção. Se o número da nota já existir para o mesmo fornecedor, o sistema avisa antes de salvar.
+
+![Contas a pagar](imagens/fin-pagar.jpg)
+
+## Registrar o pagamento de uma conta
+
+1. Pague no banco. O sistema não envia dinheiro.
+2. Na linha da conta, toque no botão de registrar pagamento.
+3. Informe a data, a forma e, se houver, o desconto ou a multa e os juros.
+4. Toque em **Registrar**.
+
+Para desfazer, use **Estornar o pagamento**, com o motivo. Para desistir de uma conta não paga, use **Cancelar a conta**; em contas repetidas, você pode cancelar também as seguintes.
+
+Conta recusada pela Direção pode ser corrigida em **Editar**.
+
+> Confirme com a contabilidade as retenções de tributos e o prazo para guardar os comprovantes.
+
+## Ver o fluxo de caixa
+
+**Financeiro > Fluxo de caixa** compara entradas e saídas de seis meses e mostra as despesas por categoria. O saldo previsto é só o do mês e não inclui o dinheiro que já estava no banco.
+
 ## Exportar
 
-Use **Exportar em Excel** ou **Exportar em PDF** nas telas de parcelas e de inadimplência, ou abra **Relatórios**. Cada exportação fica registrada na auditoria.
+Use **Exportar em Excel** ou **Exportar em PDF** nas telas de parcelas, de inadimplência e de contas a pagar, ou abra **Relatórios**. Cada exportação fica registrada na auditoria.

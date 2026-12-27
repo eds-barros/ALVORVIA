@@ -11,6 +11,7 @@ const PAGES: [Role | null, string[]][] = [
       "/app/relatorios",
       "/app/academico",
       "/app/financeiro/inadimplencia",
+      "/app/financeiro/fluxo-de-caixa",
       "/app/calendario",
     ],
   ],
@@ -18,7 +19,16 @@ const PAGES: [Role | null, string[]][] = [
     "secretary0",
     ["/app/pessoas", "/app/matriculas", "/app/matriculas/nova", "/app/turmas", "/app/comunicacao"],
   ],
-  ["finance0", ["/app/financeiro", "/app/financeiro/planos", "/app/financeiro/regua"]],
+  [
+    "finance0",
+    [
+      "/app/financeiro",
+      "/app/financeiro/planos",
+      "/app/financeiro/regua",
+      "/app/financeiro/contas-a-pagar",
+      "/app/financeiro/contas-a-pagar/fornecedores",
+    ],
+  ],
   ["prof0", ["/app/professor", "/app/professor/turmas"]],
   [
     "resp0",

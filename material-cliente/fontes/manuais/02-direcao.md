@@ -15,6 +15,7 @@ O **Início** reúne o que depende de você:
 | Matrículas pendentes de efetivação | **Ver matrículas** e conferir o que falta |
 | Aulas sem chamada | **Ver diários** e falar com o professor |
 | Desconto aguardando aprovação | **Decidir** |
+| Conta aguardando aprovação | **Decidir** |
 | Parcelas vencidas há mais de 30 dias | **Ver responsáveis** |
 
 ## Os gráficos do Início
@@ -41,6 +42,24 @@ Descontos acima do limite do Financeiro só valem depois da sua aprovação. O l
 Quem pediu o desconto não pode aprovar o próprio pedido.
 
 ![Descontos aguardando a decisão da Direção](imagens/dir-desc.jpg)
+
+## Aprovar ou recusar uma conta a pagar
+
+O Financeiro só paga contas acima do limite depois da sua aprovação. O limite padrão é R$ 1.000,00 e pode ser alterado em **Parâmetros**. Vale o total: uma compra dividida em parcelas conta pela soma.
+
+1. Abra **Financeiro > Contas a pagar** e filtre a situação **Aguardando aprovação**.
+2. Confira o fornecedor, a descrição e o total.
+3. Toque em **Aprovar** ou **Recusar**. A recusa pede um motivo, que o Financeiro vê.
+
+A decisão vale para todas as parcelas pendentes do mesmo lançamento. Quem lançou a conta não pode aprovar.
+
+## Ver o fluxo de caixa
+
+**Financeiro > Fluxo de caixa** mostra o que entrou, o que saiu e o que ainda vence, de dois meses atrás até três à frente, e as despesas por categoria.
+
+O saldo previsto é só o do mês. Ele não inclui o dinheiro que já estava no banco.
+
+![Fluxo de caixa](imagens/fin-caixa.jpg)
 
 ## Marcar e publicar provas
 
@@ -110,4 +129,4 @@ Em **Secretaria > Matrículas > Exigências e contrato**, defina os documentos e
 
 ## Exportar relatórios
 
-Em **Relatórios**, exporte em Excel ou PDF a lista de alunos, a frequência por turma, a ata de notas e a inadimplência. Os arquivos têm dados pessoais: guarde-os com cuidado. Cada exportação fica registrada.
+Em **Relatórios**, exporte em Excel ou PDF a lista de alunos, a frequência por turma, a ata de notas, a inadimplência e as contas a pagar. Os arquivos têm dados pessoais: guarde-os com cuidado. Cada exportação fica registrada.

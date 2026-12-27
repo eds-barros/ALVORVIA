@@ -17,6 +17,8 @@ export type NavIcon =
   | "clipboard"
   | "graduation"
   | "wallet"
+  | "receipt"
+  | "chart"
   | "megaphone"
   | "settings"
   | "calendar"
@@ -229,6 +231,24 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     group: "Financeiro",
     module: "finance",
     permission: "finance.delinquency.view",
+  },
+  {
+    id: "payables",
+    label: "Contas a pagar",
+    href: "/app/financeiro/contas-a-pagar",
+    icon: "receipt",
+    group: "Financeiro",
+    module: "finance",
+    permission: "finance.payable.view",
+  },
+  {
+    id: "cash-flow",
+    label: "Fluxo de caixa",
+    href: "/app/financeiro/fluxo-de-caixa",
+    icon: "chart",
+    group: "Financeiro",
+    module: "finance",
+    permission: "finance.cashflow.view",
   },
   {
     id: "dunning",

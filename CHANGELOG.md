@@ -4,6 +4,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C10.1 (2026-12-27)
+
+- Contas a pagar (`/app/financeiro/contas-a-pagar`): lançamento único, mensal ou parcelado, aprovação da Direção acima do limite, pagamento, estorno e exportação. ADR-0052 proposto.
+- Cadastros de fornecedores e de categorias de despesa.
+- Fluxo de caixa (`/app/financeiro/fluxo-de-caixa`): entradas, saídas e saldo previsto de seis meses.
+- Início: contas aguardando aprovação e contas vencidas.
+- Parâmetro `finance.payable_approval_limit` e quatro permissões novas.
+
 ### Alterado — telas de acesso (2026-12-27)
 
 - Envio do logotipo da escola, no menu "Cor e logotipo" (HU-PLT-004). Aparece nas telas de acesso e no cabeçalho.

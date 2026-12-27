@@ -45,6 +45,7 @@ function setup(props: Partial<ReportListProps> = {}) {
       ]}
       delinquency
       installments
+      payables
       today="2027-02-10"
       {...props}
     />,

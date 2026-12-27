@@ -29,9 +29,9 @@ PERMISSIONS = [
         roles=("director", "finance"),
     ),
     PermissionDef(
-        # Exige também a permissão da consulta: inadimplência ou parcelas (RN-LGPD-006).
+        # Exige também a permissão da consulta: inadimplência, parcelas ou contas a pagar (RN-LGPD-006).
         "finance.report.export",
-        "Exportar a inadimplência e as parcelas (Excel e PDF)",
+        "Exportar a inadimplência, as parcelas e as contas a pagar (Excel e PDF)",
         is_sensitive=True,
         roles=("director", "finance"),
     ),
@@ -55,5 +55,25 @@ PERMISSIONS = [
         "finance.discount.approve",
         "Aprovar descontos acima da alçada",
         roles=("director",),
+    ),
+    PermissionDef(
+        "finance.payable.view",
+        "Consultar as contas a pagar e os fornecedores",
+        roles=("director", "finance"),
+    ),
+    PermissionDef(
+        "finance.payable.manage",
+        "Lançar, alterar, cancelar e registrar o pagamento de contas; cadastrar fornecedores e categorias",
+        roles=("finance",),
+    ),
+    PermissionDef(
+        "finance.payable.approve",
+        "Aprovar contas a pagar acima da alçada",
+        roles=("director",),
+    ),
+    PermissionDef(
+        "finance.cashflow.view",
+        "Consultar o fluxo de caixa",
+        roles=("director", "finance"),
     ),
 ]

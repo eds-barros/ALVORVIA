@@ -323,6 +323,7 @@ SPECTACULAR_SETTINGS = {
         "AttendanceStatusEnum": "apps.academic.models.Attendance.Status",
         "InstallmentStatusEnum": "apps.finance.models.Installment.Status",
         "DiscountGrantStatusEnum": "apps.finance.models.DiscountGrant.Status",
+        "PayableStatusEnum": "apps.finance.models.Payable.Status",
         "DiscountKindEnum": "apps.finance.models.DiscountType.Kind",
         "PaymentMethodEnum": "apps.finance.models.Payment.Method",
         "DiscountStackingEnum": "apps.finance.models.Stacking",

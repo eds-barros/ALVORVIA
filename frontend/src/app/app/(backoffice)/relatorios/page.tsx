@@ -17,11 +17,13 @@ export default async function ReportsPage() {
   const classes = canExport(access, "classes");
   const delinquency = canExport(access, "delinquency");
   const installments = canExport(access, "installments");
-  if (!students && !classes && !delinquency && !installments) redirect("/sem-permissao");
+  const payables = canExport(access, "payables");
+  if (!students && !classes && !delinquency && !installments && !payables)
+    redirect("/sem-permissao");
   const [studentPeriods, classPeriods, finance] = await Promise.all([
     students ? loadOrRedirect<ReportPeriod[]>("enrollment/reports/options/") : undefined,
     classes ? loadOrRedirect<ReportPeriod[]>("academic/reports/options/") : undefined,
-    delinquency || installments
+    delinquency || installments || payables
       ? loadOrRedirect<components["schemas"]["FinanceReportOptions"]>("finance/reports/options/")
       : undefined,
   ]);
@@ -37,6 +39,7 @@ export default async function ReportsPage() {
         financeUnits={finance?.units}
         delinquency={delinquency}
         installments={installments}
+        payables={payables}
         today={todayIso()}
       />
     </>

@@ -65,6 +65,7 @@ A escola pode criar perfis próprios. Cada acesso pode valer para todas as unida
 - Multa, juros, baixa manual e estorno com motivo.
 - PIX e boleto com baixa automática, por gateway (ver a seção 9).
 - Inadimplência por responsável e lembretes automáticos, no horário definido pela escola.
+- Contas a pagar com aprovação da Direção acima do limite, e fluxo de caixa de seis meses.
 
 ![Inadimplência](imagens/fin-inad.jpg)
 
@@ -90,7 +91,7 @@ O portal abre no navegador e pode ser adicionado à tela de início do celular. 
 
 ### Relatórios
 
-Lista de alunos, frequência por turma, ata de notas, inadimplência e parcelas, em Excel ou PDF.
+Lista de alunos, frequência por turma, ata de notas, inadimplência, parcelas e contas a pagar, em Excel ou PDF.
 
 ### Privacidade
 
@@ -172,7 +173,7 @@ A medição usou uma base fictícia de 4.500 alunos em três unidades, com uma r
 - Importação de notas, faltas e histórico de anos anteriores.
 - Grade horária e uso sem internet.
 - Matrícula e regras acadêmicas do ensino superior.
-- Nota fiscal de serviço, cartão recorrente e contas a pagar.
+- Nota fiscal de serviço, cartão recorrente, conciliação bancária e DRE.
 - WhatsApp e SMS.
 - Biblioteca, portaria e recursos humanos.
 

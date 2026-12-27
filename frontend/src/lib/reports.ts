@@ -22,6 +22,7 @@ export const REPORT_RULES = {
     module: "finance",
     permissions: ["finance.report.export", "finance.installment.view"],
   },
+  payables: { module: "finance", permissions: ["finance.report.export", "finance.payable.view"] },
 } as const;
 
 export type ReportKind = keyof typeof REPORT_RULES;

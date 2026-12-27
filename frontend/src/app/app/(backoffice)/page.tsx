@@ -70,6 +70,8 @@ export default async function BackofficeHomePage() {
     academic,
     unbilled,
     discountRequests,
+    payableRequests,
+    overduePayables,
     charges,
     delinquency,
     privacyRequests,
@@ -125,6 +127,19 @@ export default async function BackofficeHomePage() {
       { label: "descontos", path: "finance/discounts/?status=pending" },
       failed,
     ),
+    load<{ results: { can_decide: boolean }[] }>(
+      has("finance") && can("finance.payable.approve") && can("finance.payable.view"),
+      {
+        label: "contas a aprovar",
+        path: "finance/payables/?status=pending&page_size=100",
+      },
+      failed,
+    ),
+    load<{ totals: { overdue_count: number; overdue_amount: string } }>(
+      has("finance") && can("finance.payable.manage") && can("finance.payable.view"),
+      { label: "contas vencidas", path: "finance/payables/?status=overdue&page_size=1" },
+      failed,
+    ),
     load<{ status: string }[]>(
       has("finance") && can("finance.payment.manage"),
       { label: "cobranças", path: "finance/charges/attention/" },
@@ -164,6 +179,11 @@ export default async function BackofficeHomePage() {
     academic,
     unbilled,
     discountRequests,
+    payableRequests: payableRequests?.results,
+    overduePayables: overduePayables && {
+      count: overduePayables.totals.overdue_count,
+      amount: overduePayables.totals.overdue_amount,
+    },
     charges,
     delinquency,
     privacyRequests,

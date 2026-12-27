@@ -2616,6 +2616,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/finance/cash-flow/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fluxo de caixa: dois meses atrás até três à frente */
+        get: operations["finance_cash_flow_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/finance/charges/{charge_id}/resolution/": {
         parameters: {
             query?: never;
@@ -2899,6 +2916,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/finance/expense-categories/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Categorias de despesa */
+        get: operations["finance_expense_categories_list"];
+        put?: never;
+        /** Cria a categoria de despesa */
+        post: operations["finance_expense_categories_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/expense-categories/{category_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Altera a categoria de despesa */
+        put: operations["finance_expense_categories_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/finance/gateway/": {
         parameters: {
             query?: never;
@@ -3093,6 +3145,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/finance/payables/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Contas a pagar */
+        get: operations["finance_payables_retrieve"];
+        put?: never;
+        /** Lança uma conta ou uma série mensal */
+        post: operations["finance_payables_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/payables/{payable_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Altera a conta */
+        put: operations["finance_payables_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/payables/{payable_id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancela a conta */
+        post: operations["finance_payables_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/payables/{payable_id}/decision/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aprova ou recusa as contas pendentes do lançamento */
+        post: operations["finance_payables_decision_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/payables/{payable_id}/payment/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registra o pagamento da conta */
+        post: operations["finance_payables_payment_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/payables/{payable_id}/reversal/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Estorna o pagamento da conta */
+        post: operations["finance_payables_reversal_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/payables/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Opções para lançar uma conta */
+        get: operations["finance_payables_options_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/finance/pending/": {
         parameters: {
             query?: never;
@@ -3277,6 +3449,61 @@ export interface paths {
          */
         get: operations["finance_reports_options_retrieve"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/reports/payables/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Exporta as contas a pagar
+         * @description As contas com os mesmos filtros da lista.
+         */
+        get: operations["finance_reports_payables_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/suppliers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fornecedores */
+        get: operations["finance_suppliers_list"];
+        put?: never;
+        /** Cria o fornecedor */
+        post: operations["finance_suppliers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/suppliers/{supplier_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Altera o fornecedor */
+        put: operations["finance_suppliers_update"];
         post?: never;
         delete?: never;
         options?: never;
@@ -5466,6 +5693,38 @@ export interface components {
         Cancel: {
             reason: string;
         };
+        CashFlow: {
+            months: components["schemas"]["CashFlowMonth"][];
+            categories: components["schemas"]["CashFlowCategory"][];
+            units: components["schemas"]["FinanceOption"][];
+        };
+        CashFlowCategory: {
+            name: string;
+            /** Format: decimal */
+            amount: string;
+        };
+        CashFlowMonth: {
+            /** Format: date */
+            month: string;
+            /** Format: decimal */
+            received: string;
+            /**
+             * Format: decimal
+             * @description Vence no mês e segue em aberto
+             */
+            to_receive: string;
+            /** Format: decimal */
+            paid: string;
+            /**
+             * Format: decimal
+             * @description Vence no mês e segue sem pagamento
+             */
+            to_pay: string;
+            /** Format: decimal */
+            realized: string;
+            /** Format: decimal */
+            projected: string;
+        };
         /**
          * @description * `physical` - Deficiência física
          *     * `visual` - Deficiência visual
@@ -6581,6 +6840,18 @@ export interface components {
             /** @default  */
             reason: string;
         };
+        ExpenseCategory: {
+            name: string;
+            /** @default true */
+            is_active: boolean;
+            /** Format: uuid */
+            id: string;
+        };
+        ExpenseCategoryInput: {
+            name: string;
+            /** @default true */
+            is_active: boolean;
+        };
         File: {
             url: string;
             expires_in: number;
@@ -7350,6 +7621,12 @@ export interface components {
             /** @description Código TOTP (6 dígitos) ou de recuperação */
             code: string;
         };
+        /**
+         * @description * `repeat` - Repetir o valor todo mês
+         *     * `split` - Dividir o valor em parcelas
+         * @enum {string}
+         */
+        ModeEnum: "repeat" | "split";
         Module: {
             code: string;
             name: string;
@@ -7633,6 +7910,182 @@ export interface components {
             monthly_price?: string;
             is_active?: boolean;
             readonly modules?: string[];
+        };
+        Payable: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            /** Format: uuid */
+            supplier_id: string;
+            supplier_name: string;
+            /** Format: uuid */
+            category_id: string;
+            category_name: string;
+            description: string;
+            document_number: string;
+            /** Format: date */
+            competence: string;
+            /** Format: date */
+            due_date: string;
+            /** Format: decimal */
+            amount: string;
+            status: components["schemas"]["PayableStatusEnum"];
+            is_overdue: boolean;
+            sequence: number;
+            series_count: number;
+            /**
+             * Format: decimal
+             * @description Total do lançamento que a decisão alcança; só nas pendentes
+             */
+            series_total: string | null;
+            status_reason: string;
+            requested_by_name: string;
+            decided_by_name: string;
+            /** Format: date */
+            paid_on: string | null;
+            /** Format: decimal */
+            paid_amount: string | null;
+            can_edit: boolean;
+            can_pay: boolean;
+            can_reverse: boolean;
+            can_decide: boolean;
+        };
+        PayableCancel: {
+            reason: string;
+            /**
+             * @description Cancela também as seguintes do lançamento
+             * @default false
+             */
+            include_next: boolean;
+        };
+        PayableDecision: {
+            approve: boolean;
+            /**
+             * Format: decimal
+             * @description Total do lançamento mostrado na tela
+             */
+            expected_total: string;
+            /** @default  */
+            reason: string;
+        };
+        PayableInput: {
+            /** Format: uuid */
+            unit_id: string;
+            /** Format: uuid */
+            supplier_id: string;
+            /** Format: uuid */
+            category_id: string;
+            description: string;
+            /** @default  */
+            document_number: string;
+            /**
+             * Format: date
+             * @description Mês da despesa; o do vencimento, se vazio
+             */
+            competence?: string | null;
+            /** Format: date */
+            due_date: string;
+            /** Format: decimal */
+            amount: string;
+            /** @default false */
+            confirm_duplicate: boolean;
+            /** @default 1 */
+            count: number;
+            /** @default repeat */
+            mode: components["schemas"]["ModeEnum"];
+        };
+        PayableLimit: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /**
+             * Format: decimal
+             * @description Acima deste total, a Direção aprova
+             */
+            approval_limit: string;
+        };
+        PayableOptions: {
+            units: components["schemas"]["PayableLimit"][];
+            suppliers: components["schemas"]["FinanceOption"][];
+            categories: components["schemas"]["FinanceOption"][];
+        };
+        /** @description Página de contas, com os totais do filtro inteiro. */
+        PayablePage: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["Payable"][];
+            totals: components["schemas"]["PayableTotals"];
+            units: components["schemas"]["FinanceOption"][];
+            categories: components["schemas"]["FinanceOption"][];
+        };
+        PayablePayment: {
+            /** Format: date */
+            paid_on: string;
+            method: components["schemas"]["PaymentMethodEnum"];
+            /** Format: decimal */
+            expected_amount: string;
+            /**
+             * Format: decimal
+             * @default 0.00
+             */
+            discount_amount: string;
+            /**
+             * Format: decimal
+             * @default 0.00
+             */
+            charges_amount: string;
+            /** @default  */
+            note: string;
+        };
+        PayableReversal: {
+            reason: string;
+        };
+        /**
+         * @description * `pending` - Aguardando aprovação
+         *     * `open` - A pagar
+         *     * `paid` - Paga
+         *     * `rejected` - Recusada
+         *     * `cancelled` - Cancelada
+         * @enum {string}
+         */
+        PayableStatusEnum: "pending" | "open" | "paid" | "rejected" | "cancelled";
+        PayableTotals: {
+            unpaid_count: number;
+            /** Format: decimal */
+            unpaid_amount: string;
+            overdue_count: number;
+            /** Format: decimal */
+            overdue_amount: string;
+            pending_count: number;
+            /** Format: decimal */
+            pending_amount: string;
+        };
+        PayableUpdate: {
+            /** Format: uuid */
+            unit_id: string;
+            /** Format: uuid */
+            supplier_id: string;
+            /** Format: uuid */
+            category_id: string;
+            description: string;
+            /** @default  */
+            document_number: string;
+            /**
+             * Format: date
+             * @description Mês da despesa; o do vencimento, se vazio
+             */
+            competence?: string | null;
+            /** Format: date */
+            due_date: string;
+            /** Format: decimal */
+            amount: string;
+            /** @default false */
+            confirm_duplicate: boolean;
         };
         PaymentInput: {
             /** Format: date */
@@ -9630,6 +10083,46 @@ export interface components {
             knowledge_area: string;
             /** @default  */
             syllabus: string;
+            /** @default true */
+            is_active: boolean;
+        };
+        Supplier: {
+            name: string;
+            /**
+             * @description CNPJ ou CPF
+             * @default
+             */
+            document: string;
+            /**
+             * Format: email
+             * @default
+             */
+            email: string;
+            /** @default  */
+            phone: string;
+            /** @default  */
+            note: string;
+            /** @default true */
+            is_active: boolean;
+            /** Format: uuid */
+            id: string;
+        };
+        SupplierInput: {
+            name: string;
+            /**
+             * @description CNPJ ou CPF
+             * @default
+             */
+            document: string;
+            /**
+             * Format: email
+             * @default
+             */
+            email: string;
+            /** @default  */
+            phone: string;
+            /** @default  */
+            note: string;
             /** @default true */
             is_active: boolean;
         };
@@ -14901,6 +15394,27 @@ export interface operations {
             };
         };
     };
+    finance_cash_flow_retrieve: {
+        parameters: {
+            query?: {
+                unit?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashFlow"];
+                };
+            };
+        };
+    };
     finance_charges_resolution_create: {
         parameters: {
             query?: never;
@@ -15324,6 +15838,77 @@ export interface operations {
             };
         };
     };
+    finance_expense_categories_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseCategory"][];
+                };
+            };
+        };
+    };
+    finance_expense_categories_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseCategoryInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExpenseCategoryInput"];
+                "multipart/form-data": components["schemas"]["ExpenseCategoryInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseCategory"];
+                };
+            };
+        };
+    };
+    finance_expense_categories_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseCategoryInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExpenseCategoryInput"];
+                "multipart/form-data": components["schemas"]["ExpenseCategoryInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseCategory"];
+                };
+            };
+        };
+    };
     finance_gateway_retrieve: {
         parameters: {
             query?: never;
@@ -15608,6 +16193,214 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlanOptions"];
+                };
+            };
+        };
+    };
+    finance_payables_retrieve: {
+        parameters: {
+            query?: {
+                category?: string;
+                due_from?: string;
+                due_to?: string;
+                page?: number;
+                page_size?: number;
+                /** @description Fornecedor, descrição ou número do documento */
+                q?: string;
+                status?: "cancelled" | "due" | "overdue" | "paid" | "pending" | "rejected";
+                unit?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayablePage"];
+                };
+            };
+        };
+    };
+    finance_payables_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayableInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayableInput"];
+                "multipart/form-data": components["schemas"]["PayableInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payable"][];
+                };
+            };
+        };
+    };
+    finance_payables_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayableUpdate"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayableUpdate"];
+                "multipart/form-data": components["schemas"]["PayableUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payable"];
+                };
+            };
+        };
+    };
+    finance_payables_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayableCancel"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayableCancel"];
+                "multipart/form-data": components["schemas"]["PayableCancel"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payable"];
+                };
+            };
+        };
+    };
+    finance_payables_decision_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayableDecision"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayableDecision"];
+                "multipart/form-data": components["schemas"]["PayableDecision"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payable"];
+                };
+            };
+        };
+    };
+    finance_payables_payment_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayablePayment"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayablePayment"];
+                "multipart/form-data": components["schemas"]["PayablePayment"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payable"];
+                };
+            };
+        };
+    };
+    finance_payables_reversal_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayableReversal"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayableReversal"];
+                "multipart/form-data": components["schemas"]["PayableReversal"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payable"];
+                };
+            };
+        };
+    };
+    finance_payables_options_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayableOptions"];
                 };
             };
         };
@@ -15901,6 +16694,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FinanceReportOptions"];
+                };
+            };
+        };
+    };
+    finance_reports_payables_retrieve: {
+        parameters: {
+            query?: {
+                category?: string;
+                due_from?: string;
+                due_to?: string;
+                /** @description Padrão: xlsx */
+                file_format?: "pdf" | "xlsx";
+                /** @description Fornecedor, descrição ou número do documento */
+                q?: string;
+                status?: "cancelled" | "due" | "overdue" | "paid" | "pending" | "rejected";
+                unit?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    finance_suppliers_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"][];
+                };
+            };
+        };
+    };
+    finance_suppliers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SupplierInput"];
+                "multipart/form-data": components["schemas"]["SupplierInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+        };
+    };
+    finance_suppliers_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SupplierInput"];
+                "multipart/form-data": components["schemas"]["SupplierInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
                 };
             };
         };

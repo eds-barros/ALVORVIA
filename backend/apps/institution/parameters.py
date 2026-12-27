@@ -296,6 +296,18 @@ REGISTRY: tuple[ParameterDef, ...] = (
         pending_validation="Limite sugerido — A VALIDAR com a Direção.",
     ),
     ParameterDef(
+        "finance.payable_approval_limit",
+        "Conta a pagar sem aprovação da Direção (R$)",
+        "Quando o total de um lançamento passa deste valor, a Direção precisa aprovar antes do pagamento. "
+        "Use 0 para exigir aprovação em todos.",
+        DECIMAL,
+        Decimal("1000"),
+        group="finance",
+        min_value=0,
+        max_value=9999999,
+        pending_validation="Limite sugerido — A VALIDAR com a Direção.",
+    ),
+    ParameterDef(
         "finance.charge_lead_days",
         "Antecedência da emissão de boleto e PIX (dias)",
         "Com o gateway configurado, a cobrança é emitida sozinha estes dias antes do vencimento (RF-FIN-004).",

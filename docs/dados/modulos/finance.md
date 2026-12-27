@@ -17,6 +17,11 @@ erDiagram
     DUNNING_RULE ||--o{ DUNNING_STEP : ""
     DUNNING_STEP ||--o{ DUNNING_EXECUTION : ""
 
+    SUPPLIER ||--o{ PAYABLE : ""
+    EXPENSE_CATEGORY ||--o{ PAYABLE : ""
+    PAYABLE ||--o{ PAYABLE_PAYMENT : "paga por"
+    PAYABLE_PAYMENT |o--o| PAYABLE_PAYMENT : "estorna"
+
     PAYMENT_PLAN { uuid id PK
         uuid unit_id
         uuid academic_period_id
@@ -126,4 +131,5 @@ erDiagram
 - **Encargos não são persistidos antecipadamente**: multa e juros são calculados na data do pagamento a partir das condições do plano (RN-FIN-005); o valor cobrado fica em `Payment` (`fee_amount`, `interest_amount`).
 - **O desconto da parcela é um valor só** (`Installment.discount_amount`), recalculado a partir dos descontos aprovados do mês. A tabela `InstallmentDiscount` do desenho inicial foi descartada: repetiria dados que já estão em `DiscountGrant`.
 - Estorno por lançamento compensatório (nunca `UPDATE` destrutivo em `Payment`), para trilha contábil.
-- Contas a pagar, conciliação, centros de custo e DRE (RF-FIN-010) entram no R2 como entidades adicionais (`Payable`, `BankAccount`, `BankStatementLine`, `CostCenter`, `LedgerEntry`).
+- Contas a pagar (C10.1, ADR-0052): `Supplier`, `ExpenseCategory`, `Payable` e `PayablePayment`. As contas lançadas juntas compartilham `series_id`; a alçada e a decisão valem para a série. `PayablePayment` nunca é alterado: o estorno é outra linha, negativa, em `reverses`.
+- Conciliação, centros de custo e DRE (RF-FIN-010) entram no R2 (`BankAccount`, `BankStatementLine`, `CostCenter`, `LedgerEntry`).

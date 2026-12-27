@@ -24,6 +24,8 @@ import {
   UserCog,
   Users,
   Wallet,
+  Receipt,
+  ChartColumn,
   type LucideIcon,
 } from "lucide-react";
 
@@ -35,6 +37,8 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   clipboard: ClipboardList,
   graduation: GraduationCap,
   wallet: Wallet,
+  receipt: Receipt,
+  chart: ChartColumn,
   megaphone: Megaphone,
   settings: Settings,
   calendar: CalendarDays,

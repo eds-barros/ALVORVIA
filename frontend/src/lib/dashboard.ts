@@ -61,6 +61,10 @@ export interface DashboardInput {
   academic?: S["AcademicOverview"] | null;
   /** Descontos acima da alçada que este usuário pode decidir. */
   discountRequests?: { can_decide: boolean }[] | null;
+  /** Contas a pagar acima da alçada que este usuário pode decidir. */
+  payableRequests?: { can_decide: boolean }[] | null;
+  /** Contas a pagar vencidas, para quem paga. */
+  overduePayables?: { count: number; amount: string } | null;
   /** Pagamentos a conferir e cobranças que falharam no gateway. */
   charges?: { status: string }[] | null;
   /** Matrículas ativas sem parcelas geradas. */
@@ -420,6 +424,28 @@ export function buildDashboard(input: DashboardInput): Dashboard {
       detail: "Passam do limite que o Financeiro pode conceder sozinho.",
       href: "/app/financeiro/descontos?status=pending",
       cta: "Decidir",
+    });
+  }
+  const payables = (input.payableRequests ?? []).filter((p) => p.can_decide).length;
+  if (payables > 0) {
+    actions.push({
+      key: "payable-approvals",
+      tone: "warning",
+      title: plural(payables, "conta aguardando aprovação", "contas aguardando aprovação"),
+      detail: "O Financeiro só pode pagar depois da sua decisão.",
+      href: "/app/financeiro/contas-a-pagar?status=pending",
+      cta: "Decidir",
+    });
+  }
+  const { count: late = 0, amount: lateAmount = "0" } = input.overduePayables ?? {};
+  if (late > 0) {
+    actions.push({
+      key: "payables-overdue",
+      tone: "danger",
+      title: plural(late, "conta a pagar vencida", "contas a pagar vencidas"),
+      detail: `Somam ${formatMoney(lateAmount)}, sem multa e juros.`,
+      href: "/app/financeiro/contas-a-pagar?status=overdue",
+      cta: "Ver contas",
     });
   }
   const toReview = (input.charges ?? []).filter((c) => c.status === "review").length;

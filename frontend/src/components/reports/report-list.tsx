@@ -6,6 +6,7 @@ import { ExportButtons } from "@/components/reports/export-buttons";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { INSTALLMENT_FILTERS } from "@/lib/finance";
+import { PAYABLE_FILTERS } from "@/lib/payables";
 import {
   monthRange,
   reportPath,
@@ -234,7 +235,22 @@ function DelinquencyReport({ units }: { units: readonly ReportUnit[] }) {
   );
 }
 
-function InstallmentsReport({ units, today }: { units: readonly ReportUnit[]; today: string }) {
+/** Relatório por vencimento, com unidade e situação: parcelas ou contas a pagar. */
+function DueReport({
+  units,
+  today,
+  title,
+  description,
+  path,
+  filters,
+}: {
+  units: readonly ReportUnit[];
+  today: string;
+  title: string;
+  description: string;
+  path: string;
+  filters: readonly { value: string; label: string }[];
+}) {
   const month = monthRange(today);
   const [unit, setUnit] = useState("");
   const [status, setStatus] = useState("");
@@ -243,9 +259,9 @@ function InstallmentsReport({ units, today }: { units: readonly ReportUnit[]; to
   const isInverted = Boolean(from && to && from > to);
   return (
     <ReportRow
-      title="Parcelas por período"
-      description="Parcelas pelo vencimento, com valor, desconto, situação e pagamento."
-      path={reportPath("finance/reports/installments", {
+      title={title}
+      description={description}
+      path={reportPath(path, {
         unit,
         status,
         due_from: from,
@@ -264,7 +280,7 @@ function InstallmentsReport({ units, today }: { units: readonly ReportUnit[]; to
       <Labeled label="Situação" className="sm:w-40">
         <Select value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">Todas</option>
-          {INSTALLMENT_FILTERS.map((f) => (
+          {filters.map((f) => (
             <option key={f.value} value={f.value}>
               {f.label}
             </option>
@@ -282,6 +298,7 @@ export interface ReportListProps {
   financeUnits?: readonly ReportUnit[];
   delinquency: boolean;
   installments: boolean;
+  payables: boolean;
   /** Hoje (AAAA-MM-DD), calculado no servidor. */
   today: string;
 }
@@ -293,6 +310,7 @@ export function ReportList({
   financeUnits,
   delinquency,
   installments,
+  payables,
   today,
 }: ReportListProps) {
   const hasStudents = Boolean(studentPeriods?.length);
@@ -319,7 +337,26 @@ export function ReportList({
       {financeUnits ? (
         <Group title="Financeiro">
           {delinquency ? <DelinquencyReport units={financeUnits} /> : null}
-          {installments ? <InstallmentsReport units={financeUnits} today={today} /> : null}
+          {installments ? (
+            <DueReport
+              units={financeUnits}
+              today={today}
+              title="Parcelas por período"
+              description="Parcelas pelo vencimento, com valor, desconto, situação e pagamento."
+              path="finance/reports/installments"
+              filters={INSTALLMENT_FILTERS}
+            />
+          ) : null}
+          {payables ? (
+            <DueReport
+              units={financeUnits}
+              today={today}
+              title="Contas a pagar"
+              description="Contas pelo vencimento, com fornecedor, categoria, situação e pagamento."
+              path="finance/reports/payables"
+              filters={PAYABLE_FILTERS}
+            />
+          ) : null}
         </Group>
       ) : null}
     </div>

@@ -161,6 +161,20 @@ Conta financeira de cada matrícula
 - Restrição `account_enrollment_with_plan` (CheckConstraint):  — condição: `(OR: (AND: ('enrollment_id__isnull', False), ('plan__isnull', False)), (AND: ('enrollment_id__isnull', True), ('plan__isnull', True)))`
 - Restrição `account_imported_uniq` (UniqueConstraint): student_id, payer_person_id, unit_id — condição: `(AND: ('enrollment_id__isnull', True))`
 
+## `finance_expense_category` — ExpenseCategory
+
+Categorias de despesa
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `name` | `name` | CharField(80) | não | sim | — | Não pessoal | não | Nome da categoria |
+| `is_active` | `is_active` | BooleanField | não | não | `True` | Não pessoal | não | Disponível para novas contas |
+
 ## `finance_installment` — Installment
 
 Parcelas a receber
@@ -193,6 +207,65 @@ Parcelas a receber
 - Restrição `installment_amounts` (CheckConstraint):  — condição: `(AND: ('amount__gte', 0), ('original_amount__gte', 0))`
 - Restrição `installment_discount_within_amount` (CheckConstraint):  — condição: `(AND: ('discount_amount__gte', 0), ('discount_amount__lte', F(amount)))`
 - Índice `installment_status_due_idx`: status, due_date
+
+## `finance_payable` — Payable
+
+Contas a pagar
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `unit_id` | `unit_id` | UUIDField | não | não | — | Não pessoal | não | institution.Unit que assume a despesa |
+| `supplier` | `supplier_id` | FK → finance.Supplier | não | não | — | Pessoal | não | Fornecedor |
+| `category` | `category_id` | FK → finance.ExpenseCategory | não | não | — | Não pessoal | não | Categoria de despesa |
+| `description` | `description` | CharField(200) | não | não | — | Pessoal | não | Do que se trata |
+| `document_number` | `document_number` | CharField(60) | não | não | — | Não pessoal | não | Número da nota ou do boleto |
+| `competence` | `competence` | DateField | não | não | — | Não pessoal | não | Mês da despesa (dia 1) |
+| `due_date` | `due_date` | DateField | não | não | — | Não pessoal | não | Vencimento |
+| `amount` | `amount` | DecimalField | não | não | — | Não pessoal | não | Valor da conta |
+| `status` | `status` | CharField(10) | não | não | — | Não pessoal | não | Situação |
+| `series_id` | `series_id` | UUIDField | não | não | — | Não pessoal | não | Contas lançadas juntas; a decisão vale para todas |
+| `sequence` | `sequence` | PositiveSmallIntegerField | não | não | `1` | Não pessoal | não | Número da conta no lançamento |
+| `series_count` | `series_count` | PositiveSmallIntegerField | não | não | `1` | Não pessoal | não | Quantas contas o lançamento gerou |
+| `requested_by` | `requested_by` | UUIDField | não | não | — | Pessoal | não | identity.User que lançou ou mudou o valor |
+| `decided_by` | `decided_by` | UUIDField | sim | não | — | Pessoal | não | identity.User que aprovou ou recusou |
+| `decided_at` | `decided_at` | DateTimeField | sim | não | — | Não pessoal | não | Momento da decisão |
+| `status_reason` | `status_reason` | CharField(1000) | não | não | — | Pessoal | não | Motivo da recusa ou do cancelamento |
+
+**Restrições e índices**
+
+- Restrição `payable_amount_positive` (CheckConstraint):  — condição: `(AND: ('amount__gt', 0))`
+- Restrição `payable_series_uniq` (UniqueConstraint): series_id, sequence
+- Índice `payable_status_due_idx`: status, due_date
+
+## `finance_payable_payment` — PayablePayment
+
+Pagamentos e estornos das contas a pagar
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `payable` | `payable_id` | FK → finance.Payable | não | não | — | Não pessoal | não | Conta |
+| `reverses` | `reverses_id` | FK → finance.PayablePayment | sim | sim | — | Não pessoal | não | Pagamento estornado; vazio nos pagamentos |
+| `paid_on` | `paid_on` | DateField | não | não | — | Não pessoal | não | Data do pagamento ou do estorno |
+| `method` | `method` | CharField(10) | não | não | — | Não pessoal | não | Forma de pagamento |
+| `discount_amount` | `discount_amount` | DecimalField | não | não | — | Não pessoal | não | Desconto obtido |
+| `charges_amount` | `charges_amount` | DecimalField | não | não | — | Não pessoal | não | Multa e juros pagos |
+| `amount` | `amount` | DecimalField | não | não | — | Não pessoal | não | Total pago; negativo no estorno |
+| `note` | `note` | CharField(1000) | não | não | — | Pessoal | não | Observação ou motivo do estorno |
+| `recorded_by` | `recorded_by` | UUIDField | não | não | — | Pessoal | não | identity.User |
+
+**Restrições e índices**
+
+- Restrição `payable_payment_sign` (CheckConstraint):  — condição: `(OR: (AND: ('amount__gt', 0), ('reverses__isnull', True)), (AND: ('amount__lt', 0), ('reverses__isnull', False)))`
 
 ## `finance_payment` — Payment
 
@@ -283,3 +356,25 @@ Séries de cada plano de pagamento
 
 - Restrição `payment_plan_level_uniq` (UniqueConstraint): plan, level_id
 - Restrição `payment_plan_one_active_uniq` (UniqueConstraint): unit_id, academic_period_id, level_id — condição: `(AND: ('is_active', True), ('is_option', False))`
+
+## `finance_supplier` — Supplier
+
+Fornecedores e prestadores
+
+| Campo | Coluna | Tipo | Nulo | Único | Padrão | Classe LGPD | Cifrado | Descrição |
+|---|---|---|---|---|---|---|---|---|
+| `id` | `id` | UUIDField | não | sim | `new_uuid()` | Não pessoal | não | Identificador (UUIDv7) |
+| `created_at` | `created_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora de criação (UTC) |
+| `updated_at` | `updated_at` | DateTimeField | não | não | — | Não pessoal | não | Data/hora da última alteração (UTC) |
+| `created_by` | `created_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que criou |
+| `updated_by` | `updated_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que alterou por último |
+| `name` | `name` | CharField(150) | não | não | — | Pessoal | não | Nome ou razão social |
+| `document` | `document` | CharField(14) | não | não | — | Pessoal | não | CNPJ ou CPF, sem máscara |
+| `email` | `email` | CharField(254) | não | não | — | Pessoal | não | E-mail de contato |
+| `phone` | `phone` | CharField(20) | não | não | — | Pessoal | não | Telefone de contato |
+| `note` | `note` | CharField(500) | não | não | — | Pessoal | não | Observação |
+| `is_active` | `is_active` | BooleanField | não | não | `True` | Não pessoal | não | Disponível para novas contas |
+
+**Restrições e índices**
+
+- Restrição `supplier_document_uniq` (UniqueConstraint): document — condição: `(NOT (AND: ('document', '')))`

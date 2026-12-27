@@ -1,8 +1,8 @@
-# Financeiro essencial (C6)
+# Financeiro
 
-Planos de pagamento, parcelas e cobrança. Decisões: [ADR-0039](../adr/0039-planos-de-pagamento-e-parcelas-recalculadas-pelo-historico.md), [ADR-0040](../adr/0040-descontos-com-alcada-encargos-e-baixa-por-lancamento.md), [ADR-0041](../adr/0041-cobranca-no-gateway-acompanha-a-parcela.md), [ADR-0042](../adr/0042-regua-de-cobranca-por-responsavel-e-etapa.md), [ADR-0043](../adr/0043-saldos-importados-como-parcelas-sem-matricula.md) e [ADR-0047](../adr/0047-plano-principal-e-opcoes-escolhidas-na-rematricula.md). Integração: [Asaas](../arquitetura/integracoes/asaas.md). Dados: [finance](../dados/modulos/finance.md).
+Planos de pagamento, parcelas e cobrança. Decisões: [ADR-0039](../adr/0039-planos-de-pagamento-e-parcelas-recalculadas-pelo-historico.md), [ADR-0040](../adr/0040-descontos-com-alcada-encargos-e-baixa-por-lancamento.md), [ADR-0041](../adr/0041-cobranca-no-gateway-acompanha-a-parcela.md), [ADR-0042](../adr/0042-regua-de-cobranca-por-responsavel-e-etapa.md), [ADR-0043](../adr/0043-saldos-importados-como-parcelas-sem-matricula.md), [ADR-0047](../adr/0047-plano-principal-e-opcoes-escolhidas-na-rematricula.md) e [ADR-0052](../adr/0052-contas-a-pagar-com-alcada-por-lancamento.md). Integração: [Asaas](../arquitetura/integracoes/asaas.md). Dados: [finance](../dados/modulos/finance.md).
 
-## 1. Entregas do C6
+## 1. Entregas
 
 | Entrega | Escopo | Requisitos |
 |---|---|---|
@@ -10,6 +10,7 @@ Planos de pagamento, parcelas e cobrança. Decisões: [ADR-0039](../adr/0039-pla
 | **C6.2** | Descontos e bolsas com alçada, encargos de atraso, baixa manual e estorno; bloqueio da rematrícula por débito | RF-FIN-003, RF-FIN-006, RF-MAT-011, RN-FIN-003 a 005, RN-FIN-007, RN-MAT-003 — **Aprovado** |
 | **C6.3** | Gateway (boleto, PIX e webhook) e Financeiro no portal | RF-FIN-004, RF-FIN-005, RN-FIN-006, RN-FIN-010, RF-POR-003, ADR-0017, ADR-0041 — **Aprovado** |
 | **C6.4** | Régua de cobrança, saldos em aberto importados e inadimplência no painel | RF-FIN-008, RF-IMP-003, RN-FIN-009, ADR-0042, ADR-0043 — **Aprovado** |
+| **C10.1** | Contas a pagar, fornecedores, categorias de despesa e fluxo de caixa | RF-FIN-010 em parte, RN-FIN-007, ADR-0052 — aguardando aprovação |
 
 ## 2. Fluxo
 
@@ -107,6 +108,26 @@ A rotina `finance-send-reminders` roda a cada hora no Celery beat. A notificaç�
 
 O saldo de outro sistema vira uma parcela sem matrícula, pelo valor informado e sem encargos novos. Recebe, estorna, cobra, aparece no portal e conta para o bloqueio da rematrícula como as demais. Planilha e validação: [importacao.md](importacao.md#7-saldos-em-aberto-c64).
 
+### Contas a pagar e fluxo de caixa (C10.1)
+
+| Situação | Comportamento |
+|---|---|
+| Lançamento | Uma conta, o mesmo valor repetido por até 24 meses ou um valor dividido em parcelas mensais. |
+| Alçada | Se o total do lançamento passar de `finance.payable_approval_limit` (R$ 1.000), as contas esperam a Direção. **A VALIDAR** |
+| Quem decide | Nunca quem lançou (`own_request`). A decisão vale para as contas pendentes do lançamento na mesma unidade. |
+| O valor mudou na tela | A decisão e o pagamento são recusados (`amount_changed`). |
+| Alteração | Só enquanto a conta não foi paga. Mudar valor, fornecedor ou unidade refaz a análise da alçada. |
+| Conta recusada | Pode ser corrigida e volta para a análise. |
+| Documento repetido | A mesma nota do mesmo fornecedor pede confirmação (`duplicate_document`). |
+| Pagamento | Integral, com desconto, multa e juros informados. O sistema não movimenta dinheiro. |
+| Estorno | Lançamento negativo, com motivo. A conta volta a ficar em aberto. |
+| Cancelamento | Com motivo; pode alcançar as contas seguintes do lançamento. As pagas não mudam. |
+| Fornecedor | Vale para a escola inteira. CNPJ ou CPF é opcional e único. Dados bancários não são guardados. |
+
+No fluxo de caixa, o realizado usa a data do pagamento e o previsto, o vencimento do que segue em aberto, inclusive as contas que aguardam aprovação. O saldo é o do mês e não inclui o dinheiro que já estava no banco. O que venceu antes dos seis meses mostrados não aparece. Nas despesas por categoria vale o valor da conta, pelo mês da despesa.
+
+Conciliação bancária (OFX e CNAB), centros de custo, orçamento e DRE seguem na R2.
+
 ## 4. API (`/api/v1/finance/`)
 
 | Rota | Permissão | O que faz |
@@ -134,6 +155,13 @@ O saldo de outro sistema vira uma parcela sem matrícula, pelo valor informado e
 | `POST delinquency/{payer_id}/reminder/` | `finance.dunning.manage` | Envia o lembrete manual |
 | `GET dunning/`; `POST dunning/steps/`; `PUT`, `DELETE dunning/steps/{id}/`; `POST dunning/suggested/` | `finance.dunning.manage` | Régua, horário e resultado de 30 dias; etapas; régua sugerida |
 | `GET portal/students/{id}/installments/`; `GET portal/installments/{id}/`; `POST portal/installments/{id}/charge/` | Ser o responsável financeiro | Parcelas no portal; gera PIX e boleto |
+| `GET`, `POST payables/`; `PUT payables/{id}/` | `finance.payable.view`; `finance.payable.manage` | Contas, com totais do filtro (`q`, `unit`, `category`, `status`, `due_from`, `due_to`); lança; altera |
+| `GET payables/options/` | `finance.payable.manage` | Unidades com o limite, fornecedores e categorias ativos |
+| `POST payables/{id}/decision/` | `finance.payable.approve` | Aprova ou recusa |
+| `POST payables/{id}/payment/`, `.../reversal/`, `.../cancel/` | `finance.payable.manage` | Registra o pagamento; estorna; cancela |
+| `GET`, `POST suppliers/`; `PUT suppliers/{id}/`; o mesmo em `expense-categories/` | `finance.payable.view`; `finance.payable.manage` | Fornecedores e categorias |
+| `GET cash-flow/` | `finance.cashflow.view` | Fluxo de caixa de seis meses (`unit`) |
+| `GET reports/payables/` | `finance.report.export` e `finance.payable.view` | Exporta as contas em Excel ou PDF |
 
 Tudo exige o módulo `finance` contratado e respeita as unidades do perfil.
 
@@ -147,10 +175,13 @@ Tudo exige o módulo `finance` contratado e respeita as unidades do perfil.
 | `/app/financeiro/planos` | Planos, com simulação (T-152) |
 | `/app/financeiro/pendentes` | Matrículas sem parcelas e geração em lote |
 | `/app/matriculas/{id}` | Quadros "Bolsas e descontos" e "Parcelas" |
-| `/app` | Pendências "matrículas sem parcelas", "descontos aguardando aprovação" e "parcelas vencidas há mais de 30 dias"; indicador "Em atraso" |
+| `/app` | Pendências "matrículas sem parcelas", "descontos aguardando aprovação" "parcelas vencidas há mais de 30 dias", "contas aguardando aprovação" e "contas a pagar vencidas"; indicador "Em atraso" |
 | `/app/financeiro/cobrancas` | Cobranças a resolver |
 | `/app/financeiro/gateway` | Conta do gateway |
 | `/app/financeiro/inadimplencia` | Responsáveis em atraso, faixas, taxa e lembrete (T-151) |
 | `/app/financeiro/regua` | Etapas da régua e resultado dos últimos 30 dias (T-157) |
 | `/app/financeiro/saldos` | Importação de saldos (T-158); o relatório do lote é o mesmo da T-181 |
+| `/app/financeiro/contas-a-pagar` | Contas com filtros, totais, aprovação, pagamento e exportação |
+| `/app/financeiro/contas-a-pagar/fornecedores`, `/app/financeiro/contas-a-pagar/categorias` | Cadastros |
+| `/app/financeiro/fluxo-de-caixa` | Gráfico, tabela por mês e despesas por categoria |
 | `/portal/financeiro`, `/portal/financeiro/{id}` | Parcelas de quem paga; PIX e boleto com botão de copiar (T-410, T-411) |

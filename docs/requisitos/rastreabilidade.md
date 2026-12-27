@@ -460,3 +460,19 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 |---|---|---|
 | HU-PLT-004 (logotipo) | `institution/branding.py`, `LogoView`; `theme/logo-field.tsx`, `theme/school-logo.tsx` | `test_institution_api.py::test_logotipo_e_publico_e_so_o_administrador_troca`; `brand-menu.test.tsx` |
 | T-001 a T-005 (visual) | `auth/auth-card.tsx`, `auth/tile-wall.tsx` | `auth-flow.test.tsx`; `e2e/aparencia.spec.ts` |
+
+## 35. Contas a pagar e fluxo de caixa (ciclo C10.1)
+
+| Requisito | Implementação | Testes (`apps/finance/tests/test_payables_api.py`) |
+|---|---|---|
+| RF-FIN-010 (lançar, repetir e parcelar) | `payables.create`, `update`, `cancel` | `::test_repetir_e_cancelar_as_seguintes`, `::test_lancamento_invalido`, `::test_lista_filtros_e_totais` |
+| Alçada pelo total do lançamento (ADR-0052) | `payables.create`, `update`, `decide` | `::test_alcada_soma_o_lancamento_inteiro`, `::test_mudar_o_valor_refaz_a_aprovacao`, `::test_quem_pede_nao_decide`, `::test_decisao_nao_alcanca_outra_unidade` |
+| Nota lançada em dobro | `payables._check_duplicate` | `::test_documento_repetido_pede_confirmacao` |
+| RN-FIN-007 (pagamento e estorno) | `payables.pay`, `reverse` | `::test_conta_dentro_do_limite_paga_e_estorna`, `::test_banco_recusa_valor_e_sinal_invalidos` |
+| Fornecedores e categorias | `payables.save_supplier`, `save_category` | `::test_fornecedor_e_categoria`, `::test_cadastro_simultaneo_vira_erro_de_validacao` |
+| RF-FIN-010 (fluxo de caixa) | `cashflow.flow` | `::test_fluxo_de_caixa` |
+| RF-BI-002, RN-LGPD-006 (exportação) | `api/payable_views.py::PayableReportView` | `::test_exportacao` |
+| Permissões e escopo | `api/payable_views.py` | `::test_permissoes_e_escopo`; `config/tests/test_security_sweep.py` |
+| Telas | `/app/financeiro/contas-a-pagar`, `/app/financeiro/fluxo-de-caixa`, `/app` | `frontend/src/components/__tests__/finance-payables.test.tsx`; `e2e/aparencia.spec.ts` |
+
+Conciliação bancária, centros de custo, orçamento e DRE seguem na R2.

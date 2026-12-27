@@ -5399,6 +5399,27 @@ paths:
                 items:
                   $ref: '#/components/schemas/GuardianOption'
           description: ''
+  /api/v1/finance/cash-flow/:
+    get:
+      operationId: finance_cash_flow_retrieve
+      summary: 'Fluxo de caixa: dois meses atrás até três à frente'
+      parameters:
+      - in: query
+        name: unit
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashFlow'
+          description: ''
   /api/v1/finance/charges/{charge_id}/resolution/:
     post:
       operationId: finance_charges_resolution_create
@@ -5882,6 +5903,83 @@ paths:
               schema:
                 $ref: '#/components/schemas/DiscountGrant'
           description: ''
+  /api/v1/finance/expense-categories/:
+    get:
+      operationId: finance_expense_categories_list
+      summary: Categorias de despesa
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExpenseCategory'
+          description: ''
+    post:
+      operationId: finance_expense_categories_create
+      summary: Cria a categoria de despesa
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseCategoryInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExpenseCategoryInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExpenseCategoryInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseCategory'
+          description: ''
+  /api/v1/finance/expense-categories/{category_id}/:
+    put:
+      operationId: finance_expense_categories_update
+      summary: Altera a categoria de despesa
+      parameters:
+      - in: path
+        name: category_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseCategoryInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExpenseCategoryInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExpenseCategoryInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseCategory'
+          description: ''
   /api/v1/finance/gateway/:
     get:
       operationId: finance_gateway_retrieve
@@ -6225,6 +6323,279 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PlanOptions'
+          description: ''
+  /api/v1/finance/payables/:
+    get:
+      operationId: finance_payables_retrieve
+      summary: Contas a pagar
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: due_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: due_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Fornecedor, descrição ou número do documento
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - due
+          - overdue
+          - paid
+          - pending
+          - rejected
+      - in: query
+        name: unit
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayablePage'
+          description: ''
+    post:
+      operationId: finance_payables_create
+      summary: Lança uma conta ou uma série mensal
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayableInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayableInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayableInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Payable'
+          description: ''
+  /api/v1/finance/payables/{payable_id}/:
+    put:
+      operationId: finance_payables_update
+      summary: Altera a conta
+      parameters:
+      - in: path
+        name: payable_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayableUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayableUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayableUpdate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payable'
+          description: ''
+  /api/v1/finance/payables/{payable_id}/cancel/:
+    post:
+      operationId: finance_payables_cancel_create
+      summary: Cancela a conta
+      parameters:
+      - in: path
+        name: payable_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayableCancel'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayableCancel'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayableCancel'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payable'
+          description: ''
+  /api/v1/finance/payables/{payable_id}/decision/:
+    post:
+      operationId: finance_payables_decision_create
+      summary: Aprova ou recusa as contas pendentes do lançamento
+      parameters:
+      - in: path
+        name: payable_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayableDecision'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayableDecision'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayableDecision'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payable'
+          description: ''
+  /api/v1/finance/payables/{payable_id}/payment/:
+    post:
+      operationId: finance_payables_payment_create
+      summary: Registra o pagamento da conta
+      parameters:
+      - in: path
+        name: payable_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayablePayment'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayablePayment'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayablePayment'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payable'
+          description: ''
+  /api/v1/finance/payables/{payable_id}/reversal/:
+    post:
+      operationId: finance_payables_reversal_create
+      summary: Estorna o pagamento da conta
+      parameters:
+      - in: path
+        name: payable_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayableReversal'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayableReversal'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayableReversal'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payable'
+          description: ''
+  /api/v1/finance/payables/options/:
+    get:
+      operationId: finance_payables_options_retrieve
+      summary: Opções para lançar uma conta
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayableOptions'
           description: ''
   /api/v1/finance/pending/:
     get:
@@ -6575,6 +6946,149 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FinanceReportOptions'
+          description: ''
+  /api/v1/finance/reports/payables/:
+    get:
+      operationId: finance_reports_payables_retrieve
+      description: As contas com os mesmos filtros da lista.
+      summary: Exporta as contas a pagar
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: due_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: due_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: file_format
+        schema:
+          type: string
+          enum:
+          - pdf
+          - xlsx
+        description: 'Padrão: xlsx'
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Fornecedor, descrição ou número do documento
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - due
+          - overdue
+          - paid
+          - pending
+          - rejected
+      - in: query
+        name: unit
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/finance/suppliers/:
+    get:
+      operationId: finance_suppliers_list
+      summary: Fornecedores
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Supplier'
+          description: ''
+    post:
+      operationId: finance_suppliers_create
+      summary: Cria o fornecedor
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupplierInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupplierInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+  /api/v1/finance/suppliers/{supplier_id}/:
+    put:
+      operationId: finance_suppliers_update
+      summary: Altera o fornecedor
+      parameters:
+      - in: path
+        name: supplier_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupplierInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupplierInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
           description: ''
   /api/v1/imports/jobs/:
     get:
@@ -11189,6 +11703,77 @@ components:
           maxLength: 1000
       required:
       - reason
+    CashFlow:
+      type: object
+      properties:
+        months:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashFlowMonth'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashFlowCategory'
+        units:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinanceOption'
+      required:
+      - categories
+      - months
+      - units
+    CashFlowCategory:
+      type: object
+      properties:
+        name:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - amount
+      - name
+    CashFlowMonth:
+      type: object
+      properties:
+        month:
+          type: string
+          format: date
+        received:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        to_receive:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Vence no mês e segue em aberto
+        paid:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        to_pay:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Vence no mês e segue sem pagamento
+        realized:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        projected:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - month
+      - paid
+      - projected
+      - realized
+      - received
+      - to_pay
+      - to_receive
     CategoryEnum:
       enum:
       - physical
@@ -13835,6 +14420,32 @@ components:
           default: ''
       required:
       - scores
+    ExpenseCategory:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        is_active:
+          type: boolean
+          default: true
+        id:
+          type: string
+          format: uuid
+      required:
+      - id
+      - name
+    ExpenseCategoryInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - name
     File:
       type: object
       properties:
@@ -15603,6 +16214,14 @@ components:
       required:
       - code
       - preauth_token
+    ModeEnum:
+      enum:
+      - repeat
+      - split
+      type: string
+      description: |-
+        * `repeat` - Repetir o valor todo mês
+        * `split` - Dividir o valor em parcelas
     Module:
       type: object
       properties:
@@ -16317,6 +16936,377 @@ components:
           items:
             type: string
           readOnly: true
+    Payable:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        unit_id:
+          type: string
+          format: uuid
+        unit_name:
+          type: string
+        supplier_id:
+          type: string
+          format: uuid
+        supplier_name:
+          type: string
+        category_id:
+          type: string
+          format: uuid
+        category_name:
+          type: string
+        description:
+          type: string
+        document_number:
+          type: string
+        competence:
+          type: string
+          format: date
+        due_date:
+          type: string
+          format: date
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        status:
+          $ref: '#/components/schemas/PayableStatusEnum'
+        is_overdue:
+          type: boolean
+        sequence:
+          type: integer
+        series_count:
+          type: integer
+        series_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+          description: Total do lançamento que a decisão alcança; só nas pendentes
+        status_reason:
+          type: string
+        requested_by_name:
+          type: string
+        decided_by_name:
+          type: string
+        paid_on:
+          type: string
+          format: date
+          nullable: true
+        paid_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        can_edit:
+          type: boolean
+        can_pay:
+          type: boolean
+        can_reverse:
+          type: boolean
+        can_decide:
+          type: boolean
+      required:
+      - amount
+      - can_decide
+      - can_edit
+      - can_pay
+      - can_reverse
+      - category_id
+      - category_name
+      - competence
+      - decided_by_name
+      - description
+      - document_number
+      - due_date
+      - id
+      - is_overdue
+      - paid_amount
+      - paid_on
+      - requested_by_name
+      - sequence
+      - series_count
+      - series_total
+      - status
+      - status_reason
+      - supplier_id
+      - supplier_name
+      - unit_id
+      - unit_name
+    PayableCancel:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 1000
+        include_next:
+          type: boolean
+          default: false
+          description: Cancela também as seguintes do lançamento
+      required:
+      - reason
+    PayableDecision:
+      type: object
+      properties:
+        approve:
+          type: boolean
+        expected_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Total do lançamento mostrado na tela
+        reason:
+          type: string
+          default: ''
+          maxLength: 1000
+      required:
+      - approve
+      - expected_total
+    PayableInput:
+      type: object
+      properties:
+        unit_id:
+          type: string
+          format: uuid
+        supplier_id:
+          type: string
+          format: uuid
+        category_id:
+          type: string
+          format: uuid
+        description:
+          type: string
+          maxLength: 200
+        document_number:
+          type: string
+          default: ''
+          maxLength: 60
+        competence:
+          type: string
+          format: date
+          nullable: true
+          description: Mês da despesa; o do vencimento, se vazio
+        due_date:
+          type: string
+          format: date
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        confirm_duplicate:
+          type: boolean
+          default: false
+        count:
+          type: integer
+          maximum: 24
+          minimum: 1
+          default: 1
+        mode:
+          allOf:
+          - $ref: '#/components/schemas/ModeEnum'
+          default: repeat
+      required:
+      - amount
+      - category_id
+      - description
+      - due_date
+      - supplier_id
+      - unit_id
+    PayableLimit:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        approval_limit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Acima deste total, a Direção aprova
+      required:
+      - approval_limit
+      - id
+      - name
+    PayableOptions:
+      type: object
+      properties:
+        units:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayableLimit'
+        suppliers:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinanceOption'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinanceOption'
+      required:
+      - categories
+      - suppliers
+      - units
+    PayablePage:
+      type: object
+      description: Página de contas, com os totais do filtro inteiro.
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payable'
+        totals:
+          $ref: '#/components/schemas/PayableTotals'
+        units:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinanceOption'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinanceOption'
+      required:
+      - categories
+      - count
+      - next
+      - previous
+      - results
+      - totals
+      - units
+    PayablePayment:
+      type: object
+      properties:
+        paid_on:
+          type: string
+          format: date
+        method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        expected_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        discount_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          default: '0.00'
+        charges_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          default: '0.00'
+        note:
+          type: string
+          default: ''
+          maxLength: 1000
+      required:
+      - expected_amount
+      - method
+      - paid_on
+    PayableReversal:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 1000
+      required:
+      - reason
+    PayableStatusEnum:
+      enum:
+      - pending
+      - open
+      - paid
+      - rejected
+      - cancelled
+      type: string
+      description: |-
+        * `pending` - Aguardando aprovação
+        * `open` - A pagar
+        * `paid` - Paga
+        * `rejected` - Recusada
+        * `cancelled` - Cancelada
+    PayableTotals:
+      type: object
+      properties:
+        unpaid_count:
+          type: integer
+        unpaid_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        overdue_count:
+          type: integer
+        overdue_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        pending_count:
+          type: integer
+        pending_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - overdue_amount
+      - overdue_count
+      - pending_amount
+      - pending_count
+      - unpaid_amount
+      - unpaid_count
+    PayableUpdate:
+      type: object
+      properties:
+        unit_id:
+          type: string
+          format: uuid
+        supplier_id:
+          type: string
+          format: uuid
+        category_id:
+          type: string
+          format: uuid
+        description:
+          type: string
+          maxLength: 200
+        document_number:
+          type: string
+          default: ''
+          maxLength: 60
+        competence:
+          type: string
+          format: date
+          nullable: true
+          description: Mês da despesa; o do vencimento, se vazio
+        due_date:
+          type: string
+          format: date
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        confirm_duplicate:
+          type: boolean
+          default: false
+      required:
+      - amount
+      - category_id
+      - description
+      - due_date
+      - supplier_id
+      - unit_id
     PaymentInput:
       type: object
       properties:
@@ -21089,6 +22079,66 @@ components:
           default: true
       required:
       - code
+      - name
+    Supplier:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 150
+        document:
+          type: string
+          default: ''
+          description: CNPJ ou CPF
+          maxLength: 20
+        email:
+          type: string
+          format: email
+          default: ''
+        phone:
+          type: string
+          default: ''
+          maxLength: 20
+        note:
+          type: string
+          default: ''
+          maxLength: 500
+        is_active:
+          type: boolean
+          default: true
+        id:
+          type: string
+          format: uuid
+      required:
+      - id
+      - name
+    SupplierInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 150
+        document:
+          type: string
+          default: ''
+          description: CNPJ ou CPF
+          maxLength: 20
+        email:
+          type: string
+          format: email
+          default: ''
+        phone:
+          type: string
+          default: ''
+          maxLength: 20
+        note:
+          type: string
+          default: ''
+          maxLength: 500
+        is_active:
+          type: boolean
+          default: true
+      required:
       - name
     SupportGrant:
       type: object

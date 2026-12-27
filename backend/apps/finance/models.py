@@ -506,3 +506,127 @@ class DunningNotice(BaseModel):
             ),
         ]  # fmt: skip
         indexes = [models.Index(fields=["sent_on"], name="dunning_notice_day_idx")]
+
+
+class Supplier(BaseModel):
+    """Fornecedor ou prestador. Vale para a escola inteira (RF-FIN-010, ADR-0052). Não guarda dados bancários."""
+
+    name = models.CharField(max_length=150, db_comment="Nome ou razão social")
+    document = models.CharField(max_length=14, blank=True, db_comment="CNPJ ou CPF, sem máscara")
+    email = models.EmailField(blank=True, db_comment="E-mail de contato")
+    phone = models.CharField(max_length=20, blank=True, db_comment="Telefone de contato")
+    note = models.CharField(max_length=500, blank=True, db_comment="Observação")
+    is_active = models.BooleanField(default=True, db_comment="Disponível para novas contas")
+
+    # Pode ser pessoa física: tratado como dado pessoal sempre.
+    PERSONAL_DATA: ClassVar[dict[str, D]] = {
+        "name": D.PERSONAL, "document": D.PERSONAL, "email": D.PERSONAL, "phone": D.PERSONAL, "note": D.PERSONAL,
+        "is_active": D.NON_PERSONAL,
+    }  # fmt: skip
+
+    class Meta:
+        db_table = "finance_supplier"
+        db_table_comment = "Fornecedores e prestadores"
+        verbose_name = "fornecedor"
+        ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(fields=["document"], condition=~Q(document=""), name="supplier_document_uniq"),
+        ]
+
+
+class ExpenseCategory(BaseModel):
+    """Categoria de despesa (aluguel, energia, material). Vale para a escola inteira."""
+
+    name = models.CharField(max_length=80, unique=True, db_comment="Nome da categoria")
+    is_active = models.BooleanField(default=True, db_comment="Disponível para novas contas")
+
+    class Meta:
+        db_table = "finance_expense_category"
+        db_table_comment = "Categorias de despesa"
+        verbose_name = "categoria de despesa"
+        ordering = ["name"]
+
+
+class Payable(BaseModel):
+    """Conta a pagar (RF-FIN-010, ADR-0052). "Vencida" é calculada, como na parcela."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Aguardando aprovação"
+        OPEN = "open", "A pagar"
+        PAID = "paid", "Paga"
+        REJECTED = "rejected", "Recusada"
+        CANCELLED = "cancelled", "Cancelada"
+
+    unit_id = models.UUIDField(db_index=True, db_comment="institution.Unit que assume a despesa")
+    supplier = models.ForeignKey(Supplier, on_delete=models.PROTECT, related_name="payables", db_comment="Fornecedor")
+    category = models.ForeignKey(
+        ExpenseCategory, on_delete=models.PROTECT, related_name="payables", db_comment="Categoria de despesa"
+    )
+    description = models.CharField(max_length=200, db_comment="Do que se trata")
+    document_number = models.CharField(max_length=60, blank=True, db_comment="Número da nota ou do boleto")
+    competence = models.DateField(db_comment="Mês da despesa (dia 1)")
+    due_date = models.DateField(db_comment="Vencimento")
+    amount = models.DecimalField(max_digits=12, decimal_places=2, db_comment="Valor da conta")
+    status = models.CharField(max_length=10, choices=Status.choices, db_comment="Situação")
+    series_id = models.UUIDField(db_index=True, db_comment="Contas lançadas juntas; a decisão vale para todas")
+    sequence = models.PositiveSmallIntegerField(default=1, db_comment="Número da conta no lançamento")
+    series_count = models.PositiveSmallIntegerField(default=1, db_comment="Quantas contas o lançamento gerou")
+    requested_by = models.UUIDField(db_comment="identity.User que lançou ou mudou o valor")
+    decided_by = models.UUIDField(null=True, blank=True, db_comment="identity.User que aprovou ou recusou")
+    decided_at = models.DateTimeField(null=True, blank=True, db_comment="Momento da decisão")
+    status_reason = models.CharField(max_length=1000, blank=True, db_comment="Motivo da recusa ou do cancelamento")
+
+    PERSONAL_DATA: ClassVar[dict[str, D]] = {
+        "supplier": D.PERSONAL, "description": D.PERSONAL, "requested_by": D.PERSONAL, "decided_by": D.PERSONAL,
+        "status_reason": D.PERSONAL, "unit_id": D.NON_PERSONAL, "category": D.NON_PERSONAL,
+        "document_number": D.NON_PERSONAL,
+        "competence": D.NON_PERSONAL, "due_date": D.NON_PERSONAL, "amount": D.NON_PERSONAL, "status": D.NON_PERSONAL,
+        "series_id": D.NON_PERSONAL, "sequence": D.NON_PERSONAL, "series_count": D.NON_PERSONAL,
+        "decided_at": D.NON_PERSONAL,
+    }  # fmt: skip
+
+    class Meta:
+        db_table = "finance_payable"
+        db_table_comment = "Contas a pagar"
+        verbose_name = "conta a pagar"
+        ordering = ["due_date", "created_at"]
+        constraints = [
+            models.CheckConstraint(condition=Q(amount__gt=0), name="payable_amount_positive"),
+            models.UniqueConstraint(fields=["series_id", "sequence"], name="payable_series_uniq"),
+        ]
+        indexes = [models.Index(fields=["status", "due_date"], name="payable_status_due_idx")]
+
+
+class PayablePayment(BaseModel):
+    """Pagamento de uma conta ou o estorno dele. Lançamentos nunca são alterados (RN-FIN-007)."""
+
+    payable = models.ForeignKey(Payable, on_delete=models.PROTECT, related_name="payments", db_comment="Conta")
+    reverses = models.OneToOneField(
+        "self", on_delete=models.PROTECT, null=True, blank=True, related_name="reversal",
+        db_comment="Pagamento estornado; vazio nos pagamentos",
+    )  # fmt: skip
+    paid_on = models.DateField(db_index=True, db_comment="Data do pagamento ou do estorno")
+    method = models.CharField(max_length=10, choices=Payment.Method.choices, db_comment="Forma de pagamento")
+    discount_amount = models.DecimalField(max_digits=12, decimal_places=2, db_comment="Desconto obtido")
+    charges_amount = models.DecimalField(max_digits=12, decimal_places=2, db_comment="Multa e juros pagos")
+    amount = models.DecimalField(max_digits=12, decimal_places=2, db_comment="Total pago; negativo no estorno")
+    note = models.CharField(max_length=1000, blank=True, db_comment="Observação ou motivo do estorno")
+    recorded_by = models.UUIDField(db_comment="identity.User")
+
+    PERSONAL_DATA: ClassVar[dict[str, D]] = {
+        "note": D.PERSONAL, "recorded_by": D.PERSONAL, "payable": D.NON_PERSONAL, "reverses": D.NON_PERSONAL,
+        "paid_on": D.NON_PERSONAL, "method": D.NON_PERSONAL, "discount_amount": D.NON_PERSONAL,
+        "charges_amount": D.NON_PERSONAL, "amount": D.NON_PERSONAL,
+    }  # fmt: skip
+
+    class Meta:
+        db_table = "finance_payable_payment"
+        db_table_comment = "Pagamentos e estornos das contas a pagar"
+        verbose_name = "pagamento de conta"
+        ordering = ["created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(reverses__isnull=True, amount__gt=0) | Q(reverses__isnull=False, amount__lt=0),
+                name="payable_payment_sign",
+            ),
+        ]

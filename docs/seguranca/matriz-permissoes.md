@@ -72,7 +72,7 @@ Situação em C3.1. Os documentos de pessoas não têm permissão própria: o la
 
 **Meus dados no portal (C8.1):** não há permissão de perfil para a família; valem a própria pessoa e o responsável legal do menor. A fila de alterações pedidas usa `people.person.manage`. Como o cadastro é único (RN-CAD-008), a fila não é separada por unidade. Sem `people.identity.view`, CPF e RG saem mascarados. **A VALIDAR** com o Product Owner.
 
-**Relatórios (C7.2):** exportar exige a permissão de exportação do módulo **e** a da consulta, na mesma unidade. `enrollment.report.export` exporta a lista de alunos (Direção e Secretaria); `academic.report.export`, frequência e atas de notas (Direção, Supervisão e Secretaria); `finance.report.export`, inadimplência e parcelas (Direção e Financeiro). A Direção não consulta parcelas e, por isso, exporta só a inadimplência. As três são sensíveis. Distribuição **A VALIDAR**.
+**Relatórios (C7.2):** exportar exige a permissão de exportação do módulo **e** a da consulta, na mesma unidade. `enrollment.report.export` exporta a lista de alunos (Direção e Secretaria); `academic.report.export`, frequência e atas de notas (Direção, Supervisão e Secretaria); `finance.report.export`, inadimplência, parcelas e contas a pagar (Direção e Financeiro). A Direção não consulta parcelas e, por isso, não as exporta. As três são sensíveis. Distribuição **A VALIDAR**.
 
 **Privacidade (`privacy`, C7.1):** `privacy.request.manage` atende os pedidos dos titulares; `privacy.consent.manage` publica termos e revoga consentimentos. Cabem ao perfil Encarregado de dados, que também consulta e anonimiza pessoas, e ao Administrador. Só valem com o perfil em todas as unidades (403 `unit_out_of_scope`). O relatório do titular traz dados de saúde. No portal não há permissão: valem o próprio titular e o responsável legal do menor. Distribuição **A VALIDAR (DPO)**.
 
@@ -99,6 +99,8 @@ São `Group` do Django no schema public e são atribuídos pelo superusuário. T
 O superusuário do Django (`is_superuser`) recebe todas as permissões da plataforma.
 
 **Comunicação (`communication`, C3.1):** Direção e Secretaria redigem, publicam e acompanham comunicados, no escopo de unidade da atribuição: um comunicado só é visível a quem tem a permissão em todas as unidades do público, e o público "todas as unidades" exige escopo global. A Direção mantém os modelos de mensagem. A caixa de entrada (`/inbox/`) e as preferências (`/preferences/`) não exigem permissão: valem para o próprio usuário. Tudo exige o módulo `communication` contratado. Distribuição **A VALIDAR**.
+
+**Contas a pagar (`finance`, C10.1):** `finance.payable.view` consulta contas e fornecedores e `finance.cashflow.view`, o fluxo de caixa (Direção e Financeiro); `finance.payable.manage` lança, altera, cancela, paga e estorna (Financeiro); `finance.payable.approve` decide as que passam do limite (Direção). Quem lançou não aprova, inclusive o Administrador. Distribuição **A VALIDAR**.
 
 **Inadimplência e régua (`finance`, C6.4):** `finance.delinquency.view` consulta quem está em atraso (perfis Direção e Financeiro); `finance.dunning.manage` configura a régua e envia lembretes (Financeiro). Na importação, `imports.balance.manage` traz saldos em aberto (Financeiro) e `imports.enrollment.manage` traz matrículas em vigor (só o Administrador, porque dispensa documentos e contrato, ADR-0050); a Secretaria importa só cadastros. Distribuição **A VALIDAR**.
 
