@@ -10,6 +10,7 @@ O tempo é de uma requisição por vez: mostra o custo de cada tela, não a capa
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import re
 import sys
@@ -205,6 +206,9 @@ def main() -> None:
         ids = contexts()
     paths, skipped = targets(ids)
     clients = {role: login(role) for role in ROLES}
+    # Como o servidor de produção faz ao subir (gunicorn.conf.py): a coleta de lixo não entra na medida.
+    gc.collect()
+    gc.freeze()
     rows = [measure(clients, p, options.sql) for p in paths if re.search(options.only, p)]
     names = {value: f"{{{key}}}" for key, value in ids.items() if len(value) == 36}
     for row in rows:

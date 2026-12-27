@@ -27,7 +27,7 @@ export async function ChartsSection({ academic, finance, enrollment }: ChartsAcc
   const failed = [charts, months, recent].some((r) => r && !r.ok);
   return (
     <section aria-label="Gráficos" className="flex flex-col gap-2">
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2 min-[112.5rem]:grid-cols-4">
         {charts?.ok && <PerformanceChart data={charts.data.performance} />}
         {months?.ok && <RevenueChart rows={months.data} />}
         {charts?.ok && <AttendanceChart data={charts.data.attendance} />}
@@ -45,9 +45,9 @@ export async function ChartsSection({ academic, finance, enrollment }: ChartsAcc
 export function ChartsLoading() {
   return (
     <LoadingRegion label="Carregando os gráficos">
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Skeleton className="h-80" />
-        <Skeleton className="h-80" />
+      <div className="grid gap-6 lg:grid-cols-2 min-[112.5rem]:grid-cols-4">
+        <Skeleton className="h-72" />
+        <Skeleton className="h-72" />
       </div>
     </LoadingRegion>
   );

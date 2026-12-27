@@ -80,13 +80,20 @@ class StageInfo:
 
 def period_stages(period_id: uuid.UUID) -> list[StageInfo]:
     """Etapas do período, em ordem."""
-    return [
-        StageInfo(
-            g.id, g.sequence, g.name, g.start_date, g.end_date, g.entry_deadline,
-            g.status == GradingPeriod.Status.CLOSED, g.is_final_assessment,
-        )
-        for g in GradingPeriod.objects.filter(academic_period_id=period_id).order_by("sequence")
-    ]  # fmt: skip
+    return stages_by_period([period_id])[period_id]
+
+
+def stages_by_period(period_ids: Any) -> dict[uuid.UUID, list[StageInfo]]:
+    """Etapas de vários períodos, em uma consulta. Todo período pedido aparece, mesmo sem etapas."""
+    out: dict[uuid.UUID, list[StageInfo]] = {p: [] for p in period_ids}
+    for g in GradingPeriod.objects.filter(academic_period_id__in=list(out)).order_by("sequence"):
+        out[g.academic_period_id].append(
+            StageInfo(
+                g.id, g.sequence, g.name, g.start_date, g.end_date, g.entry_deadline,
+                g.status == GradingPeriod.Status.CLOSED, g.is_final_assessment,
+            )
+        )  # fmt: skip
+    return out
 
 
 def period_school_dates(period_id: uuid.UUID) -> set[date]:

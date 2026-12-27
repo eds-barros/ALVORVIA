@@ -16,9 +16,9 @@ from django.utils import timezone
 from apps.academic import grading, results, schemes
 from apps.academic.frequency import ZERO, Tally
 from apps.academic.models import Attendance, AttendanceAlert, ClassResult, Lesson, StageResult
-from apps.curriculum.interfaces import SectionInfo, class_groups_for, sections_in
+from apps.curriculum.interfaces import SectionInfo, class_groups_query, sections_in
 from apps.enrollment.interfaces import active_members
-from apps.institution.interfaces import period_stages, running_periods
+from apps.institution.interfaces import period_stages, running_periods, stages_by_period
 
 ALERT_DAYS = 7
 
@@ -28,23 +28,25 @@ def overview(unit_ids: set[uuid.UUID]) -> dict[str, int]:
     today = timezone.localdate()
     periods = [p for p in running_periods() if p.unit_id in unit_ids]
     sections = sections_in(list(unit_ids), [p.id for p in periods])
-    stages = grading.default_stages(sections)
-    closed = grading.closed_sections(stages)
-    groups = [g for p in periods for g in class_groups_for(p.unit_id, p.id)]
-    found = dict(
-        ClassResult.objects.filter(class_group_id__in=[g.id for g in groups]).values_list("class_group_id", "status")
+    # Uma leitura dos diários fechados serve às três contagens: é a consulta mais cara do resumo.
+    closed = grading.closed_pairs(st.id for found in stages_by_period([p.id for p in periods]).values() for st in found)
+    stages = grading.default_stages(sections, closed)
+    groups = dict(
+        class_groups_query()
+        .filter(academic_period_id__in=[p.id for p in periods])
+        .values_list("id", "academic_period_id")
     )
+    found = dict(ClassResult.objects.filter(class_group_id__in=list(groups)).values_list("class_group_id", "status"))
     states = Counter(found.values())
-    waiting = [g for g in groups if found.get(g.id, ClassResult.Status.OPEN) == ClassResult.Status.OPEN]
-    waiting_ids = {g.id for g in waiting}
-    pending = results.pending_by_group(waiting, [x for x in sections if x.class_group_id in waiting_ids])
+    waiting = {g: p for g, p in groups.items() if found.get(g, ClassResult.Status.OPEN) == ClassResult.Status.OPEN}
+    pending = results.pending_by_period(waiting, [x for x in sections if x.class_group_id in waiting], closed)
     alerts = AttendanceAlert.objects.filter(unit_id__in=unit_ids, created_at__date__gte=today - timedelta(ALERT_DAYS))
     return {
         "lessons_pending": Lesson.objects.filter(
             section_id__in=[x.id for x in sections], date__lte=today, attendance_taken_at__isnull=True
         ).count(),
         "students_flagged": alerts.values("enrollment_id").distinct().count(),
-        "closings_overdue": sum(today > st.entry_deadline and x not in closed for x, st in stages.items()),
+        "closings_overdue": sum(today > st.entry_deadline and (x, st.id) not in closed for x, st in stages.items()),
         "results_to_compute": sum(not items for items in pending.values()),
         "results_to_publish": states[ClassResult.Status.COMPUTED],
     }

@@ -33,7 +33,7 @@ from apps.core.events import DomainEvent, publish
 from apps.core.exceptions import ConflictError, NotFoundError, PermissionDeniedError
 from apps.curriculum.interfaces import ClassGroupInfo, SectionInfo, class_group_info, section_infos, sections_in
 from apps.enrollment.interfaces import EnrollmentInfo, SectionMember, class_enrollments, enrollment_members
-from apps.institution.interfaces import StageInfo, period_info, period_stages, resolve_parameter
+from apps.institution.interfaces import StageInfo, period_info, period_stages, resolve_parameter, stages_by_period
 
 Kind = GradingScheme.Kind
 Status = ClassResult.Status
@@ -86,17 +86,27 @@ def pending(group: ClassGroupInfo) -> list[str]:
 
 def pending_by_group(groups: list[ClassGroupInfo], sections: list[SectionInfo]) -> dict[uuid.UUID, list[str]]:
     """O mesmo que ``pending`` para várias turmas, com o número de consultas independente de quantas são."""
+    return pending_by_period({g.id: g.academic_period_id for g in groups}, sections)
+
+
+def pending_by_period(
+    groups: dict[uuid.UUID, uuid.UUID],
+    sections: list[SectionInfo],
+    closed: set[tuple[uuid.UUID, uuid.UUID]] | None = None,
+) -> dict[uuid.UUID, list[str]]:
+    """Igual, a partir só do período de cada turma. ``closed`` evita repetir a consulta dos diários fechados."""
     by_group: dict[uuid.UUID | None, list[SectionInfo]] = defaultdict(list)
     for s in sections:
         by_group[s.class_group_id].append(s)
-    closed = set(
-        DiaryClosure.objects.filter(
-            section_id__in=[s.id for s in sections], status=DiaryClosure.Status.CLOSED
-        ).values_list("section_id", "grading_period_id")
-    )
-    stages = {p: period_stages(p) for p in {g.academic_period_id for g in groups}}
+    if closed is None:
+        closed = set(
+            DiaryClosure.objects.filter(
+                section_id__in=[s.id for s in sections], status=DiaryClosure.Status.CLOSED
+            ).values_list("section_id", "grading_period_id")
+        )
+    stages = stages_by_period(set(groups.values()))
     current = schemes.schemes_for(sections)
-    return {g.id: _pending(by_group[g.id], stages[g.academic_period_id], closed, current) for g in groups}
+    return {g: _pending(by_group[g], stages[period], closed, current) for g, period in groups.items()}
 
 
 def _pending(

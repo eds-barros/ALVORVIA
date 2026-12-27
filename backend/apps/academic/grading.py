@@ -34,7 +34,7 @@ from apps.core.events import DomainEvent, publish
 from apps.core.exceptions import ConflictError, NotFoundError, PermissionDeniedError
 from apps.curriculum.interfaces import SectionInfo, lock_class_group, sections_in
 from apps.enrollment.interfaces import SectionMember, class_enrollments, section_members
-from apps.institution.interfaces import StageInfo, period_info, period_stages
+from apps.institution.interfaces import StageInfo, period_info, period_stages, stages_by_period
 
 ZERO = Decimal("0")
 REPORT_MAX = 5000
@@ -527,18 +527,26 @@ def closed_sections(stages: dict[uuid.UUID, StageInfo]) -> set[uuid.UUID]:
     return {section_id for section_id, stage_id in rows if stages[section_id].id == stage_id}
 
 
-def default_stages(sections: list[SectionInfo]) -> dict[uuid.UUID, StageInfo]:
-    """Etapa a acompanhar em cada turma: a primeira já iniciada e não fechada; senão, a última iniciada."""
+def closed_pairs(stage_ids: Iterable[uuid.UUID]) -> set[tuple[uuid.UUID, uuid.UUID]]:
+    """Pares (turma-disciplina, etapa) com o diário fechado. Filtra pelas etapas: são poucas, e as turmas, milhares."""
+    rows = DiaryClosure.objects.filter(grading_period_id__in=list(stage_ids), status=Status.CLOSED)
+    return set(rows.values_list("section_id", "grading_period_id"))
+
+
+def default_stages(
+    sections: list[SectionInfo], closed: set[tuple[uuid.UUID, uuid.UUID]] | None = None
+) -> dict[uuid.UUID, StageInfo]:
+    """Etapa a acompanhar em cada turma: a primeira já iniciada e não fechada; senão, a última iniciada.
+
+    ``closed`` evita repetir a consulta quando quem chama já leu ``closed_pairs``.
+    """
     today = timezone.localdate()
     by_period = {
-        p: [s for s in period_stages(p) if s.start_date <= today and not s.is_final_assessment]
-        for p in {x.academic_period_id for x in sections}
+        p: [s for s in found if s.start_date <= today and not s.is_final_assessment]
+        for p, found in stages_by_period({x.academic_period_id for x in sections}).items()
     }
-    closed = set(
-        DiaryClosure.objects.filter(section_id__in=[x.id for x in sections], status=Status.CLOSED).values_list(
-            "section_id", "grading_period_id"
-        )
-    )
+    if closed is None:
+        closed = closed_pairs(s.id for stages in by_period.values() for s in stages)
     out = {}
     for x in sections:
         started = by_period[x.academic_period_id]

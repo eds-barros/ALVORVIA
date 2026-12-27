@@ -44,7 +44,7 @@ export function HomeDashboard({
               // Cresce para a última linha não deixar um vão na grade.
               className={cn(
                 "bg-surface grow max-sm:basis-2/5",
-                kpis.length > 4 ? "sm:basis-60" : "sm:basis-44",
+                kpis.length > 4 ? "sm:basis-60 min-[112.5rem]:basis-52" : "sm:basis-44",
               )}
             >
               <Link

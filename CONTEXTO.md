@@ -2,7 +2,7 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-26 · C8.2 aprovado; C9.1 e gráficos do Início com busca geral implementados, aguardando aprovação; próximo: C9.2
+**Última atualização:** 2026-12-26 · C8.2 aprovado; C9.1, gráficos do Início e busca geral aprovados; C9.2 em andamento
 
 ## Etapas
 
@@ -115,11 +115,11 @@ A VALIDAR da C8.1: lista de campos críticos, inclusive o nome social, e aprova�
 
 A VALIDAR da C8.2: quais planos oferecer às famílias (Product Owner e Financeiro); vencimentos do contrato quando a efetivação demora (Jurídico).
 
-## Ciclo C9 dividido em quatro entregas (divisão proposta em 2026-12-26)
+## Ciclo C9 dividido em quatro entregas (divisão aprovada em 2026-12-27)
 
 | Entrega | Escopo | Situação |
 |---|---|---|
-| **C9.1** | Desempenho com volume: base de medição com o piloto × 3, listas paginadas, resumos do painel, consultas constantes | RNF-DES-01, RNF-DES-03 — **Aguardando aprovação** ([desempenho.md](docs/arquitetura/desempenho.md)) |
+| **C9.1** | Desempenho com volume: base de medição com o piloto × 3, listas paginadas, resumos do painel, consultas constantes | RNF-DES-01, RNF-DES-03 — **Aprovado** ([desempenho.md](docs/arquitetura/desempenho.md)) |
 | **C9.2** | Observabilidade, backup com restauração testada e runbooks de incidente | Não iniciada |
 | **C9.3** | Segurança (preparo do pentest) e testes de ponta a ponta | Não iniciada; o pentest depende de fornecedor |
 | **C9.4** | Produção, migração do legado e treinamento | Não iniciada; depende da conta AWS, da escola piloto e do AV-01 |
@@ -437,7 +437,6 @@ Resultado do C1B.2 em 2026-12-18:
 ## Próximos passos
 
 1. Respostas aos itens A VALIDAR pendentes.
-2. Aprovação da C9.1, dos gráficos do Início com a busca geral e da divisão do C9; depois, C9.2.
-   - Reduzir o tempo de `GET academic/overview/` (549 ms com 4.500 alunos; limite de 300 ms).
+2. Conclusão e aprovação da C9.2.
    - Módulos vistos na referência enviada pelo Product Owner em 2026-12-26 e ainda sem código: contas a pagar (RF-FIN-010), ocorrências (RF-EAD-002), estoque e vendas (RF-SUP-001), férias (RF-RH-003), quadro de horários e tela única de documentos pendentes. A ordem depende da decisão dele.
 3. Em **2026-12-28**, o Product Owner abre as contas de sandbox do Asaas (homologar a C6.3) e do provedor de assinatura, Clicksign ou ZapSign (escrever o adaptador real).

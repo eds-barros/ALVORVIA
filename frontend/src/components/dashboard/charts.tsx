@@ -73,8 +73,8 @@ export function PerformanceChart({ data }: { data: S["PerformanceChart"] }) {
       {data.average_pct === null ? (
         <p className="text-text-muted text-sm">Nenhuma etapa com nota foi fechada neste período.</p>
       ) : (
-        <div className="flex flex-wrap items-center gap-6">
-          <div className="relative mx-auto size-44 shrink-0">
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="relative mx-auto size-32 shrink-0">
             <svg viewBox="0 0 120 120" aria-hidden className="size-full -rotate-90">
               {shown.map((p) => (
                 <circle
@@ -94,13 +94,13 @@ export function PerformanceChart({ data }: { data: S["PerformanceChart"] }) {
               ))}
             </svg>
             <p className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="font-display text-2xl font-semibold tabular-nums">
+              <span className="font-display text-lg font-semibold tabular-nums">
                 {formatPercent(Number(data.average_pct))}
               </span>
               <span className="text-text-muted text-xs">Média geral</span>
             </p>
           </div>
-          <ul aria-label="Alunos por faixa" className="flex min-w-52 flex-1 flex-col gap-3">
+          <ul aria-label="Alunos por faixa" className="flex min-w-48 flex-1 flex-col gap-2">
             {parts.map((p) => (
               <li key={p.label} className="flex items-center gap-3 text-sm">
                 <Swatch color={p.color} />
@@ -120,7 +120,7 @@ export function PerformanceChart({ data }: { data: S["PerformanceChart"] }) {
   );
 }
 
-const PLOT = { left: 100, right: 472, top: 10, bottom: 190 };
+const PLOT = { left: 100, right: 472, top: 10, bottom: 150 };
 
 /** Barra com o topo arredondado e a base reta no eixo. */
 function bar(x: number, width: number, height: number): string {
@@ -167,9 +167,10 @@ export function RevenueChart({ rows }: { rows: S["FinanceMonth"][] }) {
             ))}
           </dl>
           <svg
-            viewBox="0 0 480 216"
+            viewBox="0 0 480 176"
             aria-hidden
-            className="w-full"
+            // Largura limitada: em tela larga, o desenho cresceria junto com o cartão.
+            className="mx-auto w-full max-w-md"
             onPointerLeave={() => setActive(null)}
           >
             {[0, 1, 2, 3, 4].map((n) => {
@@ -188,7 +189,7 @@ export function RevenueChart({ rows }: { rows: S["FinanceMonth"][] }) {
                     x={PLOT.left - 8}
                     y={y + 4}
                     textAnchor="end"
-                    className="text-[12px] max-sm:text-[17px]"
+                    className="text-[14px] max-sm:text-[17px]"
                     fill="var(--text-muted)"
                   >
                     {shortMoney((max / 4) * n)}
@@ -222,7 +223,7 @@ export function RevenueChart({ rows }: { rows: S["FinanceMonth"][] }) {
                     x={middle}
                     y={PLOT.bottom + 18}
                     textAnchor="middle"
-                    className="text-[12px] max-sm:text-[17px]"
+                    className="text-[14px] max-sm:text-[17px]"
                     fill="var(--text-muted)"
                   >
                     {p.label}
@@ -278,7 +279,7 @@ export function AttendanceChart({ data }: { data: S["AttendanceChart"] }) {
         <p className="text-text-muted text-sm">Nenhuma chamada registrada neste período.</p>
       ) : (
         <>
-          <div className="relative mx-auto w-full max-w-64">
+          <div className="relative mx-auto w-full max-w-48">
             <svg viewBox="0 0 200 108" aria-hidden className="w-full">
               <path
                 d="M20 100a80 80 0 0 1 160 0"

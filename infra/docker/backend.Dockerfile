@@ -33,4 +33,5 @@ COPY backend/ ./
 RUN DJANGO_SETTINGS_MODULE=config.settings.test python manage.py collectstatic --noinput >/dev/null
 USER app
 EXPOSE 8000
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]
+# Endereço, processos e coleta de lixo: backend/gunicorn.conf.py.
+CMD ["gunicorn", "config.wsgi:application"]

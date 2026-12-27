@@ -12,6 +12,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 - Sino no cabeçalho com os comunicados que faltam ler.
 - API: `GET academic/charts/`, `GET finance/monthly/`, `POST people/search/`; `enrollments/summary/` passa a trazer alunos e turmas ativos.
 
+### Corrigido — Início e busca geral (2026-12-27)
+
+- O cabeçalho mostrava só a lupa. Em telas largas, a busca agora aparece como um campo.
+- Os gráficos cresciam junto com a tela. Têm tamanho limitado e, em monitores largos, ficam lado a lado.
+- O resumo acadêmico do Início caiu de 549 para 228 ms (p95) com 4.500 alunos.
+
 ### Corrigido — Início no celular
 
 - O título da pendência ficava sobre o link da ação. Os indicadores agora ocupam duas colunas.

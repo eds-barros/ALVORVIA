@@ -34,7 +34,7 @@ A verificação em duas etapas pede um código do celular além da senha. Ela é
 
 ## Buscar em todo o sistema
 
-1. Toque na lupa, no alto da tela, ou pressione **Ctrl + K** no teclado.
+1. Toque no campo **Buscar**, no alto da tela, ou pressione **Ctrl + K** no teclado. No celular, toque na lupa.
 2. Digite ao menos duas letras do nome. Também vale o RA, o CPF completo ou o nome da turma.
 3. Escolha o resultado: aluno, responsável, pessoa da equipe, turma ou página do sistema.
 
