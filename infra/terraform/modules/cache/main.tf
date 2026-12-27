@@ -71,6 +71,11 @@ resource "aws_elasticache_replication_group" "this" {
   apply_immediately          = false
 }
 
+output "primary_cluster_id" {
+  description = "Primeiro nó do grupo, usado nos alarmes."
+  value       = "${var.name}-001"
+}
+
 output "primary_endpoint" {
   value = aws_elasticache_replication_group.this.primary_endpoint_address
 }

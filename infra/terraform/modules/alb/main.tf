@@ -428,6 +428,17 @@ output "webhook_path_patterns" {
   value       = flatten([for c in aws_lb_listener_rule.webhooks.condition : [for p in c.path_pattern : p.values]])
 }
 
+output "arn_suffix" {
+  value = aws_lb.this.arn_suffix
+}
+
+output "target_group_arn_suffixes" {
+  value = {
+    api = aws_lb_target_group.api.arn_suffix
+    web = aws_lb_target_group.web.arn_suffix
+  }
+}
+
 output "https_listener_arn" {
   value = aws_lb_listener.https.arn
 }

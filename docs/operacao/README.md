@@ -1,0 +1,32 @@
+# Operação
+
+Guias para quem mantém o ALVORVIA no ar. Os comandos AWS usam `<amb>` para `dev`, `staging` ou `prod`.
+
+| Documento | Quando usar |
+|---|---|
+| [monitoramento.md](monitoramento.md) | Chegou um alarme, ou é preciso saber se o sistema está bem |
+| [incidentes.md](incidentes.md) | Algo parou, está lento ou houve suspeita de vazamento |
+| [backup-e-restauracao.md](backup-e-restauracao.md) | Recuperar dados, ou fazer o teste trimestral |
+| [rotacao-de-chaves.md](rotacao-de-chaves.md) | Trocar uma chave, por rotina ou por suspeita de exposição |
+
+## Gravidade
+
+| Nível | Situação | Primeira resposta | Quem é avisado |
+|---|---|---|---|
+| **S1** | Sistema fora para todas as escolas, perda de dados ou suspeita de vazamento | 15 min | Plantão, liderança técnica e, em vazamento, DPO e Jurídico |
+| **S2** | Uma escola parada, ou uma função essencial fora (login, chamada, cobrança) | 1 h | Plantão |
+| **S3** | Função secundária com falha ou lentidão com alternativa | Próximo dia útil | Equipe responsável |
+
+Prazos, escala de plantão e contatos são **A VALIDAR** com o Product Owner antes do go-live. Os nomes e telefones ficam fora do repositório.
+
+## Papéis no incidente
+
+- **Coordenação:** decide, registra a linha do tempo e define o próximo aviso.
+- **Execução:** investiga e aplica a correção. Uma pessoa altera o ambiente por vez.
+- **Comunicação:** avisa as escolas. Diz o que não funciona e quando sai o próximo aviso, sem supor a causa.
+
+Em equipe pequena, uma pessoa pode acumular papéis. A coordenação sempre tem um nome definido.
+
+## Depois do incidente
+
+Em até cinco dias úteis, registre: linha do tempo, impacto (escolas e duração), causa, o que ajudou, o que atrasou e as ações com responsável e prazo. O texto trata do sistema, não de culpados.

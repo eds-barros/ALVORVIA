@@ -59,20 +59,32 @@ def _redact(value: Any, depth: int = 0) -> Any:
         return [_redact(v, depth + 1) for v in value]
     if isinstance(value, str):
         return _mask_text(value)
-    return value
+    if value is None or isinstance(value, bool | int | float):
+        return value
+    # Outros objetos vão ao JSON pelo ``repr``: mascarar antes, ou o conteúdo deles escaparia das regras.
+    return _mask_text(repr(value))
 
 
 def redact_pii(_: Any, __: str, event_dict: MutableMapping[str, Any]) -> MutableMapping[str, Any]:
     """Processor do structlog que mascara chaves sensíveis, CPF e e-mail em qualquer campo."""
     return {
-        key: (REDACTED if any(p in key.lower() for p in REDACTED_KEY_PARTS) else _redact(value))
+        key: value  # ``_record`` e afins são do structlog e saem antes do JSON
+        if key.startswith("_")
+        else (REDACTED if any(p in key.lower() for p in REDACTED_KEY_PARTS) else _redact(value))
         for key, value in event_dict.items()
     }
+
+
+def drop_request(_: Any, __: str, event_dict: MutableMapping[str, Any]) -> MutableMapping[str, Any]:
+    """Tira a requisição que o Django anexa a erros 4xx e 5xx: ela traz a URL com a busca digitada (nomes)."""
+    event_dict.pop("request", None)
+    return event_dict
 
 
 def add_request_context(_: Any, __: str, event_dict: MutableMapping[str, Any]) -> MutableMapping[str, Any]:
     """Acrescenta request_id, correlation_id, ator e schema do tenant."""
     from apps.core.context import get_context
+    from apps.core.telemetry import current_trace_id
 
     ctx = get_context()
     event_dict.setdefault("request_id", ctx.request_id)
@@ -80,6 +92,8 @@ def add_request_context(_: Any, __: str, event_dict: MutableMapping[str, Any]) -
         event_dict.setdefault("correlation_id", ctx.correlation_id)
     if ctx.actor_id:
         event_dict.setdefault("actor_id", str(ctx.actor_id))
+    if trace_id := current_trace_id():
+        event_dict.setdefault("trace_id", trace_id)
     try:
         from django.db import connection
 
@@ -100,7 +114,7 @@ SHARED_PROCESSORS: list[Processor] = [
 ]
 
 #: Usado pelo ``ProcessorFormatter`` para registros do ``logging`` padrão (Django, Celery).
-FOREIGN_PRE_CHAIN: list[Processor] = [structlog.stdlib.ExtraAdder(), *SHARED_PROCESSORS]
+FOREIGN_PRE_CHAIN: list[Processor] = [structlog.stdlib.ExtraAdder(), drop_request, *SHARED_PROCESSORS]
 
 FORMATTER_PROCESSORS: list[Processor] = [
     structlog.stdlib.ProcessorFormatter.remove_processors_meta,

@@ -9,7 +9,8 @@ from typing import Any
 
 bind = "0.0.0.0:8000"
 workers = int(os.environ.get("WEB_CONCURRENCY", "3"))
-accesslog = "-"
+# Sem o log de acesso próprio: ele grava a URL com a busca digitada e o IP. A linha ``http_request`` o substitui.
+accesslog = None
 
 
 def freeze_startup_objects() -> None:
@@ -28,4 +29,7 @@ def freeze_startup_objects() -> None:
 
 
 def post_worker_init(worker: Any) -> None:
+    from apps.core import telemetry
+
+    telemetry.configure()
     freeze_startup_objects()

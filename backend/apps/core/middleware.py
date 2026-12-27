@@ -11,6 +11,7 @@ import structlog
 from django.conf import settings
 from django.http import HttpRequest, HttpResponse
 
+from apps.core import telemetry
 from apps.core.api.health import healthz, readyz
 from apps.core.context import RequestContext, reset_context, set_context
 
@@ -50,8 +51,8 @@ class RequestContextMiddleware:
     """Cria o contexto de rastreabilidade da requisição e devolve ``X-Request-ID``.
 
     O ator autenticado é preenchido pela autenticação (C1B). Ao final, registra uma linha de
-    log por requisição (``http_request``: método, rota, status e duração), base para medir
-    latência e taxa de erro até a adoção de métricas dedicadas (DT-03).
+    log por requisição (``http_request``: método, rota, status e duração), lida pelos alarmes, e as
+    mesmas medidas no OpenTelemetry, quando ligado (ADR-0026).
     """
 
     def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
@@ -70,18 +71,24 @@ class RequestContextMiddleware:
         )
         token = set_context(ctx)
         started = time.perf_counter()
-        status = 500
+        method = request.method or ""
         try:
-            response = self.get_response(request)
-            status = response.status_code
+            with telemetry.http_span(method, request.headers) as trace:
+                try:
+                    response = self.get_response(request)
+                    trace.status = response.status_code
+                finally:
+                    trace.route = route_of(request)
+                    elapsed = time.perf_counter() - started
+                    _access_log.info(
+                        "http_request",
+                        method=method,
+                        route=trace.route,
+                        status=trace.status,
+                        duration_ms=round(elapsed * 1000, 1),
+                    )
+                    telemetry.record_request(method, trace.route, trace.status, elapsed)
         finally:
-            _access_log.info(
-                "http_request",
-                method=request.method,
-                route=route_of(request),
-                status=status,
-                duration_ms=round((time.perf_counter() - started) * 1000, 1),
-            )
             reset_context(token)
         response["X-Request-ID"] = request_id
         return response

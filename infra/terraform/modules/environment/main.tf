@@ -57,7 +57,7 @@ locals {
 module "kms" {
   source   = "../kms"
   name     = local.name
-  purposes = ["data", "secrets", "logs"]
+  purposes = ["data", "secrets", "logs", "alerts"]
 }
 
 module "network" {
@@ -324,6 +324,34 @@ module "web" {
     max_capacity       = var.services["web"].max_capacity
     target_cpu_percent = 60
   }
+}
+
+# ---------------------------------------------------------------- alarmes e cópias de segurança
+module "monitoring" {
+  source       = "../monitoring"
+  name         = local.name
+  kms_key_arn  = module.kms.key_arns["alerts"]
+  alert_emails = var.alert_emails
+  log_group_names = {
+    api    = module.api.log_group_name
+    worker = module.worker.log_group_name
+    beat   = module.beat.log_group_name
+  }
+  alb_arn_suffix            = module.alb.arn_suffix
+  target_group_arn_suffixes = module.alb.target_group_arn_suffixes
+  db_identifier             = module.database.identifier
+  db_max_connections        = module.database.max_connections
+  redis_cluster_id          = module.cache.primary_cluster_id
+}
+
+module "backup" {
+  source           = "../backup"
+  count            = var.backup.enabled ? 1 : 0
+  name             = local.name
+  kms_key_arn      = module.kms.key_arns["data"]
+  resource_arns    = [module.database.arn, module.storage.bucket_arn]
+  copy_vault_arn   = var.backup.copy_vault_arn
+  alerts_topic_arn = module.monitoring.alerts_topic_arn
 }
 
 # ---------------------------------------------------------------- deploy pelo GitHub Actions

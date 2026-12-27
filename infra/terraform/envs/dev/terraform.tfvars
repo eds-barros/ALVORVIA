@@ -14,6 +14,13 @@ settings = {
   log_retention_days          = 30
   create_github_oidc_provider = true
 
+  # Endereços de quem recebe os alarmes: preencher no ambiente, sem gravar no repositório.
+  alert_emails = []
+
+  backup = {
+    enabled = false
+  }
+
   db = {
     instance_class        = "db.t4g.small"
     multi_az              = false

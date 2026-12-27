@@ -35,3 +35,15 @@ class EncryptedTextField(models.TextField):  # type: ignore[type-arg]
         if lookup_name != "isnull":
             raise TypeError(f"EncryptedTextField não suporta o filtro '{lookup_name}'.")
         return super().get_lookup(lookup_name)
+
+
+def encrypted_columns() -> list[tuple[str, str]]:
+    """Tabela e coluna de cada campo cifrado, para a troca de chave e o teste de restauração."""
+    from django.apps import apps
+
+    return sorted(
+        (model._meta.db_table, field.column)
+        for model in apps.get_models()
+        for field in model._meta.local_fields
+        if isinstance(field, EncryptedTextField)
+    )

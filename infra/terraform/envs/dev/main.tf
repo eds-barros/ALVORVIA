@@ -50,6 +50,8 @@ module "environment" {
   services                    = var.settings.services
   log_retention_days          = var.settings.log_retention_days
   create_github_oidc_provider = var.settings.create_github_oidc_provider
+  alert_emails                = var.settings.alert_emails
+  backup                      = var.settings.backup
 }
 
 output "environment" {

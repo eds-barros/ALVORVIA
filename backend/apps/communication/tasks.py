@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import timedelta
 from typing import Any
 
 import structlog
@@ -21,6 +22,13 @@ logger = structlog.get_logger(__name__)
 
 BATCH_SIZE = 200
 MAX_ATTEMPTS = 5
+STUCK_AFTER = timedelta(minutes=30)
+
+
+def stuck_emails() -> int:
+    """E-mails à espera há mais tempo do que as tentativas normais levam (relatório de saúde)."""
+    limit = timezone.now() - STUCK_AFTER
+    return EmailDelivery.objects.filter(status=EmailDelivery.Status.PENDING, created_at__lt=limit).count()
 
 
 def send_batch(limit: int = BATCH_SIZE) -> int:

@@ -60,6 +60,11 @@ mock_provider "aws" {
       arn = "arn:aws:ecs:sa-east-1:123456789012:cluster/alvorvia-test"
     }
   }
+  mock_resource "aws_sns_topic" {
+    defaults = {
+      arn = "arn:aws:sns:sa-east-1:123456789012:alvorvia-test-alertas"
+    }
+  }
   mock_resource "aws_secretsmanager_secret" {
     defaults = {
       arn = "arn:aws:secretsmanager:sa-east-1:123456789012:secret:alvorvia-test/x-AbCdEf"
@@ -131,6 +136,43 @@ run "staging_nat_por_az_e_multi_az" {
       replicas  = 1
     }
   }
+}
+
+# Os campos vêm de apps/core/health_report.py e dos módulos que registram verificações.
+run "alarmes_leem_o_relatorio_de_saude" {
+  command = plan
+
+  variables {
+    single_nat_gateway = true
+  }
+
+  assert {
+    condition     = toset(module.monitoring.health_checks) == toset(["audit_default_rows", "emails_stuck", "outbox_failed", "outbox_stuck", "probe_errors", "queue_depth"])
+    error_message = "Os alarmes devem vigiar todos os campos do relatório de saúde."
+  }
+
+  assert {
+    condition     = module.backup[0].retention_days == 35
+    error_message = "A cópia diária deve ficar 35 dias (RNF-DIS-03)."
+  }
+}
+
+run "copia_diaria_obrigatoria_fora_de_dev" {
+  command = plan
+
+  variables {
+    environment        = "staging"
+    single_nat_gateway = false
+    backup             = { enabled = false }
+    db = {
+      instance_class        = "db.t4g.medium"
+      multi_az              = true
+      backup_retention_days = 14
+      deletion_protection   = true
+    }
+  }
+
+  expect_failures = [var.backup]
 }
 
 run "retencao_minima_de_backup" {

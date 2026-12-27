@@ -125,6 +125,14 @@ def dispatch_outbox_all_tenants() -> int:
     return len(schemas)
 
 
+@shared_task(name="apps.core.tasks.report_health", ignore_result=True)
+def report_health() -> None:
+    """Relatório de saúde (beat). Os alarmes leem a linha de log e também a falta dela."""
+    from apps.core.health_report import report
+
+    report()
+
+
 def current_schema() -> str:
     """Schema corrente da conexão (diagnóstico e testes)."""
     return str(getattr(connection, "schema_name", ""))

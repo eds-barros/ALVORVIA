@@ -124,6 +124,7 @@ Os valores que vêm preenchidos são sugestões. A escola confere cada um com o 
 | Dados sensíveis | Saúde e chaves de integração cifradas no banco |
 | Auditoria | Quem fez o quê e quando; os registros não podem ser alterados |
 | Suporte | Só entra com autorização da escola, por até 72 horas, somente leitura |
+| Cópias de segurança | Previstas em produção: contínua, com guarda de 35 dias. A restauração foi testada com dados fictícios, sem diferença entre a origem e a cópia |
 | Titulares | Pedidos de acesso, correção, portabilidade e eliminação com prazo |
 
 O sistema oferece recursos para a escola atender à LGPD. A conformidade depende também dos processos, dos contratos e das decisões da escola. A avaliação jurídica desses pontos ainda está em andamento.
@@ -162,6 +163,7 @@ A medição usou uma base fictícia de 4.500 alunos em três unidades, com uma r
 | Ambiente de produção | Definido no projeto; ainda não contratado |
 | PIX e boleto | Integração com o Asaas escrita; falta homologar com uma conta de teste |
 | Assinatura eletrônica | Fluxo pronto; falta escolher e integrar o provedor. Até lá, contrato em papel |
+| Alarmes e cópias de segurança | Prontos em código; entram em uso com o ambiente de produção |
 | Teste de segurança externo | Planejado |
 | Validação jurídica | Em andamento |
 

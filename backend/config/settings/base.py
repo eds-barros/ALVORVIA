@@ -167,6 +167,8 @@ CELERY_TASK_ACKS_LATE = True
 CELERY_TASK_REJECT_ON_WORKER_LOST = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TASK_DEFAULT_QUEUE = "default"
+#: Filas somadas no relatório de saúde; as mesmas que o worker consome (``-Q``).
+CELERY_QUEUES_WATCHED = ("default", "events")
 CELERY_TASK_ROUTES = {
     "apps.core.tasks.*": {"queue": "events"},
     "apps.platform.tasks.*": {"queue": "default"},
@@ -249,6 +251,12 @@ CELERY_BEAT_SCHEDULE = {
     "imports-purge-expired": {
         "task": "apps.imports.tasks.purge_expired_all_tenants",
         "schedule": 24 * 60 * 60.0,
+    },
+    "report-health": {
+        "task": "apps.core.tasks.report_health",
+        "schedule": 5 * 60.0,
+        # Uma rodada atrasada não acumula: a seguinte traz números mais novos.
+        "options": {"expires": 5 * 60},
     },
     "ensure-audit-partitions": {
         "task": "apps.audit.tasks.ensure_audit_partitions_all_tenants",

@@ -2,14 +2,14 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-26 · C8.2 aprovado; C9.1, gráficos do Início e busca geral aprovados; C9.2 em andamento
+**Última atualização:** 2026-12-27 · C9.1, gráficos do Início e busca geral aprovados; C9.2 concluída, aguardando aprovação
 
 ## Etapas
 
 | Etapa | Situação |
 |---|---|
 | 1 Descoberta · 2 Requisitos · 3 Arquitetura · 4 Dados · 5 Roadmap · 6 Protótipos | Aprovadas (ADRs 0001–0020 aceitos) |
-| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3, C3.4, C4.1, C4.2, C4.3, C4.4, C5.1, C5.2, C5.3, C6.1, C6.2, C6.3, C6.4, C7.1, C7.2, C8.1 e C8.2 aprovados, com o novo visual, o menu por categoria e o calendário de provas (ADRs 0021 a 0047 aceitos); C9.1 aguardando aprovação |
+| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3, C3.4, C4.1, C4.2, C4.3, C4.4, C5.1, C5.2, C5.3, C6.1, C6.2, C6.3, C6.4, C7.1, C7.2, C8.1 e C8.2 aprovados, com o novo visual, o menu por categoria e o calendário de provas (ADRs 0021 a 0047 aceitos); C9.1 aprovado; C9.2 aguardando aprovação (ADR-0048 proposto) |
 | 8 Qualidade e implantação | Não iniciada |
 
 ## Ciclo C1A dividido em duas entregas
@@ -120,7 +120,7 @@ A VALIDAR da C8.2: quais planos oferecer às famílias (Product Owner e Financei
 | Entrega | Escopo | Situação |
 |---|---|---|
 | **C9.1** | Desempenho com volume: base de medição com o piloto × 3, listas paginadas, resumos do painel, consultas constantes | RNF-DES-01, RNF-DES-03 — **Aprovado** ([desempenho.md](docs/arquitetura/desempenho.md)) |
-| **C9.2** | Observabilidade, backup com restauração testada e runbooks de incidente | Não iniciada |
+| **C9.2** | Observabilidade, backup com restauração testada e runbooks de incidente | RNF-OBS-01 a 03, RNF-DIS-02/03 — **Aguardando aprovação** ([operação](docs/operacao/README.md)). RPO e RTO só podem ser medidos no RDS |
 | **C9.3** | Segurança (preparo do pentest) e testes de ponta a ponta | Não iniciada; o pentest depende de fornecedor |
 | **C9.4** | Produção, migração do legado e treinamento | Não iniciada; depende da conta AWS, da escola piloto e do AV-01 |
 
@@ -224,9 +224,8 @@ Resultado do C1B.2 em 2026-12-18:
 |---|---|---|
 | ~~DT-01~~ | Trilha de auditoria da plataforma no schema `public` | **Resolvido no C1B.1** (ADR-0024) |
 | DT-02 | Papel de banco sem `TRUNCATE` em `audit_entry` e papel separado para expurgo | Etapa 8 (Terraform/RDS) |
-| DT-03 | Métricas, tracing e captura de erros (RNF-OBS-02/03), no backend e no frontend. Proposta no ADR-0026; o log `http_request` é a medida provisória | Ciclo próprio antes da Etapa 8, após aprovar o ADR-0026 |
+| DT-03 | OpenTelemetry pronto no backend (C9.2) e desligado. Faltam o coletor ADOT, os painéis, o rastreamento no Next.js e o Sentry (DPO) | Primeiro ambiente AWS |
 | ~~DT-04~~ | Rate limiting (RNF-SEG-06) | **Resolvido no C1B.1** (throttles `auth` e `auth_sensitive`; WAF no ALB) |
-| DT-05 | Alerta para linhas na partição padrão da auditoria e para eventos `failed` no outbox | Etapa 8 (observabilidade) |
 | DT-06 | Material for MkDocs entra em fim de vida em 2027-05-05; o sucessor indicado pelo mantenedor é o Zensical | Avaliar até 2027-04 |
 | ~~DT-07~~ | Login, refresh, MFA e seleção de instituição no BFF | **Resolvido no C1B.2** (ADR-0025) |
 | DT-08 | Domínio próprio do tenant no frontend (consulta à API de domínios) | C1B ou C1C |
@@ -434,9 +433,16 @@ Resultado do C1B.2 em 2026-12-18:
 - Limite absoluto de sessão. Hoje, a sessão acaba após 12 h de inatividade e o refresh rotativo não tem teto.
 - ADR-0026: envio de erros ao Sentry (DPO), SLOs e orçamento de observabilidade. Também a disponibilidade do Managed Prometheus e do Managed Grafana em sa-east-1.
 
+## A VALIDAR (C9.2)
+
+- ADR-0048: o DPO aceita a segunda cópia em outra conta, na mesma região?
+- Prazos, conteúdo e canal do aviso de incidente à ANPD e aos titulares (DPO e Jurídico).
+- Escala de plantão, contatos e tempos de resposta; quem guarda a cópia externa das chaves; periodicidade da rotação.
+- Retenção e acesso dos logs do ALB, que guardam a URL das telas (DPO).
+
 ## Próximos passos
 
 1. Respostas aos itens A VALIDAR pendentes.
-2. Conclusão e aprovação da C9.2.
+2. Aprovação da C9.2 e do ADR-0048. Depois, C9.3.
    - Módulos vistos na referência enviada pelo Product Owner em 2026-12-26 e ainda sem código: contas a pagar (RF-FIN-010), ocorrências (RF-EAD-002), estoque e vendas (RF-SUP-001), férias (RF-RH-003), quadro de horários e tela única de documentos pendentes. A ordem depende da decisão dele.
 3. Em **2026-12-28**, o Product Owner abre as contas de sandbox do Asaas (homologar a C6.3) e do provedor de assinatura, Clicksign ou ZapSign (escrever o adaptador real).

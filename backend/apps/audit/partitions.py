@@ -56,3 +56,12 @@ def ensure_partitions(connection: BaseDatabaseWrapper, months_ahead: int, today:
                 continue
             created.append(name)
     return created
+
+
+def default_partition_rows() -> int:
+    """Linhas na partição padrão: indicam que a partição do mês não foi criada a tempo (DT-05)."""
+    from django.db import connection
+
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT count(*) FROM audit_entry_default")
+        return int(cursor.fetchone()[0])

@@ -30,3 +30,7 @@ output "deploy_role_arn" {
 output "files_bucket" {
   value = module.storage.bucket_name
 }
+
+output "alerts_topic_arn" {
+  value = module.monitoring.alerts_topic_arn
+}

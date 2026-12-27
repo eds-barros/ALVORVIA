@@ -92,3 +92,22 @@ variable "create_github_oidc_provider" {
   type    = bool
   default = true
 }
+
+variable "alert_emails" {
+  description = "Quem recebe os alarmes do ambiente."
+  type        = set(string)
+  default     = []
+}
+
+variable "backup" {
+  description = "Cópia diária em cofre próprio, com 35 dias de retenção, e cofre em outra conta (ADR-0048)."
+  type = object({
+    enabled        = bool
+    copy_vault_arn = optional(string)
+  })
+  default = { enabled = true }
+  validation {
+    condition     = var.environment == "dev" || var.backup.enabled
+    error_message = "Fora de dev, a cópia diária é obrigatória (RNF-DIS-03)."
+  }
+}

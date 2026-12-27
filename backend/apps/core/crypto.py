@@ -51,6 +51,16 @@ def rotate(token: str) -> str:
     return _fernet().rotate(token.encode("ascii")).decode("ascii")
 
 
+def uses_current_key(token: str) -> bool:
+    """Se o token foi cifrado com a primeira chave da lista."""
+    key = next(k for k in settings.FIELD_ENCRYPTION_KEYS if k)
+    try:
+        Fernet(key.encode()).decrypt(token.encode("ascii"))
+    except InvalidToken:
+        return False
+    return True
+
+
 def pii_hmac(value: str) -> str:
     """HMAC-SHA256 hexadecimal de um identificador pessoal já normalizado."""
     key = settings.PII_HMAC_KEY.encode("utf-8")

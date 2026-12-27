@@ -4,6 +4,20 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C9.2 (2026-12-27)
+
+- Relatório de saúde a cada cinco minutos e comando `health_report`: eventos, e-mails, auditoria e filas parados em qualquer escola.
+- OpenTelemetry no backend (ADR-0026), ligado por `OTEL_EXPORTER_OTLP_ENDPOINT`; `trace_id` nos logs.
+- Teste de restauração do backup em `backend/ops`, com comparação do conteúdo de todas as tabelas.
+- Comando `rotate_field_keys` para trocar a chave dos campos cifrados.
+- Terraform: módulos `monitoring` (alarmes) e `backup` (cópia diária, 35 dias, cofre com trava).
+- Guias de operação: monitoramento, incidentes, backup e rotação de chaves. ADR-0048 proposto.
+
+### Corrigido — ciclo C9.2
+
+- **Segurança:** em respostas de erro, o log guardava a URL com a busca digitada, que pode ter o nome do aluno. O log de acesso do gunicorn fazia o mesmo e foi desligado.
+- **Segurança:** o Celery trocava o formato dos logs dos workers e tirava a máscara de dados pessoais.
+
 ### Adicionado — gráficos do Início e busca geral (2026-12-26)
 
 - Início: gráficos de desempenho acadêmico (quatro faixas), previsto e recebido em seis meses, frequência média e últimas matrículas. Cada um aparece só para quem tem a permissão da tela correspondente.

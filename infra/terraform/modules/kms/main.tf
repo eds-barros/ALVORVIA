@@ -6,7 +6,7 @@ variable "name" {
 }
 
 variable "purposes" {
-  description = "Finalidades, ex.: [\"data\", \"secrets\", \"logs\"]."
+  description = "Finalidades, ex.: [\"data\", \"secrets\", \"logs\", \"alerts\"]."
   type        = set(string)
 }
 
@@ -47,12 +47,26 @@ data "aws_iam_policy_document" "key" {
   }
 }
 
+# Tópico de alarmes: quem publica precisa usar a chave. Só entra na chave "alerts".
+data "aws_iam_policy_document" "alerts" {
+  source_policy_documents = [data.aws_iam_policy_document.key.json]
+  statement {
+    sid       = "AlarmPublishers"
+    actions   = ["kms:Decrypt", "kms:GenerateDataKey*"]
+    resources = ["*"]
+    principals {
+      type        = "Service"
+      identifiers = ["cloudwatch.amazonaws.com", "backup.amazonaws.com"]
+    }
+  }
+}
+
 resource "aws_kms_key" "this" {
   for_each                = var.purposes
   description             = "${var.name} - ${each.key}"
   enable_key_rotation     = true
   deletion_window_in_days = var.deletion_window_in_days
-  policy                  = data.aws_iam_policy_document.key.json
+  policy                  = each.key == "alerts" ? data.aws_iam_policy_document.alerts.json : data.aws_iam_policy_document.key.json
 }
 
 resource "aws_kms_alias" "this" {

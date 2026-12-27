@@ -80,6 +80,8 @@ infra/terraform/
 │   ├── alb/                    # ALB, ACM, DNS, WAF, logs
 │   ├── ecs-cluster/            # cluster + namespace do Service Connect
 │   ├── ecs-service/            # serviço Fargate genérico
+│   ├── monitoring/             # tópico, métricas dos logs e alarmes (C9.2)
+│   ├── backup/                 # AWS Backup diário, 35 dias, cofre com trava (C9.2)
 │   ├── github-oidc/            # role de deploy sem chaves estáticas
 │   └── environment/            # composição de um ambiente (+ tests/)
 └── envs/
@@ -167,7 +169,7 @@ Para reduzir o custo, há três alavancas: desligar dev fora do horário (`desir
 |---|---|---|
 | Formatação | `terraform fmt -recursive -check` | Sem pendências |
 | Validação | `terraform -chdir=<raiz> init -backend=false && terraform validate` (bootstrap, dev, staging) | Válido |
-| Testes de plano | `terraform -chdir=modules/environment test` | 5 de 5 passando |
+| Testes de plano | `terraform -chdir=modules/environment test` | 5 de 5 passando (7 desde a C9.2) |
 | SAST de IaC | `checkov -d infra/terraform --config-file infra/terraform/.checkov.yaml` | 602 verificações aprovadas, 0 falhas |
 
 Os testes de plano encontraram dois defeitos, corrigidos antes da entrega:

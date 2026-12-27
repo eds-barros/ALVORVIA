@@ -38,7 +38,7 @@ Campos de alto risco — diagnóstico/CID e descrições clínicas, segredos TOT
 **Ações decorrentes**
 
 - Listar campos cifrados no dicionário de dados (Etapa 4)
-- Runbook de rotação de chaves (Etapa 8)
+- Runbook de rotação de chaves: [rotacao-de-chaves.md](../operacao/rotacao-de-chaves.md) (C9.2)
 
 ## Referências
 

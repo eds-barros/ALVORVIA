@@ -189,6 +189,18 @@ resource "aws_db_instance" "this" {
   }
 }
 
+output "arn" {
+  value = aws_db_instance.this.arn
+}
+
+output "identifier" {
+  value = aws_db_instance.this.identifier
+}
+
+output "max_connections" {
+  value = var.max_connections
+}
+
 output "endpoint" {
   value = aws_db_instance.this.address
 }
