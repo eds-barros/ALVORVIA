@@ -100,7 +100,7 @@ Em desenvolvimento: `manage.py configure_signature --schema <schema> --provider 
 | Rota | Permissão | Uso |
 |---|---|---|
 | `GET/POST enrollments/` | view / manage | Lista em páginas, com filtros (`unit_id`, `academic_period_id`, `class_group_id`, `status`, `q`) e registro |
-| `GET enrollments/summary/` | view | Pendentes de efetivação e contratos com falha no envio, para o painel de início (C9.1) |
+| `GET enrollments/summary/` | view | Pendentes de efetivação, contratos com falha no envio, alunos e turmas ativos, para o painel de início |
 | `GET enrollments/{id}/` | view | Detalhe |
 | `POST enrollments/{id}/confirm/` · `cancel/` | manage | Efetivar · cancelar com `reason` |
 | `GET enrollments/{id}/requirements/` | view | Documentos, contrato e pendências |

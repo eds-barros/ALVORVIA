@@ -46,6 +46,8 @@ Tempo p95 em milissegundos, no computador de desenvolvimento, com o mesmo banco.
 | Lista de matrículas | 312 | 33 | Página |
 | Destinatários de um comunicado | 178 | 11 | Página |
 | Resumo acadêmico do início | não existia | 176 | Contagem no banco, no lugar de três listas |
+| Gráficos acadêmicos do início | não existia | 20 | Resultado guardado por 15 minutos; o primeiro cálculo leva cerca de 2 s |
+| Previsto e recebido por mês | não existia | 145 | Soma por mês feita no banco |
 
 "Antes" devolvia a lista cortada no limite antigo; "depois" devolve uma página e o total real.
 
@@ -63,7 +65,9 @@ Tempo p95 em milissegundos, no computador de desenvolvimento, com o mesmo banco.
 | Fechamento de etapa | 318 ms | No limite: de 284 a 498 ms em seis rodadas, com mediana perto de 260 ms |
 | Inadimplência em Excel | 309 ms | No limite: de 274 a 324 ms em seis rodadas |
 
-As duas últimas precisam ser medidas de novo no staging, onde o banco não divide o computador com a aplicação.
+O primeiro cálculo dos gráficos acadêmicos soma a chamada do ano inteiro (3,6 milhões de linhas na base de medição). Por isso o resultado fica guardado por 15 minutos, por conjunto de unidades, e a página mostra o restante do Início sem esperar por ele.
+
+Fechamento de etapa e inadimplência em Excel precisam ser medidas de novo no staging, onde o banco não divide o computador com a aplicação.
 
 Limites que continuam, por serem listas curtas na prática:
 

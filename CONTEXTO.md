@@ -2,7 +2,7 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-26 · C8.2 aprovado; C9.1 implementado, aguardando aprovação; próximo: C9.2
+**Última atualização:** 2026-12-26 · C8.2 aprovado; C9.1 e gráficos do Início com busca geral implementados, aguardando aprovação; próximo: C9.2
 
 ## Etapas
 
@@ -437,5 +437,6 @@ Resultado do C1B.2 em 2026-12-18:
 ## Próximos passos
 
 1. Respostas aos itens A VALIDAR pendentes.
-2. Aprovação da C9.1 e da divisão do C9; depois, C9.2.
+2. Aprovação da C9.1, dos gráficos do Início com a busca geral e da divisão do C9; depois, C9.2.
+   - Módulos vistos na referência enviada pelo Product Owner em 2026-12-26 e ainda sem código: contas a pagar (RF-FIN-010), ocorrências (RF-EAD-002), estoque e vendas (RF-SUP-001), férias (RF-RH-003), quadro de horários e tela única de documentos pendentes. A ordem depende da decisão dele.
 3. Em **2026-12-28**, o Product Owner abre as contas de sandbox do Asaas (homologar a C6.3) e do provedor de assinatura, Clicksign ou ZapSign (escrever o adaptador real).

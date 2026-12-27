@@ -25,7 +25,7 @@ from rest_framework.views import APIView
 from apps.academic import diary, frequency
 from apps.academic.api import serializers as s
 from apps.academic.models import Attendance, AttendanceAlert, Lesson
-from apps.academic.overview import overview
+from apps.academic.overview import charts, overview
 from apps.access.interfaces import HasPermission, ModuleEnabled, can_access_unit, scope_queryset
 from apps.core.api.pagination import PAGE_PARAMS, paged, paginated_schema
 from apps.core.api.request import actor_id
@@ -414,6 +414,17 @@ class OverviewView(AcademicView):
     def get(self, request: Request) -> Response:
         units = {u for u, _ in active_units() if can_access_unit(request, VIEW, u)}
         return Response(s.AcademicOverviewSerializer(overview(units)).data)
+
+
+class ChartsView(AcademicView):
+    """Desempenho e frequência dos períodos em andamento, para os gráficos do painel de início."""
+
+    required_permission = VIEW
+
+    @extend_schema(tags=TAG, responses={200: s.AcademicChartsSerializer}, operation_id="academic_charts")
+    def get(self, request: Request) -> Response:
+        units = {u for u, _ in active_units() if can_access_unit(request, VIEW, u)}
+        return Response(s.AcademicChartsSerializer(charts(units)).data)
 
 
 class PortalFrequencyView(DiaryBaseView):

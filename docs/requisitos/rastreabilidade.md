@@ -405,3 +405,12 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | RNF-DES-01 (consultas não crescem com as linhas) | `people.selectors.with_roles`, `frequency.lesson_summaries`, `results.pending_by_group` | `test_diary_api.py::test_volume_nao_muda_as_consultas_e_painel_conta_aulas` e os dois acima |
 | RNF-DES-01 (medição com piloto × 3) | `perf/seed.py`, `perf/measure.py` | Resultado em [desempenho.md](../arquitetura/desempenho.md) |
 | Painel com contagens do servidor | `academic/overview.py`, `EnrollmentSummaryView`; `lib/dashboard.ts` | `::test_lista_completa_e_resumo_do_painel`, `test_grading_api.py::test_prazo_vencido_e_acompanhamento`, `test_results_api.py::test_apurar_recuperar_deliberar_e_publicar`; `home-dashboard.test.tsx` |
+
+## 30. Gráficos do Início e busca geral
+
+| Requisito | Implementação | Testes |
+|---|---|---|
+| Gráficos acadêmicos (antecipa parte do RF-BI-001) | `academic/overview.py::charts`; `components/dashboard/charts.tsx` | `test_diary_api.py::test_graficos_do_painel`; `charts.test.tsx` |
+| Previsto e recebido por mês (antecipa parte do RF-BI-001) | `finance/delinquency.py::monthly` | `test_dunning_api.py::test_previsto_e_recebido_por_mes`; `charts.test.tsx` |
+| Busca geral (arquitetura de informação §5) | `people/api/search.py`; `global-search.tsx` | `test_search_api.py`; `global-search.test.tsx` |
+| Sino com comunicados não lidos | `inbox-bell.tsx` | `global-search.test.tsx` |

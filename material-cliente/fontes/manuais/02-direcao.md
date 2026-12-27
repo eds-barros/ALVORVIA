@@ -17,6 +17,19 @@ O **Início** reúne o que depende de você:
 | Desconto aguardando aprovação | **Decidir** |
 | Parcelas vencidas há mais de 30 dias | **Ver responsáveis** |
 
+## Os gráficos do Início
+
+![Gráficos do Início](imagens/dir-graficos.jpg)
+
+| Gráfico | O que mostra |
+|---|---|
+| **Desempenho acadêmico** | Quantos alunos estão em cada faixa, pela média das etapas fechadas |
+| **Previsto e recebido** | O que venceu e o que foi pago em cada um dos últimos seis meses. Passe o mouse sobre um mês para ver os valores |
+| **Frequência** | A frequência média do período, com presenças, faltas e faltas justificadas em horas-aula |
+| **Últimas matrículas** | As cinco mais recentes, com a situação de cada uma |
+
+Desempenho e frequência são atualizados a cada 15 minutos.
+
 ## Aprovar ou recusar um desconto
 
 Descontos acima do limite do Financeiro só valem depois da sua aprovação. O limite padrão é 20% e pode ser alterado em **Parâmetros**.

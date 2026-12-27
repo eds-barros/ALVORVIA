@@ -15,6 +15,7 @@ App `apps.people`, no schema do tenant. Esta entrega cobre só o backend; as tel
 | Pessoa única: dados civis, documentos, nome social, contatos e endereços | `/`, `/{id}/`, `/{id}/contacts/`, `/{id}/addresses/` | RF-CAD-001 |
 | Duplicidade: CPF único (409 com a pessoa existente) e alerta por nome, nascimento e mãe, com confirmação | `POST /` com `confirm_duplicate`, `/duplicates/` | RF-CAD-002, RN-CAD-001 |
 | Busca por nome, nome social, CPF ou RA, filtrável por papel | `GET /?q=&role=` | RF-CAD-001 |
+| Busca geral do cabeçalho: alunos, responsáveis e equipe, turmas; cada grupo exige a permissão da própria tela, e a consulta por CPF é auditada | `POST /search/` | Arquitetura de informação §5 |
 | Consulta de CEP (porta `AddressLookup`, ViaCEP com cache); a falha não bloqueia o cadastro | `/address-lookup/{cep}/` | integracoes.md |
 | Aluno com RA gerado pela máscara da unidade, situação e escola anterior | `/{id}/student/`, `/students/`, `/students/{id}/` | RF-CAD-003 |
 | Responsáveis: vínculo com papéis legal, pedagógico e financeiro, restrição judicial com documento | `/students/{id}/guardians/`, `/guardianships/{id}/`, `/{id}/wards/` | RF-CAD-004, RN-CAD-004, RN-CAD-005 |

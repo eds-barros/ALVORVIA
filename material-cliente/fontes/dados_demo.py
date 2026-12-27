@@ -81,6 +81,23 @@ def requests_and_reminders() -> None:
     dunning.create_suggested()
 
 
+def spread_grades() -> None:
+    """O gerador dá a mesma média a todos; aqui cada aluno recebe a sua, para o gráfico de desempenho ter faixas.
+
+    Muda só as etapas fechadas. O resultado anual continua o do gerador.
+    """
+    from apps.academic.models import StageResult
+    from apps.enrollment.models import SectionEnrollment
+
+    grades = [D(g) for g in ("9.4", "8.1", "7.6", "6.3", "8.7", "7.2", "9.1", "5.8", "7.9", "8.4", "6.7", "7.4", "4.6")]
+    students = SectionEnrollment.objects.order_by("enrollment_id").values_list("enrollment_id", flat=True).distinct()
+    for index, grade in enumerate(grades):
+        members = SectionEnrollment.objects.filter(enrollment_id__in=list(students)[index :: len(grades)])
+        StageResult.objects.filter(section_enrollment_id__in=members.values("id"), closed_at__isnull=False).update(
+            average=grade, final_average=grade
+        )
+
+
 def enrich() -> None:  # noqa: PLR0915
     from django.utils import timezone
 
@@ -203,6 +220,7 @@ def main() -> None:
     Tenant.objects.filter(id=tenant.id).update(display_name="Colégio Horizonte", legal_name="Colégio Horizonte Ltda.")
     with tenant_context(tenant), transaction.atomic():
         enrich()
+        spread_grades()
         requests_and_reminders()
     sys.stdout.write("Escola fictícia pronta.\n")
 

@@ -8,11 +8,19 @@ from decimal import Decimal
 from typing import Any
 
 import pytest
+from django.core.cache import cache
 from django.utils import timezone
 from django_tenants.utils import schema_context
 
 from apps.academic import frequency
-from apps.academic.models import Attendance, AttendanceAlert, Lesson
+from apps.academic.models import (
+    Attendance,
+    AttendanceAlert,
+    GradingScheme,
+    GradingSchemeAssignment,
+    Lesson,
+    StageResult,
+)
 from apps.audit.models import AuditEntry
 from apps.communication.models import EmailDelivery
 from apps.core.models import OutboxEvent
@@ -358,3 +366,44 @@ def test_volume_nao_muda_as_consultas_e_painel_conta_aulas(
         api, school["tenant"], _member(school["tenant"], make_member, "secretary", school["other"])
     )
     assert set(_call(api, school, "get", "/overview/").json().values()) == {0}
+
+
+def test_graficos_do_painel(api: Any, teacher: dict[str, Any], make_member: Any) -> None:
+    """Desempenho em % da nota máxima, por aluno, e frequência em horas-aula."""
+    tenant = teacher["tenant"]
+    created = _lesson(api, teacher).json()
+    assert _take(api, teacher, created, _entry(created, "Lia Souza", "justified", "Atestado")).status_code == 200
+    with schema_context(tenant.schema_name):
+        math = Section.objects.select_related("component").get(id=teacher["math"])
+        scheme = GradingScheme.objects.create(
+            name="Até 20", kind="numeric", max_value=20, decimal_places=1, passing_grade=12, final_passing_grade=12,
+        )  # fmt: skip
+        GradingSchemeAssignment.objects.create(
+            scheme=scheme, curriculum_id=math.component.curriculum_id, level_id=None, kind="numeric"
+        )
+        stage = GradingPeriod.objects.filter(academic_period_id=teacher["period"]).earliest("sequence")
+        members = {
+            m.enrollment.student_id: m.id
+            for m in SectionEnrollment.objects.filter(section_id=math.id).select_related("enrollment")
+        }
+        for student, average, closed in (("child", 19, True), ("adult", 9, True)):
+            StageResult.objects.create(
+                section_enrollment_id=members[teacher[student]], grading_period_id=stage.id, final_average=average,
+                closed_at=timezone.now() if closed else None,
+            )  # fmt: skip
+    assert _call(api, teacher, "get", "/charts/").status_code == 403
+    teacher["host"] = _session(api, tenant, _member(tenant, make_member, "director"))
+    body = _call(api, teacher, "get", "/charts/").json()
+    # 19 de 20 = 95%; 9 de 20 = 45%.
+    assert body["performance"] == {"average_pct": "70.0", "students": 2, "bands": [1, 0, 0, 1]}
+    attendance = body["attendance"]
+    assert attendance["attendance_pct"] == "50.0" and attendance["absent"] == attendance["justified"]
+    with schema_context(tenant.schema_name):
+        StageResult.objects.update(closed_at=None)
+    # O resultado vale por 15 minutos.
+    assert _call(api, teacher, "get", "/charts/").json() == body
+    cache.clear()
+    assert _call(api, teacher, "get", "/charts/").json()["performance"]["average_pct"] is None
+    teacher["host"] = _session(api, tenant, _member(tenant, make_member, "secretary", teacher["other"]))
+    empty = _call(api, teacher, "get", "/charts/").json()
+    assert empty["performance"]["students"] == 0 and empty["attendance"]["attendance_pct"] is None

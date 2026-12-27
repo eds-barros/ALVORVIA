@@ -35,7 +35,7 @@ from apps.enrollment.adapters.signature import SignatureError
 from apps.enrollment.api import serializers as s
 from apps.enrollment.contract_text import FIELDS, validate_template
 from apps.enrollment.models import Contract, DocumentRequirement, Enrollment, SectionEnrollment
-from apps.institution.interfaces import period_info, period_names, unit_names
+from apps.institution.interfaces import period_info, period_names, running_periods, unit_names
 from apps.people.interfaces import (
     financial_guardian_options,
     matching_students,
@@ -208,8 +208,18 @@ class EnrollmentSummaryView(EnrollmentView):
     def get(self, request: Request) -> Response:
         waiting = scope_queryset(request, Enrollment.objects.filter(status=Enrollment.Status.PENDING), VIEW)
         failed = list(waiting.filter(contracts__status=Contract.Status.FAILED).values_list("id", flat=True).distinct())
+        active = scope_queryset(
+            request,
+            Enrollment.objects.filter(
+                status=Enrollment.Status.ACTIVE, academic_period_id__in=[p.id for p in running_periods()]
+            ),
+            VIEW,
+        ).aggregate(
+            active_students=Count("student_id", distinct=True),
+            active_class_groups=Count("class_group_id", distinct=True),
+        )
         body = {
-            "pending": waiting.count(), "contracts_failed": len(failed),
+            **active, "pending": waiting.count(), "contracts_failed": len(failed),
             "failed_enrollment_id": failed[0] if len(failed) == 1 else None,
         }  # fmt: skip
         return Response(s.EnrollmentSummarySerializer(body).data)

@@ -28,9 +28,19 @@ A verificação em duas etapas pede um código do celular além da senha. Ela é
 
 - **Menu à esquerda:** as áreas do sistema, agrupadas por assunto. Você vê só o que o seu perfil permite.
 - **Início:** o resumo do dia. O bloco **O que precisa da sua atenção** lista as pendências, das mais urgentes para as demais. Cada item tem um atalho para resolver.
-- **Alto da tela:** aparência e a sua conta.
+- **Alto da tela:** busca, avisos, aparência e a sua conta. O número no sino mostra quantos comunicados faltam ler.
 
 ![Tela de início com o resumo e as pendências](imagens/inicio.jpg)
+
+## Buscar em todo o sistema
+
+1. Toque na lupa, no alto da tela, ou pressione **Ctrl + K** no teclado.
+2. Digite ao menos duas letras do nome. Também vale o RA, o CPF completo ou o nome da turma.
+3. Escolha o resultado: aluno, responsável, pessoa da equipe, turma ou página do sistema.
+
+A busca mostra só o que o seu perfil permite ver.
+
+![Busca geral](imagens/busca.jpg)
 
 ## Mudar a aparência
 

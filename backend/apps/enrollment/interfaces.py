@@ -89,6 +89,13 @@ def active_enrollments(period_ids: Iterable[uuid.UUID]) -> list[EnrollmentInfo]:
     return [_info(e) for e in qs.only(*fields)]
 
 
+def active_members(section_ids: Iterable[uuid.UUID]) -> QuerySet[SectionEnrollment]:
+    """Vínculos das matrículas ativas nas turmas-disciplina, para somar no banco (subconsulta)."""
+    return SectionEnrollment.objects.filter(
+        section_id__in=list(section_ids), enrollment__status=Enrollment.Status.ACTIVE
+    )
+
+
 def class_enrollments(class_group_ids: Iterable[uuid.UUID]) -> list[EnrollmentInfo]:
     """Matrículas ativas das turmas."""
     qs = Enrollment.objects.filter(class_group_id__in=list(class_group_ids), status=Enrollment.Status.ACTIVE)

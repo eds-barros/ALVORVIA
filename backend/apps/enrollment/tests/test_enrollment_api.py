@@ -299,7 +299,8 @@ def test_lista_completa_e_resumo_do_painel(
     def summary() -> dict[str, Any]:
         return dict(api.get(f"{BASE}/enrollments/summary/", HTTP_HOST=host).json())
 
-    assert summary() == {"pending": 0, "contracts_failed": 0, "failed_enrollment_id": None}
+    none_active = {"active_students": 0, "active_class_groups": 0}
+    assert summary() == {**none_active, "pending": 0, "contracts_failed": 0, "failed_enrollment_id": None}
     first, second = fill(2)
     few = count_queries(lambda: api.get(f"{BASE}/enrollments/", HTTP_HOST=host))
     fill(28)
@@ -313,10 +314,10 @@ def test_lista_completa_e_resumo_do_painel(
             "document_sha256": "0" * 64, "signer_person_id": world["mother"], "provider": "fake", "status": "failed",
         }  # fmt: skip
         Contract.objects.create(enrollment=first, **contract)
-    assert summary() == {"pending": 30, "contracts_failed": 1, "failed_enrollment_id": str(first.id)}
+    assert summary() == {**none_active, "pending": 30, "contracts_failed": 1, "failed_enrollment_id": str(first.id)}
     with schema_context(tenant.schema_name):
         Contract.objects.create(enrollment=second, **contract)
-    assert summary() == {"pending": 30, "contracts_failed": 2, "failed_enrollment_id": None}
+    assert summary() == {**none_active, "pending": 30, "contracts_failed": 2, "failed_enrollment_id": None}
 
     other = _session(api, tenant, _member(tenant, make_member, "secretary", unit_id=world["other"]))
     assert api.get(f"{BASE}/enrollments/summary/", HTTP_HOST=other).json()["pending"] == 0

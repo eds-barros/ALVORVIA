@@ -16,6 +16,8 @@
 | BFF | `src/app/api/bff/[...path]`, `src/lib/bff/` | Encaminha para `/api/v1/`, com Bearer do cookie e `X-Tenant` |
 | Sessão | `src/lib/session.ts`, `src/app/api/auth/[action]` | Cookies `__Host-` httpOnly; login, MFA e renovação no C1B.2 ([frontend-acesso.md](frontend-acesso.md)) |
 | Áreas e navegação | `src/app/app/(backoffice)`, `app/app/professor`, `app/portal`, `app/console`; `src/lib/navigation.ts` | Menus por área, filtrados por módulo contratado e permissão; no backoffice, agrupados por categoria (`group`, `navGroups`) |
+| Busca geral e sino | `src/components/layout/global-search.tsx`, `inbox-bell.tsx` | `Ctrl+K` ou `⌘K`; espera 300 ms após a digitação e descarta resposta atrasada |
+| Gráficos do Início | `src/components/dashboard/charts.tsx`, `src/lib/charts.ts` | SVG próprio, sem biblioteca; cores `--chart-*` conferidas para daltonismo nos temas claro e escuro; números também em texto ou tabela |
 | Páginas de estado | `/login`, `/sem-permissao`, `/modulo-indisponivel`, 404, erro | Design system §5 |
 | Design system | `src/styles/globals.css` (tokens), `src/components/ui`, `src/components/layout` | Ver §4 |
 | Marca por tenant | `src/lib/brand.ts` | Contraste ≥ 4,5:1 garantido; cor recusada recebe sugestão |

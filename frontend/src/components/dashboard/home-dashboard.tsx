@@ -1,5 +1,6 @@
 import { CalendarDays, CheckCircle2, ChevronRight, ListChecks } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -17,10 +18,18 @@ export interface HomeDashboardProps {
   unavailable: string[];
   /** O perfil consulta o calendário; sem isso o bloco de eventos não aparece. */
   showEvents: boolean;
+  /** Gráficos, carregados à parte para não atrasar as pendências. */
+  charts?: ReactNode;
 }
 
 /** Painel da tela de início: o que fazer agora, indicadores e próximos eventos. */
-export function HomeDashboard({ dashboard, today, unavailable, showEvents }: HomeDashboardProps) {
+export function HomeDashboard({
+  dashboard,
+  today,
+  unavailable,
+  showEvents,
+  charts,
+}: HomeDashboardProps) {
   const { actions, kpis, upcoming } = dashboard;
   return (
     <div className="flex flex-col gap-6">
@@ -33,14 +42,17 @@ export function HomeDashboard({ dashboard, today, unavailable, showEvents }: Hom
             <li
               key={kpi.key}
               // Cresce para a última linha não deixar um vão na grade.
-              className={cn("bg-surface grow", kpis.length > 4 ? "basis-60" : "basis-44")}
+              className={cn(
+                "bg-surface grow max-sm:basis-2/5",
+                kpis.length > 4 ? "sm:basis-60" : "sm:basis-44",
+              )}
             >
               <Link
                 href={kpi.href}
-                className="hover:bg-surface-muted block h-full p-5 transition-colors focus-visible:-outline-offset-2"
+                className="hover:bg-surface-muted block h-full p-4 transition-colors focus-visible:-outline-offset-2 sm:p-5"
               >
                 <span className="text-text-muted block text-sm">{kpi.label}</span>
-                <span className="text-text font-display block py-1 text-3xl font-semibold tabular-nums">
+                <span className="text-text font-display block py-1 text-xl font-semibold tabular-nums sm:text-3xl">
                   {kpi.value}
                 </span>
                 <span className="text-text-muted block text-xs">{kpi.hint}</span>
@@ -75,13 +87,13 @@ export function HomeDashboard({ dashboard, today, unavailable, showEvents }: Hom
                     <StatusBadge tone={item.tone} className="mt-0.5 shrink-0">
                       {TONE_LABEL[item.tone]}
                     </StatusBadge>
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 max-sm:basis-2/3">
                       <p className="text-text font-medium">{item.title}</p>
                       {item.detail && <p className="text-text-muted text-sm">{item.detail}</p>}
                     </div>
                     <Link
                       href={item.href}
-                      className="text-link inline-flex items-center gap-1 text-sm font-medium hover:underline"
+                      className="text-link inline-flex items-center gap-1 text-sm font-medium hover:underline max-sm:w-full"
                     >
                       {item.cta}
                       <ChevronRight aria-hidden className="size-4" />
@@ -135,6 +147,8 @@ export function HomeDashboard({ dashboard, today, unavailable, showEvents }: Hom
           </Card>
         )}
       </div>
+
+      {charts}
 
       {unavailable.length > 0 && (
         <p role="status" className="text-text-muted text-xs">

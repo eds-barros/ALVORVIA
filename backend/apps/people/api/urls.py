@@ -3,12 +3,13 @@
 from django.urls import path
 
 from apps.people.api import my_data_views as my
-from apps.people.api import views
+from apps.people.api import search, views
 
 app_name = "people"
 
 urlpatterns = [
     path("", views.PersonListView.as_view(), name="people"),
+    path("search/", search.GlobalSearchView.as_view(), name="search"),
     path("duplicates/", views.PersonDuplicatesView.as_view(), name="duplicates"),
     path("address-lookup/<str:postal_code>/", views.AddressLookupView.as_view(), name="address-lookup"),
     path("students/", views.StudentListView.as_view(), name="students"),

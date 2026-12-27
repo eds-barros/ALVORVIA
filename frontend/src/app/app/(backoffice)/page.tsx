@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
+import { ChartsLoading, ChartsSection } from "@/components/dashboard/charts-section";
 import { HomeDashboard } from "@/components/dashboard/home-dashboard";
 import { PageHeader } from "@/components/layout/page-header";
 import { isTeacherOnly } from "@/lib/academic";
@@ -72,6 +74,7 @@ export default async function BackofficeHomePage() {
     delinquency,
     privacyRequests,
     personChanges,
+    teachers,
   ] = await Promise.all([
     load<DashboardPeriod[]>(calendar, { label: "períodos", path: "institution/periods/" }, failed),
     load<DashboardAnnouncement[]>(
@@ -142,6 +145,11 @@ export default async function BackofficeHomePage() {
       { label: "alterações cadastrais", path: "people/change-requests/summary/" },
       failed,
     ),
+    load<{ count: number }>(
+      can("people.person.view"),
+      { label: "professores", path: "people/teachers/?page_size=1" },
+      failed,
+    ),
   ]);
 
   const dashboard = buildDashboard({
@@ -160,7 +168,13 @@ export default async function BackofficeHomePage() {
     delinquency,
     privacyRequests,
     personChanges,
+    teachers: teachers?.count,
   });
+  const charts = {
+    academic: has("academic") && can("academic.diary.view"),
+    finance: has("finance") && can("finance.delinquency.view"),
+    enrollment: has("enrollment") && can("enrollment.enrollment.view"),
+  };
   const firstName = access.display_name.split(" ")[0] ?? "";
 
   return (
@@ -174,6 +188,13 @@ export default async function BackofficeHomePage() {
         today={today}
         unavailable={failed}
         showEvents={calendar}
+        charts={
+          Object.values(charts).some(Boolean) && (
+            <Suspense fallback={<ChartsLoading />}>
+              <ChartsSection {...charts} />
+            </Suspense>
+          )
+        }
       />
     </>
   );

@@ -12,11 +12,11 @@ import uuid
 from dataclasses import dataclass
 from typing import Any
 
-from django.db.models import Q, QuerySet, prefetch_related_objects
+from django.db.models import Exists, OuterRef, Q, QuerySet, prefetch_related_objects
 
 from apps.audit.interfaces import AuditAction, record
 from apps.core.exceptions import DomainError, NotFoundError
-from apps.people.models import HealthRecord, Person, SpecialNeed
+from apps.people.models import GuardianshipLink, HealthRecord, Person, SpecialNeed, Student
 
 MIN_HEALTH_REASON = 10
 _DIGITS = re.compile(r"\D")
@@ -104,3 +104,40 @@ def person_roles(person: Person) -> list[str]:
     if len(person.guardianships.all()):
         roles.append("guardian")
     return roles
+
+
+def _by_name(term: str, prefix: str = "") -> Q:
+    """Todas as palavras do termo, em qualquer ordem, no nome ou no nome social."""
+    cond = Q()
+    for word in term.split():
+        cond &= Q(**{f"{prefix}full_name__icontains": word}) | Q(**{f"{prefix}social_name__icontains": word})
+    return cond
+
+
+def full_cpf(term: str) -> str:
+    """O CPF digitado por inteiro; vazio se faltar dígito, para ninguém descobrir CPFs por partes."""
+    digits = _DIGITS.sub("", term)
+    return digits if len(digits) == 11 and not re.search(r"[^\d.\-\s]", term) else ""  # noqa: PLR2004
+
+
+def global_students(term: str) -> QuerySet[Student]:
+    """Alunos por nome, RA ou CPF completo (busca geral)."""
+    cond = _by_name(term, "person__") | Q(registration_number__iexact=term)
+    if cpf := full_cpf(term):
+        cond |= Q(person__cpf=cpf)
+    rows = Student.objects.filter(cond, person__anonymized_at__isnull=True).select_related("person")
+    return rows.order_by("person__full_name", "id")
+
+
+def global_people(term: str) -> QuerySet[Person]:
+    """Responsáveis e equipe por nome ou CPF completo (busca geral). O aluno sai em ``global_students``."""
+    cond = _by_name(term)
+    if cpf := full_cpf(term):
+        cond |= Q(cpf=cpf)
+    links = GuardianshipLink.objects.filter(guardian_id=OuterRef("id")).exclude(
+        relationship=GuardianshipLink.Relationship.SELF
+    )
+    role = Exists(links) | Q(teacher__isnull=False, teacher__deleted_at__isnull=True)
+    role |= Q(staff__isnull=False, staff__deleted_at__isnull=True)
+    rows = Person.objects.filter(cond, role, anonymized_at__isnull=True)
+    return rows.select_related("student", "teacher", "staff").order_by("full_name", "id")

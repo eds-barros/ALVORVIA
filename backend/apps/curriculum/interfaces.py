@@ -168,6 +168,11 @@ def class_groups_for(unit_id: uuid.UUID, academic_period_id: uuid.UUID) -> list[
     return [_class_group_info(g) for g in qs.exclude(status=ClassGroup.Status.CLOSED).order_by("name")]
 
 
+def class_groups_query() -> QuerySet[ClassGroup]:
+    """Turmas não encerradas, para a busca geral aplicar o escopo do usuário."""
+    return ClassGroup.objects.exclude(status=ClassGroup.Status.CLOSED)
+
+
 @dataclass(frozen=True, slots=True)
 class NamedOption:
     id: uuid.UUID

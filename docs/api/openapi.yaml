@@ -92,6 +92,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/AttendanceAlertPage'
           description: ''
+  /api/v1/academic/charts/:
+    get:
+      operationId: academic_charts
+      description: Desempenho e frequência dos períodos em andamento, para os gráficos
+        do painel de início.
+      tags:
+      - academic
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicCharts'
+          description: ''
   /api/v1/academic/closings/:
     get:
       operationId: academic_closings
@@ -6177,6 +6193,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/Installment'
           description: ''
+  /api/v1/finance/monthly/:
+    get:
+      operationId: finance_monthly
+      description: Previsto e recebido nos últimos seis meses, para o gráfico do painel
+        de início.
+      tags:
+      - finance
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FinanceMonth'
+          description: ''
   /api/v1/finance/options/:
     get:
       operationId: finance_options_retrieve
@@ -8483,6 +8517,33 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/people/search/:
+    post:
+      operationId: people_search
+      summary: Busca geral
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchTerm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SearchTerm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SearchTerm'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResult'
+          description: ''
   /api/v1/people/special-needs/{need_id}/:
     put:
       operationId: people_special_needs_update
@@ -10098,6 +10159,16 @@ paths:
           description: No response body
 components:
   schemas:
+    AcademicCharts:
+      type: object
+      properties:
+        performance:
+          $ref: '#/components/schemas/PerformanceChart'
+        attendance:
+          $ref: '#/components/schemas/AttendanceChart'
+      required:
+      - attendance
+      - performance
     AcademicDownload:
       type: object
       properties:
@@ -10681,6 +10752,34 @@ components:
       - next
       - previous
       - results
+    AttendanceChart:
+      type: object
+      properties:
+        attendance_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          nullable: true
+        given:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Horas-aula com chamada
+        absent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Faltas, inclusive justificadas
+        justified:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Faltas justificadas
+      required:
+      - absent
+      - attendance_pct
+      - given
+      - justified
     AttendanceEntry:
       type: object
       properties:
@@ -13294,6 +13393,12 @@ components:
     EnrollmentSummary:
       type: object
       properties:
+        active_students:
+          type: integer
+          description: Alunos com matrícula ativa nos períodos em andamento
+        active_class_groups:
+          type: integer
+          description: Turmas em que eles estão
         pending:
           type: integer
           description: Aguardando efetivação
@@ -13306,6 +13411,8 @@ components:
           nullable: true
           description: Preenchido quando há uma só falha
       required:
+      - active_class_groups
+      - active_students
       - contracts_failed
       - failed_enrollment_id
       - pending
@@ -13692,6 +13799,27 @@ components:
           format: uri
       required:
       - file
+    FinanceMonth:
+      type: object
+      properties:
+        month:
+          type: string
+          format: date
+          description: Primeiro dia do mês
+        expected:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Parcelas que vencem no mês, com bolsas e descontos
+        received:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Pagamentos do mês, menos estornos
+      required:
+      - expected
+      - month
+      - received
     FinanceOption:
       type: object
       properties:
@@ -13712,6 +13840,60 @@ components:
             $ref: '#/components/schemas/ReportOption'
       required:
       - units
+    FoundClassGroup:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        period_name:
+          type: string
+        unit_name:
+          type: string
+      required:
+      - id
+      - name
+      - period_name
+      - unit_name
+    FoundPerson:
+      type: object
+      properties:
+        person_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+      required:
+      - name
+      - person_id
+      - roles
+    FoundStudent:
+      type: object
+      properties:
+        person_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        registration_number:
+          type: string
+        class_group_name:
+          type: string
+          description: Turma atual; vazio sem matrícula ativa
+        unit_name:
+          type: string
+      required:
+      - class_group_name
+      - name
+      - person_id
+      - registration_number
+      - unit_name
     Gateway:
       type: object
       properties:
@@ -16361,6 +16543,27 @@ components:
       - items
       - ready_total
       - total
+    PerformanceChart:
+      type: object
+      properties:
+        average_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          nullable: true
+          description: Média dos alunos, em % da nota máxima
+        students:
+          type: integer
+          description: Alunos com nota em etapa fechada
+        bands:
+          type: array
+          items:
+            type: integer
+          description: Alunos com média a partir de 90%, 70% e 50%, e abaixo de 50%
+      required:
+      - average_pct
+      - bands
+      - students
     Period:
       type: object
       properties:
@@ -19901,6 +20104,36 @@ components:
       required:
       - assessment_id
       - section_enrollment_id
+    SearchResult:
+      type: object
+      properties:
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/FoundStudent'
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/FoundPerson'
+          description: Responsáveis, professores e funcionários
+        class_groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/FoundClassGroup'
+      required:
+      - class_groups
+      - people
+      - students
+    SearchTerm:
+      type: object
+      properties:
+        q:
+          type: string
+          description: Nome, RA, CPF completo ou turma
+          maxLength: 100
+          minLength: 2
+      required:
+      - q
     Section:
       type: object
       properties:

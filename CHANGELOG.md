@@ -4,6 +4,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — gráficos do Início e busca geral (2026-12-26)
+
+- Início: gráficos de desempenho acadêmico (quatro faixas), previsto e recebido em seis meses, frequência média e últimas matrículas. Cada um aparece só para quem tem a permissão da tela correspondente.
+- Início: indicadores de alunos matriculados, turmas com alunos e professores.
+- Busca geral no cabeçalho, também por `Ctrl+K` ou `⌘K`: alunos, responsáveis e equipe, turmas e páginas do menu.
+- Sino no cabeçalho com os comunicados que faltam ler.
+- API: `GET academic/charts/`, `GET finance/monthly/`, `POST people/search/`; `enrollments/summary/` passa a trazer alunos e turmas ativos.
+
+### Corrigido — Início no celular
+
+- O título da pendência ficava sobre o link da ação. Os indicadores agora ocupam duas colunas.
+
 ### Adicionado — ciclo C9.1 (2026-12-26)
 
 - Medição de desempenho em `backend/perf`: base com 4.500 alunos (piloto × 3) e tempo e número de consultas de cada leitura do contrato (RNF-DES-01).

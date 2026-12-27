@@ -105,3 +105,6 @@ O contexto fica na URL (`?unidade=` e `?periodo=`), de modo que links compartilh
 - O atalho `Ctrl+K` / `⌘K` no backoffice busca alunos, responsáveis e turmas por nome, número de matrícula ou CPF completo.
 - A busca por CPF exige o número completo, para impedir enumeração por prefixo.
 - A busca respeita o escopo de unidade do perfil e registra a consulta em auditoria quando usa CPF.
+- Os resultados vêm em grupos: alunos, responsáveis e equipe, turmas e páginas do sistema, com até seis itens por grupo. As páginas são as do menu do próprio usuário, e a grafia sem acento também encontra.
+- O resultado não mostra CPF nem telefone. Quem precisa deles abre o cadastro.
+- O termo vai no corpo da requisição (`POST`), nunca na URL.

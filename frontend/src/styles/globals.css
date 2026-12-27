@@ -51,6 +51,12 @@
     --radius-lg: 0.5rem;
 
     --shadow-2: 0 8px 24px rgb(15 23 42 / 0.14);
+
+    /* Gráficos: conferidos para daltonismo e contraste ≥ 3:1 sobre --surface, em cada tema. */
+    --chart-good: #2f7d4f;
+    --chart-blue: #2a78d6;
+    --chart-amber: #c98500;
+    --chart-red: #c8372d;
 }
 
 /*
@@ -81,6 +87,10 @@
     --link: #a3c4f3;
     --focus-ring: #a3c4f3;
     --shadow-2: 0 8px 24px rgb(0 0 0 / 0.5);
+    --chart-good: #4fae74;
+    --chart-blue: #3987e5;
+    --chart-amber: #c48a08;
+    --chart-red: #d13f58;
     color-scheme: dark;
 }
 
@@ -107,6 +117,10 @@
         --link: #a3c4f3;
         --focus-ring: #a3c4f3;
         --shadow-2: 0 8px 24px rgb(0 0 0 / 0.5);
+        --chart-good: #4fae74;
+        --chart-blue: #3987e5;
+        --chart-amber: #c48a08;
+        --chart-red: #d13f58;
         color-scheme: dark;
     }
 }

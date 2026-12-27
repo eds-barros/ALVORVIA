@@ -38,6 +38,18 @@ def delinquency_scope(request: Request) -> QuerySet[Installment]:
     return scope
 
 
+class MonthlyView(FinanceView):
+    """Previsto e recebido nos últimos seis meses, para o gráfico do painel de início."""
+
+    required_permission = DELINQUENCY
+
+    @extend_schema(tags=TAG, responses=s.FinanceMonthSerializer(many=True), operation_id="finance_monthly")
+    def get(self, request: Request) -> Response:
+        scope = scope_queryset(request, Installment.objects.all(), DELINQUENCY, unit_field="account__unit_id")
+        rows = delinquency.monthly(scope, timezone.localdate())
+        return Response(s.FinanceMonthSerializer(rows, many=True).data, headers=NO_STORE)
+
+
 class DelinquencyView(FinanceView):
     required_permission = DELINQUENCY
 

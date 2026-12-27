@@ -446,6 +446,8 @@ class RenewalRequestSerializer(serializers.Serializer[Any]):
 
 
 class EnrollmentSummarySerializer(serializers.Serializer):  # type: ignore[type-arg]
+    active_students = serializers.IntegerField(help_text="Alunos com matrícula ativa nos períodos em andamento")
+    active_class_groups = serializers.IntegerField(help_text="Turmas em que eles estão")
     pending = serializers.IntegerField(help_text="Aguardando efetivação")
     contracts_failed = serializers.IntegerField(help_text="Das pendentes, com falha no envio do contrato")
     failed_enrollment_id = serializers.UUIDField(allow_null=True, help_text="Preenchido quando há uma só falha")

@@ -160,3 +160,25 @@ class AcademicOverviewSerializer(serializers.Serializer):  # type: ignore[type-a
     closings_overdue = serializers.IntegerField(help_text="Diários com o prazo da etapa vencido")
     results_to_compute = serializers.IntegerField(help_text="Turmas prontas para apurar")
     results_to_publish = serializers.IntegerField(help_text="Turmas apuradas e não publicadas")
+
+
+class PerformanceChartSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    average_pct = serializers.DecimalField(
+        max_digits=5, decimal_places=1, allow_null=True, help_text="Média dos alunos, em % da nota máxima"
+    )
+    students = serializers.IntegerField(help_text="Alunos com nota em etapa fechada")
+    bands = serializers.ListField(
+        child=serializers.IntegerField(), help_text="Alunos com média a partir de 90%, 70% e 50%, e abaixo de 50%"
+    )
+
+
+class AttendanceChartSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    attendance_pct = serializers.DecimalField(max_digits=5, decimal_places=1, allow_null=True)
+    given = serializers.DecimalField(max_digits=12, decimal_places=2, help_text="Horas-aula com chamada")
+    absent = serializers.DecimalField(max_digits=12, decimal_places=2, help_text="Faltas, inclusive justificadas")
+    justified = serializers.DecimalField(max_digits=12, decimal_places=2, help_text="Faltas justificadas")
+
+
+class AcademicChartsSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    performance = PerformanceChartSerializer()
+    attendance = AttendanceChartSerializer()

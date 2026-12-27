@@ -96,6 +96,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+const school = { active_students: 0, active_class_groups: 0 };
+
 describe("rótulos e painel de início", () => {
   it("traduz situações e avisa sobre contrato não enviado", () => {
     expect(documentStatus("expired")).toEqual({ label: "Vencido", tone: "danger" });
@@ -104,12 +106,17 @@ describe("rótulos e painel de início", () => {
     expect(contractStatus("y").tone).toBe("neutral");
     const one = buildDashboard({
       today: "2026-12-23",
-      pendingEnrollments: { pending: 1, contracts_failed: 1, failed_enrollment_id: "1" },
+      pendingEnrollments: { ...school, pending: 1, contracts_failed: 1, failed_enrollment_id: "1" },
     });
     expect(one.actions[0]).toMatchObject({ key: "contracts-failed", href: "/app/matriculas/1" });
     const two = buildDashboard({
       today: "2026-12-23",
-      pendingEnrollments: { pending: 2, contracts_failed: 2, failed_enrollment_id: null },
+      pendingEnrollments: {
+        ...school,
+        pending: 2,
+        contracts_failed: 2,
+        failed_enrollment_id: null,
+      },
     });
     expect(two.actions[0]?.href).toBe("/app/matriculas?status=pending");
   });

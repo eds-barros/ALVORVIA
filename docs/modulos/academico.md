@@ -64,6 +64,7 @@ sequenceDiagram
 | `GET exams/options/`, `POST exams/publish/` | Direção e Secretaria | Turmas e disciplinas disponíveis; publica rascunhos |
 | `GET portal/students/{id}/exams/` | Aluno e responsável com vínculo | Provas publicadas do aluno |
 | `GET portal/students/{id}/frequency/` | Aluno e responsável com vínculo | Frequência no período em andamento |
+| `GET charts/` | `academic.diary.view` | Gráficos do Início: alunos por faixa de desempenho e frequência média, nos períodos em andamento e nas unidades do perfil. Resultado guardado por 15 minutos |
 | `GET portal/students/{id}/summary/` | Aluno e responsável com vínculo | Frequência e última nota fechada, para o Início do portal (C8.2) |
 | `GET results/`, `GET results/{turma}/` | Coordenação | Situação das turmas, em páginas; pendências e resultado por aluno |
 | `POST results/{turma}/compute/`, `publish/` | Direção e Secretaria (`academic.result.manage`) | Apura e publica |
@@ -158,6 +159,8 @@ flowchart TD
 | Histórico escolar (T-142) | `/app/academico/historico/{aluno}` |
 | Alertas de faltas | `/app/academico/alertas` |
 | Notas, boletim e frequência no portal (T-403, T-404) | `/portal/academico` |
+
+O gráfico de desempenho usa a média de cada aluno nas etapas fechadas, em porcentagem da nota máxima, para somar escalas diferentes. As faixas são 90% ou mais, de 70% a 89%, de 50% a 69% e abaixo de 50%. Elas servem para leitura rápida e não mudam a nota de aprovação da escola. A frequência conta horas-aula, e a falta justificada também conta como falta.
 
 Quem tem só o perfil Professor entra direto em "Hoje". O painel de início da Direção mostra os alunos perto do limite de faltas (alertas dos últimos 7 dias), as aulas sem chamada e os diários com fechamento atrasado.
 

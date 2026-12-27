@@ -13,6 +13,12 @@ import {
 } from "@/lib/dashboard";
 
 const TODAY = "2026-12-21";
+const SCHOOL = {
+  active_students: 50,
+  active_class_groups: 2,
+  contracts_failed: 0,
+  failed_enrollment_id: null,
+};
 
 const period = (over: Partial<DashboardPeriod>): DashboardPeriod => ({
   id: "p",
@@ -122,14 +128,31 @@ describe("buildDashboard", () => {
   it("aponta matrículas pendentes", () => {
     const { actions } = buildDashboard({
       today: TODAY,
-      pendingEnrollments: { pending: 2, contracts_failed: 0, failed_enrollment_id: null },
+      pendingEnrollments: { ...SCHOOL, pending: 2 },
     });
     expect(actions[0]).toMatchObject({
       key: "enrollments-pending",
       title: "2 matrículas pendentes de efetivação",
     });
-    const none = { pending: 0, contracts_failed: 0, failed_enrollment_id: null };
+    const none = { ...SCHOOL, pending: 0 };
     expect(buildDashboard({ today: TODAY, pendingEnrollments: none }).actions).toEqual([]);
+  });
+
+  it("conta alunos, turmas e professores", () => {
+    const { kpis } = buildDashboard({
+      today: TODAY,
+      pendingEnrollments: { ...SCHOOL, pending: 0 },
+      teachers: 7,
+    });
+    expect(kpis.map((k) => [k.label, k.value, k.hint])).toEqual([
+      ["Alunos matriculados", 50, "Nos períodos em andamento"],
+      ["Turmas com alunos", 2, "Média de 25 por turma"],
+      ["Professores", 7, "Cadastrados na instituição"],
+    ]);
+    const empty = { ...SCHOOL, active_students: 0, active_class_groups: 0, pending: 0 };
+    expect(buildDashboard({ today: TODAY, pendingEnrollments: empty }).kpis[1]?.hint).toBe(
+      "Nenhuma ainda",
+    );
   });
 
   it("lista eventos dos próximos dias em ordem", () => {

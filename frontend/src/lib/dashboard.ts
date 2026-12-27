@@ -53,6 +53,8 @@ export interface DashboardInput {
   events?: DashboardEvent[] | null;
   /** Matrículas pendentes (vaga reservada, aguardando efetivação). */
   pendingEnrollments?: S["EnrollmentSummary"] | null;
+  /** Professores cadastrados. */
+  teachers?: number | null;
   /** Pré-matrículas online aguardando análise. */
   preEnrollments?: number | null;
   /** Pendências acadêmicas dos períodos em andamento, contadas no servidor. */
@@ -230,6 +232,34 @@ export function buildDashboard(input: DashboardInput): Dashboard {
   const actions: ActionItem[] = [];
   const kpis: Kpi[] = [];
 
+  if (input.pendingEnrollments) {
+    const { active_students: students, active_class_groups: groups } = input.pendingEnrollments;
+    kpis.push(
+      {
+        key: "students",
+        label: "Alunos matriculados",
+        value: students,
+        hint: "Nos períodos em andamento",
+        href: "/app/matriculas?status=active",
+      },
+      {
+        key: "class-groups",
+        label: "Turmas com alunos",
+        value: groups,
+        hint: groups > 0 ? `Média de ${Math.round(students / groups)} por turma` : "Nenhuma ainda",
+        href: "/app/turmas",
+      },
+    );
+  }
+  if (typeof input.teachers === "number") {
+    kpis.push({
+      key: "teachers",
+      label: "Professores",
+      value: input.teachers,
+      hint: "Cadastrados na instituição",
+      href: "/app/pessoas?role=teacher",
+    });
+  }
   if (input.inbox && (input.inbox.pending_ack > 0 || input.inbox.unread > 0)) {
     const { unread, pending_ack } = input.inbox;
     actions.push({

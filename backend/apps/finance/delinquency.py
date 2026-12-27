@@ -9,9 +9,10 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from django.db.models import F, Q, QuerySet, Sum
+from django.db.models.functions import TruncMonth
 
 from apps.finance import calc
-from apps.finance.models import DunningNotice, Installment
+from apps.finance.models import DunningNotice, Installment, Payment
 from apps.finance.payments import quote_for
 
 Status = Installment.Status
@@ -86,6 +87,32 @@ def rate(scope: QuerySet[Installment], today: date) -> Decimal | None:
     if not totals["due"]:
         return None
     return Decimal((totals["late"] or calc.ZERO) * calc.HUNDRED / totals["due"]).quantize(Decimal("0.1"))
+
+
+@dataclass(frozen=True, slots=True)
+class Month:
+    month: date
+    expected: Decimal
+    received: Decimal
+
+
+def monthly(scope: QuerySet[Installment], today: date, months: int = 6) -> list[Month]:
+    """Previsto (parcelas que vencem no mês) e recebido (pagamentos do mês, menos estornos), até o mês atual."""
+    index = today.year * 12 + today.month - 1
+    starts = [date(i // 12, i % 12 + 1, 1) for i in range(index - months + 1, index + 2)]
+    window = (starts[0], starts[-1] - timedelta(days=1))
+    expected = (
+        scope.filter(status__in=[Status.OPEN, Status.PAID], due_date__range=window)
+        .order_by().annotate(month=TruncMonth("due_date")).values("month")
+        .annotate(total=Sum(F("amount") - F("discount_amount"))).values_list("month", "total")
+    )  # fmt: skip
+    received = (
+        Payment.objects.filter(installment__in=scope.order_by().values("id"), paid_on__range=window)
+        .order_by().annotate(month=TruncMonth("paid_on")).values("month")
+        .annotate(total=Sum("amount")).values_list("month", "total")
+    )  # fmt: skip
+    due, paid = dict(expected), dict(received)
+    return [Month(m, due.get(m, calc.ZERO), paid.get(m, calc.ZERO)) for m in starts[:-1]]
 
 
 def last_notices(payer_ids: Iterable[uuid.UUID]) -> dict[uuid.UUID, DunningNotice]:

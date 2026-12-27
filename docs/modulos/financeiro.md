@@ -130,6 +130,7 @@ O saldo de outro sistema vira uma parcela sem matrícula, pelo valor informado e
 | `POST charges/{id}/simulate/` | `finance.payment.manage` | Simula o pagamento (só no gateway de demonstração) |
 | `GET`, `PUT gateway/` | `finance.gateway.manage` | Conta do gateway. A chave nunca é devolvida |
 | `GET delinquency/` | `finance.delinquency.view` | Inadimplência por responsável, com faixas e taxa (`q`, `unit`) |
+| `GET monthly/` | `finance.delinquency.view` | Previsto (vencimento no mês) e recebido (pagamento menos estorno) dos últimos seis meses, para o gráfico do Início |
 | `POST delinquency/{payer_id}/reminder/` | `finance.dunning.manage` | Envia o lembrete manual |
 | `GET dunning/`; `POST dunning/steps/`; `PUT`, `DELETE dunning/steps/{id}/`; `POST dunning/suggested/` | `finance.dunning.manage` | Régua, horário e resultado de 30 dias; etapas; régua sugerida |
 | `GET portal/students/{id}/installments/`; `GET portal/installments/{id}/`; `POST portal/installments/{id}/charge/` | Ser o responsável financeiro | Parcelas no portal; gera PIX e boleto |

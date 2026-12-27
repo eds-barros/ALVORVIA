@@ -60,6 +60,7 @@ urlpatterns = [
         name="finance-enrollment-discounts",
     ),
     path("delinquency/", dunning_views.DelinquencyView.as_view(), name="finance-delinquency"),
+    path("monthly/", dunning_views.MonthlyView.as_view(), name="finance-monthly"),
     path("delinquency/<uuid:payer_id>/reminder/", dunning_views.ReminderView.as_view(), name="finance-reminder"),
     path("reports/options/", report_views.ReportOptionsView.as_view(), name="finance-report-options"),
     path("reports/delinquency/", report_views.DelinquencyReportView.as_view(), name="finance-report-delinquency"),

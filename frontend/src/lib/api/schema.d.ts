@@ -39,6 +39,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/academic/charts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Desempenho e frequência dos períodos em andamento, para os gráficos do painel de início. */
+        get: operations["academic_charts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/academic/closings/": {
         parameters: {
             query?: never;
@@ -3042,6 +3059,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/finance/monthly/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Previsto e recebido nos últimos seis meses, para o gráfico do painel de início. */
+        get: operations["finance_monthly"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/finance/options/": {
         parameters: {
             query?: never;
@@ -4195,6 +4229,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/people/search/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Busca geral */
+        post: operations["people_search"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/people/special-needs/{need_id}/": {
         parameters: {
             query?: never;
@@ -4958,6 +5009,10 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AcademicCharts: {
+            performance: components["schemas"]["PerformanceChart"];
+            attendance: components["schemas"]["AttendanceChart"];
+        };
         AcademicDownload: {
             url: string;
             expires_in: number;
@@ -5215,6 +5270,25 @@ export interface components {
             /** Format: uri */
             previous: string | null;
             results: components["schemas"]["AttendanceAlert"][];
+        };
+        AttendanceChart: {
+            /** Format: decimal */
+            attendance_pct: string | null;
+            /**
+             * Format: decimal
+             * @description Horas-aula com chamada
+             */
+            given: string;
+            /**
+             * Format: decimal
+             * @description Faltas, inclusive justificadas
+             */
+            absent: string;
+            /**
+             * Format: decimal
+             * @description Faltas justificadas
+             */
+            justified: string;
         };
         AttendanceEntry: {
             /** Format: uuid */
@@ -6324,6 +6398,10 @@ export interface components {
          */
         EnrollmentStatusEnum: "pending" | "active" | "locked" | "cancelled" | "transferred" | "completed";
         EnrollmentSummary: {
+            /** @description Alunos com matrícula ativa nos períodos em andamento */
+            active_students: number;
+            /** @description Turmas em que eles estão */
+            active_class_groups: number;
             /** @description Aguardando efetivação */
             pending: number;
             /** @description Das pendentes, com falha no envio do contrato */
@@ -6490,6 +6568,23 @@ export interface components {
             /** Format: uri */
             file: string;
         };
+        FinanceMonth: {
+            /**
+             * Format: date
+             * @description Primeiro dia do mês
+             */
+            month: string;
+            /**
+             * Format: decimal
+             * @description Parcelas que vencem no mês, com bolsas e descontos
+             */
+            expected: string;
+            /**
+             * Format: decimal
+             * @description Pagamentos do mês, menos estornos
+             */
+            received: string;
+        };
         FinanceOption: {
             /** Format: uuid */
             id: string;
@@ -6497,6 +6592,28 @@ export interface components {
         };
         FinanceReportOptions: {
             units: components["schemas"]["ReportOption"][];
+        };
+        FoundClassGroup: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            period_name: string;
+            unit_name: string;
+        };
+        FoundPerson: {
+            /** Format: uuid */
+            person_id: string;
+            name: string;
+            roles: string[];
+        };
+        FoundStudent: {
+            /** Format: uuid */
+            person_id: string;
+            name: string;
+            registration_number: string;
+            /** @description Turma atual; vazio sem matrícula ativa */
+            class_group_name: string;
+            unit_name: string;
         };
         Gateway: {
             /** @description Vazio se não configurado */
@@ -7626,6 +7743,17 @@ export interface components {
             ready_total: number;
             can_manage: boolean;
             items: components["schemas"]["PendingEnrollment"][];
+        };
+        PerformanceChart: {
+            /**
+             * Format: decimal
+             * @description Média dos alunos, em % da nota máxima
+             */
+            average_pct: string | null;
+            /** @description Alunos com nota em etapa fechada */
+            students: number;
+            /** @description Alunos com média a partir de 90%, 70% e 50%, e abaixo de 50% */
+            bands: number[];
         };
         Period: {
             /** Format: uuid */
@@ -9077,6 +9205,16 @@ export interface components {
             /** @default false */
             is_exempt: boolean;
         };
+        SearchResult: {
+            students: components["schemas"]["FoundStudent"][];
+            /** @description Responsáveis, professores e funcionários */
+            people: components["schemas"]["FoundPerson"][];
+            class_groups: components["schemas"]["FoundClassGroup"][];
+        };
+        SearchTerm: {
+            /** @description Nome, RA, CPF completo ou turma */
+            q: string;
+        };
         Section: {
             /** Format: uuid */
             id: string;
@@ -9924,6 +10062,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AttendanceAlertPage"];
+                };
+            };
+        };
+    };
+    academic_charts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademicCharts"];
                 };
             };
         };
@@ -15387,6 +15544,25 @@ export interface operations {
             };
         };
     };
+    finance_monthly: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceMonth"][];
+                };
+            };
+        };
+    };
     finance_options_retrieve: {
         parameters: {
             query?: never;
@@ -17441,6 +17617,31 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    people_search: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchTerm"];
+                "application/x-www-form-urlencoded": components["schemas"]["SearchTerm"];
+                "multipart/form-data": components["schemas"]["SearchTerm"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResult"];
+                };
             };
         };
     };

@@ -413,6 +413,12 @@ class DelinquencySerializer(serializers.Serializer):  # type: ignore[type-arg]
     units = FinanceOptionSerializer(many=True)
 
 
+class FinanceMonthSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    month = serializers.DateField(help_text="Primeiro dia do mês")
+    expected = serializers.DecimalField(**MONEY, help_text="Parcelas que vencem no mês, com bolsas e descontos")
+    received = serializers.DecimalField(**MONEY, help_text="Pagamentos do mês, menos estornos")
+
+
 class ReminderResultSerializer(serializers.Serializer):  # type: ignore[type-arg]
     outcome = serializers.ChoiceField(DunningNotice.Outcome.choices)
 

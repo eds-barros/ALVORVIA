@@ -290,3 +290,28 @@ def test_configurar_a_regua(api: Any, owing: dict[str, Any], make_member: Any) -
     assert (len(data["steps"]), data["start_hour"], data["end_hour"], data["sent"]) == (9, 9, 18, 0)
     _as(api, owing, make_member, "director")
     assert _get(api, owing, "/dunning/").status_code == 403
+
+
+def test_previsto_e_recebido_por_mes(api: Any, owing: dict[str, Any], make_member: Any) -> None:  # noqa: F811
+    first, second, third, fourth = _rows(owing)
+    today = timezone.localdate()
+    with schema_context(owing["tenant"].schema_name):
+        Installment.objects.filter(id__in=[first.id, second.id]).update(due_date=today)
+        Installment.objects.filter(id=third.id).update(due_date=today, status="cancelled")
+        Installment.objects.filter(id=fourth.id).update(due_date=today + timedelta(days=62))
+    assert _pay(api, owing, first, "225.00").status_code == 200
+    _as(api, owing, make_member, "director")
+    rows = _get(api, owing, "/monthly/").json()
+    assert len(rows) == 6
+    # Duas parcelas de R$ 250; a cancelada e a de outro mês ficam fora.
+    assert rows[-1] == {"month": str(today.replace(day=1)), "expected": "500.00", "received": "225.00"}
+    assert {(r["expected"], r["received"]) for r in rows[:-1]} == {("0.00", "0.00")}
+
+    _as_finance(api, owing)
+    assert _call(api, owing, "post", f"/installments/{first.id}/reversal/", {"reason": "Engano"}).status_code == 200
+    _as(api, owing, make_member, "finance", owing["other"])
+    assert _get(api, owing, "/monthly/").json()[-1]["expected"] == "0.00"
+    _as(api, owing, make_member, "director")
+    assert _get(api, owing, "/monthly/").json()[-1]["received"] == "0.00"
+    _as(api, owing, make_member, "secretary")
+    assert _get(api, owing, "/monthly/").status_code == 403
