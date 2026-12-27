@@ -15,12 +15,24 @@ Siga esta ordem. Cada passo depende do anterior.
 7. **Diários > Sistemas de avaliação:** defina como cada série é avaliada.
 8. **Financeiro > Planos de pagamento:** crie um plano para cada série.
 9. **Matrículas > Exigências e contrato:** defina documentos e contrato.
-10. **Escola > Importação:** traga os alunos e responsáveis do sistema anterior.
+10. **Escola > Importação:** traga os alunos e responsáveis do sistema anterior. Depois, em **Importar matrículas**, coloque-os nas turmas.
 11. **Acesso e segurança > Usuários:** convide a equipe.
 
 O detalhe do período mostra os dias letivos previstos e avisa se estiverem abaixo do mínimo configurado.
 
 ![Períodos letivos](imagens/periodos.jpg)
+
+## Importar as matrículas do ano em curso
+
+Use uma vez, na mudança de sistema. Os alunos e as turmas já precisam estar no ALVORVIA.
+
+1. Abra **Escola > Importar matrículas** e baixe o **Modelo XLSX**.
+2. Preencha uma linha por aluno, com o identificador dele no sistema anterior, o período e a turma.
+3. Informe o mesmo **Sistema de origem** da importação de alunos e toque em **Enviar e validar**.
+4. Confira as linhas rejeitadas, corrija e reenvie se preciso.
+5. Toque em **Importar**. Os alunos ficam ativos nas turmas.
+
+Essas matrículas não têm contrato nem parcelas no ALVORVIA. O que falta pagar entra por **Financeiro > Importar saldos**. Para matricular um aluno novo, use **Matrículas**, com documentos e contrato.
 
 ## Convidar um usuário
 

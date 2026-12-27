@@ -23,6 +23,7 @@ class ImportJob(BaseModel):
     class Kind(models.TextChoices):
         STUDENTS = "students_guardians", "Alunos e responsáveis"
         BALANCES = "open_balances", "Saldos em aberto"
+        ENROLLMENTS = "current_enrollments", "Matrículas em vigor"
 
     class Status(models.TextChoices):
         VALIDATED = "validated", "Validado"

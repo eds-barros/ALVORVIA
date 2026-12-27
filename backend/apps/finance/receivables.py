@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
@@ -25,6 +26,11 @@ class OpenBalance:
     description: str
     due_date: date
     amount: Decimal
+
+
+def imported_amounts(installment_ids: Iterable[uuid.UUID]) -> dict[uuid.UUID, Decimal]:
+    """Valor de origem de cada saldo importado, mesmo que já pago ou cancelado (conferência da migração)."""
+    return dict(Installment.objects.filter(id__in=list(installment_ids)).values_list("id", "original_amount"))
 
 
 @transaction.atomic

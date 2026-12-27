@@ -307,6 +307,15 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     permission: "imports.job.manage",
   },
   {
+    id: "currentEnrollments",
+    label: "Importar matrículas",
+    href: "/app/importacao/matriculas",
+    icon: "fileUp",
+    group: "Escola",
+    module: "imports",
+    permission: "imports.enrollment.manage",
+  },
+  {
     id: "users",
     label: "Usuários",
     href: "/app/usuarios",

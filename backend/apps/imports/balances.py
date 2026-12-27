@@ -49,7 +49,7 @@ def parse_money(value: str) -> Decimal | None:
 
 
 @dataclass
-class _Context:
+class Lookup:
     by_legacy: dict[str, uuid.UUID]
     by_number: dict[str, uuid.UUID]
     people: dict[str, uuid.UUID]
@@ -70,7 +70,7 @@ class _Context:
         return self.options[student_id]
 
 
-def _title_id(row: RowResult, ctx: _Context) -> str:
+def _title_id(row: RowResult, ctx: Lookup) -> str:
     value = row.raw.get("titulo_id_legado", "")
     if not value:
         row.error("titulo_id_legado", "Informe o identificador do título na origem.")
@@ -84,7 +84,7 @@ def _title_id(row: RowResult, ctx: _Context) -> str:
     return value
 
 
-def _student(row: RowResult, ctx: _Context) -> StudentInfo | None:
+def find_student(row: RowResult, ctx: Lookup) -> StudentInfo | None:
     """Todos os identificadores preenchidos precisam apontar para o mesmo aluno."""
     filled = [c for c in STUDENT_COLUMNS if row.raw.get(c)]
     if not filled:
@@ -115,7 +115,7 @@ def _student(row: RowResult, ctx: _Context) -> StudentInfo | None:
     return student
 
 
-def _payer(row: RowResult, ctx: _Context, student: StudentInfo) -> tuple[uuid.UUID, str] | None:
+def find_payer(row: RowResult, ctx: Lookup, student: StudentInfo) -> tuple[uuid.UUID, str] | None:
     options = ctx.payer_options(student.id)
     legacy = row.raw.get("responsavel_id_legado", "")
     found: set[uuid.UUID | None] = set()
@@ -143,7 +143,7 @@ def _payer(row: RowResult, ctx: _Context, student: StudentInfo) -> tuple[uuid.UU
     return person_id, options[person_id][0]
 
 
-def _due_date(row: RowResult, ctx: _Context) -> date | None:
+def _due_date(row: RowResult, ctx: Lookup) -> date | None:
     value = row.raw.get("vencimento", "")
     if not value:
         row.error("vencimento", "Informe o vencimento.")
@@ -171,11 +171,11 @@ def _amount(row: RowResult) -> Decimal | None:
     return amount
 
 
-def _row(line: int, raw: dict[str, str], ctx: _Context) -> RowResult:
+def _row(line: int, raw: dict[str, str], ctx: Lookup) -> RowResult:
     row = RowResult(line, raw)
     external_id = _title_id(row, ctx)
-    student = _student(row, ctx)
-    payer = _payer(row, ctx, student) if student else None
+    student = find_student(row, ctx)
+    payer = find_payer(row, ctx, student) if student else None
     description = raw.get("descricao", "")
     if not description:
         row.error("descricao", "Informe a descrição.")
@@ -197,8 +197,8 @@ def _row(line: int, raw: dict[str, str], ctx: _Context) -> RowResult:
     return row
 
 
-def validate(sheet: Sheet, source_system: str, unit_ids: set[uuid.UUID] | None) -> list[RowResult]:
-    """Valida todas as linhas. ``unit_ids``: unidades que o ator alcança (``None`` = todas)."""
+def load(sheet: Sheet, source_system: str, unit_ids: set[uuid.UUID] | None) -> Lookup:
+    """Alunos e responsáveis citados na planilha, lidos de uma vez."""
 
     def column(name: str) -> set[str]:
         return {raw.get(name, "") for _, raw in sheet.rows} - {""}
@@ -215,12 +215,17 @@ def validate(sheet: Sheet, source_system: str, unit_ids: set[uuid.UUID] | None) 
     by_number = students_by_registration(column("aluno_ra"))
     by_person = students_by_person(people.values())
     students = student_infos({*by_legacy.values(), *by_number.values(), *by_person.values()})
-    ctx = _Context(
+    return Lookup(
         by_legacy=by_legacy, by_number=by_number, people=people, by_person=by_person,
         payers=legacy(kinds.PERSON, column("responsavel_id_legado")), students=students,
         units=unit_names({s.unit_id for s in students.values()}), unit_ids=unit_ids,
         imported=set(legacy(kinds.RECEIVABLE, column("titulo_id_legado"))), today=timezone.localdate(),
     )  # fmt: skip
+
+
+def validate(sheet: Sheet, source_system: str, unit_ids: set[uuid.UUID] | None) -> list[RowResult]:
+    """Valida todas as linhas. ``unit_ids``: unidades que o ator alcança (``None`` = todas)."""
+    ctx = load(sheet, source_system, unit_ids)
     return [_row(line, raw, ctx) for line, raw in sheet.rows]
 
 

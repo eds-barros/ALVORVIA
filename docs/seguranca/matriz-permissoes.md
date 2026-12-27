@@ -100,7 +100,7 @@ O superusuário do Django (`is_superuser`) recebe todas as permissões da plataf
 
 **Comunicação (`communication`, C3.1):** Direção e Secretaria redigem, publicam e acompanham comunicados, no escopo de unidade da atribuição: um comunicado só é visível a quem tem a permissão em todas as unidades do público, e o público "todas as unidades" exige escopo global. A Direção mantém os modelos de mensagem. A caixa de entrada (`/inbox/`) e as preferências (`/preferences/`) não exigem permissão: valem para o próprio usuário. Tudo exige o módulo `communication` contratado. Distribuição **A VALIDAR**.
 
-**Inadimplência e régua (`finance`, C6.4):** `finance.delinquency.view` consulta quem está em atraso (perfis Direção e Financeiro); `finance.dunning.manage` configura a régua e envia lembretes (Financeiro). Na importação, `imports.balance.manage` traz saldos em aberto (Financeiro); a Secretaria importa só cadastros. Distribuição **A VALIDAR**.
+**Inadimplência e régua (`finance`, C6.4):** `finance.delinquency.view` consulta quem está em atraso (perfis Direção e Financeiro); `finance.dunning.manage` configura a régua e envia lembretes (Financeiro). Na importação, `imports.balance.manage` traz saldos em aberto (Financeiro) e `imports.enrollment.manage` traz matrículas em vigor (só o Administrador, porque dispensa documentos e contrato, ADR-0050); a Secretaria importa só cadastros. Distribuição **A VALIDAR**.
 
 **Gateway e portal (`finance`, C6.3):** `finance.gateway.manage` configura a conta e a chave do gateway (só Administrador). Emitir cobrança e conferir pagamento usam `finance.payment.manage`. No portal não há permissão: vale ser o responsável financeiro da matrícula e ainda ter acesso ao aluno.
 

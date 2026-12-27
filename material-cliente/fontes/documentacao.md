@@ -160,7 +160,7 @@ A medição usou uma base fictícia de 4.500 alunos em três unidades, com uma r
 
 | Item | Situação |
 |---|---|
-| Ambiente de produção | Definido no projeto; ainda não contratado |
+| Ambiente de produção | Pronto em código, com publicação e volta de versão; ainda não contratado |
 | PIX e boleto | Integração com o Asaas escrita; falta homologar com uma conta de teste |
 | Assinatura eletrônica | Fluxo pronto; falta escolher e integrar o provedor. Até lá, contrato em papel |
 | Alarmes e cópias de segurança | Prontos em código; entram em uso com o ambiente de produção |
@@ -169,6 +169,7 @@ A medição usou uma base fictícia de 4.500 alunos em três unidades, com uma r
 
 ### Fora desta versão
 
+- Importação de notas, faltas e histórico de anos anteriores.
 - Grade horária e uso sem internet.
 - Matrícula e regras acadêmicas do ensino superior.
 - Nota fiscal de serviço, cartão recorrente e contas a pagar.
@@ -181,8 +182,8 @@ Esses itens estão no planejamento do produto. As datas dependem de priorizaçã
 
 1. **Levantamento:** unidades, séries, regras de avaliação e planos de pagamento.
 2. **Preparação:** cadastro da estrutura e dos parâmetros.
-3. **Importação:** alunos, responsáveis e saldos do sistema anterior, com relatório de conferência.
-4. **Treinamento:** por perfil, com os manuais desta pasta.
+3. **Importação:** alunos, responsáveis, matrículas em vigor e saldos do sistema anterior. O relatório de conferência compara os totais dos dois sistemas.
+4. **Treinamento:** por perfil, com exercícios em uma escola fictícia e os manuais desta pasta.
 5. **Uso acompanhado:** início por uma unidade ou por um módulo.
 
 O prazo é definido depois do levantamento.

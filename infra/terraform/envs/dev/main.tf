@@ -29,6 +29,12 @@ variable "github_repository" {
   type = string
 }
 
+variable "alert_emails" {
+  description = "Quem recebe os alarmes. Informe por TF_VAR_alert_emails, sem gravar endereços no repositório."
+  type        = set(string)
+  default     = []
+}
+
 variable "settings" {
   description = "Dimensionamento do ambiente (ver terraform.tfvars)."
   type        = any
@@ -50,7 +56,7 @@ module "environment" {
   services                    = var.settings.services
   log_retention_days          = var.settings.log_retention_days
   create_github_oidc_provider = var.settings.create_github_oidc_provider
-  alert_emails                = var.settings.alert_emails
+  alert_emails                = var.alert_emails
   backup                      = var.settings.backup
 }
 

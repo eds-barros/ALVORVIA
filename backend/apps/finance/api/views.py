@@ -591,7 +591,8 @@ def _pending(request: Request) -> tuple[list[EnrollmentInfo], dict[uuid.UUID, Pe
             "enrollment_id", flat=True
         )
     )
-    return [e for e in found if e.id not in billed and e.confirmed_on is not None], periods
+    # A importada não gera parcelas: as dívidas dela vieram pelos saldos (ADR-0050).
+    return [e for e in found if e.id not in billed and e.confirmed_on is not None and not e.imported], periods
 
 
 class PendingListView(FinanceView):

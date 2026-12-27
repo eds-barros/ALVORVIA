@@ -9,6 +9,9 @@ Guias para quem mantém o ALVORVIA no ar. Os comandos AWS usam `<amb>` para `dev
 | [backup-e-restauracao.md](backup-e-restauracao.md) | Recuperar dados, ou fazer o teste trimestral |
 | [rotacao-de-chaves.md](rotacao-de-chaves.md) | Trocar uma chave, por rotina ou por suspeita de exposição |
 | [testes-ponta-a-ponta.md](testes-ponta-a-ponta.md) | Conferir os fluxos críticos em um navegador real antes de publicar |
+| [implantacao-em-producao.md](implantacao-em-producao.md) | Criar o ambiente, publicar ou voltar uma versão |
+| [migracao-do-legado.md](migracao-do-legado.md) | Trazer os dados de uma escola e conferir se fecham |
+| [virada-e-acompanhamento.md](virada-e-acompanhamento.md) | Decidir o go-live, conduzir o dia da virada e as semanas seguintes |
 
 ## Gravidade
 

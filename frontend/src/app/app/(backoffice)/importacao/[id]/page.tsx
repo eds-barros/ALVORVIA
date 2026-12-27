@@ -178,9 +178,10 @@ export default async function ImportJobPage({
                       {row.preview ? (
                         <>
                           {row.preview.student_name || "—"}
-                          {row.preview.amount ? (
+                          {row.preview.description ? (
                             <span className="block text-xs">
-                              {row.preview.description} · {formatMoney(row.preview.amount)}
+                              {row.preview.description}
+                              {row.preview.amount ? ` · ${formatMoney(row.preview.amount)}` : ""}
                               {row.preview.due_date
                                 ? ` · vencimento ${formatDate(row.preview.due_date)}`
                                 : ""}

@@ -35,7 +35,9 @@ class RowPreviewSerializer(serializers.Serializer):  # type: ignore[type-arg]
     birth_date = serializers.CharField(allow_null=True)
     unit_code = serializers.CharField()
     guardians = serializers.ListField(child=serializers.CharField())
-    description = serializers.CharField(allow_blank=True, help_text="Só nos saldos, como o vencimento e o valor")
+    description = serializers.CharField(
+        allow_blank=True, help_text="Dívida, nos saldos; turma, nas matrículas em vigor"
+    )
     due_date = serializers.DateField(allow_null=True)
     amount = serializers.DecimalField(max_digits=12, decimal_places=2, allow_null=True)
 

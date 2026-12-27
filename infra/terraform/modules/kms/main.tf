@@ -15,6 +15,12 @@ variable "deletion_window_in_days" {
   default = 30
 }
 
+variable "copy_account_id" {
+  description = "Conta que recebe a segunda cópia de segurança (ADR-0048): precisa ler a chave de dados para recifrar. null: nenhuma."
+  type        = string
+  default     = null
+}
+
 data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 
@@ -61,12 +67,53 @@ data "aws_iam_policy_document" "alerts" {
   }
 }
 
+# Cópia do RDS para outra conta: ela decifra com esta chave e cifra com a do cofre de lá. Só entra na chave "data".
+data "aws_iam_policy_document" "data" {
+  source_policy_documents = [data.aws_iam_policy_document.key.json]
+  dynamic "statement" {
+    for_each = var.copy_account_id == null ? [] : [var.copy_account_id]
+    content {
+      sid       = "BackupCopyAccount"
+      actions   = ["kms:Decrypt", "kms:DescribeKey", "kms:GenerateDataKey*", "kms:ReEncrypt*"]
+      resources = ["*"]
+      principals {
+        type        = "AWS"
+        identifiers = ["arn:aws:iam::${statement.value}:root"]
+      }
+    }
+  }
+  dynamic "statement" {
+    for_each = var.copy_account_id == null ? [] : [var.copy_account_id]
+    content {
+      sid       = "BackupCopyAccountGrants"
+      actions   = ["kms:CreateGrant", "kms:ListGrants", "kms:RevokeGrant"]
+      resources = ["*"]
+      principals {
+        type        = "AWS"
+        identifiers = ["arn:aws:iam::${statement.value}:root"]
+      }
+      condition {
+        test     = "Bool"
+        variable = "kms:GrantIsForAWSResource"
+        values   = ["true"]
+      }
+    }
+  }
+}
+
+locals {
+  policies = {
+    alerts = data.aws_iam_policy_document.alerts.json
+    data   = data.aws_iam_policy_document.data.json
+  }
+}
+
 resource "aws_kms_key" "this" {
   for_each                = var.purposes
   description             = "${var.name} - ${each.key}"
   enable_key_rotation     = true
   deletion_window_in_days = var.deletion_window_in_days
-  policy                  = each.key == "alerts" ? data.aws_iam_policy_document.alerts.json : data.aws_iam_policy_document.key.json
+  policy                  = lookup(local.policies, each.key, data.aws_iam_policy_document.key.json)
 }
 
 resource "aws_kms_alias" "this" {

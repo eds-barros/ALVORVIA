@@ -72,6 +72,7 @@ def main() -> None:
     wanted = sys.argv[1] if len(sys.argv) > 1 else ""
     jobs = [(HERE / "documentacao.md", OUT / "2-documentacao" / "documentacao-da-aplicacao.pdf")]
     jobs += [(f, OUT / "3-manuais" / f"{f.stem}.pdf") for f in sorted((HERE / "manuais").glob("*.md"))]
+    jobs.append((HERE / "treinamento.md", OUT / "4-treinamento" / "plano-de-treinamento.pdf"))
     jobs = [job for job in jobs if wanted in job[0].stem]
     with ThreadPoolExecutor(max_workers=3) as pool:
         for line in pool.map(lambda job: build(*job), jobs):

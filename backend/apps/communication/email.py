@@ -1,7 +1,8 @@
 """Porta de envio de e-mail (RF-COM-002).
 
-A implementação usa o backend de e-mail do Django: SMTP do Amazon SES em produção, Mailpit ou
-console no ambiente local e ``locmem`` nos testes. Trocar de provedor é configuração, não código.
+A implementação usa o backend de e-mail do Django: a API do Amazon SES em staging e produção
+(``ses.py``), Mailpit ou console no ambiente local e ``locmem`` nos testes. Trocar de provedor é
+configuração, não código.
 """
 
 from __future__ import annotations

@@ -109,6 +109,7 @@ Matrículas dos alunos por período letivo
 | `over_capacity` | `over_capacity` | BooleanField | não | não | `False` | Não pessoal | não | Matriculado acima da capacidade (RN-MAT-001) |
 | `over_capacity_reason` | `over_capacity_reason` | TextField | não | não | — | Pessoal | não | Justificativa da vaga excedente |
 | `notes` | `notes` | TextField | não | não | — | Pessoal | não | Observações da secretaria |
+| `imported` | `imported` | BooleanField | não | não | `False` | Não pessoal | não | Já em vigor no sistema anterior: sem contrato nem parcelas aqui (ADR-0050) |
 | `confirmed_at` | `confirmed_at` | DateTimeField | sim | não | — | Pessoal | não | Efetivação |
 | `confirmed_by` | `confirmed_by` | UUIDField | sim | não | — | Não pessoal | não | identity.User que efetivou |
 | `cancelled_at` | `cancelled_at` | DateTimeField | sim | não | — | Pessoal | não | Cancelamento |

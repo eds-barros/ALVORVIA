@@ -1,9 +1,9 @@
 variable "environment" {
-  description = "dev ou staging (prod: Etapa 8)."
+  description = "dev, staging ou prod."
   type        = string
   validation {
-    condition     = contains(["dev", "staging"], var.environment)
-    error_message = "Ambientes suportados neste ciclo: dev e staging."
+    condition     = contains(["dev", "staging", "prod"], var.environment)
+    error_message = "Ambientes suportados: dev, staging e prod."
   }
 }
 
@@ -26,6 +26,10 @@ variable "az_count" {
 
 variable "single_nat_gateway" {
   type = bool
+  validation {
+    condition     = var.environment != "prod" || !var.single_nat_gateway
+    error_message = "Em produção, cada zona tem o próprio NAT: um só derrubaria a saída de todas."
+  }
 }
 
 variable "image_tag" {
@@ -53,6 +57,10 @@ variable "db" {
     condition     = var.environment == "dev" || (var.db.multi_az && var.db.deletion_protection)
     error_message = "Fora de dev, o banco deve ser Multi-AZ e ter proteção contra exclusão."
   }
+  validation {
+    condition     = var.environment != "prod" || var.db.backup_retention_days == 35
+    error_message = "Em produção, a recuperação pontual cobre 35 dias (RNF-DIS-03), o máximo do RDS."
+  }
 }
 
 variable "redis" {
@@ -71,6 +79,10 @@ variable "services" {
     min_capacity  = optional(number)
     max_capacity  = optional(number)
   }))
+  validation {
+    condition     = var.environment != "prod" || alltrue([for s in ["web", "api", "worker", "pgbouncer"] : var.services[s].desired_count >= 2])
+    error_message = "Em produção, web, api, worker e pgbouncer rodam com duas tarefas ou mais."
+  }
 }
 
 variable "pgbouncer_default_pool_size" {
@@ -81,6 +93,10 @@ variable "pgbouncer_default_pool_size" {
 variable "log_retention_days" {
   type    = number
   default = 30
+  validation {
+    condition     = var.environment != "prod" || var.log_retention_days >= 365
+    error_message = "Em produção, os logs ficam um ano ou mais."
+  }
 }
 
 variable "github_repository" {
@@ -97,6 +113,10 @@ variable "alert_emails" {
   description = "Quem recebe os alarmes do ambiente."
   type        = set(string)
   default     = []
+  validation {
+    condition     = var.environment != "prod" || length(var.alert_emails) > 0
+    error_message = "Produção sem destinatário de alarmes: informe TF_VAR_alert_emails."
+  }
 }
 
 variable "backup" {
@@ -110,4 +130,14 @@ variable "backup" {
     condition     = var.environment == "dev" || var.backup.enabled
     error_message = "Fora de dev, a cópia diária é obrigatória (RNF-DIS-03)."
   }
+  validation {
+    condition     = var.environment != "prod" || var.backup.copy_vault_arn != null
+    error_message = "Produção exige a segunda cópia em outra conta (ADR-0048)."
+  }
+}
+
+variable "dmarc_policy" {
+  description = "Política DMARC do domínio do ambiente (módulo email)."
+  type        = string
+  default     = "none"
 }

@@ -36,3 +36,6 @@ tr { break-inside: avoid; }
 thead { display: table-header-group; }
 blockquote { margin: 3mm 0 5mm; padding: 3mm 4mm; background: #fbf3dc; border-radius: 2mm; break-inside: avoid; print-color-adjust: exact; }
 blockquote p { margin: 0; }
+
+/* Linhas em branco para preencher à mão. */
+td:empty { height: 9mm; }

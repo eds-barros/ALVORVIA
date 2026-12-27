@@ -21,3 +21,11 @@ output "task_role_arn" {
 output "execution_role_arn" {
   value = aws_iam_role.execution.arn
 }
+
+output "deployment_maximum_percent" {
+  value = aws_ecs_service.this.deployment_maximum_percent
+}
+
+output "app_protocol" {
+  value = var.app_protocol
+}

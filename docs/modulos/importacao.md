@@ -1,6 +1,6 @@
-# Importação de dados legados (C3.3 e C6.4)
+# Importação de dados legados (C3.3, C6.4 e C9.4)
 
-Importa alunos e responsáveis de outro sistema por planilha, com área de staging, prévia, relatório de rejeições e confirmação (RF-IMP-001, RF-IMP-002, RF-IMP-004; HU-IMP-001). Decisão de base: [ADR-0031](../adr/0031-importacao-com-staging-e-gravacao-por-linha.md). Os saldos financeiros em aberto (RF-IMP-003) usam o mesmo fluxo e estão no [§7](#7-saldos-em-aberto-c64).
+Importa alunos e responsáveis de outro sistema por planilha, com área de staging, prévia, relatório de rejeições e confirmação (RF-IMP-001, RF-IMP-002, RF-IMP-004; HU-IMP-001). Decisão de base: [ADR-0031](../adr/0031-importacao-com-staging-e-gravacao-por-linha.md). Os saldos financeiros em aberto (RF-IMP-003) usam o mesmo fluxo e estão no [§7](#7-saldos-em-aberto-c64); as matrículas em vigor (RF-IMP-006), no [§8](#8-matriculas-em-vigor-c94).
 
 ## 1. Fluxo (F-09)
 
@@ -64,7 +64,7 @@ As mensagens não repetem o conteúdo da célula.
 Para cada linha válida ou com aviso, em uma transação própria:
 
 1. cria a pessoa do aluno (ou reaproveita a do CPF) com e-mail e celular;
-2. torna a pessoa aluno da unidade, com RA gerado e situação "candidato"; a matrícula vem no C4;
+2. torna a pessoa aluno da unidade, com RA gerado e situação "candidato"; a matrícula em vigor vem no §8;
 3. cria ou reaproveita cada responsável e o vincula com parentesco, responsabilidade legal e financeira;
 4. grava a origem em `ExternalReference`: `student` para o aluno e `person` para o responsável com identificador.
 
@@ -97,7 +97,7 @@ Se uma linha falhar (por exemplo, o CPF foi cadastrado por outra pessoa depois d
 | `import_nothing_to_import` | Confirmação sem linhas válidas |
 | `import_job_not_pending` | Confirmar ou cancelar lote já confirmado ou cancelado |
 
-`kind` é `students_guardians` (padrão) ou `open_balances`. A permissão exigida segue o tipo do lote.
+`kind` é `students_guardians` (padrão), `current_enrollments` ou `open_balances`. A permissão exigida segue o tipo do lote.
 
 ## 7. Saldos em aberto (C6.4)
 
@@ -121,3 +121,33 @@ Traz as dívidas do sistema anterior para o Financeiro (RF-IMP-003, HU-IMP-002; 
 | Aviso | Vencido há mais de 5 anos: consultar o Jurídico antes de cobrar |
 
 Quem tem o perfil só em algumas unidades vê apenas os lotes de saldos que enviou. Para desfazer, cancele o saldo na lista de parcelas.
+
+## 8. Matrículas em vigor (C9.4)
+
+Põe os alunos importados nas turmas em que estudam hoje, para a rematrícula, os diários e as listas funcionarem desde o primeiro dia (RF-IMP-006, HU-IMP-003; [ADR-0050](../adr/0050-matriculas-em-vigor-importadas-sem-contrato.md)). Tela `/app/importacao/matriculas`. Acesso: só o Administrador (`imports.enrollment.manage`), com os módulos `imports` e `enrollment`.
+
+| Coluna | Obrigatória | Conteúdo |
+|---|---|---|
+| `aluno_id_legado`, `aluno_ra`, `aluno_cpf` | Um dos três | Se houver mais de um, todos precisam ser do mesmo aluno |
+| `periodo` | Sim | Nome do período letivo aberto, na unidade do aluno |
+| `turma` | Sim | Nome da turma aberta nesse período |
+| `responsavel_id_legado`, `responsavel_cpf` | | Quem paga; vazio usa o responsável financeiro do aluno |
+
+Maiúsculas e espaços a mais não atrapalham.
+
+| Gravidade | Regra |
+|---|---|
+| Rejeita | Aluno não encontrado ou de unidade fora do perfil de quem importa (mesma mensagem) |
+| Rejeita | Cadastro do aluno incompleto |
+| Rejeita | Período ou turma inexistente ou fechada |
+| Rejeita | Aluno já matriculado no período, inclusive por linha anterior da planilha |
+| Rejeita | Turma sem vaga, contando as linhas anteriores |
+| Rejeita | Aluno sem responsável financeiro e coluna vazia |
+
+A matrícula entra **ativa** e marcada como importada. Não pede documentos nem contrato e não gera parcelas; por isso, também não aparece em "matrículas sem parcelas". A frequência conta a partir da data da importação. Para desfazer, registre o cancelamento na página da matrícula.
+
+## 9. Conferência da migração (C9.4)
+
+`manage.py migration_report` compara os totais do sistema anterior com o que existe no ALVORVIA e falha se houver rejeição sem explicação (RF-IMP-007). Uso e exemplo: [migração do legado §5](../operacao/migracao-do-legado.md#5-conferencia).
+
+As planilhas de treino passaram pelos três envios na escola fictícia em 2026-12-27: 4 alunos, 4 matrículas, 3 saldos e R$ 2.020,50. A conferência acusou só as duas rejeições propositais.

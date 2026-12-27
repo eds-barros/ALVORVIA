@@ -61,6 +61,26 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe("importação de matrículas em vigor", () => {
+  const job: ImportJob = { ...JOB, kind: "current_enrollments", file_name: "turmas.xlsx" };
+
+  it("avisa que a matrícula entra ativa, sem contrato nem parcelas", async () => {
+    render(<ImportJobActions job={job} />);
+    await userEvent.click(screen.getByRole("button", { name: "Importar 8 linha(s)" }));
+    const dialog = screen.getByRole("alertdialog");
+    expect(dialog).toHaveTextContent("8 aluno(s) ficam matriculados e ativos nas turmas");
+    expect(dialog).toHaveTextContent("sem contrato nem parcelas");
+  });
+
+  it("baixa o modelo próprio e nomeia as colunas", () => {
+    expect(importFileUrl("template", "csv", "current_enrollments")).toBe(
+      "/api/bff/imports/template?file_format=csv&kind=current_enrollments",
+    );
+    expect(fieldLabel("periodo")).toBe("Período letivo");
+    expect(fieldLabel("turma")).toBe("Turma");
+  });
+});
+
 describe("lib/imports", () => {
   it("rotula situações, campos e links", () => {
     expect(jobStatus("validated")).toEqual({ label: "Aguardando confirmação", tone: "warning" });

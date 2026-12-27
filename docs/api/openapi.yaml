@@ -6579,13 +6579,14 @@ paths:
   /api/v1/imports/jobs/:
     get:
       operationId: imports_jobs_list
-      description: 'A permissão depende do tipo do lote: cadastros ou saldos.'
+      description: A permissão depende do tipo do lote.
       parameters:
       - in: query
         name: kind
         schema:
           type: string
           enum:
+          - current_enrollments
           - open_balances
           - students_guardians
         description: 'Padrão: alunos'
@@ -6604,7 +6605,7 @@ paths:
           description: ''
     post:
       operationId: imports_jobs_create
-      description: 'A permissão depende do tipo do lote: cadastros ou saldos.'
+      description: A permissão depende do tipo do lote.
       tags:
       - imports
       requestBody:
@@ -6625,7 +6626,7 @@ paths:
   /api/v1/imports/jobs/{job_id}/:
     get:
       operationId: imports_jobs_retrieve
-      description: 'A permissão depende do tipo do lote: cadastros ou saldos.'
+      description: A permissão depende do tipo do lote.
       parameters:
       - in: path
         name: job_id
@@ -6647,7 +6648,7 @@ paths:
   /api/v1/imports/jobs/{job_id}/cancel/:
     post:
       operationId: imports_jobs_cancel
-      description: 'A permissão depende do tipo do lote: cadastros ou saldos.'
+      description: A permissão depende do tipo do lote.
       parameters:
       - in: path
         name: job_id
@@ -6669,7 +6670,7 @@ paths:
   /api/v1/imports/jobs/{job_id}/confirm/:
     post:
       operationId: imports_jobs_confirm
-      description: 'A permissão depende do tipo do lote: cadastros ou saldos.'
+      description: A permissão depende do tipo do lote.
       parameters:
       - in: path
         name: job_id
@@ -6691,7 +6692,7 @@ paths:
   /api/v1/imports/jobs/{job_id}/rejections/:
     get:
       operationId: imports_jobs_rejections
-      description: 'A permissão depende do tipo do lote: cadastros ou saldos.'
+      description: A permissão depende do tipo do lote.
       parameters:
       - in: query
         name: file_format
@@ -6722,7 +6723,7 @@ paths:
   /api/v1/imports/jobs/{job_id}/rows/:
     get:
       operationId: imports_jobs_rows
-      description: 'A permissão depende do tipo do lote: cadastros ou saldos.'
+      description: A permissão depende do tipo do lote.
       parameters:
       - in: path
         name: job_id
@@ -6758,7 +6759,7 @@ paths:
   /api/v1/imports/template/:
     get:
       operationId: imports_template
-      description: 'A permissão depende do tipo do lote: cadastros ou saldos.'
+      description: A permissão depende do tipo do lote.
       parameters:
       - in: query
         name: file_format
@@ -6773,6 +6774,7 @@ paths:
         schema:
           type: string
           enum:
+          - current_enrollments
           - open_balances
           - students_guardians
         description: 'Padrão: alunos'
@@ -14498,10 +14500,12 @@ components:
       enum:
       - students_guardians
       - open_balances
+      - current_enrollments
       type: string
       description: |-
         * `students_guardians` - Alunos e responsáveis
         * `open_balances` - Saldos em aberto
+        * `current_enrollments` - Matrículas em vigor
     ImportJobStatusEnum:
       enum:
       - validated
@@ -19763,7 +19767,7 @@ components:
             type: string
         description:
           type: string
-          description: Só nos saldos, como o vencimento e o valor
+          description: Dívida, nos saldos; turma, nas matrículas em vigor
         due_date:
           type: string
           format: date

@@ -150,12 +150,14 @@ resource "aws_ecs_task_definition" "this" {
             awslogs-stream-prefix = var.name
           }
         }
-        portMappings = local.has_port ? [{
-          name          = local.port_name
-          containerPort = var.container_port
-          protocol      = "tcp"
-          appProtocol   = "http"
-        }] : []
+        portMappings = local.has_port ? [merge(
+          {
+            name          = local.port_name
+            containerPort = var.container_port
+            protocol      = "tcp"
+          },
+          var.app_protocol == null ? {} : { appProtocol = var.app_protocol },
+        )] : []
       },
       var.command == null ? {} : { command = var.command },
     )
@@ -179,8 +181,8 @@ resource "aws_ecs_service" "this" {
   enable_execute_command             = var.enable_execute_command
   propagate_tags                     = "SERVICE"
   health_check_grace_period_seconds  = var.target_group_arn == null ? null : var.health_check_grace_period_seconds
-  deployment_minimum_healthy_percent = 100
-  deployment_maximum_percent         = 200
+  deployment_minimum_healthy_percent = var.singleton ? 0 : 100
+  deployment_maximum_percent         = var.singleton ? 100 : 200
 
   network_configuration {
     subnets          = var.subnet_ids
@@ -220,7 +222,9 @@ resource "aws_ecs_service" "this" {
   }
 
   lifecycle {
-    ignore_changes = [desired_count] # controlado pelo autoscaling quando habilitado
+    # desired_count: controlado pelo autoscaling. task_definition: quem troca é o deploy (ops/deploy.py), que
+    # parte da última revisão da família. Mudança feita aqui chega aos serviços no deploy seguinte (ADR-0051).
+    ignore_changes = [desired_count, task_definition]
   }
 }
 

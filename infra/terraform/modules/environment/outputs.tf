@@ -27,6 +27,10 @@ output "deploy_role_arn" {
   value = module.github_oidc.role_arn
 }
 
+output "email_from_address" {
+  value = module.email.from_address
+}
+
 output "files_bucket" {
   value = module.storage.bucket_name
 }

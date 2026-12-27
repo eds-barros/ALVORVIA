@@ -1,0 +1,87 @@
+# Publicação manual de uma versão (DT-14, ADR-0051). Passo a passo: docs/operacao/implantacao-em-producao.md.
+# Cada ambiente do GitHub (dev, staging, prod) define as variáveis AWS_DEPLOY_ROLE_ARN e BASE_DOMAIN; em prod,
+# configure revisores obrigatórios. Não há chave da AWS guardada: a função é assumida por OIDC.
+name: deploy
+run-name: "${{ inputs.environment }}: ${{ inputs.sha || github.sha }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Ambiente
+        type: choice
+        options: [dev, staging, prod]
+        required: true
+      sha:
+        description: SHA completo do commit (vazio = o mais recente da main)
+        type: string
+        required: false
+      skip_migrations:
+        description: Não migrar o banco (só para voltar à versão anterior)
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: sa-east-1
+  SHA: ${{ inputs.sha || github.sha }}
+  NAME: alvorvia-${{ inputs.environment }}
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Só versões da main
+        run: |
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Informe o SHA completo do commit."; exit 1; }
+          git merge-base --is-ancestor "$SHA" origin/main || { echo "::error::O commit não está na main."; exit 1; }
+          git checkout --detach "$SHA"
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/setup-buildx-action@v3
+      # As etiquetas são imutáveis: voltar versão usa a imagem que já está no repositório.
+      - name: Imagens que faltam
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          build() {
+            if aws ecr describe-images --repository-name "$NAME/$1" --image-ids "imageTag=$SHA" > /dev/null 2>&1; then
+              echo "$1: já publicada"
+              return
+            fi
+            docker buildx build --push --provenance=false --target runtime \
+              -f "infra/docker/$2.Dockerfile" -t "$REGISTRY/$NAME/$1:$SHA" .
+          }
+          build api backend
+          build web frontend
+      # O roteiro de deploy é sempre o da main, mesmo ao voltar para uma versão antiga.
+      - name: Publicar
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          SKIP: ${{ inputs.skip_migrations && '--skip-migrations' || '' }}
+        run: |
+          git checkout --detach "$GITHUB_SHA"
+          pip install --quiet "boto3>=1.35,<2"
+          cd backend
+          python -m ops.deploy --environment "$NAME" --tag "$SHA" --registry "$REGISTRY" --region "$AWS_REGION" $SKIP
+      - name: Conferir de fora
+        env:
+          URL: https://api.${{ vars.BASE_DOMAIN }}/healthz
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 10 --retry-all-errors "$URL"

@@ -86,9 +86,21 @@ BALANCE_COLUMNS: Columns = (
     Column("valor_em_aberto", "Quanto falta pagar, em reais", True, "850,00"),
 )
 
+# A turma em que o aluno estuda hoje (RF-IMP-006).
+ENROLLMENT_COLUMNS: Columns = (
+    Column("aluno_id_legado", "Identificador do aluno na origem, se ele foi importado de lá", example="A-1001"),
+    Column("aluno_ra", "RA do aluno no ALVORVIA", example=""),
+    Column("aluno_cpf", "CPF do aluno", example=""),
+    Column("periodo", "Nome do período letivo no ALVORVIA", True, "Ano letivo 2027"),
+    Column("turma", "Nome da turma no ALVORVIA", True, "5º A"),
+    Column("responsavel_id_legado", "Identificador de quem paga na origem", example=""),
+    Column("responsavel_cpf", "CPF de quem paga; vazio usa o responsável financeiro do aluno", example=""),
+)
+
 COLUMNS_BY_KIND: dict[str, Columns] = {
     ImportJob.Kind.STUDENTS: COLUMNS,
     ImportJob.Kind.BALANCES: BALANCE_COLUMNS,
+    ImportJob.Kind.ENROLLMENTS: ENROLLMENT_COLUMNS,
 }
 
 XLSX_MAGIC = b"PK\x03\x04"

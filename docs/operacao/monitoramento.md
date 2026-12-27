@@ -44,9 +44,10 @@ O nome completo começa com `alvorvia-<amb>-`. Os limites são iniciais; os SLOs
 | `banco-cpu`, `banco-connections` | CPU acima de 80%, ou 80% das conexões, por 15 min | S2 | [Lentidão](incidentes.md#2-lentidao) |
 | `banco-storage` | Menos de 10 GB livres | S1 | [Banco sem espaço](incidentes.md#6-banco-sem-espaco) |
 | `redis-memoria` | Mais de 75% da memória | S2 | [Tarefas paradas](incidentes.md#3-tarefas-paradas) |
+| `email-devolucoes`, `email-spam` | Devoluções em 5% ou queixas de spam em 0,1% | S2 | Pause comunicados em massa e corrija os endereços que devolvem: acima disso, a AWS pode suspender o envio |
 | Aviso do AWS Backup | Uma cópia falhou | S2 | [Backup](backup-e-restauracao.md#6-se-a-copia-diaria-falhar) |
 
-Para receber os avisos, preencha `alert_emails` no ambiente e confirme a inscrição no e-mail da AWS. Os endereços não vão para o repositório.
+Para receber os avisos, informe `TF_VAR_alert_emails` ao aplicar o Terraform e confirme a inscrição no e-mail da AWS. Os endereços não vão para o repositório.
 
 ## 3. Consultas úteis
 

@@ -22,7 +22,7 @@ skip-check:
   - CKV2_AWS_76
   # PgBouncer não suporta autenticação IAM no RDS; a senha do usuário da aplicação está no Secrets Manager.
   - CKV_AWS_161
-  # Retenção de logs definida por ambiente (dev 30 dias, staging 90); produção (≥ 1 ano) na Etapa 8.
+  # Retenção de logs definida por ambiente (dev 30 dias, staging 90); produção 365 (validado no módulo environment).
   - CKV_AWS_338
   # Logs do ALB só aceitam SSE-S3.
   - CKV_AWS_145

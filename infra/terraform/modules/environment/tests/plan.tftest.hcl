@@ -202,11 +202,76 @@ run "staging_exige_banco_resiliente" {
   expect_failures = [var.db]
 }
 
-run "ambiente_invalido" {
+run "producao_completa" {
   command = plan
 
   variables {
     environment        = "prod"
+    single_nat_gateway = false
+    log_retention_days = 365
+    alert_emails       = ["alertas@alvorvia.test"]
+    backup             = { enabled = true, copy_vault_arn = "arn:aws:backup:sa-east-1:210987654321:backup-vault:copia" }
+    db = {
+      instance_class        = "db.t4g.large"
+      multi_az              = true
+      backup_retention_days = 35
+      deletion_protection   = true
+    }
+    services = {
+      web       = { cpu = 512, memory = 1024, desired_count = 2 }
+      api       = { cpu = 1024, memory = 2048, desired_count = 2 }
+      worker    = { cpu = 512, memory = 1024, desired_count = 2 }
+      beat      = { cpu = 256, memory = 512, desired_count = 1 }
+      pgbouncer = { cpu = 512, memory = 1024, desired_count = 2 }
+    }
+  }
+
+  assert {
+    condition     = module.email.from_address == "nao-responda@dev.alvorvia.test"
+    error_message = "O remetente deve ser do domínio do ambiente."
+  }
+
+  # Dois agendadores ao mesmo tempo disparariam as tarefas em dobro.
+  assert {
+    condition     = module.beat.deployment_maximum_percent == 100 && module.api.deployment_maximum_percent == 200
+    error_message = "Só o beat troca de versão parando a tarefa antiga antes."
+  }
+
+  # Interpretado como HTTP pelo Service Connect, o protocolo do PostgreSQL não passa.
+  assert {
+    condition     = module.pgbouncer.app_protocol == null && module.api.app_protocol == "http"
+    error_message = "O PgBouncer deve usar TCP puro no Service Connect."
+  }
+}
+
+# Seis proteções fora do lugar, seis recusas: retirar uma validação derruba este teste.
+run "producao_recusa_configuracao_fraca" {
+  command = plan
+
+  variables {
+    environment        = "prod"
+    single_nat_gateway = true
+    log_retention_days = 90
+    alert_emails       = []
+    backup             = { enabled = true }
+    db = {
+      instance_class        = "db.t4g.large"
+      multi_az              = true
+      backup_retention_days = 14
+      deletion_protection   = true
+    }
+  }
+
+  expect_failures = [
+    var.single_nat_gateway, var.log_retention_days, var.alert_emails, var.backup, var.db, var.services,
+  ]
+}
+
+run "ambiente_invalido" {
+  command = plan
+
+  variables {
+    environment        = "homolog"
     single_nat_gateway = true
   }
 

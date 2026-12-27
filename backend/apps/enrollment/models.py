@@ -56,6 +56,9 @@ class Enrollment(BaseModel):
     over_capacity = models.BooleanField(default=False, db_comment="Matriculado acima da capacidade (RN-MAT-001)")
     over_capacity_reason = models.TextField(blank=True, db_comment="Justificativa da vaga excedente")
     notes = models.TextField(blank=True, db_comment="Observações da secretaria")
+    imported = models.BooleanField(
+        default=False, db_comment="Já em vigor no sistema anterior: sem contrato nem parcelas aqui (ADR-0050)"
+    )
     confirmed_at = models.DateTimeField(null=True, blank=True, db_comment="Efetivação")
     confirmed_by = models.UUIDField(null=True, blank=True, db_comment="identity.User que efetivou")
     cancelled_at = models.DateTimeField(null=True, blank=True, db_comment="Cancelamento")
@@ -67,7 +70,7 @@ class Enrollment(BaseModel):
         "class_group_id": D.PERSONAL, "financial_guardian_id": D.PERSONAL, "payment_plan_id": D.PERSONAL,
         "kind": D.PERSONAL,
         "status": D.PERSONAL, "over_capacity": D.NON_PERSONAL, "over_capacity_reason": D.PERSONAL,
-        "notes": D.PERSONAL, "confirmed_at": D.PERSONAL, "confirmed_by": D.NON_PERSONAL,
+        "imported": D.NON_PERSONAL, "notes": D.PERSONAL, "confirmed_at": D.PERSONAL, "confirmed_by": D.NON_PERSONAL,
         "cancelled_at": D.PERSONAL, "cancel_reason": D.PERSONAL,
     }  # fmt: skip
 

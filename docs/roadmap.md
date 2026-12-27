@@ -173,11 +173,13 @@ flowchart LR
 
 1. Pentest sem achados críticos ou altos em aberto.
 2. Teste de carga dentro das metas de RNF-DES-01 no perfil do piloto multiplicado por 3. A medição por endpoint saiu na C9.1 ([desempenho.md](arquitetura/desempenho.md)); a carga simultânea precisa do ambiente de staging.
-3. Migração dry run com 0 rejeição não explicada.
+3. Migração dry run com 0 rejeição não explicada. O roteiro e o comando de conferência saíram na C9.4 ([migração](operacao/migracao-do-legado.md)); os ensaios dependem do piloto.
 4. Backup e restauração testados (RPO/RTO dos RNF). A restauração lógica foi testada na C9.2 ([resultados](operacao/backup-e-restauracao.md#resultados)); RPO e RTO precisam do RDS em staging.
 5. Runbooks de incidente publicados. Prontos desde a C9.2 ([operação](operacao/README.md)); faltam contatos, escala de plantão e prazos legais (**A VALIDAR**).
 6. Aceite formal do piloto.
 7. AV-01 (papéis LGPD) respondido e contrato de tratamento de dados assinado.
+
+Lista completa, com a situação de cada item: [virada §1](operacao/virada-e-acompanhamento.md#1-gono-go).
 
 **Critérios de sucesso do piloto (avaliados em 2028-03-31):**
 

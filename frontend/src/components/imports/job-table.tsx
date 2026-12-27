@@ -6,7 +6,7 @@ import type { components } from "@/lib/api/schema";
 import { formatDateTime } from "@/lib/format";
 import { jobStatus } from "@/lib/imports";
 
-/** Lotes enviados, de cadastros ou de saldos. */
+/** Lotes enviados, de cadastros, matrículas ou saldos. */
 export function ImportJobTable({ jobs }: { jobs: components["schemas"]["ImportJob"][] }) {
   return (
     <Table caption="Lotes de importação">

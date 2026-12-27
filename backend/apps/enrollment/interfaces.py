@@ -11,6 +11,7 @@ from django.db.models import QuerySet
 from django.utils import timezone
 
 from apps.enrollment.models import Enrollment, EnrollmentMovement, SectionEnrollment
+from apps.enrollment.services import import_current_enrollment, seats_taken, students_enrolled
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,6 +45,8 @@ class EnrollmentInfo:
     confirmed_on: date | None
     #: Plano de pagamento escolhido; sem escolha, vale o principal da série (ADR-0047).
     payment_plan_id: uuid.UUID | None
+    #: Trazida de outro sistema: as dívidas dela entram pelos saldos importados, sem gerar parcelas.
+    imported: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,7 +79,7 @@ def _info(e: Enrollment) -> EnrollmentInfo:
     return EnrollmentInfo(
         e.id, e.student_id, e.unit_id, e.academic_period_id, e.level_id, e.class_group_id, e.status,
         e.financial_guardian_id, timezone.localdate(e.confirmed_at) if e.confirmed_at else None,
-        e.payment_plan_id,
+        e.payment_plan_id, e.imported,
     )  # fmt: skip
 
 
@@ -85,7 +88,7 @@ def active_enrollments(period_ids: Iterable[uuid.UUID]) -> list[EnrollmentInfo]:
     qs = Enrollment.objects.filter(academic_period_id__in=list(period_ids), status=Enrollment.Status.ACTIVE)
     # Só as colunas usadas por ``_info``: são todas as matrículas do período.
     fields = ("student_id", "unit_id", "academic_period_id", "level_id", "class_group_id", "status",
-              "financial_guardian_id", "confirmed_at", "payment_plan_id")  # fmt: skip
+              "financial_guardian_id", "confirmed_at", "payment_plan_id", "imported")  # fmt: skip
     return [_info(e) for e in qs.only(*fields)]
 
 
@@ -135,6 +138,11 @@ def enrollment_infos(enrollment_ids: Iterable[uuid.UUID]) -> dict[uuid.UUID, Enr
     return {e.id: _info(e) for e in qs}
 
 
+def existing_enrollments(enrollment_ids: Iterable[uuid.UUID]) -> set[uuid.UUID]:
+    """Quais matrículas ainda existem, em qualquer situação (conferência da migração)."""
+    return set(Enrollment.objects.filter(id__in=list(enrollment_ids)).values_list("id", flat=True))
+
+
 def chosen_plans(plan_ids: Iterable[uuid.UUID]) -> set[uuid.UUID]:
     """Quais desses planos de pagamento foram escolhidos em alguma matrícula não cancelada."""
     qs = Enrollment.objects.filter(payment_plan_id__in=list(plan_ids)).exclude(status=Enrollment.Status.CANCELLED)
@@ -160,7 +168,11 @@ __all__ = [
     "enrollment_infos",
     "enrollment_members",
     "enrollment_moves",
+    "existing_enrollments",
+    "import_current_enrollment",
+    "seats_taken",
     "section_members",
     "status_label",
     "student_enrollments",
+    "students_enrolled",
 ]

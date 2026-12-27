@@ -223,6 +223,8 @@ Regras de negócio referenciadas estão em [regras-de-negocio.md](regras-de-nego
 | RF-IMP-003 | Importar saldo financeiro em aberto (títulos a receber). | C | R1 |
 | RF-IMP-004 | Rastrear origem do registro importado (sistema e identificador legado). | C | R1 |
 | RF-IMP-005 | Importar histórico acadêmico completo. | C | R2 |
+| RF-IMP-006 | Importar as matrículas em vigor, para o aluno migrado aparecer nas turmas e na rematrícula. Acrescentado na C9.4. | C | R1 |
+| RF-IMP-007 | Conferir a migração: totais do sistema anterior contra o importado, com toda rejeição corrigida ou explicada. Acrescentado na C9.4. | C | R1 |
 
 ## 17. Inteligência Artificial (IA) — R4
 

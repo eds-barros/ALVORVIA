@@ -1,8 +1,9 @@
 """API da importação: ``/api/v1/imports/`` (HU-IMP-001; ADR-0031).
 
-Autorização: ``imports.job.manage`` para cadastros e ``imports.balance.manage`` para saldos (A VALIDAR), e o
-módulo ``imports`` contratado (RF-PLT-004). Lotes de cadastro são do tenant, sem escopo por unidade: a planilha
-pode trazer alunos de várias unidades. Nos saldos, só entram alunos das unidades do ator.
+Autorização: ``imports.job.manage`` para cadastros e ``imports.balance.manage`` para saldos (A VALIDAR),
+``imports.enrollment.manage`` para matrículas em vigor, e o módulo ``imports`` contratado
+(RF-PLT-004). Lotes de cadastro são do tenant, sem escopo por unidade: a planilha pode trazer alunos
+de várias unidades. Nos saldos e nas matrículas, só entram alunos das unidades do ator.
 """
 
 from __future__ import annotations
@@ -33,7 +34,19 @@ from apps.platform.interfaces import is_module_enabled
 TAG = ["imports"]
 MANAGE = "imports.job.manage"
 BALANCES = "imports.balance.manage"
-PERMISSION_BY_KIND = {ImportJob.Kind.STUDENTS.value: MANAGE, ImportJob.Kind.BALANCES.value: BALANCES}
+ENROLLMENTS = "imports.enrollment.manage"
+PERMISSION_BY_KIND = {
+    ImportJob.Kind.STUDENTS.value: MANAGE,
+    ImportJob.Kind.BALANCES.value: BALANCES,
+    ImportJob.Kind.ENROLLMENTS.value: ENROLLMENTS,
+}
+#: Módulo que recebe o lote, além de ``imports``.
+MODULE_BY_KIND = {ImportJob.Kind.BALANCES.value: "finance", ImportJob.Kind.ENROLLMENTS.value: "enrollment"}
+FILE_NAMES = {
+    ImportJob.Kind.STUDENTS.value: "alunos",
+    ImportJob.Kind.BALANCES.value: "saldos",
+    ImportJob.Kind.ENROLLMENTS.value: "matriculas",
+}
 PAGE_SIZE = 100
 LIST_LIMIT = 100
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -42,7 +55,7 @@ FORMAT = OpenApiParameter("file_format", str, enum=["xlsx", "csv"], required=Fal
 
 
 class ImportsView(APIView):
-    """A permissão depende do tipo do lote: cadastros ou saldos."""
+    """A permissão depende do tipo do lote."""
 
     permission_classes = [IsAuthenticated, ModuleEnabled]
     required_module = "imports"
@@ -53,7 +66,8 @@ class ImportsView(APIView):
             raise DomainError("Tipo inválido.", code="validation_error", errors={"kind": ["Tipo inválido."]})
         self.required_permission = PERMISSION_BY_KIND[kind]
         HasPermission().has_permission(request, self)
-        if kind == ImportJob.Kind.BALANCES and not is_module_enabled(request.tenant, "finance"):  # type: ignore[attr-defined]
+        module = MODULE_BY_KIND.get(kind)
+        if module and not is_module_enabled(request.tenant, module):  # type: ignore[attr-defined]
             raise PermissionDeniedError("Módulo não habilitado para esta instituição.", code="module_not_enabled")
         return kind
 
@@ -69,9 +83,9 @@ class ImportsView(APIView):
 
 
 def _jobs(request: Request, kind: str) -> QuerySet[ImportJob]:
-    """Quem tem a permissão só em algumas unidades vê apenas os lotes de saldos que enviou."""
+    """Quem tem a permissão só em algumas unidades vê apenas os lotes de saldos ou matrículas que enviou."""
     qs: QuerySet[ImportJob] = ImportJob.objects.filter(kind=kind)
-    if kind == ImportJob.Kind.BALANCES and request_access(request).units_for(BALANCES) is not None:
+    if _unit_ids(request, kind) is not None:
         qs = qs.filter(created_by=actor_id(request))
     return qs
 
@@ -101,7 +115,13 @@ def _balance_preview(data: dict[str, Any]) -> dict[str, Any]:
     }  # fmt: skip
 
 
+def _enrollment_preview(data: dict[str, Any]) -> dict[str, Any]:
+    return {**_balance_preview(data), "description": data.get("class_group_name", "")}
+
+
 def _preview(row: ImportRow, kind: str) -> dict[str, Any] | None:
+    if kind == ImportJob.Kind.ENROLLMENTS:
+        return _enrollment_preview(row.normalized) if row.normalized else None
     if kind == ImportJob.Kind.BALANCES:
         return _balance_preview(row.normalized) if row.normalized else None
     student = (row.normalized or {}).get("student")
@@ -118,8 +138,11 @@ def _preview(row: ImportRow, kind: str) -> dict[str, Any] | None:
     }
 
 
-def _unit_ids(request: Request) -> set[uuid.UUID] | None:
-    units = request_access(request).units_for(BALANCES)
+def _unit_ids(request: Request, kind: str) -> set[uuid.UUID] | None:
+    """Unidades que o ator alcança no lote. ``None``: todas (cadastros são do tenant)."""
+    if kind == ImportJob.Kind.STUDENTS:
+        return None
+    units = request_access(request).units_for(PERMISSION_BY_KIND[kind])
     return None if units is None else set(units)
 
 
@@ -127,8 +150,7 @@ class TemplateView(ImportsView):
     @extend_schema(tags=TAG, parameters=[FORMAT, KIND], responses={200: bytes}, operation_id="imports_template")
     def get(self, request: Request) -> HttpResponse:
         kind, fmt = self.kind_param(request), _format(request)
-        name = "saldos" if kind == ImportJob.Kind.BALANCES else "alunos"
-        return _file(template(fmt, COLUMNS_BY_KIND[kind]), f"modelo_importacao_{name}.{fmt}", fmt)
+        return _file(template(fmt, COLUMNS_BY_KIND[kind]), f"modelo_importacao_{FILE_NAMES[kind]}.{fmt}", fmt)
 
 
 class JobListView(ImportsView):
@@ -154,7 +176,7 @@ class JobListView(ImportsView):
             services.Upload(name=upload.name or "planilha", data=upload.read()),
             data.validated_data["source_system"],
             kind=kind,
-            unit_ids=_unit_ids(request) if kind == ImportJob.Kind.BALANCES else None,
+            unit_ids=_unit_ids(request, kind),
             actor_id=actor_id(request),
         )
         return Response(_job(job), status=status.HTTP_201_CREATED)

@@ -1,16 +1,18 @@
-# Composição de um ambiente ALVORVIA (dev/staging). Ver ADR-0008, ADR-0021 e
+# Composição de um ambiente ALVORVIA (dev, staging e prod). Ver ADR-0008, ADR-0021 e
 # docs/infraestrutura/terraform.md.
 
 data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 
 locals {
-  name        = "alvorvia-${var.environment}"
-  account_id  = data.aws_caller_identity.current.account_id
-  ecr_prefix  = "${local.account_id}.dkr.ecr.${data.aws_region.current.region}.amazonaws.com/${local.name}"
-  console     = "console.${var.domain}"
-  sc_api      = "http://api:8000"
-  db_pool_url = "pgbouncer:6432"
+  name       = "alvorvia-${var.environment}"
+  account_id = data.aws_caller_identity.current.account_id
+  ecr_prefix = "${local.account_id}.dkr.ecr.${data.aws_region.current.region}.amazonaws.com/${local.name}"
+  # Conta do cofre da segunda cópia (ADR-0048), lida do próprio ARN.
+  copy_account_id = var.backup.copy_vault_arn == null ? null : split(":", var.backup.copy_vault_arn)[4]
+  console         = "console.${var.domain}"
+  sc_api          = "http://api:8000"
+  db_pool_url     = "pgbouncer:6432"
 
   # Segredos da aplicação: valores gravados fora do Terraform (runbook §5).
   app_secret_names = [
@@ -33,6 +35,10 @@ locals {
     DOCUMENTS_REGION           = data.aws_region.current.region
     DOCUMENTS_KMS_KEY_ID       = module.kms.key_arns["data"]
     LOG_LEVEL                  = "INFO"
+    EMAIL_BACKEND              = "apps.communication.ses.SesEmailBackend"
+    SES_REGION                 = data.aws_region.current.region
+    SES_CONFIGURATION_SET      = module.email.configuration_set
+    DEFAULT_FROM_EMAIL         = "ALVORVIA <${module.email.from_address}>"
     # Resolução de tenant (DT-09): o BFF chama http://api:8000 com X-Tenant.
     TENANT_HEADER_HOSTS = "api"
     # Um proxy confiável à frente da API: o ALB (acesso público) ou o BFF (que repassa o IP
@@ -55,9 +61,10 @@ locals {
 }
 
 module "kms" {
-  source   = "../kms"
-  name     = local.name
-  purposes = ["data", "secrets", "logs", "alerts"]
+  source          = "../kms"
+  name            = local.name
+  purposes        = ["data", "secrets", "logs", "alerts"]
+  copy_account_id = local.copy_account_id
 }
 
 module "network" {
@@ -147,6 +154,7 @@ module "pgbouncer" {
   memory           = var.services["pgbouncer"].memory
   desired_count    = var.services["pgbouncer"].desired_count
   container_port   = 6432
+  app_protocol     = null # protocolo do PostgreSQL: interpretado como HTTP, a conexão falha
   service_connect  = { namespace_arn = module.cluster.namespace_arn, dns_name = "pgbouncer" }
   # A imagem gera a configuração em /etc/pgbouncer na inicialização.
   readonly_root_filesystem = false
@@ -191,6 +199,16 @@ data "aws_iam_policy_document" "backend_task" {
     sid       = "FilesKms"
     actions   = ["kms:Decrypt", "kms:GenerateDataKey"]
     resources = [module.kms.key_arns["data"]]
+  }
+  statement {
+    sid       = "SendEmail"
+    actions   = ["ses:SendEmail", "ses:SendRawEmail"]
+    resources = [module.email.identity_arns, module.email.configuration_set_arn]
+    condition {
+      test     = "StringEquals"
+      variable = "ses:FromAddress"
+      values   = [module.email.from_address]
+    }
   }
 }
 
@@ -260,6 +278,7 @@ module "beat" {
   cpu                 = var.services["beat"].cpu
   memory              = var.services["beat"].memory
   desired_count       = 1
+  singleton           = true
   service_connect     = { namespace_arn = module.cluster.namespace_arn }
   environment         = local.backend_environment
   secrets             = local.backend_secrets
@@ -344,6 +363,15 @@ module "monitoring" {
   redis_cluster_id          = module.cache.primary_cluster_id
 }
 
+module "email" {
+  source           = "../email"
+  name             = local.name
+  domain           = var.domain
+  hosted_zone_id   = var.hosted_zone_id
+  dmarc_policy     = var.dmarc_policy
+  alerts_topic_arn = module.monitoring.alerts_topic_arn
+}
+
 module "backup" {
   source           = "../backup"
   count            = var.backup.enabled ? 1 : 0
@@ -364,14 +392,14 @@ data "aws_iam_policy_document" "deploy" {
   statement {
     sid = "EcrPush"
     actions = [
-      "ecr:BatchCheckLayerAvailability", "ecr:BatchGetImage", "ecr:CompleteLayerUpload",
+      "ecr:BatchCheckLayerAvailability", "ecr:BatchGetImage", "ecr:CompleteLayerUpload", "ecr:DescribeImages",
       "ecr:InitiateLayerUpload", "ecr:PutImage", "ecr:UploadLayerPart",
     ]
     resources = values(module.ecr.repository_arns)
   }
   statement {
     sid       = "EcsDeploy"
-    actions   = ["ecs:UpdateService", "ecs:DescribeServices", "ecs:RunTask", "ecs:DescribeTasks", "ecs:RegisterTaskDefinition", "ecs:DescribeTaskDefinition"]
+    actions   = ["ecs:UpdateService", "ecs:DescribeServices", "ecs:RunTask", "ecs:DescribeTasks"]
     resources = ["*"]
     condition {
       test     = "ArnEquals"
@@ -379,15 +407,31 @@ data "aws_iam_policy_document" "deploy" {
       values   = [module.cluster.cluster_arn]
     }
   }
+  # Estas duas ações não aceitam limite por cluster nem por recurso. Quem limita o alcance é o PassRole abaixo.
+  statement {
+    sid       = "EcsTaskDefinitions"
+    actions   = ["ecs:RegisterTaskDefinition", "ecs:DescribeTaskDefinition"]
+    resources = ["*"]
+  }
   statement {
     sid       = "PassTaskRoles"
     actions   = ["iam:PassRole"]
     resources = [for m in [module.api, module.worker, module.beat, module.migrate, module.web, module.pgbouncer] : m.task_role_arn]
+    condition {
+      test     = "StringEquals"
+      variable = "iam:PassedToService"
+      values   = ["ecs-tasks.amazonaws.com"]
+    }
   }
   statement {
     sid       = "PassExecutionRoles"
     actions   = ["iam:PassRole"]
     resources = [for m in [module.api, module.worker, module.beat, module.migrate, module.web, module.pgbouncer] : m.execution_role_arn]
+    condition {
+      test     = "StringEquals"
+      variable = "iam:PassedToService"
+      values   = ["ecs-tasks.amazonaws.com"]
+    }
   }
 }
 

@@ -49,15 +49,16 @@ def _is_billable(info: EnrollmentInfo | None) -> bool:
 def generate(enrollment_id: uuid.UUID, *, start_month: date | None = None) -> EnrollmentAccount | None:
     """Gera as parcelas da matrícula ativa, uma única vez (RN-FIN-002).
 
-    Devolve ``None`` se a matrícula não está ativa, se não há plano para a série ou se não resta mês a
-    cobrar; nos dois últimos casos, ela segue na lista de matrículas sem parcelas. ``start_month``:
-    primeiro mês cobrado, na geração manual.
+    Devolve ``None`` se a matrícula não está ativa, se veio de outro sistema (a dívida dela entra pelos
+    saldos, ADR-0050), se não há plano para a série ou se não resta mês a cobrar; nestes dois últimos
+    casos, ela segue na lista de matrículas sem parcelas. ``start_month``: primeiro mês cobrado, na
+    geração manual.
     """
     existing: EnrollmentAccount | None = EnrollmentAccount.objects.filter(enrollment_id=enrollment_id).first()
     if existing is not None:
         return existing
     info = enrollment_info(enrollment_id)
-    if info is None or info.confirmed_on is None or not _is_billable(info):
+    if info is None or info.confirmed_on is None or info.imported or not _is_billable(info):
         return None
     plan = plan_for(info)
     if plan is None:

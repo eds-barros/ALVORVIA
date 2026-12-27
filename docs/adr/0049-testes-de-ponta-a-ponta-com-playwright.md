@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito |
 | Data | 2026-12-27 |
 | Decisores | Arquitetura, Qualidade, Product Owner |
 | Requisitos relacionados | RNF-SEG-03, RNF-USA-01, RNF-USA-02; ADR-0022, ADR-0023; DT-15 |

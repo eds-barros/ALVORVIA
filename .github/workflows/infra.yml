@@ -1,5 +1,5 @@
 # CI da infraestrutura como código (ADR-0021): formatação, validação, testes de plano com
-# provedor simulado e SAST de IaC. Não executa plan/apply contra a AWS (deploy: Etapa 8).
+# provedor simulado e SAST de IaC. Não executa plan/apply contra a AWS (deploy: deploy.yml).
 name: infra
 
 on:
@@ -28,7 +28,7 @@ jobs:
         run: terraform fmt -recursive -check -diff
       - name: Validação das raízes
         run: |
-          for dir in bootstrap envs/dev envs/staging; do
+          for dir in bootstrap backup-account envs/dev envs/staging envs/prod; do
             terraform -chdir="$dir" init -backend=false -input=false -lockfile=readonly
             terraform -chdir="$dir" validate
           done

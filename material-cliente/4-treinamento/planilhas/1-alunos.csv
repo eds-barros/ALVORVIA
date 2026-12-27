@@ -1,0 +1,7 @@
+﻿aluno_id_legado;aluno_nome;aluno_data_nascimento;aluno_sexo;aluno_mae;unidade_codigo;responsavel1_id_legado;responsavel1_nome;responsavel1_cpf;responsavel1_email;responsavel1_telefone;responsavel1_parentesco;responsavel1_legal;responsavel1_financeiro
+TR-01;Alice Treino Barbosa;12/04/2017;F;Rosa Treino Barbosa;U1;TR-R1;Rosa Treino Barbosa;00000100145;responsavel1@example.com;11900000001;mae;S;S
+TR-02;Bento Treino Campos;03/09/2017;M;Clara Treino Campos;U1;TR-R2;Clara Treino Campos;00000200280;responsavel2@example.com;11900000002;mae;S;S
+TR-03;Cecília Treino Dias;25/01/2018;F;Marta Treino Dias;U1;TR-R3;Marta Treino Dias;00000300314;responsavel3@example.com;11900000003;mae;S;S
+TR-04;Davi Treino Esteves;31/02/2017;M;Sônia Treino Esteves;U1;TR-R4;Sônia Treino Esteves;00000400459;responsavel4@example.com;11900000004;mae;S;S
+TR-05;Elisa Treino Farias;17/06/2017;F;Vera Treino Farias;U1;TR-R5;Vera Treino Farias;00000500593;responsavel5@example.com;11900000005;mae;N;S
+TR-06;Félix Treino Gomes;08/11/2017;M;Lia Treino Gomes;U1;TR-R6;Lia Treino Gomes;00000600628;responsavel6@example.com;11900000006;mae;S;S

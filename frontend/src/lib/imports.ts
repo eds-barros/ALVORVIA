@@ -47,7 +47,7 @@ export function readyRows(job: { valid_rows: number; warning_rows: number }): nu
   return job.valid_rows + job.warning_rows;
 }
 
-export type ImportKind = "students_guardians" | "open_balances";
+export type ImportKind = "students_guardians" | "current_enrollments" | "open_balances";
 
 /** Permissão, lugar no menu e textos de cada tipo de lote. */
 export const IMPORT_KINDS = {
@@ -57,6 +57,14 @@ export const IMPORT_KINDS = {
     confirm: (ready: number) => `${ready} aluno(s) serão cadastrados com seus responsáveis.`,
     irreversible: "Os cadastros criados não são desfeitos automaticamente.",
     resend: "os alunos já importados são reconhecidos e ficam de fora.",
+  },
+  current_enrollments: {
+    permission: "imports.enrollment.manage",
+    parent: { label: "Importar matrículas", href: "/app/importacao/matriculas" },
+    confirm: (ready: number) =>
+      `${ready} aluno(s) ficam matriculados e ativos nas turmas, sem contrato nem parcelas.`,
+    irreversible: "Para desfazer uma matrícula, registre o cancelamento na página dela.",
+    resend: "os alunos já matriculados são reconhecidos e ficam de fora.",
   },
   open_balances: {
     permission: "imports.balance.manage",
@@ -94,8 +102,10 @@ const FIELD_NAMES: Record<string, string> = {
   financeiro: "responsável financeiro",
 };
 
-/** Colunas da planilha de saldos. */
-const BALANCE_FIELDS: Record<string, string> = {
+/** Colunas das planilhas de matrículas e de saldos. */
+const OTHER_FIELDS: Record<string, string> = {
+  periodo: "Período letivo",
+  turma: "Turma",
   titulo_id_legado: "Identificador do título",
   aluno_ra: "RA do aluno",
   responsavel_id_legado: "Identificador de quem paga",
@@ -109,7 +119,7 @@ const BALANCE_FIELDS: Record<string, string> = {
 export function fieldLabel(field: string): string {
   if (!field) return "Linha";
   if (field === "unidade_codigo") return "Unidade";
-  if (BALANCE_FIELDS[field]) return BALANCE_FIELDS[field];
+  if (OTHER_FIELDS[field]) return OTHER_FIELDS[field];
   const [, slot, rest] = /^responsavel(\d)_(.+)$/.exec(field) ?? [];
   if (slot && rest) return `Responsável ${slot}: ${FIELD_NAMES[rest] ?? rest}`;
   const name = field.replace(/^aluno_/, "");

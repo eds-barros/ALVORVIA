@@ -4,6 +4,19 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C9.4 (2026-12-27)
+
+- Importação das matrículas em vigor (`/app/importacao/matriculas`): o aluno migrado entra na turma, ativo, sem contrato nem parcelas. ADR-0050 proposto.
+- Comando `migration_report`: confere os totais do sistema anterior e cada linha rejeitada.
+- Terraform de produção (`envs/prod`), conta da segunda cópia (`backup-account`) e módulo `email` (Amazon SES).
+- Envio de e-mail pela API do SES, sem senha guardada.
+- Deploy: `backend/ops/deploy.py` e workflow manual `deploy`, com migração antes e volta por versão. ADR-0051 proposto.
+- Guias de implantação, migração e virada; plano de treinamento com exercícios e planilhas.
+
+### Corrigido — ciclo C9.4
+
+- Terraform: PgBouncer declarado como HTTP no Service Connect; permissão de deploy que a AWS recusaria; dois agendadores ativos durante o deploy; e-mails de alarme só preenchíveis em arquivo versionado.
+
 ### Adicionado — ciclo C9.3 (2026-12-27)
 
 - Varredura de acesso em todas as rotas da API: sem login, com sessão de outra escola e com cada perfil padrão.

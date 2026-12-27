@@ -58,6 +58,7 @@ Status possíveis: Especificada → Em desenvolvimento → Implementada → Veri
 | HU-COM-001 | Comunicado segmentado | RF-COM-001, RF-COM-002, RF-COM-003 | `apps/communication` (§11) | `apps/communication/tests/test_communication_api.py` | Implementada (C3.1; push no C3.2) |
 | HU-IMP-001 | Importar cadastros legados | RF-IMP-001, RF-IMP-002, RF-IMP-004 | `apps/imports` (§13) | `apps/imports/tests/test_imports_api.py` | Implementada (C3.3) |
 | HU-IMP-002 | Importar saldos em aberto | RF-IMP-003, RF-IMP-004 | `apps/imports/balances.py`, `apps/finance/receivables.py`; tela `/app/financeiro/saldos` | `test_balances_api.py`; `imports.test.tsx` | Implementada (C6.4) |
+| HU-IMP-003 | Importar matrículas em vigor | RF-IMP-006, RF-IMP-007 | `apps/imports/enrollments.py`, `reconciliation.py`; tela `/app/importacao/matriculas` (§32) | `test_migration.py`; `imports.test.tsx` | Implementada (C9.4) |
 
 ## 2. Requisitos da R1 ainda sem história detalhada
 
@@ -429,3 +430,16 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | RNF-SEG-01 (HSTS no site) | `frontend/next.config.ts` | `e2e/seguranca.spec.ts` |
 | Fluxos críticos na tela | `frontend/e2e`, `backend/perf/e2e.py` (ADR-0049) | `matricula-e-financeiro`, `professor`, `familia` |
 | RNF-USA-01 e 02 (contraste e celular em navegador real) | `ui/scroll-region.tsx`, nomes dos botões | `e2e/aparencia.spec.ts` |
+
+## 32. Produção, migração do legado e treinamento (ciclo C9.4)
+
+| Item | Implementação | Evidência |
+|---|---|---|
+| RF-IMP-006 (matrícula ativa, sem contrato nem parcelas, visível na rematrícula) | `imports/enrollments.py`; `enrollment.services.import_current_enrollment`; `finance/installments.py` | `test_migration.py::test_matricula_importada_entra_ativa_sem_parcelas_e_chega_a_rematricula` |
+| RF-IMP-006 (vaga, período e cadastro incompleto) | `imports/enrollments.py` | `::test_rejeita_turma_lotada_periodo_e_cadastro_incompleto` |
+| Só o Administrador importa matrículas | `imports/permissions.py`, `api/views.py` | `::test_so_o_administrador_importa_matriculas` |
+| RF-IMP-007 (totais e rejeições explicadas) | `imports/reconciliation.py`, comando `migration_report` | `::test_conferencia_so_fecha_com_totais_iguais_e_rejeicoes_explicadas` |
+| RF-COM-002 em produção (DT-18) | `communication/ses.py`; módulo Terraform `email` | `communication/tests/test_ses.py`; envio real pendente da AWS |
+| RNF-DIS-04, DT-14 (deploy e volta) | `ops/deploy.py`, `.github/workflows/deploy.yml` | `ops/tests/test_deploy.py`, contra ECS simulado; execução real pendente da AWS |
+| RNF-DIS-03 em produção (35 dias e segunda conta) | `envs/prod`, `backup-account`, módulo `kms` | `modules/environment/tests/plan.tftest.hcl`; restauração real pendente da AWS |
+| Treinamento por perfil | `material-cliente/4-treinamento` | Planilhas de treino importadas na escola fictícia |

@@ -7,6 +7,7 @@ Apresentação, documentação e manuais do ALVORVIA. As telas usam uma escola f
 | `1-apresentacao/` | Dez slides em PowerPoint, com notas para quem apresenta, e a versão em PDF | Futuros clientes |
 | `2-documentacao/` | O que o sistema faz, segurança, tecnologia, o que falta e implantação | Direção, mantenedora e TI da escola |
 | `3-manuais/` | Um manual por perfil, em PDF | Usuários da escola |
+| `4-treinamento/` | Plano de treinamento com exercícios por perfil e planilhas de treino | Direção e quem conduz as turmas |
 | `fontes/` | Textos, imagens e geradores | Equipe do ALVORVIA |
 
 ## Antes de apresentar
@@ -17,7 +18,7 @@ Apresentação, documentação e manuais do ALVORVIA. As telas usam uma escola f
 
 ## Como atualizar
 
-1. Edite os textos em `fontes/documentacao.md` e `fontes/manuais/`.
+1. Edite os textos em `fontes/documentacao.md`, `fontes/treinamento.md` e `fontes/manuais/`.
 2. Gere os PDFs, com o pacote `markdown` e o Google Chrome instalados:
 
     ```bash

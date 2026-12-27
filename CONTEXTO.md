@@ -2,15 +2,15 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-27 · C9.1, gráficos do Início e busca geral aprovados; C9.2 concluída, aguardando aprovação
+**Última atualização:** 2026-12-27 · C9.1 a C9.3 aprovadas; C9.4 concluída no que não depende da AWS nem do piloto, aguardando aprovação
 
 ## Etapas
 
 | Etapa | Situação |
 |---|---|
 | 1 Descoberta · 2 Requisitos · 3 Arquitetura · 4 Dados · 5 Roadmap · 6 Protótipos | Aprovadas (ADRs 0001–0020 aceitos) |
-| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3, C3.4, C4.1, C4.2, C4.3, C4.4, C5.1, C5.2, C5.3, C6.1, C6.2, C6.3, C6.4, C7.1, C7.2, C8.1 e C8.2 aprovados, com o novo visual, o menu por categoria e o calendário de provas (ADRs 0021 a 0047 aceitos); C9.1 aprovado; C9.2 aguardando aprovação (ADR-0048 proposto) |
-| 8 Qualidade e implantação | Não iniciada |
+| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3, C3.4, C4.1, C4.2, C4.3, C4.4, C5.1, C5.2, C5.3, C6.1, C6.2, C6.3, C6.4, C7.1, C7.2, C8.1 e C8.2 aprovados, com o novo visual, o menu por categoria e o calendário de provas (ADRs 0021 a 0047 aceitos); C9.1, C9.2 e C9.3 aprovados (ADRs 0048 e 0049 aceitos); C9.4 aguardando aprovação (ADRs 0050 e 0051 propostos) |
+| 8 Qualidade e implantação | Código de produção, deploy, migração e treinamento prontos na C9.4; nada aplicado na AWS |
 
 ## Ciclo C1A dividido em duas entregas
 
@@ -121,10 +121,10 @@ A VALIDAR da C8.2: quais planos oferecer às famílias (Product Owner e Financei
 |---|---|---|
 | **C9.1** | Desempenho com volume: base de medição com o piloto × 3, listas paginadas, resumos do painel, consultas constantes | RNF-DES-01, RNF-DES-03 — **Aprovado** ([desempenho.md](docs/arquitetura/desempenho.md)) |
 | **C9.2** | Observabilidade, backup com restauração testada e runbooks de incidente | RNF-OBS-01 a 03, RNF-DIS-02/03; ADR-0048 — **Aprovado** ([operação](docs/operacao/README.md)). RPO e RTO só podem ser medidos no RDS |
-| **C9.3** | Segurança (preparo do pentest) e testes de ponta a ponta | RNF-SEG-03, RNF-USA-01; ADR-0049 — **Aguardando aprovação** ([verificação](docs/seguranca/verificacao-asvs.md), [testes](docs/operacao/testes-ponta-a-ponta.md)). O pentest depende de fornecedor e do staging |
-| **C9.4** | Produção, migração do legado e treinamento | Não iniciada; depende da conta AWS, da escola piloto e do AV-01 |
+| **C9.3** | Segurança (preparo do pentest) e testes de ponta a ponta | RNF-SEG-03, RNF-USA-01; ADR-0049 — **Aprovado** ([verificação](docs/seguranca/verificacao-asvs.md), [testes](docs/operacao/testes-ponta-a-ponta.md)). O pentest depende de fornecedor e do staging |
+| **C9.4** | Produção, migração do legado e treinamento | RF-IMP-006, RF-IMP-007; ADR-0050, ADR-0051 — **Aguardando aprovação** ([produção](docs/operacao/implantacao-em-producao.md), [migração](docs/operacao/migracao-do-legado.md), [virada](docs/operacao/virada-e-acompanhamento.md)). Aplicar na AWS, ensaiar com dados reais e treinar pessoas dependem da conta AWS, do piloto e do AV-01 |
 
-O material para clientes fica em `material-cliente/` (apresentação, documentação e manuais). Revise-o quando uma tela ou regra mudar.
+O material para clientes fica em `material-cliente/` (apresentação, documentação, manuais e treinamento). Revise-o quando uma tela ou regra mudar.
 
 A medição fica em `backend/perf` e usa um banco próprio (`alvorvia_perf`), nunca o de desenvolvimento.
 
@@ -233,12 +233,12 @@ Resultado do C1B.2 em 2026-12-18:
 | DT-10 | Marca e nome da instituição carregados do tenant (HU-PLT-004) | C1C |
 | DT-11 | Redis com AUTH/RBAC (hoje: TLS e security group) | Etapa 8 |
 | DT-12 | Rotação automática da senha do banco (Lambda do Secrets Manager) | Etapa 8 |
-| DT-13 | Replicação de backups e arquivos entre regiões, logs de acesso do S3 e CloudTrail data events (RNF-DIS-03) | Etapa 8 |
-| DT-14 | Pipeline de deploy (build e push no ECR, tarefa de migração, atualização dos serviços) | Etapa 8, ou C1B se staging for necessário antes |
+| DT-13 | Segunda cópia em outra conta pronta no Terraform (C9.4, ADR-0048), sem aplicar. Faltam logs de acesso do S3 e CloudTrail data events (RNF-DIS-03) | Etapa 8 |
+| DT-14 | Pipeline de deploy escrito e testado contra ECS simulado (C9.4, ADR-0051). Falta executá-lo na AWS | Primeiro ambiente AWS |
 | ~~DT-15~~ | Acessibilidade em navegador real (contraste) e testes E2E | **Resolvido na C9.3** (ADR-0049) |
 | ~~DT-16~~ | Permissões da navegação alinhadas ao catálogo do app `access` | **Resolvido no C1B.2** (`lib/navigation.ts`, `lib/server/session.ts`) |
 | DT-17 | Rejeitar senhas vazadas (Have I Been Pwned com k-anonimato), se aprovado | A VALIDAR; Etapa 8 |
-| DT-18 | E-mail transacional em produção (SES: domínio verificado, DKIM, saída do sandbox) | Etapa 8 |
+| DT-18 | E-mail pelo SES escrito (C9.4): domínio, DKIM, DMARC, alarmes e envio pela API. Faltam aplicar e sair da sandbox | Primeiro ambiente AWS |
 | DT-19 | T-053: lista de acessos de suporte vigentes para o suporte da plataforma (falta endpoint) | C1C ou ciclo da plataforma |
 | DT-20 | Renovação concorrente do mesmo refresh em tarefas diferentes do `web` (ADR-0025): medir e, se preciso, lock no Redis | Após as métricas (DT-03) |
 
@@ -446,9 +446,19 @@ Resultado do C1B.2 em 2026-12-18:
 - Rejeitar senhas vazadas (DT-17) e MFA da Direção e da Supervisão antes da produção (Product Owner).
 - Pentest: fornecedor, orçamento, contrato e autorização (Jurídico), prazo de correção por gravidade ([escopo](docs/seguranca/escopo-do-pentest.md)).
 
+## A VALIDAR (C9.4)
+
+- Contas AWS (produção e cópia, na mesma organização), domínio, orçamento de produção e quem recebe os alarmes.
+- Data de corte da migração: na virada do ano letivo, para não dividir notas e faltas entre dois sistemas (piloto).
+- Só o Administrador importa matrículas em vigor (Product Owner).
+- Prazo de guarda do sistema anterior (Jurídico) e modo de conformidade do cofre da segunda cópia (DPO).
+- Itens 8 a 11 acrescentados ao go/no-go (Product Owner).
+- Revisores obrigatórios do ambiente `prod` no plano atual do GitHub.
+- Carga horária e calendário do treinamento (piloto).
+
 ## Próximos passos
 
 1. Respostas aos itens A VALIDAR pendentes.
-2. Aprovação da C9.3 e do ADR-0049. Depois, C9.4.
+2. Aprovação da C9.4 e dos ADRs 0050 e 0051. Com ela, termina o C9 no que não depende de terceiros. Seguem o primeiro ambiente AWS (staging), a homologação dos provedores e os módulos abaixo.
    - Módulos vistos na referência enviada pelo Product Owner em 2026-12-26 e ainda sem código: contas a pagar (RF-FIN-010), ocorrências (RF-EAD-002), estoque e vendas (RF-SUP-001), férias (RF-RH-003), quadro de horários e tela única de documentos pendentes. A ordem depende da decisão dele.
 3. Em **2026-12-28**, o Product Owner abre as contas de sandbox do Asaas (homologar a C6.3) e do provedor de assinatura, Clicksign ou ZapSign (escrever o adaptador real).

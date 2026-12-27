@@ -82,7 +82,7 @@ Os registros foram gravados, mas fora da partição do mês. Nada se perdeu.
 ## 7. Falha no deploy
 
 1. O ECS volta sozinho quando as tarefas novas não ficam saudáveis.
-2. Para voltar à mão, aplique a tag de imagem anterior (`image_tag`).
+2. Para voltar à mão, rode o workflow `deploy` com o SHA anterior e **Não migrar o banco** marcado. As mensagens de erro estão em [implantação §6](implantacao-em-producao.md#6-quando-o-deploy-falha).
 3. **Migração:** volte só o código. As migrações precisam ser compatíveis com a versão anterior (RNF-DIS-04). Não reverta migração em produção sem testar em uma cópia restaurada.
 4. Migração que falhou no meio: cada escola é migrada à parte. Corrija e rode de novo; as concluídas são puladas.
 

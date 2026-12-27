@@ -125,6 +125,18 @@ variable "health_check_grace_period_seconds" {
   default = 60
 }
 
+variable "app_protocol" {
+  description = "Protocolo que o Service Connect interpreta: http, http2 ou grpc. null: TCP puro (ex.: PgBouncer)."
+  type        = string
+  default     = "http"
+}
+
+variable "singleton" {
+  description = "Nunca duas tarefas ao mesmo tempo: no deploy, a antiga para antes de a nova subir."
+  type        = bool
+  default     = false
+}
+
 variable "enable_execute_command" {
   description = "ECS Exec para diagnóstico (auditado no log do cluster)."
   type        = bool

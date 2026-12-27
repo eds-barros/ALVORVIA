@@ -3291,10 +3291,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description A permissão depende do tipo do lote: cadastros ou saldos. */
+        /** @description A permissão depende do tipo do lote. */
         get: operations["imports_jobs_list"];
         put?: never;
-        /** @description A permissão depende do tipo do lote: cadastros ou saldos. */
+        /** @description A permissão depende do tipo do lote. */
         post: operations["imports_jobs_create"];
         delete?: never;
         options?: never;
@@ -3309,7 +3309,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description A permissão depende do tipo do lote: cadastros ou saldos. */
+        /** @description A permissão depende do tipo do lote. */
         get: operations["imports_jobs_retrieve"];
         put?: never;
         post?: never;
@@ -3328,7 +3328,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description A permissão depende do tipo do lote: cadastros ou saldos. */
+        /** @description A permissão depende do tipo do lote. */
         post: operations["imports_jobs_cancel"];
         delete?: never;
         options?: never;
@@ -3345,7 +3345,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description A permissão depende do tipo do lote: cadastros ou saldos. */
+        /** @description A permissão depende do tipo do lote. */
         post: operations["imports_jobs_confirm"];
         delete?: never;
         options?: never;
@@ -3360,7 +3360,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description A permissão depende do tipo do lote: cadastros ou saldos. */
+        /** @description A permissão depende do tipo do lote. */
         get: operations["imports_jobs_rejections"];
         put?: never;
         post?: never;
@@ -3377,7 +3377,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description A permissão depende do tipo do lote: cadastros ou saldos. */
+        /** @description A permissão depende do tipo do lote. */
         get: operations["imports_jobs_rows"];
         put?: never;
         post?: never;
@@ -3394,7 +3394,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description A permissão depende do tipo do lote: cadastros ou saldos. */
+        /** @description A permissão depende do tipo do lote. */
         get: operations["imports_template"];
         put?: never;
         post?: never;
@@ -6866,9 +6866,10 @@ export interface components {
         /**
          * @description * `students_guardians` - Alunos e responsáveis
          *     * `open_balances` - Saldos em aberto
+         *     * `current_enrollments` - Matrículas em vigor
          * @enum {string}
          */
-        ImportJobKindEnum: "students_guardians" | "open_balances";
+        ImportJobKindEnum: "students_guardians" | "open_balances" | "current_enrollments";
         /**
          * @description * `validated` - Validado
          *     * `importing` - Importando
@@ -9037,7 +9038,7 @@ export interface components {
             birth_date: string | null;
             unit_code: string;
             guardians: string[];
-            /** @description Só nos saldos, como o vencimento e o valor */
+            /** @description Dívida, nos saldos; turma, nas matrículas em vigor */
             description: string;
             /** Format: date */
             due_date: string | null;
@@ -15879,7 +15880,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Padrão: alunos */
-                kind?: "open_balances" | "students_guardians";
+                kind?: "current_enrollments" | "open_balances" | "students_guardians";
             };
             header?: never;
             path?: never;
@@ -16037,7 +16038,7 @@ export interface operations {
                 /** @description Padrão: xlsx */
                 file_format?: "csv" | "xlsx";
                 /** @description Padrão: alunos */
-                kind?: "open_balances" | "students_guardians";
+                kind?: "current_enrollments" | "open_balances" | "students_guardians";
             };
             header?: never;
             path?: never;

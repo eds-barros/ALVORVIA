@@ -19,10 +19,10 @@ from django.utils import timezone
 
 from apps.audit.interfaces import AuditAction, record
 from apps.core.exceptions import ConflictError, DomainError, NotFoundError
-from apps.imports import balances
+from apps.imports import balances, enrollments
 from apps.imports.models import ExternalReference, ImportJob, ImportRow
-from apps.imports.spreadsheet import COLUMNS_BY_KIND, read_sheet
-from apps.imports.validation import validate
+from apps.imports.spreadsheet import COLUMNS_BY_KIND, Sheet, read_sheet
+from apps.imports.validation import RowResult, validate
 from apps.people.interfaces import PersonData, import_guardianship, import_person, import_student, persons_by_cpf
 
 SOURCE_MAX = 60
@@ -50,13 +50,21 @@ class Upload:
     data: bytes
 
 
+def _validate(kind: str, sheet: Sheet, source: str, unit_ids: set[uuid.UUID] | None) -> list[RowResult]:
+    if kind == ImportJob.Kind.BALANCES:
+        return balances.validate(sheet, source, unit_ids)
+    if kind == ImportJob.Kind.ENROLLMENTS:
+        return enrollments.validate(sheet, source, unit_ids)
+    return validate(sheet, source)
+
+
 def create_job(
     upload: Upload, source_system: str, *, kind: str = ImportJob.Kind.STUDENTS, unit_ids: set[uuid.UUID] | None = None,
     actor_id: uuid.UUID | None = None,
 ) -> ImportJob:  # fmt: skip
     """Lê e valida a planilha e grava o lote na área de staging (situação ``validated``).
 
-    ``unit_ids``: unidades que o ator alcança nos saldos; ``None`` = todas.
+    ``unit_ids``: unidades que o ator alcança nos saldos e nas matrículas; ``None`` = todas.
     """
     source = " ".join(source_system.split())
     if not source:
@@ -67,7 +75,7 @@ def create_job(
         mb = settings.IMPORTS_MAX_BYTES // (1024 * 1024)
         raise _invalid("file", f"O arquivo passa de {mb} MB.", code="import_file_too_large")
     sheet = read_sheet(upload.name, upload.data, max_rows=settings.IMPORTS_MAX_ROWS, columns=COLUMNS_BY_KIND[kind])
-    results = balances.validate(sheet, source, unit_ids) if kind == ImportJob.Kind.BALANCES else validate(sheet, source)
+    results = _validate(kind, sheet, source, unit_ids)
     counts = {status: 0 for status in ImportRow.Status.values}
     for row in results:
         counts[row.status] += 1
@@ -197,6 +205,9 @@ def _import_balance(job: ImportJob, row: ImportRow) -> dict[str, Any]:
 def _import_row(job: ImportJob, row: ImportRow) -> dict[str, Any]:
     if job.kind == ImportJob.Kind.BALANCES:
         return _import_balance(job, row)
+    if job.kind == ImportJob.Kind.ENROLLMENTS:
+        # A matrícula em vigor no período barra a repetição; não precisa de ``ExternalReference``.
+        return {"enrollment_id": str(enrollments.save(row.normalized, job.source_system, job.confirmed_by))}
     student = row.normalized["student"]
     if _referenced(job, ExternalReference.EntityType.STUDENT, student["external_id"]):
         raise ConflictError("Aluno já importado deste sistema de origem.", code="import_already_imported")

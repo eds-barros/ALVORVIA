@@ -422,6 +422,9 @@ EMAIL_PORT = env.int("EMAIL_PORT", default=25)
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=False)
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+# Só com EMAIL_BACKEND=apps.communication.ses.SesEmailBackend (staging e produção).
+SES_REGION = env("SES_REGION", default="sa-east-1")
+SES_CONFIGURATION_SET = env("SES_CONFIGURATION_SET", default="")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="ALVORVIA <nao-responda@alvorvia.com.br>")
 
 # Web Push (RF-COM-002, ADR-0019): chave privada VAPID P-256 em base64url; vazia = push desligado.

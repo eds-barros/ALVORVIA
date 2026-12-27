@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
+from datetime import date
 from typing import Any, ClassVar
 
 from django.db import IntegrityError, transaction
@@ -78,6 +79,15 @@ def seats_taken(class_group_ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:
         .annotate(total=Count("id"))
     )
     return {row["class_group_id"]: row["total"] for row in rows}
+
+
+def students_enrolled(period_id: uuid.UUID) -> set[uuid.UUID]:
+    """Alunos com matrícula em vigor ou pendente no período."""
+    return set(
+        Enrollment.objects.filter(academic_period_id=period_id, status__in=HOLDS_SEAT).values_list(
+            "student_id", flat=True
+        )
+    )
 
 
 def get_enrollment(enrollment_id: uuid.UUID) -> Enrollment:
@@ -208,6 +218,50 @@ def create_enrollment(data: EnrollmentInput, *, can_override_capacity: bool) -> 
     return enrollment
 
 
+def _enter_sections(enrollment: Enrollment, start: date) -> int:
+    """Põe o aluno nas turmas-disciplina da turma dele. Devolve quantas."""
+    section_ids = class_group_section_ids(enrollment.class_group_id) if enrollment.class_group_id else []
+    SectionEnrollment.objects.bulk_create(
+        SectionEnrollment(enrollment=enrollment, section_id=section_id, start_date=start) for section_id in section_ids
+    )
+    return len(section_ids)
+
+
+@transaction.atomic
+def import_current_enrollment(
+    student_id: uuid.UUID, class_group_id: uuid.UUID, guardian_id: uuid.UUID, *, source_system: str,
+    actor_id: uuid.UUID | None,
+) -> uuid.UUID:  # fmt: skip
+    """Registra uma matrícula que já vigora no sistema de origem (RF-IMP-006, ADR-0050).
+
+    Não exige documentos nem contrato e **não** publica ``EnrollmentConfirmed``: o evento geraria parcelas de
+    uma dívida que entra pelos saldos importados. O aluno passa a constar nos diários a partir de hoje.
+    """
+    group = target_class_group(class_group_id)
+    # Trava antes de conferir a repetição: dois lotes ao mesmo tempo não duplicam a matrícula.
+    lock_class_group(group.id)
+    if student_id in students_enrolled(group.academic_period_id):
+        raise ConflictError("O aluno já tem matrícula neste período.", code="enrollment_duplicate")
+    data = EnrollmentInput(
+        student_id, class_group_id, guardian_id, notes=f"Matrícula em vigor trazida de {source_system}."
+    )
+    enrollment = create_enrollment(data, can_override_capacity=False)
+    period = period_info(enrollment.academic_period_id)
+    today = timezone.localdate()
+    enrollment.status = Enrollment.Status.ACTIVE
+    enrollment.imported = True
+    enrollment.confirmed_at = timezone.now()
+    enrollment.confirmed_by = actor_id
+    enrollment.save(update_fields=["status", "imported", "confirmed_at", "confirmed_by", "updated_at"])
+    sections = _enter_sections(enrollment, max(today, period.start_date) if period else today)
+    set_student_status(student_id, STUDENT_ACTIVE)
+    _audit(
+        AuditAction.UPDATE, enrollment, {"status": ["pending", "active"], "sections": [0, sections]},
+        reason="Matrícula importada",
+    )  # fmt: skip
+    return uuid.UUID(str(enrollment.id))
+
+
 def confirm_enrollment(enrollment_id: uuid.UUID, actor: uuid.UUID | None) -> Enrollment:
     """Efetiva a matrícula: aluno ativo, entra nas turmas-disciplina e publica o evento (RF-MAT-012).
 
@@ -230,11 +284,7 @@ def confirm_enrollment(enrollment_id: uuid.UUID, actor: uuid.UUID | None) -> Enr
         enrollment.confirmed_at = timezone.now()
         enrollment.confirmed_by = actor
         enrollment.save(update_fields=["status", "confirmed_at", "confirmed_by", "updated_at"])
-        section_ids = class_group_section_ids(enrollment.class_group_id) if enrollment.class_group_id else []
-        SectionEnrollment.objects.bulk_create(
-            SectionEnrollment(enrollment=enrollment, section_id=section_id, start_date=start)
-            for section_id in section_ids
-        )
+        sections = _enter_sections(enrollment, start)
         set_student_status(enrollment.student_id, STUDENT_ACTIVE)
         publish(
             EnrollmentConfirmed(
@@ -248,7 +298,7 @@ def confirm_enrollment(enrollment_id: uuid.UUID, actor: uuid.UUID | None) -> Enr
                 kind=enrollment.kind,
             )
         )
-        _audit(AuditAction.UPDATE, enrollment, {"status": ["pending", "active"], "sections": [0, len(section_ids)]})
+        _audit(AuditAction.UPDATE, enrollment, {"status": ["pending", "active"], "sections": [0, sections]})
     return enrollment
 
 

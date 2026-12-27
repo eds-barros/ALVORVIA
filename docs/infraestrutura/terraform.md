@@ -1,4 +1,4 @@
-# Terraform: ambientes dev e staging (ciclo C1A.2)
+# Terraform: ambientes dev, staging e produção
 
 | Campo | Valor |
 |---|---|
@@ -72,6 +72,7 @@ O IP do cliente é lido do `X-Forwarded-For`, contando os proxies confiáveis a 
 infra/terraform/
 ├── .checkov.yaml               # exceções do SAST de IaC, com justificativa
 ├── bootstrap/                  # bucket do estado (uma vez por conta)
+├── backup-account/             # conta secundária: cofre da segunda cópia (C9.4)
 ├── modules/
 │   ├── network/                # VPC, sub-redes, NAT, endpoint S3, flow logs
 │   ├── kms/ ecr/ secrets/ storage/
@@ -82,11 +83,13 @@ infra/terraform/
 │   ├── ecs-service/            # serviço Fargate genérico
 │   ├── monitoring/             # tópico, métricas dos logs e alarmes (C9.2)
 │   ├── backup/                 # AWS Backup diário, 35 dias, cofre com trava (C9.2)
+│   ├── email/                  # Amazon SES: domínio, DKIM, DMARC e alarmes (C9.4)
 │   ├── github-oidc/            # role de deploy sem chaves estáticas
 │   └── environment/            # composição de um ambiente (+ tests/)
 └── envs/
     ├── dev/                    # terraform.tfvars: dimensionamento de dev
-    └── staging/                # terraform.tfvars: dimensionamento de staging
+    ├── staging/                # terraform.tfvars: dimensionamento de staging
+    └── prod/                   # terraform.tfvars: dimensionamento de produção (C9.4)
 ```
 
 ## 3. Estado remoto
@@ -105,16 +108,18 @@ O bloqueio usa `use_lockfile` (arquivo `.tflock` no próprio bucket), sem Dynamo
 
 ## 4. Dimensionamento por ambiente
 
-| Item | dev | staging |
-|---|---|---|
-| AZs / NAT | 2 / 1 NAT compartilhado | 2 / 1 NAT por AZ |
-| RDS | `db.t4g.small`, single-AZ, backup 7 dias, sem proteção contra exclusão | `db.t4g.medium`, **Multi-AZ**, backup 14 dias, proteção contra exclusão |
-| Redis | `cache.t4g.micro`, sem réplica | `cache.t4g.small` + 1 réplica (failover) |
-| web / api | 1 tarefa cada | 2 a 4 / 2 a 6 tarefas (autoscaling por CPU 60%) |
-| worker / beat / pgbouncer | 1 / 1 / 1 | 2 / 1 / 2 |
-| Retenção de logs | 30 dias | 90 dias |
+| Item | dev | staging | prod |
+|---|---|---|---|
+| AZs / NAT | 2 / 1 NAT compartilhado | 2 / 1 NAT por AZ | 3 / 1 NAT por AZ |
+| RDS | `db.t4g.small`, single-AZ, backup 7 dias, sem proteção contra exclusão | `db.t4g.medium`, **Multi-AZ**, backup 14 dias, proteção contra exclusão | `db.t4g.large`, **Multi-AZ**, backup 35 dias, proteção contra exclusão |
+| Redis | `cache.t4g.micro`, sem réplica | `cache.t4g.small` + 1 réplica (failover) | Igual a staging |
+| web / api | 1 tarefa cada | 2 a 4 / 2 a 6 tarefas (autoscaling por CPU 60%) | 2 a 6 / 2 a 8 tarefas |
+| worker / beat / pgbouncer | 1 / 1 / 1 | 2 / 1 / 2 | 2 / 1 / 2 |
+| Retenção de logs | 30 dias | 90 dias | 365 dias |
 
-Os testes de plano impedem, em qualquer ambiente diferente de dev, banco sem Multi-AZ ou sem proteção contra exclusão, e retenção de backup menor que 7 dias.
+Os testes de plano impedem, em qualquer ambiente diferente de dev, banco sem Multi-AZ ou sem proteção contra exclusão, e retenção de backup menor que 7 dias. Em produção, recusam também NAT único, menos de 35 dias de recuperação, menos de um ano de logs, serviço com uma só tarefa, falta de destinatário de alarme e falta da segunda cópia.
+
+Os tamanhos de produção são o ponto de partida. **A VALIDAR** com o teste de carga em staging e o volume do piloto (PR-03). O passo a passo está em [implantação em produção](../operacao/implantacao-em-producao.md).
 
 ## 5. Runbook de provisionamento
 
@@ -142,15 +147,17 @@ Executar após o primeiro `apply` de cada ambiente.
     | `alvorvia-<amb>/vapid-private-key` | Saída de `manage.py generate_vapid_keys` (Web Push do portal, ADR-0019). Trocar a chave invalida as assinaturas dos navegadores |
     | `alvorvia-<amb>/database-app` | JSON `{"username", "password", "url": "postgres://alvorvia_app:…@pgbouncer:6432/alvorvia", "direct_url": "postgres://alvorvia_app:…@<endpoint-rds>:5432/alvorvia?sslmode=require"}` |
 
-4. **Primeira implantação.** Publique as imagens `api` e `web` com a tag do commit e aplique com `-var image_tag=<sha>`. Depois rode a tarefa `migrate` (`aws ecs run-task`) e atualize os serviços.
+4. **Primeira implantação.** Com os segredos gravados, rode o workflow `deploy` ([implantação §5](../operacao/implantacao-em-producao.md#5-publicar-uma-versao)). Ele constrói as imagens, migra e atualiza os serviços.
     Para o primeiro tenant, rode `python manage.py provision_tenant --slug … --admin-email …` como tarefa avulsa, ou use o Console. Para a equipe da plataforma, crie o superusuário (`createsuperuser`) e os grupos `platform_superadmin`, `platform_support` e `platform_finance` no Django admin.
 5. **Conferência.** `https://api.<domínio>/healthz`, `https://<slug>.<domínio>/api/health` e os logs sem dados pessoais (checklist do [frontend-shell §8](../modulos/frontend-shell.md#8-checklist-de-verificacao-manual)).
 
 !!! note "Resolução de tenant pelo BFF (DT-09, resolvida no C1B.1)"
     O BFF chama a API por `http://api:8000` com o cabeçalho `X-Tenant`. A API só aceita o cabeçalho nos hosts de `TENANT_HEADER_HOSTS` (`api`) e confere o tenant com a claim `tid` do JWT (ADR-0023).
 
-!!! warning "Pendência: envio de e-mails (DT-18)"
-    Convites, redefinição de senha e avisos de bloqueio são enviados por SMTP (`EMAIL_*`). O Amazon SES (domínio remetente, DKIM e saída do sandbox) ainda não está no Terraform; até lá, os e-mails falham e a tarefa é reprocessada com recuo exponencial.
+!!! note "Correções da C9.4"
+    A leitura para produção encontrou quatro defeitos, que só apareceriam na AWS: o PgBouncer era declarado como HTTP no Service Connect; a função de deploy não podia registrar versões; cada deploy deixaria dois agendadores ativos por instantes; e os e-mails de alarme só podiam ser preenchidos em arquivo versionado. Os três primeiros têm teste ou regra no código.
+
+O envio de e-mails usa a API do Amazon SES, com a função da tarefa ECS (DT-18). Falta a saída da sandbox, pedida no console: [implantação §4](../operacao/implantacao-em-producao.md#4-e-mail).
 
 ## 6. Custos estimados
 
@@ -158,6 +165,7 @@ Ordem de grandeza mensal em sa-east-1, sob demanda e sem impostos. **A VALIDAR**
 
 | Ambiente | Principais componentes | Estimativa (US$/mês) |
 |---|---|---|
+| prod | 3 NAT, RDS large Multi-AZ, Redis com réplica, cerca de 10 tarefas, ALB, WAF, cópias em duas contas | **A VALIDAR** na calculadora da AWS |
 | dev | NAT, RDS small, Redis micro, 5 tarefas Fargate pequenas, ALB, WAF, KMS, logs | 300 a 450 |
 | staging | 2 NAT, RDS medium Multi-AZ, Redis com réplica, cerca de 10 tarefas, ALB, WAF | 800 a 1.200 |
 
@@ -168,9 +176,9 @@ Para reduzir o custo, há três alavancas: desligar dev fora do horário (`desir
 | Verificação | Comando | Resultado em 2026-12-18 |
 |---|---|---|
 | Formatação | `terraform fmt -recursive -check` | Sem pendências |
-| Validação | `terraform -chdir=<raiz> init -backend=false && terraform validate` (bootstrap, dev, staging) | Válido |
-| Testes de plano | `terraform -chdir=modules/environment test` | 5 de 5 passando (7 desde a C9.2) |
-| SAST de IaC | `checkov -d infra/terraform --config-file infra/terraform/.checkov.yaml` | 602 verificações aprovadas, 0 falhas |
+| Validação | `terraform -chdir=<raiz> init -backend=false && terraform validate` (bootstrap, backup-account, dev, staging, prod) | Válido (2026-12-27) |
+| Testes de plano | `terraform -chdir=modules/environment test` | 9 de 9 passando (2026-12-27) |
+| SAST de IaC | `checkov -d infra/terraform --config-file infra/terraform/.checkov.yaml` | 722 verificações aprovadas, 0 falhas (2026-12-27) |
 
 Os testes de plano encontraram dois defeitos, corrigidos antes da entrega:
 
@@ -186,7 +194,7 @@ Os testes de plano encontraram dois defeitos, corrigidos antes da entrega:
 | CKV_AWS_150 | Proteção contra exclusão do ALB desligada só em dev | — |
 | CKV_AWS_192, CKV2_AWS_76 | A regra Log4j está no grupo KnownBadInputs, declarado em bloco dinâmico | — |
 | CKV_AWS_161 | O PgBouncer não suporta autenticação IAM | — |
-| CKV_AWS_338 | Retenção de logs por ambiente; produção com 1 ano ou mais | Etapa 8 |
+| CKV_AWS_338 | Retenção de logs por ambiente; produção com 1 ano, conferido no plano | — |
 | CKV_AWS_145 | Logs do ALB só aceitam SSE-S3 | — |
 | CKV_AWS_18, CKV_AWS_144, CKV2_AWS_62 | Logs de acesso do S3, replicação entre regiões e notificações | DT-13 |
 | CKV2_AWS_57 | Rotação automática de segredos | DT-12 |

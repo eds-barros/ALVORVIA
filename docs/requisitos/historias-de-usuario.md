@@ -772,3 +772,25 @@ Cenário: Mesmo arquivo duas vezes
   Quando envio de novo um título já importado da mesma origem
   Então a linha é rejeitada e a dívida não duplica
 ```
+
+### HU-IMP-003 — Importar matrículas em vigor · C · M
+**Como** Administrador em implantação, **quero** colocar os alunos migrados nas turmas do ano em curso, **para** abrir a rematrícula sem refazer cada matrícula.
+Requisitos: RF-IMP-006, RF-IMP-007, RF-IMP-004.
+
+```gherkin
+Cenário: Aluno migrado chega à rematrícula
+  Dado aluno já importado e turma aberta com vaga
+  Quando confirmo a importação da matrícula dele
+  Então ela fica ativa, sem contrato e sem parcelas
+  E o aluno aparece na campanha de rematrícula do ano seguinte
+
+Cenário: Turma lotada
+  Dado turma com uma vaga e duas linhas na planilha
+  Quando executo a validação
+  Então a segunda linha é rejeitada
+
+Cenário: Conferência
+  Dado uma linha rejeitada sem correção nem explicação
+  Quando executo a conferência da migração
+  Então ela termina com erro e mostra a linha e o motivo
+```
