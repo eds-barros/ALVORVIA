@@ -52,6 +52,9 @@
 
     --shadow-2: 0 8px 24px rgb(15 23 42 / 0.14);
 
+    /* Véu sobre os azulejos das telas de acesso: só no tema escuro. */
+    --tile-veil: transparent;
+
     /* Gráficos: conferidos para daltonismo e contraste ≥ 3:1 sobre --surface, em cada tema. */
     --chart-good: #2f7d4f;
     --chart-blue: #2a78d6;
@@ -87,6 +90,7 @@
     --link: #a3c4f3;
     --focus-ring: #a3c4f3;
     --shadow-2: 0 8px 24px rgb(0 0 0 / 0.5);
+    --tile-veil: rgb(0 0 0 / 0.55);
     --chart-good: #4fae74;
     --chart-blue: #3987e5;
     --chart-amber: #c48a08;
@@ -117,6 +121,7 @@
         --link: #a3c4f3;
         --focus-ring: #a3c4f3;
         --shadow-2: 0 8px 24px rgb(0 0 0 / 0.5);
+        --tile-veil: rgb(0 0 0 / 0.55);
         --chart-good: #4fae74;
         --chart-blue: #3987e5;
         --chart-amber: #c48a08;
@@ -166,14 +171,6 @@
     --text-lg: 1.25rem;
     --text-xl: 1.5rem;
     --text-2xl: 2rem;
-}
-
-/* Telas de acesso: o sol nasce uma vez, ao abrir. */
-@keyframes alvor {
-    from {
-        transform: translateY(18%);
-        opacity: 0;
-    }
 }
 
 @layer base {

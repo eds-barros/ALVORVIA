@@ -8,6 +8,7 @@ import type { NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { SchoolLogo } from "@/components/theme/school-logo";
 
 import { BottomNav } from "./bottom-nav";
 import { MobileNav } from "./mobile-nav";
@@ -17,6 +18,8 @@ import { SkipLink } from "./skip-link";
 export interface AppShellProps {
   /** Nome da instituição exibido no cabeçalho (a marca fica só no cabeçalho no backoffice, §3.1). */
   institutionName: string;
+  /** Logotipo da escola, antes do nome. */
+  logoUrl?: string | null;
   navItems: readonly NavItem[];
   pathname: string;
   /**
@@ -35,6 +38,7 @@ export interface AppShellProps {
 
 export function AppShell({
   institutionName,
+  logoUrl,
   navItems,
   pathname,
   navigation = "sidebar",
@@ -67,6 +71,13 @@ export function AppShell({
               <PanelLeftClose className="size-5" aria-hidden="true" />
             )}
           </button>
+        ) : null}
+        {logoUrl ? (
+          <SchoolLogo
+            src={logoUrl}
+            // No celular, as ferramentas do backoffice ocupam o cabeçalho inteiro.
+            className={cn("h-9 max-w-28 shrink-0 p-1", navigation === "sidebar" && "max-sm:hidden")}
+          />
         ) : null}
         <p className="font-display truncate text-lg font-semibold">{institutionName}</p>
         <div className="ml-auto flex shrink-0 items-center gap-1">

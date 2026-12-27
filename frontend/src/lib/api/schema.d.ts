@@ -3411,11 +3411,30 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Nome e cor da escola. Pública: a tela de entrada usa a marca antes do login (HU-PLT-004). */
+        /** @description Nome, cor e logotipo da escola. Pública: a tela de entrada usa a marca antes do login (HU-PLT-004). */
         get: operations["institution_branding_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/institution/branding/logo/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Logotipo da escola. Ler é público, porque a tela de entrada o mostra; trocar exige a escola inteira. */
+        get: operations["institution_logo_retrieve"];
+        /** @description Logotipo da escola. Ler é público, porque a tela de entrada o mostra; trocar exige a escola inteira. */
+        put: operations["institution_logo_update"];
+        post?: never;
+        /** @description Logotipo da escola. Ler é público, porque a tela de entrada o mostra; trocar exige a escola inteira. */
+        delete: operations["institution_logo_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5364,6 +5383,8 @@ export interface components {
         Branding: {
             primary_color: string | null;
             display_name: string;
+            /** Format: uuid */
+            logo_version: string | null;
         };
         /**
          * @description * `holiday` - Feriado
@@ -7228,6 +7249,13 @@ export interface components {
          * @enum {string}
          */
         LoginResultStatusEnum: "authenticated" | "mfa_required" | "select_tenant" | "mfa_setup_required";
+        LogoSaved: {
+            visible: boolean;
+        };
+        LogoUpload: {
+            /** Format: uri */
+            file: string;
+        };
         Me: {
             /** Format: uuid */
             user_id: string;
@@ -16073,6 +16101,66 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Branding"];
                 };
+            };
+        };
+    };
+    institution_logo_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+        };
+    };
+    institution_logo_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["LogoUpload"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogoSaved"];
+                };
+            };
+        };
+    };
+    institution_logo_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

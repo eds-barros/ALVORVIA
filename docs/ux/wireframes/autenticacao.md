@@ -22,7 +22,7 @@
 └──────────────────────────────────┘
 ```
 
-**Aparência (2026-12-27):** a tela se divide em duas. De um lado, o nome da escola sobre um amanhecer em arcos, na cor dela; do outro, só o formulário. No celular, o amanhecer vira uma faixa no topo. Vale também para recuperar senha, criar senha e aceitar convite, nos temas claro e escuro. O logo da escola ainda não é enviado ao sistema; por isso aparece o nome.
+**Aparência (2026-12-27):** um cartão central, com o logotipo da escola, sobre uma parede de azulejos geométricos desenhada com a cor dela. Sem logotipo, aparecem a inicial e o nome. Vale também para recuperar senha, criar senha e aceitar convite, nos temas claro e escuro.
 
 1. ⓵ No domínio do tenant, mostra o logo e a cor da instituição. No domínio genérico, mostra a marca ALVORVIA.
 2. ⓶ O link de privacidade aponta para o aviso de privacidade **da instituição** (controladora, AV-01).

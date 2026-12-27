@@ -12,6 +12,7 @@ from datetime import date
 from typing import Any
 
 from django.db.models import QuerySet
+from django.http import HttpResponse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
@@ -23,7 +24,8 @@ from rest_framework.views import APIView
 from apps.access.interfaces import HasPermission, can_access_unit, request_access, scope_queryset
 from apps.core.api.request import actor_id, tenant_of
 from apps.core.exceptions import DomainError, NotFoundError, PermissionDeniedError
-from apps.institution import services
+from apps.documents.interfaces import UploadedFile
+from apps.institution import branding, services
 from apps.institution.api import serializers as s
 from apps.institution.models import AcademicPeriod, CalendarEvent, GradingPeriod, Unit
 from apps.institution.parameters import BRAND_COLOR
@@ -372,7 +374,7 @@ class EventDetailView(InstitutionView):
 
 
 class BrandingView(APIView):
-    """Nome e cor da escola. Pública: a tela de entrada usa a marca antes do login (HU-PLT-004)."""
+    """Nome, cor e logotipo da escola. Pública: a tela de entrada usa a marca antes do login (HU-PLT-004)."""
 
     authentication_classes: list[Any] = []
     permission_classes = [AllowAny]
@@ -384,9 +386,59 @@ class BrandingView(APIView):
         operation_id="institution_branding_retrieve",
     )
     def get(self, request: Request) -> Response:
+        tenant = tenant_of(request)
+        logo = branding.current_logo(tenant.id)
         return Response(
-            {"primary_color": resolve_parameter(BRAND_COLOR), "display_name": tenant_of(request).display_name}
+            {
+                "primary_color": resolve_parameter(BRAND_COLOR),
+                "display_name": tenant.display_name,
+                "logo_version": logo.id if logo else None,
+            }
         )
+
+
+class LogoView(InstitutionView):
+    """Logotipo da escola. Ler é público, porque a tela de entrada o mostra; trocar exige a escola inteira."""
+
+    permission_map = {"PUT": PARAM_MANAGE, "DELETE": PARAM_MANAGE}
+
+    def get_authenticators(self) -> list[Any]:
+        return [] if self.request is not None and self.request.method == "GET" else super().get_authenticators()
+
+    def get_permissions(self) -> Any:
+        return [AllowAny()] if self.request.method == "GET" else super().get_permissions()
+
+    @extend_schema(
+        tags=["institution"], responses={(200, "image/*"): bytes}, auth=[], operation_id="institution_logo_retrieve"
+    )
+    def get(self, request: Request) -> HttpResponse:
+        data, content_type = branding.logo_file(tenant_of(request).id)
+        # O endereço leva a versão (?v=): cada envio tem o seu, e o arquivo pode ficar em cache.
+        return HttpResponse(
+            data,
+            content_type=content_type,
+            headers={"Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff"},
+        )
+
+    @extend_schema(
+        tags=TAG,
+        request={"multipart/form-data": s.LogoUploadSerializer},
+        responses={200: s.LogoSavedSerializer},
+        operation_id="institution_logo_update",
+    )
+    def put(self, request: Request) -> Response:
+        _require_unit(request, PARAM_MANAGE, None)
+        body = s.LogoUploadSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        file = body.validated_data["file"]
+        upload = UploadedFile(filename=str(file.name), data=file.read(branding.MAX_LOGO_BYTES + 1))
+        return Response({"visible": branding.save_logo(tenant_of(request).id, upload)})
+
+    @extend_schema(tags=TAG, responses={204: None}, operation_id="institution_logo_delete")
+    def delete(self, request: Request) -> Response:
+        _require_unit(request, PARAM_MANAGE, None)
+        branding.delete_logo(tenant_of(request).id, actor_id=actor_id(request))
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class ParameterListView(InstitutionView):

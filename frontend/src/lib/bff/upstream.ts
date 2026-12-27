@@ -86,7 +86,9 @@ export function filterResponseHeaders(upstream: Headers): Headers {
     const value = upstream.get(name);
     if (value !== null) headers.set(name, value);
   }
-  headers.set("Cache-Control", "no-store");
+  // Só o que a API declara público (o logotipo) pode ficar em cache; o resto nunca.
+  const cacheControl = upstream.get("cache-control") ?? "";
+  headers.set("Cache-Control", cacheControl.startsWith("public") ? cacheControl : "no-store");
   return headers;
 }
 

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { AuthCard } from "@/components/auth/auth-card";
 import { InvitationForm } from "@/components/auth/password-forms";
 import { InlineAlert } from "@/components/ui/inline-alert";
-import { getBrandName } from "@/lib/server/branding";
+import { getAccessBrand } from "@/lib/server/branding";
 
 export const metadata: Metadata = { title: "Aceitar convite", referrer: "no-referrer" };
 
@@ -12,11 +12,11 @@ export default async function InvitationPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [brand, params] = await Promise.all([getBrandName(), searchParams]);
+  const [brand, params] = await Promise.all([getAccessBrand(), searchParams]);
   const token = typeof params.token === "string" ? params.token : "";
   return (
     <AuthCard
-      brand={brand}
+      {...brand}
       title="Aceitar convite"
       description="Defina sua senha para acessar a instituição."
     >

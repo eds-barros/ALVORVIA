@@ -12,6 +12,8 @@ import { BRAND_PRESETS, brandVars, DEFAULT_BRAND, parseHexColor, usableBrand } f
 import { bff } from "@/lib/client/bff";
 import { useAction } from "@/lib/client/use-action";
 
+import { LogoField } from "./logo-field";
+
 const PARAMETER = "institution/parameters/appearance.brand_color";
 
 function applyBrand(color: string) {
@@ -24,7 +26,13 @@ function applyBrand(color: string) {
  * Cor da escola (HU-PLT-004): cores prontas ou qualquer outra, com prévia na própria tela. A
  * escolha só vale para todos depois de salvar; fechar sem salvar desfaz a prévia.
  */
-export function BrandMenu({ current }: { current: string | null }) {
+export function BrandMenu({
+  current,
+  logoUrl = null,
+}: {
+  current: string | null;
+  logoUrl?: string | null;
+}) {
   const saved = current ?? DEFAULT_BRAND.primary;
   const [open, setOpen] = useState(false);
   const [color, setColor] = useState(saved);
@@ -60,8 +68,8 @@ export function BrandMenu({ current }: { current: string | null }) {
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange}>
       <Popover.Trigger
-        aria-label="Cor da escola"
-        title="Cor da escola"
+        aria-label="Cor e logotipo"
+        title="Cor e logotipo"
         className="inline-flex rounded-md p-2 hover:bg-black/10"
       >
         <Palette className="size-5" aria-hidden="true" />
@@ -71,10 +79,15 @@ export function BrandMenu({ current }: { current: string | null }) {
           align="end"
           sideOffset={4}
           collisionPadding={8}
-          aria-label="Cor da escola"
-          className="border-border bg-surface text-text shadow-2 z-50 w-80 max-w-[calc(100vw-1rem)] rounded-md border p-4"
+          aria-label="Cor e logotipo"
+          className="border-border bg-surface text-text shadow-2 z-50 flex max-h-[var(--radix-popover-content-available-height)] w-80 max-w-[calc(100vw-1rem)] flex-col gap-4 overflow-y-auto rounded-md border p-4"
         >
-          <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+          <LogoField logoUrl={logoUrl} />
+          <form
+            onSubmit={onSubmit}
+            noValidate
+            className="border-border flex flex-col gap-4 border-t pt-4"
+          >
             <div>
               <p className="font-bold">Cor da escola</p>
               <p className="text-text-muted text-sm">

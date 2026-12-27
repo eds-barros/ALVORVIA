@@ -321,10 +321,53 @@ def test_branding_is_public_and_validated(tenants: list[Any], admin: str, api: A
     assert scoped.json()["code"] == "parameter_scope"
     anonymous = type(api)()
     name = tenants[0].display_name
-    assert anonymous.get(f"{BASE}/branding/", HTTP_HOST=admin).json() == {"primary_color": None, "display_name": name}
+    assert anonymous.get(f"{BASE}/branding/", HTTP_HOST=admin).json() == {
+        "primary_color": None,
+        "display_name": name,
+        "logo_version": None,
+    }
     assert api.put(url, {"value": "#7a2438"}, format="json", HTTP_HOST=admin).status_code == 200
     body = anonymous.get(f"{BASE}/branding/", HTTP_HOST=admin).json()
-    assert body == {"primary_color": "#7a2438", "display_name": name}
+    assert body == {"primary_color": "#7a2438", "display_name": name, "logo_version": None}
+
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
+
+
+def _send_logo(api: Any, host: str, data: bytes) -> Any:
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    return api.put(f"{BASE}/branding/logo/", {"file": SimpleUploadedFile("logo.png", data)}, HTTP_HOST=host)
+
+
+def test_logotipo_e_publico_e_so_o_administrador_troca(tenants: list[Any], admin: str, api: Any) -> None:
+    url, anonymous = f"{BASE}/branding/logo/", type(api)()
+    assert anonymous.get(url, HTTP_HOST=admin).status_code == 404
+    assert _send_logo(anonymous, admin, PNG).status_code == 401
+    assert _send_logo(api, admin, b"<svg onload='x()'/>").json()["code"] == "file_type_not_allowed"
+    assert _send_logo(api, admin, b"%PDF-1.7 nao e imagem").json()["code"] == "file_type_not_allowed"
+    assert _send_logo(api, admin, PNG + b"\x00" * 1024 * 1024).json()["code"] == "file_too_large"
+    assert _send_logo(api, admin, PNG).json() == {"visible": True}
+    first = anonymous.get(f"{BASE}/branding/", HTTP_HOST=admin).json()["logo_version"]
+    got = anonymous.get(url, HTTP_HOST=admin)
+    assert (got.content, got["Content-Type"]) == (PNG, "image/png")
+    assert got["Cache-Control"].startswith("public")
+    # A outra escola não herda o logotipo.
+    assert anonymous.get(url, HTTP_HOST=tenant_host(tenants[1])).status_code == 404
+    assert _send_logo(api, admin, PNG + b"2").status_code == 200
+    assert anonymous.get(f"{BASE}/branding/", HTTP_HOST=admin).json()["logo_version"] != first
+    # Em verificação ou bloqueado: continua valendo o anterior.
+    from apps.documents.models import DocumentVersion
+
+    with schema_context(tenants[0].schema_name):
+        DocumentVersion.objects.filter(version=2).update(scan_status="infected")
+    assert anonymous.get(f"{BASE}/branding/", HTTP_HOST=admin).json()["logo_version"] == first
+    assert api.delete(url, HTTP_HOST=admin).status_code == 204
+    assert anonymous.get(url, HTTP_HOST=admin).status_code == 404
+
+
+def test_direcao_nao_troca_o_logotipo(director: str, api: Any) -> None:
+    assert _send_logo(api, director, PNG).status_code == 403
 
 
 def test_director_cannot_change_parameters(director: str, api: Any) -> None:

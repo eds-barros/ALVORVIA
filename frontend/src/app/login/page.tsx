@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { AuthCard } from "@/components/auth/auth-card";
 import { LoginFlow } from "@/components/auth/login-flow";
 import { safeNextPath } from "@/lib/routing";
-import { getBrandName } from "@/lib/server/branding";
+import { getAccessBrand } from "@/lib/server/branding";
 import { getPageRequestContext } from "@/lib/server/request-context";
 
 export const metadata: Metadata = { title: "Entrar" };
@@ -15,14 +15,14 @@ export default async function LoginPage({
 }) {
   const [{ hostKind }, brand, params] = await Promise.all([
     getPageRequestContext(),
-    getBrandName(),
+    getAccessBrand(),
     searchParams,
   ]);
   const fallback = hostKind === "console" ? "/console" : "/app";
   const next = typeof params.next === "string" ? params.next : undefined;
 
   return (
-    <AuthCard brand={brand}>
+    <AuthCard {...brand}>
       <LoginFlow nextPath={safeNextPath(next, fallback)} />
     </AuthCard>
   );

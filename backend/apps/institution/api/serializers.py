@@ -176,6 +176,17 @@ class ParameterSerializer(serializers.Serializer):  # type: ignore[type-arg]
 class BrandingSerializer(serializers.Serializer):  # type: ignore[type-arg]
     primary_color = serializers.CharField(allow_null=True)
     display_name = serializers.CharField()
+    #: Muda a cada envio; ausente quando a escola não tem logotipo.
+    logo_version = serializers.UUIDField(allow_null=True)
+
+
+class LogoUploadSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    file = serializers.FileField()
+
+
+class LogoSavedSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    #: Falso enquanto a verificação antimalware não termina.
+    visible = serializers.BooleanField()
 
 
 class ParameterWriteSerializer(serializers.Serializer):  # type: ignore[type-arg]

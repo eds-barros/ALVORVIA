@@ -453,3 +453,10 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | RNF-DIS-02 (RPO e RTO) | `ops/pitr_drill.py` | [Ensaio local](../operacao/backup-e-restauracao.md#perda-e-tempo-de-recuperacao); RDS pendente |
 | AV-01 (contrato de tratamento de dados) | — | [Minuta](../seguranca/contrato-de-tratamento-de-dados.md), sem revisão jurídica |
 | Aceite do piloto | — | [Roteiro e termo](../operacao/aceite-do-piloto.md), sem escola definida |
+
+## 34. Logotipo e telas de acesso (2026-12-27)
+
+| Requisito | Implementação | Testes |
+|---|---|---|
+| HU-PLT-004 (logotipo) | `institution/branding.py`, `LogoView`; `theme/logo-field.tsx`, `theme/school-logo.tsx` | `test_institution_api.py::test_logotipo_e_publico_e_so_o_administrador_troca`; `brand-menu.test.tsx` |
+| T-001 a T-005 (visual) | `auth/auth-card.tsx`, `auth/tile-wall.tsx` | `auth-flow.test.tsx`; `e2e/aparencia.spec.ts` |

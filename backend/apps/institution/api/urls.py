@@ -23,6 +23,7 @@ urlpatterns = [
     path("events/", views.EventListView.as_view(), name="events"),
     path("events/<uuid:event_id>/", views.EventDetailView.as_view(), name="event-detail"),
     path("branding/", views.BrandingView.as_view(), name="branding"),
+    path("branding/logo/", views.LogoView.as_view(), name="branding-logo"),
     path("parameters/", views.ParameterListView.as_view(), name="parameters"),
     path("parameters/<str:code>/", views.ParameterDetailView.as_view(), name="parameter-detail"),
 ]

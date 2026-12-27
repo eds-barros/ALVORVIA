@@ -21,7 +21,7 @@ afterEach(() => {
 async function openMenu(current: string | null = null) {
   const user = userEvent.setup();
   render(<BrandMenu current={current} />);
-  await user.click(screen.getByRole("button", { name: "Cor da escola" }));
+  await user.click(screen.getByRole("button", { name: "Cor e logotipo" }));
   return user;
 }
 
@@ -65,6 +65,22 @@ describe("BrandMenu", () => {
     const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
     expect(JSON.parse(init.body as string)).toEqual({ value: primary() });
     expect(primary()).not.toBe("#808080");
+  });
+
+  it("envia o logotipo e recusa arquivo grande antes de enviar", async () => {
+    fetchMock.mockImplementation(async () => new Response('{"visible": false}', { status: 200 }));
+    const user = await openMenu();
+    const field = screen.getByLabelText("Enviar logotipo");
+    const big = new File([new Uint8Array(1024 * 1024 + 1)], "grande.png", { type: "image/png" });
+    await user.upload(field, big);
+    expect(screen.getByText(/limite de 1 MB/)).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+    await user.upload(field, new File(["x"], "logo.png", { type: "image/png" }));
+    expect(await screen.findByText(/em verificação/)).toBeInTheDocument();
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/bff/institution/branding/logo");
+    expect(init.method).toBe("PUT");
+    expect((init.body as FormData).get("file")).toBeInstanceOf(File);
   });
 
   it("voltar à cor padrão apaga a escolha", async () => {

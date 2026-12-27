@@ -70,9 +70,11 @@ Em **Escola > Parâmetros**, cada regra mostra o valor em uso e a origem. O valo
 
 > Confira os valores com o regimento da escola e com a legislação da sua rede antes de usar.
 
-## Escolher a cor da escola
+## Escolher a cor e o logotipo da escola
 
 Toque no ícone de paleta, no alto da tela. Escolha uma das cores prontas ou qualquer outra cor. Ela vale para o cabeçalho, o menu e os botões de todos os usuários.
+
+No mesmo menu, em **Logotipo**, toque em **Escolher arquivo** e envie uma imagem PNG, JPEG ou WEBP de até 1 MB. Ela é salva na hora e aparece na tela de entrada e no cabeçalho. Prefira uma imagem com fundo branco ou transparente e sem margens largas. Para tirar, use **Remover**.
 
 ## Consultar a auditoria
 

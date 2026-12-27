@@ -6,8 +6,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ### Alterado — telas de acesso (2026-12-27)
 
-- Login, recuperação de senha, nova senha e convite com novo visual, na cor da escola, nos temas claro e escuro.
-- As telas de acesso mostram o nome da escola, e não mais o código do endereço. `GET /institution/branding/` passa a trazer `display_name`.
+- Envio do logotipo da escola, no menu "Cor e logotipo" (HU-PLT-004). Aparece nas telas de acesso e no cabeçalho.
+- Login, recuperação de senha, nova senha e convite com novo visual: cartão com o logotipo sobre azulejos na cor da escola, nos temas claro e escuro.
+- As telas de acesso mostram o nome da escola, e não mais o código do endereço. `GET /institution/branding/` passa a trazer `display_name` e `logo_version`.
 
 ### Adicionado — preparo do go/no-go (2026-12-27)
 

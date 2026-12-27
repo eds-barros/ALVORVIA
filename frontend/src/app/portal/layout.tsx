@@ -7,15 +7,17 @@ import { OfflineBanner, ServiceWorkerRegistrar } from "@/components/portal/pwa";
 import { InstitutionSwitcher, StudentSwitcher } from "@/components/portal/switchers";
 import { accessContext, PORTAL_NAV, visibleNavItems } from "@/lib/navigation";
 import { selectedStudent, STUDENT_COOKIE, type PortalContext } from "@/lib/portal";
+import { getLogoUrl } from "@/lib/server/branding";
 import { getTenantAccess, loadOrRedirect, requireModule } from "@/lib/server/session";
 
 /** Portal do aluno e do responsável: PWA com seletor de aluno e de instituição (RF-POR-001, ADR-0019). */
 export default async function PortalLayout({ children }: { children: ReactNode }) {
   const access = await getTenantAccess();
   requireModule(access, "portal");
-  const [context, jar] = await Promise.all([
+  const [context, jar, logoUrl] = await Promise.all([
     loadOrRedirect<PortalContext>("portal/context/"),
     cookies(),
+    getLogoUrl(),
   ]);
   const student = selectedStudent(context.students, jar.get(STUDENT_COOKIE)?.value);
   // Só quem paga a matrícula de algum aluno vê a área financeira (HU-POR-002).
@@ -27,6 +29,7 @@ export default async function PortalLayout({ children }: { children: ReactNode }
   return (
     <RoutedShell
       institutionName={access.tenant.display_name}
+      logoUrl={logoUrl}
       navItems={navItems}
       navigation="bottom"
       headerEnd={<UserMenu displayName={access.display_name} />}

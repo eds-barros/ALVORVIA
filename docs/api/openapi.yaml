@@ -6793,8 +6793,8 @@ paths:
   /api/v1/institution/branding/:
     get:
       operationId: institution_branding_retrieve
-      description: 'Nome e cor da escola. Pública: a tela de entrada usa a marca antes
-        do login (HU-PLT-004).'
+      description: 'Nome, cor e logotipo da escola. Pública: a tela de entrada usa
+        a marca antes do login (HU-PLT-004).'
       tags:
       - institution
       responses:
@@ -6804,6 +6804,53 @@ paths:
               schema:
                 $ref: '#/components/schemas/Branding'
           description: ''
+  /api/v1/institution/branding/logo/:
+    get:
+      operationId: institution_logo_retrieve
+      description: Logotipo da escola. Ler é público, porque a tela de entrada o mostra;
+        trocar exige a escola inteira.
+      tags:
+      - institution
+      responses:
+        '200':
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+          description: ''
+    put:
+      operationId: institution_logo_update
+      description: Logotipo da escola. Ler é público, porque a tela de entrada o mostra;
+        trocar exige a escola inteira.
+      tags:
+      - institution
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LogoUpload'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogoSaved'
+          description: ''
+    delete:
+      operationId: institution_logo_delete
+      description: Logotipo da escola. Ler é público, porque a tela de entrada o mostra;
+        trocar exige a escola inteira.
+      tags:
+      - institution
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/institution/events/:
     get:
       operationId: institution_events_list
@@ -10952,8 +10999,13 @@ components:
           nullable: true
         display_name:
           type: string
+        logo_version:
+          type: string
+          format: uuid
+          nullable: true
       required:
       - display_name
+      - logo_version
       - primary_color
     CalendarEventKindEnum:
       enum:
@@ -15300,6 +15352,21 @@ components:
         * `mfa_required` - mfa_required
         * `select_tenant` - select_tenant
         * `mfa_setup_required` - mfa_setup_required
+    LogoSaved:
+      type: object
+      properties:
+        visible:
+          type: boolean
+      required:
+      - visible
+    LogoUpload:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+      required:
+      - file
     Me:
       type: object
       properties:

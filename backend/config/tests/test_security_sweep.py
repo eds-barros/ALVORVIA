@@ -44,8 +44,9 @@ ANONYMOUS = MFA_ENROLLMENT | _routes("""
     post auth/password/forgot/
     post auth/password/reset/
     post auth/invitations/accept/
-    # Nome e cor da escola na tela de login
+    # Nome, cor e logotipo da escola na tela de login
     get institution/branding/
+    get institution/branding/logo/
     # Pré-matrícula online: formulário público; o protocolo e o código dão acesso só à própria ficha
     get enrollment/public/offer/
     post enrollment/public/pre-enrollments/

@@ -8,13 +8,17 @@ import { SupportBanner } from "@/components/layout/support-banner";
 import { UserMenu } from "@/components/layout/user-menu";
 import { BrandMenu } from "@/components/theme/brand-menu";
 import { accessContext, BACKOFFICE_NAV, isPortalOnly, visibleNavItems } from "@/lib/navigation";
-import { getBrandColor } from "@/lib/server/branding";
+import { getBrandColor, getLogoUrl } from "@/lib/server/branding";
 import { serverApiGet } from "@/lib/server/api";
 import { getTenantAccess } from "@/lib/server/session";
 
 /** Backoffice da instituição: menu filtrado por módulos e permissões (DT-16). */
 export default async function BackofficeLayout({ children }: { children: ReactNode }) {
-  const [access, brandColor] = await Promise.all([getTenantAccess(), getBrandColor()]);
+  const [access, brandColor, logoUrl] = await Promise.all([
+    getTenantAccess(),
+    getBrandColor(),
+    getLogoUrl(),
+  ]);
   if (isPortalOnly(access.roles)) redirect("/portal");
   // O Administrador tem a permissão do professor só para poder concedê-la (RN-IAM-006).
   const hidesTeaching = access.roles.includes("admin") && !access.roles.includes("teacher");
@@ -28,13 +32,14 @@ export default async function BackofficeLayout({ children }: { children: ReactNo
   return (
     <RoutedShell
       institutionName={access.tenant.display_name}
+      logoUrl={logoUrl}
       navItems={items}
       headerTools={
         <>
           <GlobalSearch pages={items} />
           {inbox ? <InboxBell unread={inbox.ok ? inbox.data.unread : 0} /> : null}
           {access.permissions.includes("institution.parameter.manage") ? (
-            <BrandMenu current={brandColor} />
+            <BrandMenu current={brandColor} logoUrl={logoUrl} />
           ) : null}
         </>
       }

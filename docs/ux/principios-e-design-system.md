@@ -26,7 +26,7 @@ A base do design system está no [ADR-0020](../adr/0020-design-system-base.md):
 
 | Grupo | Tokens | Observação |
 |---|---|---|
-| Cor da marca | `--brand-primary`, `--brand-primary-foreground` | Definidos por tenant no menu "Cor da escola" (HU-PLT-004). Padrão da plataforma: verde-lousa `#1f5b4a` |
+| Cor da marca | `--brand-primary`, `--brand-primary-foreground` | Definidos por tenant no menu "Cor e logotipo" (HU-PLT-004). Padrão da plataforma: verde-lousa `#1f5b4a` |
 | Cor neutra e semântica | `--bg`, `--surface`, `--border`, `--text`, `--text-muted`, `--success`, `--warning`, `--danger`, `--info` | Fixos da plataforma, para que estados nunca dependam da marca do cliente |
 | Tipografia | **Besley** (`--font-display`) em títulos de página, nome da escola e números do painel; **Atkinson Hyperlegible Next** (`--font-sans`) no restante; escala 12/14/16/20/24/32 e título de página com 28 px | Fontes livres (OFL) servidas pela própria aplicação, sem chamada a terceiros. A Atkinson distingue 0/O e 1/l/I, útil em RA, CPF e valores. Corpo mínimo de 16 px no portal e 14 px no backoffice |
 | Espaçamento | Escala de 4 px (4, 8, 12, 16, 24, 32, 48) | — |
@@ -39,10 +39,10 @@ A base do design system está no [ADR-0020](../adr/0020-design-system-base.md):
 
 ### 3.1 Marca por tenant
 
-1. O Administrador escolhe **uma** cor primária em "Cor da escola", no cabeçalho: dez cores prontas ou qualquer outra, com prévia. O valor fica no parâmetro `appearance.brand_color` e é auditado. O envio do logo (SVG ou PNG) continua pendente.
+1. O Administrador escolhe **uma** cor primária em "Cor e logotipo", no cabeçalho: dez cores prontas ou qualquer outra, com prévia. O valor fica no parâmetro `appearance.brand_color` e é auditado. O logotipo é enviado no mesmo menu: PNG, JPEG ou WEBP de até 1 MB. SVG é recusado, porque pode levar código. Ele aparece nas telas de acesso e no cabeçalho, sempre sobre fundo branco; no celular, o cabeçalho administrativo mostra só o nome.
 2. O sistema calcula `--brand-primary-foreground` (branco ou quase preto) para garantir **contraste mínimo de 4,5:1**.
 3. Se nenhuma das duas cores atinge o contraste, o menu avisa e usa a variante mais escura sugerida.
-4. A marca é aplicada ao portal, aos e-mails e aos PDFs (boletim, contrato). O backoffice usa a marca no cabeçalho, no tom do menu lateral e nos botões principais; tabelas e estados usam só as cores fixas.
+4. A marca é aplicada ao portal. O logotipo ainda não entra nos e-mails nem nos PDFs (boletim, contrato). O backoffice usa a marca no cabeçalho, no tom do menu lateral e nos botões principais; tabelas e estados usam só as cores fixas.
 
 ## 4. Componentes base
 
