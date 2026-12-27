@@ -55,8 +55,8 @@ Ciclo de vida: **Proposto** → **Aceito** → (**Substituído por ADR-XXXX** | 
 | [0047](0047-plano-principal-e-opcoes-escolhidas-na-rematricula.md) | Manter um plano principal por série e oferecer outros como opção na rematrícula | Aceito | 2026-12-26 |
 | [0048](0048-copia-de-seguranca-em-outra-conta-no-brasil.md) | Guardar a segunda cópia de segurança em outra conta AWS, na mesma região do Brasil | Aceito | 2026-12-27 |
 | [0049](0049-testes-de-ponta-a-ponta-com-playwright.md) | Testar os fluxos críticos com Playwright contra o build de produção e uma escola descartável | Aceito | 2026-12-27 |
-| [0050](0050-matriculas-em-vigor-importadas-sem-contrato.md) | Importar as matrículas em vigor já ativas, sem contrato e sem parcelas | Proposto | 2026-12-27 |
-| [0051](0051-deploy-manual-com-migracao-antes-e-volta-por-versao.md) | Publicar por acionamento manual, migrar antes e voltar republicando a versão anterior | Proposto | 2026-12-27 |
+| [0050](0050-matriculas-em-vigor-importadas-sem-contrato.md) | Importar as matrículas em vigor já ativas, sem contrato e sem parcelas | Aceito | 2026-12-27 |
+| [0051](0051-deploy-manual-com-migracao-antes-e-volta-por-versao.md) | Publicar por acionamento manual, migrar antes e voltar republicando a versão anterior | Aceito | 2026-12-27 |
 
 ## ADRs previstos
 

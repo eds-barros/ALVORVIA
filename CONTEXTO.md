@@ -2,14 +2,14 @@
 
 Documento vivo, atualizado na Parte I de cada ciclo. Serve para retomar o trabalho sem reler todo o histórico.
 
-**Última atualização:** 2026-12-27 · C9.1 a C9.3 aprovadas; C9.4 concluída no que não depende da AWS nem do piloto, aguardando aprovação
+**Última atualização:** 2026-12-27 · C9 aprovado no que não depende da AWS nem do piloto; C10 em andamento
 
 ## Etapas
 
 | Etapa | Situação |
 |---|---|
 | 1 Descoberta · 2 Requisitos · 3 Arquitetura · 4 Dados · 5 Roadmap · 6 Protótipos | Aprovadas (ADRs 0001–0020 aceitos) |
-| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3, C3.4, C4.1, C4.2, C4.3, C4.4, C5.1, C5.2, C5.3, C6.1, C6.2, C6.3, C6.4, C7.1, C7.2, C8.1 e C8.2 aprovados, com o novo visual, o menu por categoria e o calendário de provas (ADRs 0021 a 0047 aceitos); C9.1, C9.2 e C9.3 aprovados (ADRs 0048 e 0049 aceitos); C9.4 aguardando aprovação (ADRs 0050 e 0051 propostos) |
+| 7 Implementação | Em andamento: C1A.1, C1A.2, C1B.1, C1B.2, C1C.1, C1C.2, C1C.3, C2.1, C2.2, C3.1, C3.2, C3.3, C3.4, C4.1, C4.2, C4.3, C4.4, C5.1, C5.2, C5.3, C6.1, C6.2, C6.3, C6.4, C7.1, C7.2, C8.1 e C8.2 aprovados, com o novo visual, o menu por categoria e o calendário de provas (ADRs 0021 a 0047 aceitos); C9.1 a C9.4 aprovados (ADRs 0048 a 0051 aceitos); C10 em andamento |
 | 8 Qualidade e implantação | Código de produção, deploy, migração e treinamento prontos na C9.4; nada aplicado na AWS |
 
 ## Ciclo C1A dividido em duas entregas
@@ -122,7 +122,7 @@ A VALIDAR da C8.2: quais planos oferecer às famílias (Product Owner e Financei
 | **C9.1** | Desempenho com volume: base de medição com o piloto × 3, listas paginadas, resumos do painel, consultas constantes | RNF-DES-01, RNF-DES-03 — **Aprovado** ([desempenho.md](docs/arquitetura/desempenho.md)) |
 | **C9.2** | Observabilidade, backup com restauração testada e runbooks de incidente | RNF-OBS-01 a 03, RNF-DIS-02/03; ADR-0048 — **Aprovado** ([operação](docs/operacao/README.md)). RPO e RTO só podem ser medidos no RDS |
 | **C9.3** | Segurança (preparo do pentest) e testes de ponta a ponta | RNF-SEG-03, RNF-USA-01; ADR-0049 — **Aprovado** ([verificação](docs/seguranca/verificacao-asvs.md), [testes](docs/operacao/testes-ponta-a-ponta.md)). O pentest depende de fornecedor e do staging |
-| **C9.4** | Produção, migração do legado e treinamento | RF-IMP-006, RF-IMP-007; ADR-0050, ADR-0051 — **Aguardando aprovação** ([produção](docs/operacao/implantacao-em-producao.md), [migração](docs/operacao/migracao-do-legado.md), [virada](docs/operacao/virada-e-acompanhamento.md)). Aplicar na AWS, ensaiar com dados reais e treinar pessoas dependem da conta AWS, do piloto e do AV-01 |
+| **C9.4** | Produção, migração do legado e treinamento | RF-IMP-006, RF-IMP-007; ADR-0050, ADR-0051 — **Aprovado** ([produção](docs/operacao/implantacao-em-producao.md), [migração](docs/operacao/migracao-do-legado.md), [virada](docs/operacao/virada-e-acompanhamento.md)). Aplicar na AWS, ensaiar com dados reais e treinar pessoas dependem da conta AWS, do piloto e do AV-01 |
 
 O material para clientes fica em `material-cliente/` (apresentação, documentação, manuais e treinamento). Revise-o quando uma tela ou regra mudar.
 
@@ -131,6 +131,17 @@ A medição fica em `backend/perf` e usa um banco próprio (`alvorvia_perf`), nu
 Depois do C6, o Product Owner quer um **assistente de IA** no sistema (o roadmap previa a R4). Proposta: só consulta, uso interno, com as permissões do próprio usuário. Exige ADR próprio e avaliação do DPO antes de enviar dados a um provedor.
 
 Isso confirma a proposta do C1C: RF-CAD-013 e RF-CAD-015 entram no C2.1, no app `curriculum`.
+
+## Ciclo C10: módulos antecipados (autorizado pelo Product Owner em 2026-12-27)
+
+| Entrega | Escopo | Situação |
+|---|---|---|
+| **C10.1** | Contas a pagar | RF-FIN-010, em parte |
+| **C10.2** | Ocorrências disciplinares, com ciência do responsável | RF-EAD-002 |
+| **C10.3** | Tela única de documentos pendentes | Sem requisito próprio; amplia RF-MAT |
+| **C10.4** | Quadro de horários | Previsto para a R2 |
+| **C10.5** | Estoque e vendas | RF-SUP-001; vendas sem requisito aprovado |
+| **C10.6** | Férias e afastamentos | RF-RH-003, sem ponto |
 
 ## Decisões tomadas na implementação (não exigiram ADR novo)
 
@@ -450,7 +461,6 @@ Resultado do C1B.2 em 2026-12-18:
 
 - Contas AWS (produção e cópia, na mesma organização), domínio, orçamento de produção e quem recebe os alarmes.
 - Data de corte da migração: na virada do ano letivo, para não dividir notas e faltas entre dois sistemas (piloto).
-- Só o Administrador importa matrículas em vigor (Product Owner).
 - Prazo de guarda do sistema anterior (Jurídico) e modo de conformidade do cofre da segunda cópia (DPO).
 - Itens 8 a 11 acrescentados ao go/no-go (Product Owner).
 - Revisores obrigatórios do ambiente `prod` no plano atual do GitHub.
@@ -459,6 +469,5 @@ Resultado do C1B.2 em 2026-12-18:
 ## Próximos passos
 
 1. Respostas aos itens A VALIDAR pendentes.
-2. Aprovação da C9.4 e dos ADRs 0050 e 0051. Com ela, termina o C9 no que não depende de terceiros. Seguem o primeiro ambiente AWS (staging), a homologação dos provedores e os módulos abaixo.
-   - Módulos vistos na referência enviada pelo Product Owner em 2026-12-26 e ainda sem código: contas a pagar (RF-FIN-010), ocorrências (RF-EAD-002), estoque e vendas (RF-SUP-001), férias (RF-RH-003), quadro de horários e tela única de documentos pendentes. A ordem depende da decisão dele.
+2. C10, na ordem da tabela do ciclo. Em paralelo, o primeiro ambiente AWS (staging) e a homologação dos provedores.
 3. Em **2026-12-28**, o Product Owner abre as contas de sandbox do Asaas (homologar a C6.3) e do provedor de assinatura, Clicksign ou ZapSign (escrever o adaptador real).

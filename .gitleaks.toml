@@ -9,3 +9,8 @@ paths = [
   '''backend/config/settings/test\.py''',
   '''\.env\.example''',
 ]
+# Chave pública de teste (o texto decodificado diz "test-only"), igual à de settings/test.py. Liberada pelo valor
+# exato, e não pelo arquivo: outro segredo em settings/e2e.py continua sendo acusado. Autorizada em 2026-12-27.
+regexes = [
+  '''^YWx2b3J2aWEtdGVzdC1vbmx5LWZlcm5ldC1rZXktMzI=?$''',
+]

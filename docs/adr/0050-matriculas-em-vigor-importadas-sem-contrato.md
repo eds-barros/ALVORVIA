@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito |
 | Data | 2026-12-27 |
 | Decisores | Arquitetura, Product Owner, Secretaria e Financeiro da escola piloto |
 | Requisitos relacionados | RF-IMP-006, RF-IMP-007, RF-IMP-004; ADR-0031, ADR-0032, ADR-0034, ADR-0043 |
