@@ -241,6 +241,23 @@ def test_logout_revokes_refresh(tenants: list[Any], make_member: Any, api: Any) 
     )
 
 
+def test_logout_ends_every_token_of_that_session_only(tenants: list[Any], make_member: Any, api: Any) -> None:
+    """Quem copiou o token não continua dentro até ele vencer (ASVS 7.4.1); a outra sessão da pessoa segue."""
+    alpha, _ = tenants
+    user = make_member(alpha)
+    host = tenant_host(alpha)
+    session = "/api/v1/auth/session/"
+    first, phone = (_login(api, host, user.email).json() for _ in range(2))
+    renewed = api.post("/api/v1/auth/refresh/", {"refresh": first["refresh"]}, format="json", HTTP_HOST=host).json()
+    out = _bearer(
+        api, "/api/v1/auth/logout/", host, renewed["access"], method="post", data={"refresh": renewed["refresh"]}
+    )
+    assert out.status_code == 204
+    for old in (first["access"], renewed["access"]):
+        assert _bearer(api, session, host, old).json()["code"] == "session_revoked"
+    assert _bearer(api, session, host, phone["access"]).status_code == 200
+
+
 def test_user_without_active_role_cannot_enter(tenants: list[Any], make_member: Any, api: Any) -> None:
     alpha, _ = tenants
     user = make_member(alpha, roles=())

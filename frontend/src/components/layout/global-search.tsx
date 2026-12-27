@@ -155,14 +155,13 @@ export function GlobalSearch({ pages }: { pages: readonly NavItem[] }) {
     <>
       <button
         type="button"
-        aria-label="Buscar"
         aria-keyshortcuts="Control+K Meta+K"
         title="Buscar (Ctrl+K)"
         onClick={() => setOpen(true)}
         className="inline-flex items-center gap-2 rounded-md p-2 text-sm hover:bg-black/10 lg:mr-2 lg:w-80 lg:border lg:border-current/40 lg:bg-black/10 lg:px-3 lg:hover:bg-black/20"
       >
         <Search className="size-5 shrink-0" aria-hidden="true" />
-        <span aria-hidden="true" className="hidden flex-1 truncate text-left lg:block">
+        <span className="sr-only flex-1 truncate text-left lg:not-sr-only">
           Buscar aluno, turma ou página
         </span>
         <kbd aria-hidden="true" className="hidden text-xs lg:block">

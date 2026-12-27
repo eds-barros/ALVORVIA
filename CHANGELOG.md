@@ -4,6 +4,21 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C9.3 (2026-12-27)
+
+- Varredura de acesso em todas as rotas da API: sem login, com sessão de outra escola e com cada perfil padrão.
+- Testes de ponta a ponta com Playwright (`frontend/e2e`) e workflow `e2e` no CI. ADR-0049 proposto.
+- Documentos de segurança: verificação ASVS, modelo de ameaças e escopo do pentest.
+
+### Corrigido — ciclo C9.3
+
+- **Segurança:** o professor via as adaptações pedagógicas de qualquer aluno da unidade. Agora, só dos alunos das suas turmas.
+- **Segurança:** depois de "Sair", um token copiado valia por até 15 minutos. A saída agora encerra a sessão inteira.
+- **Segurança:** o site passa a enviar `Strict-Transport-Security`.
+- Chamadas da tela com filtro passavam por um redirecionamento a mais.
+- Acessibilidade: nome dos botões de busca e de exportação, tabelas largas alcançáveis pelo teclado, tamanho dos eventos no calendário. Ícone do site na aba do navegador.
+- Teste de restauração: funciona com cliente do PostgreSQL mais novo que o servidor.
+
 ### Adicionado — ciclo C9.2 (2026-12-27)
 
 - Relatório de saúde a cada cinco minutos e comando `health_report`: eventos, e-mails, auditoria e filas parados em qualquer escola.

@@ -1,0 +1,66 @@
+# Fluxos críticos em navegador real, contra o build de produção e uma escola fictícia (ADR-0049).
+name: e2e
+
+on:
+  pull_request:
+    paths: ["backend/**", "frontend/**", ".github/workflows/e2e.yml"]
+  push:
+    branches: [main]
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: alvorvia
+          POSTGRES_PASSWORD: alvorvia
+          POSTGRES_DB: alvorvia
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U alvorvia" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen --extra dev
+        working-directory: backend
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: frontend
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: frontend
+      - run: pnpm build
+        working-directory: frontend
+      - name: Testes de ponta a ponta
+        working-directory: frontend
+        env:
+          DATABASE_URL: postgres://alvorvia:alvorvia@localhost:5432/alvorvia
+          E2E_CHANNEL: ""
+        run: pnpm test:e2e
+      # Só dados fictícios; os cookies gravados são de um banco que deixa de existir no fim do job.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e
+          path: |
+            frontend/e2e/.report
+            frontend/e2e/.output
+          retention-days: 7

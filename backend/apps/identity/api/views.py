@@ -236,7 +236,7 @@ class LogoutView(AuthenticatedView):
     def post(self, request: Request) -> Response:
         data = s.RefreshSerializer(data=request.data)
         data.is_valid(raise_exception=True)
-        auth.logout(user_of(request), data.validated_data["refresh"])
+        auth.logout(user_of(request), data.validated_data["refresh"], session_claims(request))
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

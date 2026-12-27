@@ -22,7 +22,7 @@ Contrato: [OpenAPI](../api/openapi.yaml), tags `auth`, `access` e `audit`.
 | Seleção de instituição | Login no Console lista os vínculos ativos e, para a equipe, o Console; o token só vale no tenant escolhido | RF-IAM-004 |
 | Senha | Pedido sempre respondido com 202; link de uso único com validade de 60 min e `token_expired` distinto; troca e redefinição encerram todas as sessões | RF-IAM-003, RN-IAM-001, RN-IAM-004 |
 | Convite | Convite por e-mail (validade de 7 dias, A VALIDAR); usuário novo define a senha; usuário existente confirma a própria | RF-IAM-009 |
-| Sessões | Logout, logout global (`tokens_valid_after`) e revogação imediata ao suspender ou revogar o vínculo | RF-IAM-010, RN-IAM-007 |
+| Sessões | Logout (encerra todos os tokens daquela sessão), logout global (`tokens_valid_after`) e revogação imediata ao suspender ou revogar o vínculo | RF-IAM-010, RN-IAM-007 |
 | Perfis | Catálogo de permissões declarado em `permissions.py` de cada app e sincronizado após a migração de cada tenant; 9 perfis padrão e 1 oculto (suporte); perfis personalizados | RF-IAM-005, RF-IAM-006 |
 | Regras | Ninguém altera os próprios perfis, concede permissão que não possui ou age sobre usuário com mais permissões (exceção: o Administrador atribui a Orientação, ADR-0007); sem perfil vigente, sem acesso | RN-IAM-005, RN-IAM-006 |
 | ABAC | Escopo por unidade (`unit_id`, `None` = todas); `scope_queryset` e `can_access_unit` para os módulos | RF-IAM-007 (base) |

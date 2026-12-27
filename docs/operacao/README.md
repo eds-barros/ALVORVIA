@@ -8,6 +8,7 @@ Guias para quem mantém o ALVORVIA no ar. Os comandos AWS usam `<amb>` para `dev
 | [incidentes.md](incidentes.md) | Algo parou, está lento ou houve suspeita de vazamento |
 | [backup-e-restauracao.md](backup-e-restauracao.md) | Recuperar dados, ou fazer o teste trimestral |
 | [rotacao-de-chaves.md](rotacao-de-chaves.md) | Trocar uma chave, por rotina ou por suspeita de exposição |
+| [testes-ponta-a-ponta.md](testes-ponta-a-ponta.md) | Conferir os fluxos críticos em um navegador real antes de publicar |
 
 ## Gravidade
 

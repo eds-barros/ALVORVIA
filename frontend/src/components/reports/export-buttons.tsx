@@ -49,7 +49,9 @@ export function ExportButtons({
             variant="secondary"
             disabled={disabled || pending}
             loading={pending && format === value}
-            aria-label={`Exportar ${report} em ${label}`}
+            aria-label={
+              withVerb ? `Exportar em ${label}: ${report}` : `${label}: exportar ${report}`
+            }
             onClick={() => download(value)}
           >
             <Icon aria-hidden="true" />

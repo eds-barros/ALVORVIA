@@ -155,7 +155,7 @@ def make_users(tenant: Any, people: list[tuple[str, str]], role: str) -> list[An
     return users
 
 
-def seed_school(tenant: Any, students_total: int) -> None:
+def seed_school(tenant: Any, students_total: int, audit_total: int = 500_000) -> None:
     from django.db import connection
     from django.utils import timezone
 
@@ -468,19 +468,15 @@ def seed_school(tenant: Any, students_total: int) -> None:
                       'update', 'success',
                       'people.Person', (%s::uuid[])[1 + n %% %s], '{"full_name": {"from": "A", "to": "B"}}', '{}',
                       '', '', '', ''
-                 FROM generate_series(1, 500000) n""",
-            [actor.id, [p.id for p in child_people], len(child_people)],
+                 FROM generate_series(1, %s) n""",
+            [actor.id, [p.id for p in child_people], len(child_people), audit_total],
         )
         log(f"AuditEntry: {cursor.rowcount}")
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--students", type=int, default=4500)
-    options = parser.parse_args()
-    django.setup()
+def seed_all(students_total: int, audit_total: int = 500_000) -> Any:
+    """Recria o banco com a escola completa e devolve o tenant."""
     from django.contrib.auth.hashers import make_password
-    from django.db import connection
     from django_tenants.utils import tenant_context
 
     from apps.identity.models import TenantMembership, User
@@ -488,9 +484,20 @@ def main() -> None:
     recreate_database()
     tenant = seed_tenant()
     with tenant_context(tenant):
-        seed_school(tenant, options.students)
+        seed_school(tenant, students_total, audit_total)
     User.objects.filter(email="admin@perf.example.com").update(password=make_password(PASSWORD), is_active=True)
     TenantMembership.objects.filter(user__email="admin@perf.example.com").update(status="active")
+    return tenant
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--students", type=int, default=4500)
+    options = parser.parse_args()
+    django.setup()
+    from django.db import connection
+
+    seed_all(options.students)
     with connection.cursor() as cursor:
         cursor.execute("ANALYZE")
         cursor.execute("SELECT pg_size_pretty(pg_database_size(current_database()))")

@@ -41,3 +41,8 @@ Thumbs.db
 crash.log
 .terraform.tfstate.lock.info
 backend.hcl
+
+# Testes de ponta a ponta
+frontend/e2e/.auth/
+frontend/e2e/.output/
+frontend/e2e/.report/

@@ -1,15 +1,15 @@
 # Segurança e LGPD na Arquitetura
 
-Este documento descreve os mecanismos arquiteturais. Políticas, modelo de ameaças e inventário de dados serão detalhados em `docs/seguranca/` e `docs/lgpd/` (Etapa 8).
+Este documento descreve os mecanismos arquiteturais. Ver também o [modelo de ameaças](../seguranca/modelo-de-ameacas.md), a [verificação ASVS](../seguranca/verificacao-asvs.md) e o [escopo do pentest](../seguranca/escopo-do-pentest.md).
 
 ## 1. Autenticação
 
 | Item | Decisão |
 |---|---|
 | Credenciais | `identity.User` no `public`; hash Argon2id (`django[argon2]`) |
-| Tokens | SimpleJWT: access 15 min com claims `sub`, `tid`, `roles_version`, `mfa`; refresh 7 dias, rotativo, com blacklist (RN-IAM-004) |
+| Tokens | SimpleJWT: access 15 min com claims `sub`, `ctx`, `tid`, `amr` e `sid`; refresh 7 dias, rotativo, com blacklist; a saída encerra a sessão inteira (RN-IAM-004, [ADR-0023](../adr/0023-fluxo-de-autenticacao-e-tokens.md)) |
 | Armazenamento no cliente | Cookies `httpOnly`, `Secure`, `SameSite=Lax` gerenciados pelo BFF Next.js; tokens nunca expostos ao JavaScript do navegador ([ADR-0011](../adr/0011-frontend-nextjs-bff.md)) |
-| CSRF | Proteção no BFF (token sincronizador + `SameSite`); a API Django só aceita chamadas do BFF ou clientes com `Authorization` explícito (futuro app nativo) |
+| CSRF | Proteção no BFF (conferência de `Origin` + `SameSite`); a API Django só aceita chamadas do BFF ou clientes com `Authorization` explícito (futuro app nativo) |
 | MFA | TOTP (RFC 6238) com `django-otp`; segredo criptografado (ADR-0013); 10 códigos de recuperação com hash; obrigatório por perfil (RN-IAM-003) |
 | Bloqueio | Contadores no Redis por conta e por IP (RN-IAM-002) |
 | django-allauth | Usado para convite, verificação de e-mail, recuperação de senha e, na R3, SSO (Google/Microsoft); a emissão de tokens permanece no SimpleJWT |

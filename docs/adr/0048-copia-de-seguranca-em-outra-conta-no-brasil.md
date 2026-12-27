@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito |
 | Data | 2026-12-27 |
 | Decisores | Arquitetura, Segurança, Encarregado de dados (DPO), Product Owner |
 | Requisitos relacionados | RNF-DIS-02, RNF-DIS-03, RNF-LGPD-*, ADR-0008, ADR-0013, ADR-0021 |

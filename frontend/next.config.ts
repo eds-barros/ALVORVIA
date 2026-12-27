@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: [
+          // O navegador só considera em HTTPS. Sem `preload`: a inclusão na lista é decisão do dono do domínio.
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "DENY" },

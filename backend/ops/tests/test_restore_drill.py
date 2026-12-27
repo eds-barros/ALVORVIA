@@ -14,7 +14,7 @@ from django.db import connection
 
 from apps.core import crypto
 from ops import restore_drill
-from ops.restore_drill import Fingerprint, Report, check_content, compare, normalize
+from ops.restore_drill import Fingerprint, Report, check_content, compare, harmless, normalize
 
 BASE = Fingerprint({"t.aluno": (2, "10")}, {"índices": {"i1"}}, {"t.seq": 5})
 
@@ -34,6 +34,16 @@ def test_grafias_da_mesma_regra_sao_iguais_e_regras_diferentes_nao() -> None:
     after = "CHECK (((status)::text = ANY (ARRAY[('a'::character varying)::text, ('b'::character varying)::text])))"
     assert normalize(before) == normalize(after)
     assert normalize(before) != normalize(after.replace("'b'", "'c'"))
+
+
+def test_so_o_tempo_limite_do_cliente_mais_novo_e_tolerado() -> None:
+    newer = (
+        'pg_restore: error: could not execute query: ERROR:  unrecognized configuration parameter "transaction_timeout"'
+        "\nCommand was: SET transaction_timeout = 0;\npg_restore: warning: errors ignored on restore: 1"
+    )
+    assert harmless(newer)
+    assert not harmless(newer + '\npg_restore: error: could not execute query: ERROR:  relation "x" does not exist')
+    assert not harmless("")
 
 
 @pytest.mark.postgres

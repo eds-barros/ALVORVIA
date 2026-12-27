@@ -82,7 +82,7 @@ describe("GlobalSearch", () => {
     reply(NOTHING);
     const user = userEvent.setup();
     render(<GlobalSearch pages={[]} />);
-    await user.click(screen.getByRole("button", { name: "Buscar" }));
+    await user.click(screen.getByRole("button", { name: "Buscar aluno, turma ou página" }));
     const input = screen.getByRole("searchbox");
     await user.type(input, "xyz");
     expect(await screen.findByText(/Nada encontrado/)).toBeInTheDocument();

@@ -4,3 +4,6 @@ storybook-static
 pnpm-lock.yaml
 src/lib/api/schema.d.ts
 next-env.d.ts
+e2e/.auth
+e2e/.output
+e2e/.report

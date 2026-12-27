@@ -13,6 +13,7 @@ from datetime import date
 from typing import Any
 
 from django.db.models import QuerySet
+from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
@@ -26,10 +27,13 @@ from apps.core import personal_data
 from apps.core.api.pagination import PAGE_PARAMS, paged, paginated_schema
 from apps.core.api.request import actor_id
 from apps.core.exceptions import DomainError, NotFoundError, PermissionDeniedError
+from apps.curriculum.interfaces import teacher_section_ids
 from apps.documents.interfaces import UploadedFile, current_versions, versions_of
+from apps.enrollment.interfaces import active_members
 from apps.people import selectors, services
 from apps.people.address_lookup import lookup_address
 from apps.people.api import serializers as s
+from apps.people.interfaces import teacher_for_user
 from apps.people.models import (
     AuthorizedPickup,
     GuardianshipLink,
@@ -93,6 +97,16 @@ def _student(request: Request, student_id: uuid.UUID, permission: str) -> Studen
     student: Student = _scoped(request, Student.objects.select_related("person"), student_id, permission, "unit_id")
     student.pending = services.completeness_issues(student)  # type: ignore[attr-defined]
     return student
+
+
+def _require_own_student(request: Request, student_id: uuid.UUID) -> None:
+    """Quem não consulta o cadastro (o professor) só alcança alunos das turmas em que leciona hoje (perfis.md §4)."""
+    if _has(request, VIEW):
+        return
+    teacher_id = teacher_for_user(actor_id(request))
+    sections = teacher_section_ids(teacher_id, timezone.localdate()) if teacher_id else []
+    if not active_members(sections).filter(enrollment__student_id=student_id, end_date__isnull=True).exists():
+        raise NotFoundError("Registro não encontrado.")
 
 
 def _person_detail(request: Request, person_id: uuid.UUID, code: int = status.HTTP_200_OK) -> Response:
@@ -381,6 +395,7 @@ class StudentAccommodationsView(PeopleView):
     )
     def get(self, request: Request, student_id: uuid.UUID) -> Response:
         _student(request, student_id, ACCOMMODATION_VIEW)
+        _require_own_student(request, student_id)
         qs = PedagogicalAccommodation.objects.filter(student_id=student_id).order_by("created_at")
         return Response(s.AccommodationSerializer(qs, many=True).data)
 

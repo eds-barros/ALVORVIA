@@ -6,7 +6,8 @@ JWT de acesso e de refresh carregam:
 - ``ctx``: contexto da sessão — ``tenant`` (vínculo), ``support`` (acesso autorizado do suporte)
   ou ``platform`` (Console da Plataforma);
 - ``tid``: tenant da sessão (ausente em ``platform``);
-- ``amr``: métodos de autenticação usados (``pwd``, ``otp``, ``rec``).
+- ``amr``: métodos de autenticação usados (``pwd``, ``otp``, ``rec``);
+- ``sid``: a sessão, igual em todas as renovações, para encerrar os tokens de acesso ainda válidos na saída.
 
 Os tokens de pré-autenticação (etapas do login) e de convite usam ``django.core.signing`` com
 ``salt`` próprio, validade curta e consumo único registrado no cache global.
@@ -48,9 +49,10 @@ class SessionClaims:
     ctx: str
     tenant_id: uuid.UUID | None
     amr: tuple[str, ...]
+    sid: str = field(default_factory=lambda: secrets.token_urlsafe(12))
 
     def as_payload(self) -> dict[str, Any]:
-        payload: dict[str, Any] = {"ctx": self.ctx, "amr": list(self.amr)}
+        payload: dict[str, Any] = {"ctx": self.ctx, "amr": list(self.amr), "sid": self.sid}
         if self.tenant_id is not None:
             payload["tid"] = str(self.tenant_id)
         return payload
@@ -100,7 +102,23 @@ def claims_from_token(token: Any) -> SessionClaims:
         raise AuthenticationFailedError("Token inválido.", code="token_invalid") from exc
     if (ctx == CTX_PLATFORM) != (tenant_id is None):
         raise AuthenticationFailedError("Token inválido.", code="token_invalid")
-    return SessionClaims(user_id=user_id, ctx=ctx, tenant_id=tenant_id, amr=tuple(token.get("amr") or ()))
+    # Token emitido antes de existir ``sid``: o próprio ``jti`` identifica o que será encerrado.
+    sid = str(token.get("sid") or token.get("jti") or "")
+    return SessionClaims(user_id=user_id, ctx=ctx, tenant_id=tenant_id, amr=tuple(token.get("amr") or ()), sid=sid)
+
+
+def _ended_key(sid: str) -> str:
+    return f"iam:session:ended:{sid}"
+
+
+def end_session(claims: SessionClaims) -> None:
+    """Recusa os tokens de acesso desta sessão até o último deles vencer (o refresh vai para a lista de revogados)."""
+    lifetime = settings.SIMPLE_JWT["ACCESS_TOKEN_LIFETIME"]
+    caches["global"].set(_ended_key(claims.sid), 1, int(lifetime.total_seconds()) + 60)
+
+
+def session_ended(claims: SessionClaims) -> bool:
+    return caches["global"].get(_ended_key(claims.sid)) is not None
 
 
 def revoke_all_refresh_tokens(user: Any) -> int:

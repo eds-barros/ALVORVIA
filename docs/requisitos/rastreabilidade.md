@@ -97,10 +97,10 @@ RF-NUC-007, RF-CAD-008, RF-POR-004
 | RNF-SEG-01 (TLS e HSTS) | `infra/terraform/modules/alb` (TLS 1.2/1.3, HTTP → HTTPS), `modules/database` (`rds.force_ssl`), `modules/cache` (TLS em trânsito), `frontend/src/lib/csp.ts` (`upgrade-insecure-requests`) | `terraform validate`; checkov | Implementada em código; sem `apply` |
 | RNF-SEG-02 (criptografia em repouso) | `modules/kms`, RDS, ElastiCache, S3, ECR e logs com KMS | checkov (0 falhas) | Implementada em código; sem `apply` |
 | RNF-SEG-03 (OWASP: XSS, CSRF, redirecionamento aberto) | `frontend/src/proxy.ts`, `src/lib/csp.ts`, `src/lib/bff/`, `src/lib/routing.ts::safeNextPath` | `proxy.test.ts`, `bff.test.ts`, `routing.test.ts` | Implementada |
-| RNF-SEG-04 (isolamento entre tenants no navegador) | Cookies `__Host-` (`src/lib/session.ts`), resolução de host (`src/lib/tenant.ts`) | `tenant.test.ts`, `proxy.test.ts` | Implementada; conferência `X-Tenant` × `tid` no backend implementada no C1B.1 (DT-09) |
+| RNF-SEG-04 (isolamento entre tenants no navegador) | Cookies `__Host-` (`src/lib/session.ts`), resolução de host (`src/lib/tenant.ts`) | `tenant.test.ts`, `proxy.test.ts`, `e2e/seguranca.spec.ts` | Implementada; conferência `X-Tenant` × `tid` no backend implementada no C1B.1 (DT-09) |
 | RNF-SEG-05 (segredos) | `modules/secrets` (valores fora do estado), `modules/github-oidc` (sem chaves estáticas), `manage_master_user_password` | checkov; gitleaks | Implementada em código |
 | RNF-SEG-07 (SCA e SAST) | `.github/workflows/security.yml` (`pnpm audit`), `infra.yml` (checkov) | `pnpm audit` e checkov locais sem achados | Implementada |
-| RNF-USA-01 (WCAG 2.1 AA) | `frontend/src/components`, `src/lib/brand.ts` (contraste de marca) | `components/__tests__/a11y.test.tsx` (axe em todas as stories), `brand.test.ts` | Parcial: contraste em navegador e leitor de tela no checklist manual (DT-15) |
+| RNF-USA-01 (WCAG 2.1 AA) | `frontend/src/components`, `src/lib/brand.ts` (contraste de marca) | `components/__tests__/a11y.test.tsx` (axe em todas as stories), `brand.test.ts` | Parcial: contraste em navegador real na C9.3 (`e2e/aparencia.spec.ts`); leitor de tela segue no checklist manual |
 | RNF-USA-02 (responsivo a partir de 360 px) | `src/components/layout/app-shell.tsx` (barra lateral, gaveta, barra inferior) | `behavior.test.tsx`; checklist manual | Implementada no shell; PWA no C3 |
 | RNF-DIS-01/02 (disponibilidade, PITR) | Multi-AZ e backup ≥ 7 dias obrigatórios fora de dev (`modules/environment/variables.tf`), autoscaling, *circuit breaker* | `modules/environment/tests/plan.tftest.hcl` | Implementada em código (staging); RPO e RTO a medir no RDS |
 | RNF-DIS-03 (35 dias, segunda cópia, teste) | `modules/backup`, `backend/ops/restore_drill.py` (ADR-0048) | `ops/tests/test_restore_drill.py`, `plan.tftest.hcl` | Parcial: restauração testada localmente; falta a conta secundária |
@@ -417,3 +417,15 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | Previsto e recebido por mês (antecipa parte do RF-BI-001) | `finance/delinquency.py::monthly` | `test_dunning_api.py::test_previsto_e_recebido_por_mes`; `charts.test.tsx` |
 | Busca geral (arquitetura de informação §5) | `people/api/search.py`; `global-search.tsx` | `test_search_api.py`; `global-search.test.tsx` |
 | Sino com comunicados não lidos | `inbox-bell.tsx` | `global-search.test.tsx` |
+
+## 31. Segurança e testes de ponta a ponta (ciclo C9.3)
+
+| Requisito | Implementação | Testes |
+|---|---|---|
+| RNF-SEG-03 (ASVS nível 2) | [Verificação ASVS](../seguranca/verificacao-asvs.md), [modelo de ameaças](../seguranca/modelo-de-ameacas.md) | `config/tests/test_security_sweep.py`, `e2e/seguranca.spec.ts` |
+| RNF-SEG-04 (toda rota recusa sessão de outra escola) | `identity/authentication.py` | `test_security_sweep.py::test_sessao_de_uma_escola_nao_vale_em_outra` |
+| HU-CAD-004 (professor só vê adaptações dos seus alunos) | `people/api/views.py::_require_own_student` | `test_diary_api.py::test_professor_so_ve_adaptacoes_dos_seus_alunos` |
+| RN-IAM-004 (a saída encerra a sessão) | `identity/tokens.py::end_session` | `test_auth_flow.py::test_logout_ends_every_token_of_that_session_only` |
+| RNF-SEG-01 (HSTS no site) | `frontend/next.config.ts` | `e2e/seguranca.spec.ts` |
+| Fluxos críticos na tela | `frontend/e2e`, `backend/perf/e2e.py` (ADR-0049) | `matricula-e-financeiro`, `professor`, `familia` |
+| RNF-USA-01 e 02 (contraste e celular em navegador real) | `ui/scroll-region.tsx`, nomes dos botões | `e2e/aparencia.spec.ts` |

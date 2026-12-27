@@ -27,7 +27,8 @@ O ADR-0004 definiu a identidade global no `public` e os perfis no schema do tena
 2. **Claims de contexto** em access e refresh:
     - `ctx`: `tenant`, `support` ou `platform`;
     - `tid`: id do tenant, ausente em `platform`;
-    - `amr`: `pwd`, `otp` ou `rec`.
+    - `amr`: `pwd`, `otp` ou `rec`;
+    - `sid`: a sessão, igual em todas as renovações (acrescentado em 2026-12-27, C9.3). A saída marca o `sid` como encerrado no cache global até o último token de acesso vencer. Antes disso, um token copiado valia por até 15 min depois do "Sair". Se o cache perder a marca, volta a valer esse limite.
 
     **Não** há lista de permissões nem `roles_version` no token: as permissões são resolvidas no servidor a cada requisição, com cache invalidado por versão (ver "Desvio do desenho" abaixo).
 3. **Etapas do login** com tokens de pré-autenticação assinados (`django.core.signing`):

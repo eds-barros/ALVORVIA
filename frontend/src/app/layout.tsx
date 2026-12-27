@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   title: { default: "ALVORVIA", template: "%s · ALVORVIA" },
   description: "ALVORVIA Gestão Educacional",
   robots: { index: false, follow: false },
+  icons: { icon: "/icons/icon.svg" },
 };
 
 export async function generateViewport(): Promise<Viewport> {

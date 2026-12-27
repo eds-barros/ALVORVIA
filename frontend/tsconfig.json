@@ -30,6 +30,7 @@
     ".next/dev/types/**/*.ts",
     ".storybook/*.ts",
     ".storybook/*.tsx",
+    "e2e/**/*.ts",
     "*.config.ts",
     "*.config.mjs"
   ],

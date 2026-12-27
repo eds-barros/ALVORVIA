@@ -225,6 +225,12 @@ def _timed(report: Report, name: str, call: Callable[[], Any]) -> Any:
     return result
 
 
+def harmless(stderr: str) -> bool:
+    """Só erros de um cliente mais novo que o servidor: ele ajusta um tempo limite que o servidor não conhece."""
+    errors = [line for line in stderr.splitlines() if "error:" in line]
+    return bool(errors) and all('unrecognized configuration parameter "transaction_timeout"' in line for line in errors)
+
+
 def _pg(folder: str, tool: str, *args: str) -> None:
     from django.conf import settings
 
@@ -234,10 +240,11 @@ def _pg(folder: str, tool: str, *args: str) -> None:
         raise SystemExit(f"{tool} não encontrado: informe a pasta com --bin ou PG_BIN.")
     # A senha vai pelo ambiente: na linha de comando, apareceria na lista de processos.
     env = {**os.environ, "PGHOST": str(db["HOST"] or ""), "PGPORT": str(db["PORT"] or ""), "PGUSER": str(db["USER"])}
+    env["LC_ALL"] = "C"  # mensagens em inglês, para ``harmless``
     if db["PASSWORD"]:
         env["PGPASSWORD"] = str(db["PASSWORD"])
     done = subprocess.run([exe, *args], env=env, capture_output=True, text=True, check=False)
-    if done.returncode:
+    if done.returncode and not (tool == "pg_restore" and harmless(done.stderr)):
         raise SystemExit(f"{tool} falhou ({done.returncode}): {done.stderr[-1500:]}")
 
 
@@ -268,8 +275,9 @@ def drill(folder: str, jobs: int, keep: bool) -> int:
             source.execute("COMMIT")
             source.execute(sql.SQL("CREATE DATABASE {} TEMPLATE template0").format(sql.Identifier(target)))
             created = True
+            # Sem ``--exit-on-error``, para passar pelo aviso de ``harmless``; a comparação abaixo pega o que faltar.
             _timed(report, "restauracao", lambda: _pg(
-                folder, "pg_restore", "--exit-on-error", f"--jobs={jobs}", "--no-owner", "--no-privileges",
+                folder, "pg_restore", f"--jobs={jobs}", "--no-owner", "--no-privileges",
                 f"--dbname={target}", dump,
             ))  # fmt: skip
             with connect(target) as restored:

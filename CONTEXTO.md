@@ -120,8 +120,8 @@ A VALIDAR da C8.2: quais planos oferecer às famílias (Product Owner e Financei
 | Entrega | Escopo | Situação |
 |---|---|---|
 | **C9.1** | Desempenho com volume: base de medição com o piloto × 3, listas paginadas, resumos do painel, consultas constantes | RNF-DES-01, RNF-DES-03 — **Aprovado** ([desempenho.md](docs/arquitetura/desempenho.md)) |
-| **C9.2** | Observabilidade, backup com restauração testada e runbooks de incidente | RNF-OBS-01 a 03, RNF-DIS-02/03 — **Aguardando aprovação** ([operação](docs/operacao/README.md)). RPO e RTO só podem ser medidos no RDS |
-| **C9.3** | Segurança (preparo do pentest) e testes de ponta a ponta | Não iniciada; o pentest depende de fornecedor |
+| **C9.2** | Observabilidade, backup com restauração testada e runbooks de incidente | RNF-OBS-01 a 03, RNF-DIS-02/03; ADR-0048 — **Aprovado** ([operação](docs/operacao/README.md)). RPO e RTO só podem ser medidos no RDS |
+| **C9.3** | Segurança (preparo do pentest) e testes de ponta a ponta | RNF-SEG-03, RNF-USA-01; ADR-0049 — **Aguardando aprovação** ([verificação](docs/seguranca/verificacao-asvs.md), [testes](docs/operacao/testes-ponta-a-ponta.md)). O pentest depende de fornecedor e do staging |
 | **C9.4** | Produção, migração do legado e treinamento | Não iniciada; depende da conta AWS, da escola piloto e do AV-01 |
 
 O material para clientes fica em `material-cliente/` (apresentação, documentação e manuais). Revise-o quando uma tela ou regra mudar.
@@ -235,7 +235,7 @@ Resultado do C1B.2 em 2026-12-18:
 | DT-12 | Rotação automática da senha do banco (Lambda do Secrets Manager) | Etapa 8 |
 | DT-13 | Replicação de backups e arquivos entre regiões, logs de acesso do S3 e CloudTrail data events (RNF-DIS-03) | Etapa 8 |
 | DT-14 | Pipeline de deploy (build e push no ECR, tarefa de migração, atualização dos serviços) | Etapa 8, ou C1B se staging for necessário antes |
-| DT-15 | Acessibilidade em navegador real (contraste, Storybook test-runner) e testes E2E | Etapa 8 |
+| ~~DT-15~~ | Acessibilidade em navegador real (contraste) e testes E2E | **Resolvido na C9.3** (ADR-0049) |
 | ~~DT-16~~ | Permissões da navegação alinhadas ao catálogo do app `access` | **Resolvido no C1B.2** (`lib/navigation.ts`, `lib/server/session.ts`) |
 | DT-17 | Rejeitar senhas vazadas (Have I Been Pwned com k-anonimato), se aprovado | A VALIDAR; Etapa 8 |
 | DT-18 | E-mail transacional em produção (SES: domínio verificado, DKIM, saída do sandbox) | Etapa 8 |
@@ -435,14 +435,20 @@ Resultado do C1B.2 em 2026-12-18:
 
 ## A VALIDAR (C9.2)
 
-- ADR-0048: o DPO aceita a segunda cópia em outra conta, na mesma região?
+- ADR-0048 aprovado pelo Product Owner em 2026-12-27; falta o parecer do DPO.
 - Prazos, conteúdo e canal do aviso de incidente à ANPD e aos titulares (DPO e Jurídico).
 - Escala de plantão, contatos e tempos de resposta; quem guarda a cópia externa das chaves; periodicidade da rotação.
 - Retenção e acesso dos logs do ALB, que guardam a URL das telas (DPO).
 
+## A VALIDAR (C9.3)
+
+- Limite absoluto da sessão: hoje, quem usa todo dia nunca digita a senha de novo (Product Owner).
+- Rejeitar senhas vazadas (DT-17) e MFA da Direção e da Supervisão antes da produção (Product Owner).
+- Pentest: fornecedor, orçamento, contrato e autorização (Jurídico), prazo de correção por gravidade ([escopo](docs/seguranca/escopo-do-pentest.md)).
+
 ## Próximos passos
 
 1. Respostas aos itens A VALIDAR pendentes.
-2. Aprovação da C9.2 e do ADR-0048. Depois, C9.3.
+2. Aprovação da C9.3 e do ADR-0049. Depois, C9.4.
    - Módulos vistos na referência enviada pelo Product Owner em 2026-12-26 e ainda sem código: contas a pagar (RF-FIN-010), ocorrências (RF-EAD-002), estoque e vendas (RF-SUP-001), férias (RF-RH-003), quadro de horários e tela única de documentos pendentes. A ordem depende da decisão dele.
 3. Em **2026-12-28**, o Product Owner abre as contas de sandbox do Asaas (homologar a C6.3) e do provedor de assinatura, Clicksign ou ZapSign (escrever o adaptador real).

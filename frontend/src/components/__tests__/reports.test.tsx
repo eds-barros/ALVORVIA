@@ -60,7 +60,7 @@ describe("ReportList", () => {
     const list = report("Lista de alunos");
     await user.selectOptions(list.getByLabelText("Turma"), "1º A");
     await user.selectOptions(list.getByLabelText("Matrículas"), "Todas");
-    await user.click(list.getByRole("button", { name: "Exportar Lista de alunos em Excel" }));
+    await user.click(list.getByRole("button", { name: "Excel: exportar Lista de alunos" }));
     await waitFor(() => expect(urls).toHaveLength(1));
     expect(urls[0]).toBe(
       "/api/bff/enrollment/reports/students?academic_period_id=p1&class_group_id=g1&status=all&file_format=xlsx",
@@ -74,7 +74,7 @@ describe("ReportList", () => {
     const user = userEvent.setup();
     setup();
     const grades = report("Ata de notas");
-    const pdf = grades.getByRole("button", { name: "Exportar Ata de notas em PDF" });
+    const pdf = grades.getByRole("button", { name: "PDF: exportar Ata de notas" });
     expect(pdf).toBeDisabled();
     expect(grades.getByText("Escolha a turma para exportar.")).toBeInTheDocument();
     await user.selectOptions(grades.getByLabelText("Turma"), "1º A");
@@ -84,7 +84,7 @@ describe("ReportList", () => {
     expect(urls[0]).toBe("/api/bff/academic/reports/classes/g1/grades?stage_id=s1&file_format=pdf");
     const frequency = report("Frequência por turma");
     await user.selectOptions(frequency.getByLabelText("Turma"), "1º A");
-    await user.click(frequency.getByRole("button", { name: /em Excel/ }));
+    await user.click(frequency.getByRole("button", { name: /^Excel/ }));
     await waitFor(() => expect(urls).toHaveLength(2));
     expect(urls[1]).toBe("/api/bff/academic/reports/classes/g1/frequency?file_format=xlsx");
   });
@@ -96,14 +96,14 @@ describe("ReportList", () => {
     expect(rows.getByLabelText("Vence até")).toHaveValue("2027-02-28");
     await user.selectOptions(rows.getByLabelText("Unidade"), "Norte");
     await user.selectOptions(rows.getByLabelText("Situação"), "Vencidas");
-    await user.click(rows.getByRole("button", { name: /em Excel/ }));
+    await user.click(rows.getByRole("button", { name: /^Excel/ }));
     await waitFor(() => expect(urls).toHaveLength(1));
     expect(urls[0]).toBe(
       "/api/bff/finance/reports/installments?unit=u2&status=overdue&due_from=2027-02-01&due_to=2027-02-28&file_format=xlsx",
     );
     await user.clear(rows.getByLabelText("Vence de"));
     await user.type(rows.getByLabelText("Vence de"), "2027-03-01");
-    expect(rows.getByRole("button", { name: /em Excel/ })).toBeDisabled();
+    expect(rows.getByRole("button", { name: /^Excel/ })).toBeDisabled();
     expect(rows.getByText(/igual ou posterior/)).toBeInTheDocument();
   });
 
@@ -119,7 +119,7 @@ describe("ReportList", () => {
     expect(screen.queryByRole("region", { name: "Parcelas por período" })).toBeNull();
     const debtors = report("Inadimplência");
     expect(debtors.queryByLabelText("Unidade")).toBeNull();
-    await user.click(debtors.getByRole("button", { name: /em PDF/ }));
+    await user.click(debtors.getByRole("button", { name: /^PDF/ }));
     await waitFor(() =>
       expect(urls[0]).toBe("/api/bff/finance/reports/delinquency?file_format=pdf"),
     );
@@ -136,7 +136,7 @@ describe("ExportButtons", () => {
         409,
       );
     render(<ExportButtons path="x/y" report="Parcelas" />);
-    await user.click(screen.getByRole("button", { name: "Exportar Parcelas em PDF" }));
+    await user.click(screen.getByRole("button", { name: "PDF: exportar Parcelas" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(detail);
   });
 });

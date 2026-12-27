@@ -183,6 +183,25 @@ def test_professor_so_alcanca_as_proprias_turmas(api: Any, teacher: dict[str, An
     assert _lesson(api, teacher, TODAY - timedelta(days=6)).status_code == 201
 
 
+def test_professor_so_ve_adaptacoes_dos_seus_alunos(api: Any, teacher: dict[str, Any]) -> None:
+    """HU-CAD-004: adaptações pedagógicas só de quem está nas turmas em que o professor leciona hoje."""
+    with schema_context(teacher["tenant"].schema_name):
+        PedagogicalAccommodation.objects.create(student_id=teacher["child"], description="Tempo adicional")
+    path = f"/api/v1/people/students/{teacher['child']}/accommodations/"
+
+    def see() -> Any:
+        return api.get(path, HTTP_HOST=teacher["host"])
+
+    assert [x["description"] for x in see().json()] == ["Tempo adicional"]
+    with schema_context(teacher["tenant"].schema_name):
+        SectionEnrollment.objects.filter(section_id=teacher["math"]).update(end_date=TODAY)
+    assert see().status_code == 404  # o aluno saiu da turma
+    with schema_context(teacher["tenant"].schema_name):
+        SectionEnrollment.objects.update(end_date=None)
+        class_services.TeachingAssignment.objects.update(valid_until=TODAY - timedelta(days=1))
+    assert see().status_code == 404  # o professor deixou a turma
+
+
 def test_datas_prazo_e_calendario(api: Any, teacher: dict[str, Any]) -> None:
     late = _lesson(api, teacher, TODAY - timedelta(days=40))
     assert (late.status_code, late.json()["code"]) == (422, "entry_deadline_passed")

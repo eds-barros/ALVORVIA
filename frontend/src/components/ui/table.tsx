@@ -1,5 +1,6 @@
 import * as React from "react";
 
+import { ScrollRegion } from "@/components/ui/scroll-region";
 import { cn } from "@/lib/utils";
 
 /**
@@ -16,12 +17,15 @@ export function Table({
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn("border-border bg-surface relative overflow-x-auto border-b", className)}>
+    <ScrollRegion
+      label={caption}
+      className={cn("border-border bg-surface relative overflow-x-auto border-b", className)}
+    >
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         {children}
       </table>
-    </div>
+    </ScrollRegion>
   );
 }
 

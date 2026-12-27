@@ -253,7 +253,7 @@ def test_student_unit_scope(tenants: list[Any], make_member: Any, api: Any) -> N
 # ------------------------------------------------------------------ HU-CAD-004: saúde
 
 
-def test_health_is_audited_and_teacher_sees_only_accommodations(tenants: list[Any], make_member: Any, api: Any) -> None:
+def test_health_is_audited_and_out_of_reach_for_teacher(tenants: list[Any], make_member: Any, api: Any) -> None:
     unit = _unit(tenants[0], "S1")
     with schema_context(tenants[0].schema_name):
         person = services.create_person(services.PersonInput(full_name="Aluno", birth_date=date(2000, 1, 1)))
@@ -282,8 +282,8 @@ def test_health_is_audited_and_teacher_sees_only_accommodations(tenants: list[An
         assert HealthRecord.objects.get(person=person).allergies == "Amendoim"
 
     teacher = _session(api, tenants[0], make_member(tenants[0], roles=("teacher",)))
-    seen = api.get(f"{BASE}/students/{student.id}/accommodations/", HTTP_HOST=teacher)
-    assert seen.status_code == 200 and seen.json()[0]["description"] == "Tempo adicional em avaliações"
+    # O aluno não está em turma deste professor; o caso contrário está em academic/tests/test_diary_api.py.
+    assert api.get(f"{BASE}/students/{student.id}/accommodations/", HTTP_HOST=teacher).status_code == 404
     assert api.post(f"{BASE}/{person.id}/health/read/", {}, format="json", HTTP_HOST=teacher).status_code == 403
     assert api.get(f"{BASE}/{person.id}/", HTTP_HOST=teacher).status_code == 403
 

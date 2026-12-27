@@ -23,7 +23,7 @@ from apps.core.context import get_context, set_context
 from apps.core.exceptions import AuthenticationFailedError
 from apps.identity.models import User
 from apps.identity.services.auth import assert_token_context, session_allowed
-from apps.identity.tokens import CTX_SUPPORT, SessionClaims, claims_from_token, issued_before_cutoff
+from apps.identity.tokens import CTX_SUPPORT, SessionClaims, claims_from_token, issued_before_cutoff, session_ended
 from apps.platform.interfaces import tenant_info
 
 
@@ -51,6 +51,8 @@ class TenantJWTAuthentication(JWTAuthentication):
             raise AuthenticationFailedError("Token inválido ou expirado.", code="token_invalid") from exc
         claims = claims_from_token(token)
         assert_token_context(claims, request_tenant_info(request))
+        if session_ended(claims):
+            raise AuthenticationFailedError("Sessão encerrada. Entre novamente.", code="session_revoked")
         try:
             user = cast(User, self.get_user(token))
         except (AuthenticationFailed, InvalidToken) as exc:

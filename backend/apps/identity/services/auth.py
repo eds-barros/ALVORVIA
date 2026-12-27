@@ -52,10 +52,12 @@ from apps.identity.tokens import (
     SessionClaims,
     claims_from_token,
     consume_preauth,
+    end_session,
     issue_tokens,
     issued_before_cutoff,
     make_preauth,
     read_preauth,
+    session_ended,
 )
 from apps.platform.interfaces import TenantInfo, TenantStatus, get_tenant, has_support_grant, tenants_by_ids
 
@@ -342,6 +344,7 @@ def refresh_session(raw_refresh: str, *, request_tenant: TenantInfo | None) -> t
     user = User.objects.filter(id=claims.user_id).first()
     if (
         user is None
+        or session_ended(claims)
         or issued_before_cutoff(user, token.get("iat"))
         or not session_allowed(user, claims, use_cache=False)
     ):
@@ -355,8 +358,9 @@ def refresh_session(raw_refresh: str, *, request_tenant: TenantInfo | None) -> t
     return tokens, session_payload(user, claims, request_tenant)
 
 
-def logout(user: User, raw_refresh: str) -> None:
-    """Revoga o refresh informado (se for do usuário). Idempotente."""
+def logout(user: User, raw_refresh: str, claims: SessionClaims) -> None:
+    """Encerra a sessão: revoga o refresh informado (se for do usuário) e os tokens de acesso dela. Idempotente."""
+    end_session(claims)
     try:
         token = RefreshToken(raw_refresh)  # type: ignore[arg-type]
     except TokenError:

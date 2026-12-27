@@ -154,5 +154,5 @@ pnpm storybook             # http://localhost:6006
 | DT-08 | Domínio próprio do tenant: resolver o host por consulta à API de domínios | C1B ou C1C |
 | DT-09 | Backend resolver o tenant por `X-Tenant` e conferir com a claim `tid` (necessário para o BFF em ECS) | C1B |
 | DT-10 | Carregar a marca e o nome da instituição do tenant (HU-PLT-004) | C1C |
-| DT-15 | Testes de acessibilidade em navegador real (contraste) e E2E | Etapa 8 |
+| ~~DT-15~~ | Testes de acessibilidade em navegador real (contraste) e E2E | **Resolvido na C9.3** ([testes](../operacao/testes-ponta-a-ponta.md)) |
 | DT-16 | Alinhar os códigos de permissão da navegação ao catálogo do app `access` | C1B |

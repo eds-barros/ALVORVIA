@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { InlineAlert } from "@/components/ui/inline-alert";
+import { ScrollRegion } from "@/components/ui/scroll-region";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
   addMonths,
@@ -189,7 +190,7 @@ export function MonthCalendar({
           className="m-3"
         />
       ) : null}
-      <div className="overflow-x-auto">
+      <ScrollRegion label={`Eventos de ${label}`} className="overflow-x-auto">
         <table className="w-full min-w-[42rem] table-fixed border-collapse text-sm">
           <caption className="sr-only">Eventos de {label}</caption>
           <thead>
@@ -255,7 +256,7 @@ export function MonthCalendar({
                               title={`${eventKindLabel(e.kind)}: ${e.title}`}
                               onClick={() => setOpenDay(day)}
                               className={cn(
-                                "truncate rounded border px-1.5 py-0.5 text-left text-xs leading-tight hover:brightness-95",
+                                "min-h-6 truncate rounded border px-1.5 py-0.5 text-left text-xs leading-tight hover:brightness-95",
                                 KIND_STYLES[e.kind] ?? KIND_STYLES.event,
                               )}
                             >
@@ -266,7 +267,7 @@ export function MonthCalendar({
                             <button
                               type="button"
                               onClick={() => setOpenDay(day)}
-                              className="text-link text-left text-xs underline-offset-2 hover:underline"
+                              className="text-link min-h-6 text-left text-xs underline-offset-2 hover:underline"
                             >
                               +{extra} mais
                             </button>
@@ -280,7 +281,7 @@ export function MonthCalendar({
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
       <ul aria-label="Legenda" className="border-border flex flex-wrap gap-2 border-t p-3 text-xs">
         {(withExams ? CALENDAR_KINDS : EVENT_KINDS).map((k) => (
           <li key={k.value} className={cn("rounded border px-2 py-0.5", KIND_STYLES[k.value])}>

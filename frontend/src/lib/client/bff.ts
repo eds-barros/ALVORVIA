@@ -69,19 +69,25 @@ async function send<T>(url: string, method: string, body?: unknown): Promise<Bff
   }
 }
 
+/** Endereço no BFF, sem a barra final da API: com ela, o Next responderia antes um redirecionamento (308). */
+function bffUrl(path: string): string {
+  const [route = "", ...query] = path.split("?");
+  return ["/api/bff/" + route.replace(/^\/+|\/+$/g, ""), ...query].join("?");
+}
+
 /** `path` relativo a `/api/v1/`, sem barra final: `access/users`, `access/users/<id>/roles`. */
 export function bff<T = unknown>(
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   path: string,
   body?: unknown,
 ): Promise<BffResult<T>> {
-  return send<T>(`/api/bff/${path.replace(/^\/+|\/+$/g, "")}`, method, body);
+  return send<T>(bffUrl(path), method, body);
 }
 
 /** Baixa um arquivo gerado pela API. O erro volta no formato padrão, em vez de abrir uma página em branco. */
 export async function bffDownload(path: string, filename: string): Promise<BffResult<null>> {
   try {
-    const response = await fetch(`/api/bff/${path}`, { credentials: "same-origin" });
+    const response = await fetch(bffUrl(path), { credentials: "same-origin" });
     if (!response.ok) return await toBffResult<null>(response);
     const file = await response.blob();
     // Gerenciadores de download (IDM) assumem o arquivo e devolvem uma resposta vazia.
