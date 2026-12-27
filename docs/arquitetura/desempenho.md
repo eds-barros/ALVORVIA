@@ -8,7 +8,7 @@
 
 ## 1. Resultado
 
-Com três vezes o volume do piloto, das 135 leituras medidas, 131 ficam dentro do limite de 300 ms (p95). Nenhuma passa de 800 ms (p99). As quatro exceções estão na seção 4. As gravações da chamada e das notas de uma turma ficam abaixo do limite de 600 ms.
+Com três vezes o volume do piloto, das 135 leituras medidas na C9.1, 130 ficam dentro do limite de 300 ms (p95). Nenhuma passa de 800 ms (p99). As cinco exceções estão na seção 4. As gravações da chamada e das notas de uma turma ficam abaixo do limite de 600 ms.
 
 O teste mostrou um defeito mais grave que a lentidão: **as listas paravam em um número fixo de linhas, sem aviso**. Uma escola com mais de 500 alunos não via todos os alunos, matrículas e diários, e o painel de início contava só o que recebia. A C9.1 corrigiu isso com páginas e contagens feitas no banco.
 
@@ -45,9 +45,10 @@ Tempo p95 em milissegundos, no computador de desenvolvimento, com o mesmo banco.
 | Busca de matrículas | 340 | 41 | Página; busca por subconsulta |
 | Lista de matrículas | 312 | 33 | Página |
 | Destinatários de um comunicado | 178 | 11 | Página |
-| Resumo acadêmico do início | não existia | 176 | Contagem no banco, no lugar de três listas |
+| Resumo acadêmico do início | não existia | 549 (ver §4) | Contagem no banco, no lugar de três listas |
 | Gráficos acadêmicos do início | não existia | 20 | Resultado guardado por 15 minutos; o primeiro cálculo leva cerca de 2 s |
-| Previsto e recebido por mês | não existia | 145 | Soma por mês feita no banco |
+| Previsto e recebido por mês | não existia | 156 | Soma por mês feita no banco |
+| Busca geral | não existia | 111 | Até seis itens por grupo; de 67 a 111 ms em cinco termos |
 
 "Antes" devolvia a lista cortada no limite antigo; "depois" devolve uma página e o total real.
 
@@ -60,6 +61,7 @@ Tempo p95 em milissegundos, no computador de desenvolvimento, com o mesmo banco.
 
 | Leitura | p95 | Situação |
 |---|---|---|
+| Resumo acadêmico do início | 549 ms | **Acima do limite.** A C9.1 registrou 176 ms, valor que não se repetiu em 2026-12-26 com o mesmo código (de 476 a 549 ms em três medições). Quase metade do tempo está em `results.pending_by_group`. Correção pendente |
 | Boletins da turma em PDF | 478 ms | Gera um arquivo com um boletim por aluno. Aceitável para uma ação esporádica |
 | Lista de alunos em Excel | 438 ms | Gera um arquivo com 1.500 alunos. Aceitável pelo mesmo motivo |
 | Fechamento de etapa | 318 ms | No limite: de 284 a 498 ms em seis rodadas, com mediana perto de 260 ms |

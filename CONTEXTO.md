@@ -438,5 +438,6 @@ Resultado do C1B.2 em 2026-12-18:
 
 1. Respostas aos itens A VALIDAR pendentes.
 2. Aprovação da C9.1, dos gráficos do Início com a busca geral e da divisão do C9; depois, C9.2.
+   - Reduzir o tempo de `GET academic/overview/` (549 ms com 4.500 alunos; limite de 300 ms).
    - Módulos vistos na referência enviada pelo Product Owner em 2026-12-26 e ainda sem código: contas a pagar (RF-FIN-010), ocorrências (RF-EAD-002), estoque e vendas (RF-SUP-001), férias (RF-RH-003), quadro de horários e tela única de documentos pendentes. A ordem depende da decisão dele.
 3. Em **2026-12-28**, o Product Owner abre as contas de sandbox do Asaas (homologar a C6.3) e do provedor de assinatura, Clicksign ou ZapSign (escrever o adaptador real).
