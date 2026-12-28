@@ -35,6 +35,7 @@ Só membros **ativos** do tenant recebem. Alunos e responsáveis entram quando h
 - **Lembretes de pagamento (C6.4).** A categoria `billing` é separada de `payments` (confirmações): dá para desligar os lembretes e manter o aviso de pagamento recebido.
 - **Calendário de provas.** A categoria `exams` avisa quando uma prova é publicada, alterada ou retirada ([academico.md §10](academico.md#10-calendario-de-provas)).
 - **Privacidade e dados pessoais (C7.1).** A categoria `privacy` avisa o Encarregado de um pedido novo e o titular da resposta, só com o protocolo ([privacidade.md](privacidade.md)).
+- **Ocorrências (C10.2).** A categoria `occurrences` avisa quem responde pelo aluno quando uma ocorrência é comunicada ou cancelada, sem o conteúdo ([pedagogico.md](pedagogico.md)).
 - **Canal push (C3.2).** O navegador inscrito recebe a notificação na publicação. Detalhes em [portal.md §5](portal.md#5-notificacoes-push-rf-com-002).
 - **Envio.** Detalhes no ADR-0030:
   - `EmailDelivery` em fila;

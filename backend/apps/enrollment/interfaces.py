@@ -99,6 +99,13 @@ def active_members(section_ids: Iterable[uuid.UUID]) -> QuerySet[SectionEnrollme
     )
 
 
+def students_enrolled_in(unit_ids: Iterable[uuid.UUID]) -> QuerySet[Enrollment, uuid.UUID]:
+    """Ids dos alunos com matrícula ativa nas unidades, que pode não ser a unidade do cadastro (subconsulta)."""
+    return Enrollment.objects.filter(unit_id__in=list(unit_ids), status=Enrollment.Status.ACTIVE).values_list(
+        "student_id", flat=True
+    )
+
+
 def class_enrollments(class_group_ids: Iterable[uuid.UUID]) -> list[EnrollmentInfo]:
     """Matrículas ativas das turmas."""
     qs = Enrollment.objects.filter(class_group_id__in=list(class_group_ids), status=Enrollment.Status.ACTIVE)
@@ -175,4 +182,5 @@ __all__ = [
     "status_label",
     "student_enrollments",
     "students_enrolled",
+    "students_enrolled_in",
 ]

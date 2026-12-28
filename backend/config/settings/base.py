@@ -58,6 +58,7 @@ TENANT_APPS = [
     "apps.academic",
     "apps.finance",
     "apps.privacy",
+    "apps.pedagogical",
 ]
 
 INSTALLED_APPS = SHARED_APPS + [app for app in TENANT_APPS if app not in SHARED_APPS]
@@ -306,6 +307,10 @@ SPECTACULAR_SETTINGS = {
         "DataSubjectRequestChannelEnum": "apps.privacy.models.DataSubjectRequest.Channel",
         "DataSubjectRequestKindEnum": "apps.privacy.models.DataSubjectRequest.Kind",
         "DataSubjectRequestStatusEnum": "apps.privacy.models.DataSubjectRequest.Status",
+        "OccurrenceStatusEnum": "apps.pedagogical.models.Occurrence.Status",
+        "OccurrenceMeasureEnum": "apps.pedagogical.models.Occurrence.Measure",
+        "OccurrenceSeverityEnum": "apps.pedagogical.models.OccurrenceType.Severity",
+        "OccurrenceAckChannelEnum": "apps.pedagogical.models.OccurrenceAcknowledgement.Channel",
         "PersonChangeStatusEnum": "apps.people.models.PersonChangeRequest.Status",
         "PersonChangeFieldEnum": "apps.people.models.CRITICAL_FIELDS",
         "ImportJobStatusEnum": "apps.imports.models.ImportJob.Status",

@@ -4,6 +4,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C10.2 (2026-12-27)
+
+- Ocorrências (`/app/ocorrencias` e `/app/professor/ocorrencias`): registro pelo professor, análise pela Direção ou Orientação, medida, comunicação à família, arquivamento e cancelamento. ADR-0054.
+- Portal (`/portal/ocorrencias`): o responsável legal lê e dá ciência; a chamada aparece no Início.
+- Ciência presencial, prazo de ciência (`pedagogical.acknowledgement_days`) e pendências no Início da Direção.
+- Tipos de ocorrência definidos pela escola, categoria de aviso `occurrences` e duas permissões novas.
+- Ambiente dos testes de ponta a ponta sem conexões persistentes com o banco: o servidor de teste esgotava o limite.
+
 ### Alterado — Material Design 3 (2026-12-27)
 
 - Visual de toda a aplicação no Material Design 3, nos temas claro e escuro: moldura, menu, botões, campos, tabelas, cartões, diálogos e barra inferior. ADR-0053.

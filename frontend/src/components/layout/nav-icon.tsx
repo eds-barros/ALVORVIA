@@ -16,6 +16,7 @@ import {
   Layers,
   LifeBuoy,
   Megaphone,
+  MessageSquareWarning,
   MoreHorizontal,
   NotebookTabs,
   School,
@@ -59,6 +60,7 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   notebook: NotebookTabs,
   privacy: Fingerprint,
   report: FileChartColumn,
+  occurrence: MessageSquareWarning,
 };
 
 export function NavIcon({ name, className }: { name: NavIconName; className?: string }) {

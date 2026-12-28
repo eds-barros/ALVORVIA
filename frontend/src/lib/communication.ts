@@ -26,6 +26,7 @@ const CATEGORIES: Record<string, string> = {
   payments: "Pagamentos",
   billing: "Lembretes de pagamento",
   exams: "Calendário de provas",
+  occurrences: "Ocorrências",
   privacy: "Privacidade e dados pessoais",
 };
 

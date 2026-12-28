@@ -1,4 +1,11 @@
-import { Bell, CalendarDays, GraduationCap, RefreshCw, Wallet } from "lucide-react";
+import {
+  Bell,
+  CalendarDays,
+  GraduationCap,
+  MessageSquareWarning,
+  RefreshCw,
+  Wallet,
+} from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -12,12 +19,14 @@ import { renewalSituation } from "@/lib/enrollment";
 import { examDay, examTitle, nextExams, type PortalExam } from "@/lib/exams";
 import { PORTAL_FINANCE, type PortalInstallment } from "@/lib/finance";
 import { formatDate, formatMoney, todayIso } from "@/lib/format";
+import { PORTAL_OCCURRENCES } from "@/lib/occurrences";
 import {
   relationshipLabel,
   selectedStudent,
   STUDENT_COOKIE,
   type PortalContext,
 } from "@/lib/portal";
+import { loadPortalOccurrences } from "@/lib/server/occurrences";
 import { getTenantAccess, loadOrRedirect } from "@/lib/server/session";
 
 export const metadata: Metadata = { title: "Início" };
@@ -36,7 +45,7 @@ export default async function PortalHomePage() {
   const student = selectedStudent(context.students, jar.get(STUDENT_COOKIE)?.value);
   const has = (module: string) => access.modules.includes(module);
   const academic = student && has("academic") ? `academic/portal/students/${student.id}` : null;
-  const [offers, summary, installments, allExams, progress] = await Promise.all([
+  const [offers, summary, installments, allExams, progress, occurrences] = await Promise.all([
     has("enrollment") ? loadOrRedirect<Renewal[]>("enrollment/portal/re-enrollments/") : [],
     has("communication") ? loadOrRedirect<InboxSummary>("communication/inbox/summary/") : null,
     student?.is_payer && has("finance")
@@ -44,16 +53,39 @@ export default async function PortalHomePage() {
       : [],
     academic ? loadOrRedirect<PortalExam[]>(`${academic}/exams/`) : [],
     academic ? loadOrRedirect<AcademicSummary>(`${academic}/summary/`) : null,
+    academic ? loadPortalOccurrences(student!.id) : null,
   ]);
   const today = todayIso();
   const renewals = offers.filter((r) => r.situation !== "confirmed");
   const next = installments.find((x) => x.status === "open");
+  const toAcknowledge = (occurrences ?? []).filter((o) => o.can_acknowledge).length;
   const exams = nextExams(allExams, today);
 
   return (
     <>
       <PageHeader title={`Olá, ${context.display_name}`} />
       <div className="flex flex-col gap-4">
+        {toAcknowledge > 0 ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <MessageSquareWarning aria-hidden="true" className="size-5" />
+                {toAcknowledge === 1
+                  ? "Uma ocorrência pede sua ciência"
+                  : `${toAcknowledge} ocorrências pedem sua ciência`}
+              </CardTitle>
+              <CardDescription>A escola comunicou algo sobre {student!.name}.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link
+                href={PORTAL_OCCURRENCES}
+                className="text-link text-sm font-medium underline-offset-4 hover:underline"
+              >
+                Ler e dar ciência
+              </Link>
+            </CardContent>
+          </Card>
+        ) : null}
         {renewals.length > 0 ? (
           <Card>
             <CardHeader>

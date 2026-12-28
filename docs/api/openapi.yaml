@@ -7918,6 +7918,440 @@ paths:
                 items:
                   $ref: '#/components/schemas/UnitOption'
           description: ''
+  /api/v1/pedagogical/occurrence-types/:
+    get:
+      operationId: occurrence_types_list
+      description: 'O módulo contratado é o acadêmico: ocorrências não são vendidas
+        à parte.'
+      tags:
+      - pedagogical
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OccurrenceType'
+          description: ''
+    post:
+      operationId: occurrence_types_create
+      description: 'O módulo contratado é o acadêmico: ocorrências não são vendidas
+        à parte.'
+      tags:
+      - pedagogical
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OccurrenceTypeInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OccurrenceTypeInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OccurrenceTypeInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OccurrenceType'
+          description: ''
+  /api/v1/pedagogical/occurrence-types/{type_id}/:
+    put:
+      operationId: occurrence_types_update
+      description: 'O módulo contratado é o acadêmico: ocorrências não são vendidas
+        à parte.'
+      parameters:
+      - in: path
+        name: type_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pedagogical
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OccurrenceTypeInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OccurrenceTypeInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OccurrenceTypeInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OccurrenceType'
+          description: ''
+  /api/v1/pedagogical/occurrences/:
+    get:
+      operationId: occurrences_list
+      description: 'O módulo contratado é o acadêmico: ocorrências não são vendidas
+        à parte.'
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: Padrão 25, máximo 100
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: 'Aluno: nome ou RA'
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - awaiting
+          - cancelled
+          - dismissed
+          - late
+          - open
+          - published
+      - in: query
+        name: type
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - pedagogical
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OccurrencePage'
+          description: ''
+    post:
+      operationId: occurrences_create
+      description: 'O módulo contratado é o acadêmico: ocorrências não são vendidas
+        à parte.'
+      tags:
+      - pedagogical
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OccurrenceInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OccurrenceInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OccurrenceInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OccurrenceDetail'
+          description: ''
+  /api/v1/pedagogical/occurrences/{occurrence_id}/:
+    get:
+      operationId: occurrences_retrieve
+      description: 'O módulo contratado é o acadêmico: ocorrências não são vendidas
+        à parte.'
+      parameters:
+      - in: path
+        name: occurrence_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pedagogical
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OccurrenceDetail'
+          description: ''
+    put:
+      operationId: occurrences_update
+      description: 'O módulo contratado é o acadêmico: ocorrências não são vendidas
+        à parte.'
+      parameters:
+      - in: path
+        name: occurrence_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pedagogical
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OccurrenceUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OccurrenceUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OccurrenceUpdate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OccurrenceDetail'
+          description: ''
+  /api/v1/pedagogical/occurrences/{occurrence_id}/acknowledgement/:
+    post:
+      operationId: occurrences_acknowledge_in_person
+      description: 'O módulo contratado é o acadêmico: ocorrências não são vendidas
+        à parte.'
+      parameters:
+      - in: path
+        name: occurrence_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pedagogical
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OccurrenceInPerson'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OccurrenceInPerson'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OccurrenceInPerson'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OccurrenceDetail'
+          description: ''
+  /api/v1/pedagogical/occurrences/{occurrence_id}/cancel/:
+    post:
+      operationId: occurrences_cancel
+      description: 'O módulo contratado é o acadêmico: ocorrências não são vendidas
+        à parte.'
+      parameters:
+      - in: path
+        name: occurrence_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pedagogical
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OccurrenceReason'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OccurrenceReason'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OccurrenceReason'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OccurrenceDetail'
+          description: ''
+  /api/v1/pedagogical/occurrences/{occurrence_id}/dismiss/:
+    post:
+      operationId: occurrences_dismiss
+      description: 'O módulo contratado é o acadêmico: ocorrências não são vendidas
+        à parte.'
+      parameters:
+      - in: path
+        name: occurrence_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pedagogical
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OccurrenceReason'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OccurrenceReason'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OccurrenceReason'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OccurrenceDetail'
+          description: ''
+  /api/v1/pedagogical/occurrences/{occurrence_id}/publish/:
+    post:
+      operationId: occurrences_publish
+      description: 'O módulo contratado é o acadêmico: ocorrências não são vendidas
+        à parte.'
+      parameters:
+      - in: path
+        name: occurrence_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pedagogical
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OccurrencePublish'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OccurrencePublish'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OccurrencePublish'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OccurrenceDetail'
+          description: ''
+  /api/v1/pedagogical/occurrences/summary/:
+    get:
+      operationId: occurrences_summary
+      description: 'O módulo contratado é o acadêmico: ocorrências não são vendidas
+        à parte.'
+      tags:
+      - pedagogical
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OccurrenceSummary'
+          description: ''
+  /api/v1/pedagogical/portal/occurrences/{occurrence_id}/acknowledge/:
+    post:
+      operationId: portal_occurrence_acknowledge
+      parameters:
+      - in: path
+        name: occurrence_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pedagogical
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalOccurrence'
+          description: ''
+  /api/v1/pedagogical/portal/students/{student_id}/occurrences/:
+    get:
+      operationId: portal_occurrences
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pedagogical
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PortalOccurrence'
+          description: ''
+  /api/v1/pedagogical/students/:
+    get:
+      operationId: occurrence_students
+      description: Alunos que a pessoa pode escolher no registro.
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Nome ou RA
+      tags:
+      - pedagogical
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OccurrenceStudent'
+          description: ''
   /api/v1/people/:
     get:
       operationId: people_list
@@ -15636,13 +16070,21 @@ components:
         field:
           type: string
         severity:
-          $ref: '#/components/schemas/SeverityEnum'
+          $ref: '#/components/schemas/IssueSeverityEnum'
         message:
           type: string
       required:
       - field
       - message
       - severity
+    IssueSeverityEnum:
+      enum:
+      - error
+      - warning
+      type: string
+      description: |-
+        * `error` - error
+        * `warning` - warning
     JobUpload:
       type: object
       properties:
@@ -16594,6 +17036,7 @@ components:
       - billing
       - exams
       - privacy
+      - occurrences
       type: string
       description: |-
         * `announcement` - Comunicados
@@ -16603,6 +17046,7 @@ components:
         * `billing` - Lembretes de pagamento
         * `exams` - Calendário de provas
         * `privacy` - Privacidade e dados pessoais
+        * `occurrences` - Ocorrências
     NotificationChannelEnum:
       enum:
       - email
@@ -16614,6 +17058,415 @@ components:
     NullEnum:
       enum:
       - null
+    Occurrence:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        student_id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        registration_number:
+          type: string
+        unit_name:
+          type: string
+        class_group_name:
+          type: string
+        type_id:
+          type: string
+          format: uuid
+        type_name:
+          type: string
+        severity:
+          $ref: '#/components/schemas/OccurrenceSeverityEnum'
+        occurred_on:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/OccurrenceStatusEnum'
+        measure:
+          oneOf:
+          - $ref: '#/components/schemas/OccurrenceMeasureEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        requires_acknowledgement:
+          type: boolean
+        acknowledged:
+          type: boolean
+        is_late:
+          type: boolean
+          description: Passou do prazo de ciência
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        recorded_by_name:
+          type: string
+      required:
+      - acknowledged
+      - class_group_name
+      - id
+      - is_late
+      - measure
+      - occurred_on
+      - published_at
+      - recorded_by_name
+      - registration_number
+      - requires_acknowledgement
+      - severity
+      - status
+      - student_id
+      - student_name
+      - type_id
+      - type_name
+      - unit_name
+    OccurrenceAck:
+      type: object
+      properties:
+        channel:
+          $ref: '#/components/schemas/OccurrenceAckChannelEnum'
+        person_name:
+          type: string
+        note:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - channel
+      - created_at
+      - note
+      - person_name
+    OccurrenceAckChannelEnum:
+      enum:
+      - portal
+      - in_person
+      type: string
+      description: |-
+        * `portal` - Portal
+        * `in_person` - Presencial
+    OccurrenceDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        student_id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        registration_number:
+          type: string
+        unit_name:
+          type: string
+        class_group_name:
+          type: string
+        type_id:
+          type: string
+          format: uuid
+        type_name:
+          type: string
+        severity:
+          $ref: '#/components/schemas/OccurrenceSeverityEnum'
+        occurred_on:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/OccurrenceStatusEnum'
+        measure:
+          oneOf:
+          - $ref: '#/components/schemas/OccurrenceMeasureEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        requires_acknowledgement:
+          type: boolean
+        acknowledged:
+          type: boolean
+        is_late:
+          type: boolean
+          description: Passou do prazo de ciência
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        recorded_by_name:
+          type: string
+        occurred_at_time:
+          type: string
+          format: time
+          nullable: true
+        description:
+          type: string
+        suspension_start:
+          type: string
+          format: date
+          nullable: true
+        suspension_end:
+          type: string
+          format: date
+          nullable: true
+        family_message:
+          type: string
+        closed_reason:
+          type: string
+        decided_by_name:
+          type: string
+        cancelled_by_name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        acknowledgements:
+          type: array
+          items:
+            $ref: '#/components/schemas/OccurrenceAck'
+        can_edit:
+          type: boolean
+        can_manage:
+          type: boolean
+      required:
+      - acknowledged
+      - acknowledgements
+      - can_edit
+      - can_manage
+      - cancelled_by_name
+      - class_group_name
+      - closed_reason
+      - created_at
+      - decided_by_name
+      - description
+      - family_message
+      - id
+      - is_late
+      - measure
+      - occurred_at_time
+      - occurred_on
+      - published_at
+      - recorded_by_name
+      - registration_number
+      - requires_acknowledgement
+      - severity
+      - status
+      - student_id
+      - student_name
+      - suspension_end
+      - suspension_start
+      - type_id
+      - type_name
+      - unit_name
+    OccurrenceInPerson:
+      type: object
+      properties:
+        person_name:
+          type: string
+          maxLength: 150
+        note:
+          type: string
+          maxLength: 500
+      required:
+      - note
+      - person_name
+    OccurrenceInput:
+      type: object
+      properties:
+        type_id:
+          type: string
+          format: uuid
+        occurred_on:
+          type: string
+          format: date
+        occurred_at_time:
+          type: string
+          format: time
+          nullable: true
+        description:
+          type: string
+          maxLength: 4000
+        student_id:
+          type: string
+          format: uuid
+      required:
+      - description
+      - occurred_on
+      - student_id
+      - type_id
+    OccurrenceMeasureEnum:
+      enum:
+      - none
+      - verbal_warning
+      - written_warning
+      - meeting
+      - referral
+      - suspension
+      type: string
+      description: |-
+        * `none` - Nenhuma medida
+        * `verbal_warning` - Advertência verbal
+        * `written_warning` - Advertência escrita
+        * `meeting` - Conversa com a família
+        * `referral` - Encaminhamento à Orientação
+        * `suspension` - Suspensão
+    OccurrencePage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Occurrence'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    OccurrencePublish:
+      type: object
+      properties:
+        measure:
+          $ref: '#/components/schemas/OccurrenceMeasureEnum'
+        family_message:
+          type: string
+          maxLength: 4000
+        requires_acknowledgement:
+          type: boolean
+          default: true
+        suspension_start:
+          type: string
+          format: date
+          nullable: true
+        suspension_end:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - family_message
+      - measure
+    OccurrenceReason:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+      required:
+      - reason
+    OccurrenceSeverityEnum:
+      enum:
+      - light
+      - medium
+      - serious
+      type: string
+      description: |-
+        * `light` - Leve
+        * `medium` - Média
+        * `serious` - Grave
+    OccurrenceStatusEnum:
+      enum:
+      - open
+      - published
+      - dismissed
+      - cancelled
+      type: string
+      description: |-
+        * `open` - Em análise
+        * `published` - Comunicada à família
+        * `dismissed` - Arquivada
+        * `cancelled` - Cancelada
+    OccurrenceStudent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        registration_number:
+          type: string
+        class_group_name:
+          type: string
+      required:
+      - class_group_name
+      - id
+      - name
+      - registration_number
+    OccurrenceSummary:
+      type: object
+      properties:
+        open:
+          type: integer
+          description: Em análise
+        awaiting:
+          type: integer
+          description: Comunicadas, sem ciência
+        late:
+          type: integer
+          description: Sem ciência e fora do prazo
+      required:
+      - awaiting
+      - late
+      - open
+    OccurrenceType:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        severity:
+          $ref: '#/components/schemas/OccurrenceSeverityEnum'
+        is_active:
+          type: boolean
+          default: true
+        id:
+          type: string
+          format: uuid
+      required:
+      - id
+      - name
+      - severity
+    OccurrenceTypeInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        severity:
+          $ref: '#/components/schemas/OccurrenceSeverityEnum'
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - name
+      - severity
+    OccurrenceUpdate:
+      type: object
+      properties:
+        type_id:
+          type: string
+          format: uuid
+        occurred_on:
+          type: string
+          format: date
+        occurred_at_time:
+          type: string
+          format: time
+          nullable: true
+        description:
+          type: string
+          maxLength: 4000
+      required:
+      - description
+      - occurred_on
+      - type_id
     OfferLevel:
       type: object
       properties:
@@ -19028,6 +19881,56 @@ components:
       - current
       - domain
       - name
+    PortalOccurrence:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        occurred_on:
+          type: string
+          format: date
+        type_name:
+          type: string
+        status:
+          $ref: '#/components/schemas/OccurrenceStatusEnum'
+        measure:
+          $ref: '#/components/schemas/OccurrenceMeasureEnum'
+        suspension_start:
+          type: string
+          format: date
+          nullable: true
+        suspension_end:
+          type: string
+          format: date
+          nullable: true
+        family_message:
+          type: string
+        published_at:
+          type: string
+          format: date-time
+        requires_acknowledgement:
+          type: boolean
+        acknowledged_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Ciência desta pessoa
+        can_acknowledge:
+          type: boolean
+      required:
+      - acknowledged_at
+      - can_acknowledge
+      - family_message
+      - id
+      - measure
+      - occurred_on
+      - published_at
+      - requires_acknowledgement
+      - status
+      - suspension_end
+      - suspension_start
+      - type_name
     PortalPrivacy:
       type: object
       properties:
@@ -21399,14 +22302,6 @@ components:
       - email
       - has_mfa
       - id
-    SeverityEnum:
-      enum:
-      - error
-      - warning
-      type: string
-      description: |-
-        * `error` - error
-        * `warning` - warning
     SexEnum:
       enum:
       - female

@@ -53,6 +53,15 @@ Sem pendências, toque em **Fechar etapa**. As notas passam a aparecer no portal
 
 Depois que a Secretaria apura o resultado, os alunos em recuperação aparecem em **Recuperação final**, dentro das notas da turma. Lance uma nota para cada aluno, também para quem faltou.
 
+## Registrar uma ocorrência
+
+1. Abra **Ocorrências** e toque em **Registrar ocorrência**.
+2. Busque o aluno. Com o campo em branco, aparecem todos os seus alunos.
+3. Escolha o **Tipo**, confira a **Data** e conte **O que aconteceu**, só com os fatos.
+4. Toque em **Salvar**.
+
+A Direção ou a Orientação analisa e decide o que comunicar. A família não vê o seu relato. Enquanto a ocorrência estiver em análise, você pode usar **Corrigir relato**. Você vê só os seus registros.
+
 ## Ver a frequência da turma
 
 Abra a turma e a aba **Frequência**. Ela mostra as faltas de cada aluno e quanto do limite já foi usado.

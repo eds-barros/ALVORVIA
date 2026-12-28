@@ -29,6 +29,7 @@ ALVORVIA/
 │       ├── enrollment/
 │       ├── academic/
 │       ├── finance/
+│       ├── pedagogical/
 │       ├── communication/
 │       ├── documents/
 │       ├── privacy/
@@ -104,7 +105,7 @@ apps/<modulo>/
 | `portal` | tenant | Leituras agregadas do portal | R1 |
 | `crm`, `admissions` | tenant | Leads, processo seletivo | R2 |
 | `secretariat` | tenant | Protocolos e GED | R2 |
-| `pedagogical` | tenant | Ocorrências, orientação, PEI | R2 |
+| `pedagogical` | tenant | Ocorrências (C10.2); orientação e PEI | R2 |
 | `scheduling` | tenant | Grade de horários e conflitos | R2 |
 | `library` | tenant | Biblioteca | R3 |
 | `supplies`, `assets`, `facilities`, `transport`, `cafeteria` | tenant | Suprimentos, patrimônio, manutenção, transporte, cantina | R3 |

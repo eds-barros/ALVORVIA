@@ -76,6 +76,7 @@ export default async function BackofficeHomePage() {
     delinquency,
     privacyRequests,
     personChanges,
+    occurrences,
     teachers,
   ] = await Promise.all([
     load<DashboardPeriod[]>(calendar, { label: "períodos", path: "institution/periods/" }, failed),
@@ -160,6 +161,11 @@ export default async function BackofficeHomePage() {
       { label: "alterações cadastrais", path: "people/change-requests/summary/" },
       failed,
     ),
+    load<NonNullable<DashboardInput["occurrences"]>>(
+      has("academic") && can("pedagogical.occurrence.manage"),
+      { label: "ocorrências", path: "pedagogical/occurrences/summary/" },
+      failed,
+    ),
     load<{ count: number }>(
       can("people.person.view"),
       { label: "professores", path: "people/teachers/?page_size=1" },
@@ -188,6 +194,7 @@ export default async function BackofficeHomePage() {
     delinquency,
     privacyRequests,
     personChanges,
+    occurrences,
     teachers: teachers?.count,
   });
   const charts = {

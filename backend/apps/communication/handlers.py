@@ -12,7 +12,7 @@ from apps.communication.models import Category
 from apps.communication.services import Notice, notify
 from apps.core.events import on_event
 from apps.core.models import OutboxEvent
-from apps.people.interfaces import person_user_id, portal_user_ids, student_info
+from apps.people.interfaces import legal_portal_user_ids, person_user_id, portal_user_ids, student_info
 
 
 @on_event("AttendanceThresholdReached")
@@ -238,4 +238,43 @@ def data_subject_request_closed(event: OutboxEvent) -> None:
             push_body="A escola respondeu ao seu pedido. Abra o ALVORVIA para ver.",
             url="/portal/privacidade",
         ),
+    )
+
+
+def _occurrence_notice(event: OutboxEvent, title: str, text: str) -> None:
+    """Só para quem responde pelo aluno. O teor fica no portal, nunca na mensagem (ADR-0054)."""
+    student = student_info(uuid.UUID(event.payload["student_id"]))
+    if student is None:
+        return
+    notify(
+        legal_portal_user_ids(student.id, timezone.localdate()),
+        Notice(
+            category=Category.OCCURRENCES,
+            source_type=event.event_type,
+            source_id=event.id,
+            title=title,
+            body=text.format(name=student.name),
+            push_body="A escola tem um recado sobre a vida escolar. Abra o ALVORVIA para ver.",
+            url="/portal/ocorrencias",
+        ),
+    )
+
+
+@on_event("OccurrencePublished")
+def occurrence_published(event: OutboxEvent) -> None:
+    """Ocorrência comunicada à família (RF-EAD-002)."""
+    hint = " e confirme que está ciente" if event.payload["requires_acknowledgement"] else ""
+    _occurrence_notice(
+        event,
+        "Registro da escola",
+        f"A escola fez um registro sobre a vida escolar de {{name}}.\n\nLeia no portal, em Ocorrências{hint}.",
+    )
+
+
+@on_event("OccurrenceCancelled")
+def occurrence_cancelled(event: OutboxEvent) -> None:
+    _occurrence_notice(
+        event,
+        "Registro da escola cancelado",
+        "A escola cancelou um registro sobre a vida escolar de {name}.\n\nVeja no portal, em Ocorrências.",
     )

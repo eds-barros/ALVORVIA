@@ -34,3 +34,7 @@ os.environ.setdefault("DATABASE_URL", "postgres://alvorvia:alvorvia@localhost:54
 from .perf import *
 
 DOCUMENTS_LOCAL_ROOT = str(BASE_DIR / ".test-media")
+
+# O runserver atende cada conexão em uma linha nova: conexões persistentes ficariam presas até o banco recusar outras.
+CONN_MAX_AGE = 0
+DATABASES["default"]["CONN_MAX_AGE"] = CONN_MAX_AGE

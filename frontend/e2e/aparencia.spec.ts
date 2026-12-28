@@ -13,6 +13,8 @@ const PAGES: [Role | null, string[]][] = [
       "/app/financeiro/inadimplencia",
       "/app/financeiro/fluxo-de-caixa",
       "/app/calendario",
+      "/app/ocorrencias",
+      "/app/ocorrencias/tipos",
     ],
   ],
   [
@@ -29,7 +31,7 @@ const PAGES: [Role | null, string[]][] = [
       "/app/financeiro/contas-a-pagar/fornecedores",
     ],
   ],
-  ["prof0", ["/app/professor", "/app/professor/turmas"]],
+  ["prof0", ["/app/professor", "/app/professor/turmas", "/app/professor/ocorrencias"]],
   [
     "resp0",
     [
@@ -39,6 +41,7 @@ const PAGES: [Role | null, string[]][] = [
       "/portal/avisos",
       "/portal/privacidade",
       "/portal/dados",
+      "/portal/ocorrencias",
     ],
   ],
 ];

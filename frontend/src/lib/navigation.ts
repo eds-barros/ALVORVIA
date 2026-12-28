@@ -38,7 +38,8 @@ export type NavIcon =
   | "fileUp"
   | "clock"
   | "privacy"
-  | "report";
+  | "report"
+  | "occurrence";
 
 export interface NavItem {
   id: string;
@@ -162,6 +163,15 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     group: "Pedagógico",
     module: "academic",
     permission: "academic.diary.edit",
+  },
+  {
+    id: "occurrences",
+    label: "Ocorrências",
+    href: "/app/ocorrencias",
+    icon: "occurrence",
+    group: "Pedagógico",
+    module: "academic",
+    permission: "pedagogical.occurrence.register",
   },
   {
     id: "calendar",
@@ -388,6 +398,14 @@ export const TEACHER_NAV: readonly NavItem[] = [
     permission: "academic.diary.edit",
   },
   {
+    id: "occurrences",
+    label: "Ocorrências",
+    href: "/app/professor/ocorrencias",
+    icon: "occurrence",
+    module: "academic",
+    permission: "pedagogical.occurrence.register",
+  },
+  {
     id: "notices",
     label: "Avisos",
     href: "/app/professor/avisos",
@@ -426,7 +444,7 @@ export const PORTAL_NAV: readonly NavItem[] = [
     id: "more",
     label: "Mais",
     href: "/portal/mais",
-    aliases: ["/portal/dados", "/portal/privacidade"],
+    aliases: ["/portal/dados", "/portal/ocorrencias", "/portal/privacidade"],
     icon: "more",
   },
 ];

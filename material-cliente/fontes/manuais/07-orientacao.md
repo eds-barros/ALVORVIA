@@ -23,6 +23,12 @@ Os dados de saúde ficam cifrados e cada consulta é registrada com o nome de qu
 
 > O professor vê esta orientação. Não escreva diagnóstico nem CID.
 
+## Analisar ocorrências
+
+Em **Pedagógico > Ocorrências**, você lê os relatos, escolhe a medida e escreve o texto para a família, como a Direção. O relato é interno. Se o responsável tomar ciência em uma reunião, use **Ciência presencial** e conte como foi. O passo a passo está no Manual da Direção.
+
+> Não escreva dados de saúde no relato nem no texto para a família.
+
 ## Conselho de classe
 
 Você pode registrar o conselho em **Diários > Resultado final**, na turma, em **Conselho de classe**. Informe a data, os participantes, o registro da reunião e a decisão de cada aluno. **Salvar e gerar ata** cria o PDF.

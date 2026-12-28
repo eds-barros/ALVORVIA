@@ -16,6 +16,8 @@ O **Início** reúne o que depende de você:
 | Aulas sem chamada | **Ver diários** e falar com o professor |
 | Desconto aguardando aprovação | **Decidir** |
 | Conta aguardando aprovação | **Decidir** |
+| Ocorrências em análise | **Analisar** e comunicar a família, ou arquivar |
+| Ocorrências sem ciência no prazo | **Ver ocorrências** e procurar a família |
 | Parcelas vencidas há mais de 30 dias | **Ver responsáveis** |
 
 ## Os gráficos do Início
@@ -60,6 +62,21 @@ A decisão vale para todas as parcelas pendentes do mesmo lançamento. Quem lan�
 O saldo previsto é só o do mês. Ele não inclui o dinheiro que já estava no banco.
 
 ![Fluxo de caixa](imagens/fin-caixa.jpg)
+
+## Analisar uma ocorrência
+
+Antes do primeiro registro, abra **Pedagógico > Ocorrências > Tipos** e cadastre os tipos previstos no regimento da escola. A família lê o nome do tipo.
+
+1. Em **Pedagógico > Ocorrências**, abra a ocorrência com a situação **Em análise**.
+2. Leia o relato. Ele é interno: a família nunca o vê.
+3. Toque em **Comunicar a família**, escolha a **Medida** e escreva o **Texto para a família**. Não cite outros alunos.
+4. Deixe marcado **Pedir a ciência do responsável**, se a escola precisar da confirmação.
+
+Se não for o caso de comunicar, toque em **Arquivar** e explique o motivo.
+
+Depois de comunicada, a ocorrência não muda. Se houve engano, use **Cancelar ocorrência**: a família é avisada. Quando o responsável tomar ciência na escola, use **Ciência presencial**.
+
+> A suspensão fica só registrada. A chamada desses dias continua com o professor.
 
 ## Marcar e publicar provas
 

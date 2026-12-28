@@ -78,6 +78,8 @@ export interface DashboardInput {
   } | null;
   /** Pedidos de titulares sem resposta (LGPD). */
   privacyRequests?: { running: number; overdue: number; next_due_date: string | null } | null;
+  /** Ocorrências em análise e comunicadas sem ciência da família. */
+  occurrences?: S["OccurrenceSummary"] | null;
   /** Alterações cadastrais pedidas no portal. */
   personChanges?: { pending: number; oldest_at: string | null } | null;
 }
@@ -385,6 +387,28 @@ export function buildDashboard(input: DashboardInput): Dashboard {
       detail: "O professor registrou a aula, mas não salvou a chamada.",
       href: "/app/academico",
       cta: "Ver diários",
+    });
+  }
+
+  const { open: toAnalyze = 0, late: noAnswer = 0 } = input.occurrences ?? {};
+  if (toAnalyze > 0) {
+    actions.push({
+      key: "occurrences-open",
+      tone: "warning",
+      title: plural(toAnalyze, "ocorrência em análise", "ocorrências em análise"),
+      detail: "Defina a medida e comunique a família, ou arquive.",
+      href: "/app/ocorrencias?status=open",
+      cta: "Analisar",
+    });
+  }
+  if (noAnswer > 0) {
+    actions.push({
+      key: "occurrences-late",
+      tone: "warning",
+      title: plural(noAnswer, "ocorrência sem ciência", "ocorrências sem ciência") + " no prazo",
+      detail: "O responsável ainda não confirmou a leitura. Procure a família.",
+      href: "/app/ocorrencias?status=late",
+      cta: "Ver ocorrências",
     });
   }
 

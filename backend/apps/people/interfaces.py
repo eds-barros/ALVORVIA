@@ -505,6 +505,18 @@ def titulars_for_user(user_id: uuid.UUID, on: date) -> list[Titular]:
     return found
 
 
+def legal_portal_user_ids(student_id: uuid.UUID, on: date) -> set[uuid.UUID]:
+    """Usuários que respondem pelo aluno: o responsável legal do menor ou o próprio aluno maior."""
+    student = student_info(student_id)
+    if student is None:
+        return set()
+    return {
+        user_id
+        for user_id in portal_user_ids(student_id, on)
+        if student.person_id in {t.person_id for t in titulars_for_user(user_id, on)}
+    }
+
+
 __all__ = [
     "ENROLLMENT_DOCUMENT_KINDS",
     "RELATIONSHIPS",
@@ -535,6 +547,7 @@ __all__ = [
     "import_person",
     "import_student",
     "is_minor",
+    "legal_portal_user_ids",
     "mask_document",
     "move_student_unit",
     "person_exists",

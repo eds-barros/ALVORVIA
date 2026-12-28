@@ -49,6 +49,12 @@ Uma parcela vencida gera só o PIX, com o valor do dia. No dia seguinte, gere ou
 
 Em **Avisos**, toque em **Marcar como lido** ou, quando a escola pedir, em **Confirmar leitura**. Para receber no celular, toque em **Ativar notificações neste aparelho**.
 
+## Ver ocorrências e dar ciência
+
+Quando a escola comunica uma ocorrência, o responsável legal recebe um aviso e o **Início** mostra **Ler e dar ciência**. Leia o texto e toque em **Estou ciente**. O botão confirma que você leu; se não concordar, fale com a escola.
+
+O histórico fica em **Mais > Ocorrências**. O aluno maior de idade vê as próprias.
+
 ## Pedir a rematrícula
 
 1. Com a campanha aberta, o **Início** mostra **Rematrícula**. Toque em **Ver rematrícula**.

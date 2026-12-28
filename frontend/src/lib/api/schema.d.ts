@@ -3876,6 +3876,211 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pedagogical/occurrence-types/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description O módulo contratado é o acadêmico: ocorrências não são vendidas à parte. */
+        get: operations["occurrence_types_list"];
+        put?: never;
+        /** @description O módulo contratado é o acadêmico: ocorrências não são vendidas à parte. */
+        post: operations["occurrence_types_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pedagogical/occurrence-types/{type_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description O módulo contratado é o acadêmico: ocorrências não são vendidas à parte. */
+        put: operations["occurrence_types_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pedagogical/occurrences/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description O módulo contratado é o acadêmico: ocorrências não são vendidas à parte. */
+        get: operations["occurrences_list"];
+        put?: never;
+        /** @description O módulo contratado é o acadêmico: ocorrências não são vendidas à parte. */
+        post: operations["occurrences_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pedagogical/occurrences/{occurrence_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description O módulo contratado é o acadêmico: ocorrências não são vendidas à parte. */
+        get: operations["occurrences_retrieve"];
+        /** @description O módulo contratado é o acadêmico: ocorrências não são vendidas à parte. */
+        put: operations["occurrences_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pedagogical/occurrences/{occurrence_id}/acknowledgement/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description O módulo contratado é o acadêmico: ocorrências não são vendidas à parte. */
+        post: operations["occurrences_acknowledge_in_person"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pedagogical/occurrences/{occurrence_id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description O módulo contratado é o acadêmico: ocorrências não são vendidas à parte. */
+        post: operations["occurrences_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pedagogical/occurrences/{occurrence_id}/dismiss/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description O módulo contratado é o acadêmico: ocorrências não são vendidas à parte. */
+        post: operations["occurrences_dismiss"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pedagogical/occurrences/{occurrence_id}/publish/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description O módulo contratado é o acadêmico: ocorrências não são vendidas à parte. */
+        post: operations["occurrences_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pedagogical/occurrences/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description O módulo contratado é o acadêmico: ocorrências não são vendidas à parte. */
+        get: operations["occurrences_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pedagogical/portal/occurrences/{occurrence_id}/acknowledge/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["portal_occurrence_acknowledge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pedagogical/portal/students/{student_id}/occurrences/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["portal_occurrences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pedagogical/students/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Alunos que a pessoa pode escolher no registro. */
+        get: operations["occurrence_students"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/people/": {
         parameters: {
             query?: never;
@@ -7366,9 +7571,15 @@ export interface components {
         InvoiceStatusStatusEnum: "paid" | "cancelled";
         Issue: {
             field: string;
-            severity: components["schemas"]["SeverityEnum"];
+            severity: components["schemas"]["IssueSeverityEnum"];
             message: string;
         };
+        /**
+         * @description * `error` - error
+         *     * `warning` - warning
+         * @enum {string}
+         */
+        IssueSeverityEnum: "error" | "warning";
         JobUpload: {
             /** Format: uri */
             file: string;
@@ -7777,9 +7988,10 @@ export interface components {
          *     * `billing` - Lembretes de pagamento
          *     * `exams` - Calendário de provas
          *     * `privacy` - Privacidade e dados pessoais
+         *     * `occurrences` - Ocorrências
          * @enum {string}
          */
-        NotificationCategoryEnum: "announcement" | "attendance" | "grades" | "payments" | "billing" | "exams" | "privacy";
+        NotificationCategoryEnum: "announcement" | "attendance" | "grades" | "payments" | "billing" | "exams" | "privacy" | "occurrences";
         /**
          * @description * `email` - E-mail
          *     * `push` - Push
@@ -7788,6 +8000,184 @@ export interface components {
         NotificationChannelEnum: "email" | "push";
         /** @enum {unknown} */
         NullEnum: null;
+        Occurrence: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            student_id: string;
+            student_name: string;
+            registration_number: string;
+            unit_name: string;
+            class_group_name: string;
+            /** Format: uuid */
+            type_id: string;
+            type_name: string;
+            severity: components["schemas"]["OccurrenceSeverityEnum"];
+            /** Format: date */
+            occurred_on: string;
+            status: components["schemas"]["OccurrenceStatusEnum"];
+            measure: components["schemas"]["OccurrenceMeasureEnum"] | components["schemas"]["BlankEnum"];
+            requires_acknowledgement: boolean;
+            acknowledged: boolean;
+            /** @description Passou do prazo de ciência */
+            is_late: boolean;
+            /** Format: date-time */
+            published_at: string | null;
+            recorded_by_name: string;
+        };
+        OccurrenceAck: {
+            channel: components["schemas"]["OccurrenceAckChannelEnum"];
+            person_name: string;
+            note: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        /**
+         * @description * `portal` - Portal
+         *     * `in_person` - Presencial
+         * @enum {string}
+         */
+        OccurrenceAckChannelEnum: "portal" | "in_person";
+        OccurrenceDetail: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            student_id: string;
+            student_name: string;
+            registration_number: string;
+            unit_name: string;
+            class_group_name: string;
+            /** Format: uuid */
+            type_id: string;
+            type_name: string;
+            severity: components["schemas"]["OccurrenceSeverityEnum"];
+            /** Format: date */
+            occurred_on: string;
+            status: components["schemas"]["OccurrenceStatusEnum"];
+            measure: components["schemas"]["OccurrenceMeasureEnum"] | components["schemas"]["BlankEnum"];
+            requires_acknowledgement: boolean;
+            acknowledged: boolean;
+            /** @description Passou do prazo de ciência */
+            is_late: boolean;
+            /** Format: date-time */
+            published_at: string | null;
+            recorded_by_name: string;
+            /** Format: time */
+            occurred_at_time: string | null;
+            description: string;
+            /** Format: date */
+            suspension_start: string | null;
+            /** Format: date */
+            suspension_end: string | null;
+            family_message: string;
+            closed_reason: string;
+            decided_by_name: string;
+            cancelled_by_name: string;
+            /** Format: date-time */
+            created_at: string;
+            acknowledgements: components["schemas"]["OccurrenceAck"][];
+            can_edit: boolean;
+            can_manage: boolean;
+        };
+        OccurrenceInPerson: {
+            person_name: string;
+            note: string;
+        };
+        OccurrenceInput: {
+            /** Format: uuid */
+            type_id: string;
+            /** Format: date */
+            occurred_on: string;
+            /** Format: time */
+            occurred_at_time?: string | null;
+            description: string;
+            /** Format: uuid */
+            student_id: string;
+        };
+        /**
+         * @description * `none` - Nenhuma medida
+         *     * `verbal_warning` - Advertência verbal
+         *     * `written_warning` - Advertência escrita
+         *     * `meeting` - Conversa com a família
+         *     * `referral` - Encaminhamento à Orientação
+         *     * `suspension` - Suspensão
+         * @enum {string}
+         */
+        OccurrenceMeasureEnum: "none" | "verbal_warning" | "written_warning" | "meeting" | "referral" | "suspension";
+        OccurrencePage: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["Occurrence"][];
+        };
+        OccurrencePublish: {
+            measure: components["schemas"]["OccurrenceMeasureEnum"];
+            family_message: string;
+            /** @default true */
+            requires_acknowledgement: boolean;
+            /** Format: date */
+            suspension_start?: string | null;
+            /** Format: date */
+            suspension_end?: string | null;
+        };
+        OccurrenceReason: {
+            reason: string;
+        };
+        /**
+         * @description * `light` - Leve
+         *     * `medium` - Média
+         *     * `serious` - Grave
+         * @enum {string}
+         */
+        OccurrenceSeverityEnum: "light" | "medium" | "serious";
+        /**
+         * @description * `open` - Em análise
+         *     * `published` - Comunicada à família
+         *     * `dismissed` - Arquivada
+         *     * `cancelled` - Cancelada
+         * @enum {string}
+         */
+        OccurrenceStatusEnum: "open" | "published" | "dismissed" | "cancelled";
+        OccurrenceStudent: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            registration_number: string;
+            class_group_name: string;
+        };
+        OccurrenceSummary: {
+            /** @description Em análise */
+            open: number;
+            /** @description Comunicadas, sem ciência */
+            awaiting: number;
+            /** @description Sem ciência e fora do prazo */
+            late: number;
+        };
+        OccurrenceType: {
+            name: string;
+            severity: components["schemas"]["OccurrenceSeverityEnum"];
+            /** @default true */
+            is_active: boolean;
+            /** Format: uuid */
+            id: string;
+        };
+        OccurrenceTypeInput: {
+            name: string;
+            severity: components["schemas"]["OccurrenceSeverityEnum"];
+            /** @default true */
+            is_active: boolean;
+        };
+        OccurrenceUpdate: {
+            /** Format: uuid */
+            type_id: string;
+            /** Format: date */
+            occurred_on: string;
+            /** Format: time */
+            occurred_at_time?: string | null;
+            description: string;
+        };
         OfferLevel: {
             /** Format: uuid */
             id: string;
@@ -8797,6 +9187,29 @@ export interface components {
             domain: string;
             current: boolean;
         };
+        PortalOccurrence: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            occurred_on: string;
+            type_name: string;
+            status: components["schemas"]["OccurrenceStatusEnum"];
+            measure: components["schemas"]["OccurrenceMeasureEnum"];
+            /** Format: date */
+            suspension_start: string | null;
+            /** Format: date */
+            suspension_end: string | null;
+            family_message: string;
+            /** Format: date-time */
+            published_at: string;
+            requires_acknowledgement: boolean;
+            /**
+             * Format: date-time
+             * @description Ciência desta pessoa
+             */
+            acknowledged_at: string | null;
+            can_acknowledge: boolean;
+        };
         PortalPrivacy: {
             subjects: components["schemas"]["PortalSubject"][];
             request_days: number;
@@ -9780,12 +10193,6 @@ export interface components {
             email: string;
             has_mfa: boolean;
         };
-        /**
-         * @description * `error` - error
-         *     * `warning` - warning
-         * @enum {string}
-         */
-        SeverityEnum: "error" | "warning";
         /**
          * @description * `female` - Feminino
          *     * `male` - Masculino
@@ -17552,6 +17959,368 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UnitOption"][];
+                };
+            };
+        };
+    };
+    occurrence_types_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccurrenceType"][];
+                };
+            };
+        };
+    };
+    occurrence_types_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OccurrenceTypeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OccurrenceTypeInput"];
+                "multipart/form-data": components["schemas"]["OccurrenceTypeInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccurrenceType"];
+                };
+            };
+        };
+    };
+    occurrence_types_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                type_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OccurrenceTypeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OccurrenceTypeInput"];
+                "multipart/form-data": components["schemas"]["OccurrenceTypeInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccurrenceType"];
+                };
+            };
+        };
+    };
+    occurrences_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                /** @description Padrão 25, máximo 100 */
+                page_size?: number;
+                /** @description Aluno: nome ou RA */
+                q?: string;
+                status?: "awaiting" | "cancelled" | "dismissed" | "late" | "open" | "published";
+                type?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccurrencePage"];
+                };
+            };
+        };
+    };
+    occurrences_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OccurrenceInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OccurrenceInput"];
+                "multipart/form-data": components["schemas"]["OccurrenceInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccurrenceDetail"];
+                };
+            };
+        };
+    };
+    occurrences_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                occurrence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccurrenceDetail"];
+                };
+            };
+        };
+    };
+    occurrences_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                occurrence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OccurrenceUpdate"];
+                "application/x-www-form-urlencoded": components["schemas"]["OccurrenceUpdate"];
+                "multipart/form-data": components["schemas"]["OccurrenceUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccurrenceDetail"];
+                };
+            };
+        };
+    };
+    occurrences_acknowledge_in_person: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                occurrence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OccurrenceInPerson"];
+                "application/x-www-form-urlencoded": components["schemas"]["OccurrenceInPerson"];
+                "multipart/form-data": components["schemas"]["OccurrenceInPerson"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccurrenceDetail"];
+                };
+            };
+        };
+    };
+    occurrences_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                occurrence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OccurrenceReason"];
+                "application/x-www-form-urlencoded": components["schemas"]["OccurrenceReason"];
+                "multipart/form-data": components["schemas"]["OccurrenceReason"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccurrenceDetail"];
+                };
+            };
+        };
+    };
+    occurrences_dismiss: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                occurrence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OccurrenceReason"];
+                "application/x-www-form-urlencoded": components["schemas"]["OccurrenceReason"];
+                "multipart/form-data": components["schemas"]["OccurrenceReason"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccurrenceDetail"];
+                };
+            };
+        };
+    };
+    occurrences_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                occurrence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OccurrencePublish"];
+                "application/x-www-form-urlencoded": components["schemas"]["OccurrencePublish"];
+                "multipart/form-data": components["schemas"]["OccurrencePublish"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccurrenceDetail"];
+                };
+            };
+        };
+    };
+    occurrences_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccurrenceSummary"];
+                };
+            };
+        };
+    };
+    portal_occurrence_acknowledge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                occurrence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalOccurrence"];
+                };
+            };
+        };
+    };
+    portal_occurrences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalOccurrence"][];
+                };
+            };
+        };
+    };
+    occurrence_students: {
+        parameters: {
+            query?: {
+                /** @description Nome ou RA */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccurrenceStudent"][];
                 };
             };
         };

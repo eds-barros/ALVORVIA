@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import type { components } from "@/lib/api/schema";
 import { institutionUrl, type PortalContext } from "@/lib/portal";
 import { PORTAL_DATA } from "@/lib/my-data";
+import { PORTAL_OCCURRENCES } from "@/lib/occurrences";
 import { PORTAL_PRIVACY } from "@/lib/privacy";
 import { getTenantAccess, loadOrRedirect } from "@/lib/server/session";
 
@@ -46,6 +47,21 @@ export default async function PortalMorePage() {
             </Button>
           </CardContent>
         </Card>
+        {access.modules.includes("academic") ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>Ocorrências</CardTitle>
+              <CardDescription>
+                O que a escola comunicou sobre o aluno e o seu registro de ciência.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="secondary">
+                <Link href={PORTAL_OCCURRENCES}>Abrir ocorrências</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        ) : null}
         <Card>
           <CardHeader>
             <CardTitle>Minhas instituições</CardTitle>

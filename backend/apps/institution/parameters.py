@@ -350,6 +350,18 @@ REGISTRY: tuple[ParameterDef, ...] = (
         pending_validation="Regra sugerida — A VALIDAR com o Jurídico (CDC, art. 42).",
     ),
     ParameterDef(
+        "pedagogical.acknowledgement_days",
+        "Prazo para a ciência de ocorrências (dias)",
+        "Passado o prazo, o Início avisa a Direção e a Orientação para procurarem a família.",
+        INT,
+        3,
+        group="academic",
+        unit_scope=False,
+        min_value=1,
+        max_value=60,
+        pending_validation="Prazo sugerido — A VALIDAR com a Direção e o regimento.",
+    ),
+    ParameterDef(
         "privacy.request_days",
         "Prazo para responder pedidos de titulares (dias)",
         "Conta da abertura do pedido e aparece para o titular no portal (RN-LGPD-007).",

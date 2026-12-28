@@ -43,6 +43,7 @@ O nível de detalhe varia conforme a proximidade da implementação:
 | `communication` | tenant | R1 | [communication.md](modulos/communication.md) |
 | `privacy` | tenant | R1 | [privacy.md](modulos/privacy.md) |
 | `imports` | tenant | R1 | [imports.md](modulos/imports.md) |
+| `pedagogical` | tenant | C10.2 (antecipado da R2) | [pedagogical.md](modulos/pedagogical.md) |
 
 `portal` não possui tabelas: compõe leituras dos demais módulos por meio de `interfaces.py`.
 

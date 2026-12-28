@@ -476,3 +476,20 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | Telas | `/app/financeiro/contas-a-pagar`, `/app/financeiro/fluxo-de-caixa`, `/app` | `frontend/src/components/__tests__/finance-payables.test.tsx`; `e2e/aparencia.spec.ts` |
 
 Conciliação bancária, centros de custo, orçamento e DRE seguem na R2.
+
+## 36. Ocorrências (ciclo C10.2)
+
+| Requisito | Implementação | Testes (`apps/pedagogical/tests/test_occurrences_api.py`) |
+|---|---|---|
+| RF-EAD-002 (registro, análise e ciência) | `services.register`, `publish_occurrence`, `acknowledge_portal` | `::test_do_registro_do_professor_a_ciencia_da_mae` |
+| Tipificação | `services.save_type` | `::test_tipos` |
+| Medidas e suspensão | `services.publish_occurrence` | `::test_validacoes_do_registro_e_da_medida` |
+| Arquivar e cancelar (ADR-0054) | `services.dismiss`, `cancel` | `::test_arquivar_e_cancelar` |
+| Ciência presencial, prazo e pendências | `services.acknowledge_in_person`, `awaiting`, `late_since` | `::test_ciencia_presencial_prazo_e_filtros` |
+| Escopo do professor e da unidade | `services.student_places`; `api/views.py` | `::test_professor_so_registra_dos_seus_alunos_e_ve_os_proprios`, `::test_direcao_de_outra_unidade_nao_alcanca`, `::test_vale_a_unidade_da_matricula_e_nao_a_do_cadastro`; `config/tests/test_security_sweep.py` |
+| RF-POR-009 (ocorrências), RN-CAD-005 | `PortalOccurrencesView`, `PortalAcknowledgeView` | `::test_portal_so_para_quem_responde_pelo_aluno` |
+| Avisos sem conteúdo | `communication/handlers.py` | `::test_avisos_nao_levam_o_teor` |
+| RN-LGPD-004 e 007 | `pedagogical/personal_data.py` | `::test_relatorio_e_eliminacao_dos_dados` |
+| Telas | `/app/ocorrencias`, `/app/professor/ocorrencias`, `/portal/ocorrencias`, `/app` | `frontend/src/components/__tests__/occurrences.test.tsx`; `e2e/aparencia.spec.ts` |
+
+Autorizações e agendamento de reuniões (RF-POR-009) seguem na R2.

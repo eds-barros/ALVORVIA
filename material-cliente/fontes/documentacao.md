@@ -53,6 +53,7 @@ A escola pode criar perfis próprios. Cada acesso pode valer para todas as unida
 - Avaliação por nota, conceito ou parecer, com regras de média e recuperação por série.
 - Fechamento de etapa com lista do que falta.
 - Calendário de provas publicado para as famílias.
+- Ocorrências com análise da Direção ou Orientação e ciência do responsável no portal.
 - Resultado final, conselho de classe com ata, boletim e histórico escolar.
 
 ![Lançamento de notas pelo professor](imagens/prof-notas.jpg)
