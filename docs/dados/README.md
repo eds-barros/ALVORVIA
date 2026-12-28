@@ -44,6 +44,7 @@ O nível de detalhe varia conforme a proximidade da implementação:
 | `privacy` | tenant | R1 | [privacy.md](modulos/privacy.md) |
 | `imports` | tenant | R1 | [imports.md](modulos/imports.md) |
 | `pedagogical` | tenant | C10.2 (antecipado da R2) | [pedagogical.md](modulos/pedagogical.md) |
+| `scheduling` | tenant | C10.4 (antecipado da R2) | [scheduling.md](modulos/scheduling.md) |
 
 `portal` não possui tabelas: compõe leituras dos demais módulos por meio de `interfaces.py`.
 

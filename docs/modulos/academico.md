@@ -178,7 +178,7 @@ Quem tem só o perfil Professor entra direto em "Hoje". O painel de início da D
 
 ## 9. Limitações
 
-- Sem grade horária (R2): "Hoje" lista as turmas, não um horário.
+- O [quadro de horários](horarios.md) aparece em "Hoje", mas não cria a aula no diário.
 - Sem uso offline: a chamada exige internet.
 - As notas não acompanham o aluno que troca de turma no meio da etapa: o novo professor lança ou dispensa.
 - Conselho de classe só no fim do ano, não por etapa.

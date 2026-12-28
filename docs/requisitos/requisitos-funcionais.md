@@ -109,7 +109,7 @@ Regras de negócio referenciadas estão em [regras-de-negocio.md](regras-de-nego
 | RF-ACA-009 | Boletim escolar (PDF) por etapa e final. | E | R1 |
 | RF-ACA-010 | Histórico escolar (E) e histórico acadêmico com CR/coeficiente (U). | C | R1/R2 |
 | RF-ACA-011 | Progressão parcial/dependência. | C | R2 |
-| RF-ACA-012 | Grade de horários com alocação de professores e salas e detecção de conflitos (professor, sala, turma). | C | R2 |
+| RF-ACA-012 | Grade de horários com alocação de professores e salas e detecção de conflitos (professor, sala, turma). Antecipado para o C10.4. | C | R2 |
 | RF-ACA-013 | Aproveitamento de estudos e equivalência de disciplinas. | U | R2 |
 | RF-ACA-014 | TCC, estágios e atividades complementares com controle de carga horária. | U | R3 |
 | RF-ACA-015 | Emissão de declarações, certificados e atas a partir de modelos. | C | R2 |

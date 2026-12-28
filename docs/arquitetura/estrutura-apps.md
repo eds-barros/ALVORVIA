@@ -30,6 +30,7 @@ ALVORVIA/
 │       ├── academic/
 │       ├── finance/
 │       ├── pedagogical/
+│       ├── scheduling/
 │       ├── communication/
 │       ├── documents/
 │       ├── privacy/
@@ -106,7 +107,7 @@ apps/<modulo>/
 | `crm`, `admissions` | tenant | Leads, processo seletivo | R2 |
 | `secretariat` | tenant | Protocolos e GED | R2 |
 | `pedagogical` | tenant | Ocorrências (C10.2); orientação e PEI | R2 |
-| `scheduling` | tenant | Grade de horários e conflitos | R2 |
+| `scheduling` | tenant | Quadro de horários e conflitos (C10.4) | R2, antecipado |
 | `library` | tenant | Biblioteca | R3 |
 | `supplies`, `assets`, `facilities`, `transport`, `cafeteria` | tenant | Suprimentos, patrimônio, manutenção, transporte, cantina | R3 |
 | `hr` | tenant | RH | R3 |

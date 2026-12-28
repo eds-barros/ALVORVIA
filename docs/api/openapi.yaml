@@ -11137,6 +11137,373 @@ paths:
               schema:
                 $ref: '#/components/schemas/Term'
           description: ''
+  /api/v1/scheduling/bell-schedules/:
+    get:
+      operationId: bell_schedules_list
+      description: 'O módulo contratado é o acadêmico: o quadro de horários não é
+        vendido à parte.'
+      tags:
+      - scheduling
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BellSchedule'
+          description: ''
+    post:
+      operationId: bell_schedules_create
+      description: 'O módulo contratado é o acadêmico: o quadro de horários não é
+        vendido à parte.'
+      tags:
+      - scheduling
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BellScheduleCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BellScheduleCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BellScheduleCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BellSchedule'
+          description: ''
+  /api/v1/scheduling/bell-schedules/{bell_schedule_id}/:
+    put:
+      operationId: bell_schedules_update
+      description: 'O módulo contratado é o acadêmico: o quadro de horários não é
+        vendido à parte.'
+      parameters:
+      - in: path
+        name: bell_schedule_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - scheduling
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BellScheduleWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BellScheduleWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BellScheduleWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BellSchedule'
+          description: ''
+    delete:
+      operationId: bell_schedules_destroy
+      description: 'O módulo contratado é o acadêmico: o quadro de horários não é
+        vendido à parte.'
+      parameters:
+      - in: path
+        name: bell_schedule_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - scheduling
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/scheduling/classes/:
+    get:
+      operationId: timetable_classes_list
+      description: Turmas e ofertas dos períodos não encerrados, com a situação do
+        quadro.
+      tags:
+      - scheduling
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TimetableClass'
+          description: ''
+  /api/v1/scheduling/classes/{owner_id}/:
+    get:
+      operationId: timetable_classes_retrieve
+      description: 'O módulo contratado é o acadêmico: o quadro de horários não é
+        vendido à parte.'
+      parameters:
+      - in: path
+        name: owner_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - scheduling
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimetableClassDetail'
+          description: ''
+  /api/v1/scheduling/my-week/:
+    get:
+      operationId: timetable_my_week
+      description: Horário do professor da sessão.
+      tags:
+      - scheduling
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WeekLesson'
+          description: ''
+  /api/v1/scheduling/portal/students/{student_id}/:
+    get:
+      operationId: portal_timetable
+      description: Horário do aluno, para ele e para os responsáveis sem restrição
+        (RN-CAD-005).
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - scheduling
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PortalWeekLesson'
+          description: ''
+  /api/v1/scheduling/timetables/:
+    post:
+      operationId: timetables_create
+      description: 'O módulo contratado é o acadêmico: o quadro de horários não é
+        vendido à parte.'
+      tags:
+      - scheduling
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimetableCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TimetableCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TimetableCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimetableDetail'
+          description: ''
+  /api/v1/scheduling/timetables/{timetable_id}/:
+    get:
+      operationId: timetables_retrieve
+      description: 'O módulo contratado é o acadêmico: o quadro de horários não é
+        vendido à parte.'
+      parameters:
+      - in: path
+        name: timetable_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - scheduling
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimetableDetail'
+          description: ''
+    patch:
+      operationId: timetables_set_start
+      description: 'O módulo contratado é o acadêmico: o quadro de horários não é
+        vendido à parte.'
+      parameters:
+      - in: path
+        name: timetable_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - scheduling
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTimetableStart'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTimetableStart'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTimetableStart'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimetableDetail'
+          description: ''
+    delete:
+      operationId: timetables_destroy
+      description: 'O módulo contratado é o acadêmico: o quadro de horários não é
+        vendido à parte.'
+      parameters:
+      - in: path
+        name: timetable_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - scheduling
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/scheduling/timetables/{timetable_id}/cells/:
+    put:
+      operationId: timetables_set_cell
+      description: 'O módulo contratado é o acadêmico: o quadro de horários não é
+        vendido à parte.'
+      parameters:
+      - in: path
+        name: timetable_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - scheduling
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimetableCell'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TimetableCell'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TimetableCell'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimetableDetail'
+          description: ''
+  /api/v1/scheduling/timetables/{timetable_id}/publish/:
+    post:
+      operationId: timetables_publish
+      description: 'O módulo contratado é o acadêmico: o quadro de horários não é
+        vendido à parte.'
+      parameters:
+      - in: path
+        name: timetable_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - scheduling
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimetableDetail'
+          description: ''
+  /api/v1/scheduling/week/:
+    get:
+      operationId: timetable_week
+      description: Semana de um professor ou de uma sala, nas unidades do perfil.
+      parameters:
+      - in: query
+        name: room_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: teacher_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - scheduling
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Week'
+          description: ''
   /api/v1/webhooks/{provider}/{token}/:
     post:
       operationId: signature_webhook
@@ -12000,6 +12367,107 @@ components:
         * `success` - Sucesso
         * `denied` - Negado
         * `failure` - Falha
+    BellSchedule:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        unit_id:
+          type: string
+          format: uuid
+        unit_name:
+          type: string
+        name:
+          type: string
+        has_saturday:
+          type: boolean
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/BellSlot'
+        is_locked:
+          type: boolean
+          description: 'Usado em quadro publicado: os horários não mudam'
+        timetable_count:
+          type: integer
+      required:
+      - has_saturday
+      - id
+      - is_locked
+      - name
+      - slots
+      - timetable_count
+      - unit_id
+      - unit_name
+    BellScheduleCreate:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        has_saturday:
+          type: boolean
+          default: false
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/BellSlotWrite'
+        unit_id:
+          type: string
+          format: uuid
+      required:
+      - name
+      - slots
+      - unit_id
+    BellScheduleWrite:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        has_saturday:
+          type: boolean
+          default: false
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/BellSlotWrite'
+      required:
+      - name
+      - slots
+    BellSlot:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+      required:
+      - end_time
+      - id
+      - start_time
+    BellSlotWrite:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+      required:
+      - end_time
+      - start_time
     BlankEnum:
       enum:
       - ''
@@ -12292,6 +12760,18 @@ components:
         * `autism` - Transtorno do espectro autista
         * `gifted` - Altas habilidades/superdotação
         * `other` - Outra
+    CellLesson:
+      type: object
+      properties:
+        section_id:
+          type: string
+          format: uuid
+        room_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - section_id
     ChangePolicyEnum:
       enum:
       - cancel_future
@@ -17091,6 +17571,17 @@ components:
       - has_proof
       - id
       - values
+    Named:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
     NotificationCategoryEnum:
       enum:
       - announcement
@@ -17853,6 +18344,12 @@ components:
           items:
             type: string
           readOnly: true
+    PatchedTimetableStart:
+      type: object
+      properties:
+        valid_from:
+          type: string
+          format: date
     Payable:
       type: object
       properties:
@@ -20341,6 +20838,39 @@ components:
       - given_hours
       - justified_hours
       - subject_name
+    PortalWeekLesson:
+      type: object
+      description: 'Aula da semana para o aluno e a família: sem o nome do professor
+        (A VALIDAR).'
+      properties:
+        id:
+          type: string
+          format: uuid
+        weekday:
+          type: integer
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+        subject_name:
+          type: string
+        room_name:
+          type: string
+        starts_on:
+          type: string
+          format: date
+          nullable: true
+          description: Só quando o quadro ainda não começou
+      required:
+      - end_time
+      - id
+      - room_name
+      - start_time
+      - starts_on
+      - subject_name
+      - weekday
     PreEnrollmentAccess:
       type: object
       properties:
@@ -23706,6 +24236,301 @@ components:
       required:
       - body
       - purpose
+    TimetableCell:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          maximum: 6
+          minimum: 1
+        slot_id:
+          type: string
+          format: uuid
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/CellLesson'
+      required:
+      - lessons
+      - slot_id
+      - weekday
+    TimetableClass:
+      type: object
+      description: Turma (ou oferta sem turma) com a situação do quadro.
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        is_class_group:
+          type: boolean
+        unit_id:
+          type: string
+          format: uuid
+        unit_name:
+          type: string
+        period_name:
+          type: string
+        shift_label:
+          type: string
+        current_from:
+          type: string
+          format: date
+          nullable: true
+          description: Início do quadro em vigor
+        next_from:
+          type: string
+          format: date
+          nullable: true
+          description: Início do próximo quadro já publicado
+        has_draft:
+          type: boolean
+        conflicts:
+          type: integer
+          description: Conflitos nos quadros publicados
+        can_manage:
+          type: boolean
+      required:
+      - can_manage
+      - conflicts
+      - current_from
+      - has_draft
+      - id
+      - is_class_group
+      - name
+      - next_from
+      - period_name
+      - shift_label
+      - unit_id
+      - unit_name
+    TimetableClassDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        unit_name:
+          type: string
+        period_name:
+          type: string
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+        shift_label:
+          type: string
+        can_manage:
+          type: boolean
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimetableSection'
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/Named'
+        bell_schedules:
+          type: array
+          items:
+            $ref: '#/components/schemas/Named'
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimetableVersion'
+      required:
+      - bell_schedules
+      - can_manage
+      - id
+      - name
+      - period_end
+      - period_name
+      - period_start
+      - rooms
+      - sections
+      - shift_label
+      - unit_name
+      - versions
+    TimetableConflict:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/TimetableConflictKindEnum'
+        entry_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        weekday:
+          type: integer
+        start_time:
+          type: string
+          format: time
+        resource_name:
+          type: string
+        other_class:
+          type: string
+          description: Outra turma; sem o nome quando é de unidade fora do perfil
+        other_start_time:
+          type: string
+          format: time
+        other_end_time:
+          type: string
+          format: time
+      required:
+      - entry_ids
+      - kind
+      - other_class
+      - other_end_time
+      - other_start_time
+      - resource_name
+      - start_time
+      - weekday
+    TimetableConflictKindEnum:
+      enum:
+      - teacher
+      - room
+      type: string
+      description: |-
+        * `teacher` - Professor
+        * `room` - Sala
+    TimetableCreate:
+      type: object
+      properties:
+        owner_id:
+          type: string
+          format: uuid
+          description: Turma ou oferta sem turma
+        bell_schedule_id:
+          type: string
+          format: uuid
+        valid_from:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - bell_schedule_id
+      - owner_id
+    TimetableDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/TimetableStatusEnum'
+        valid_from:
+          type: string
+          format: date
+        valid_until:
+          type: string
+          format: date
+          nullable: true
+        is_current:
+          type: boolean
+        owner_id:
+          type: string
+          format: uuid
+        bell_schedule:
+          $ref: '#/components/schemas/BellSchedule'
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimetableEntry'
+        conflicts:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimetableConflict'
+      required:
+      - bell_schedule
+      - conflicts
+      - entries
+      - id
+      - is_current
+      - owner_id
+      - status
+      - valid_from
+      - valid_until
+    TimetableEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        weekday:
+          type: integer
+        slot_id:
+          type: string
+          format: uuid
+        section_id:
+          type: string
+          format: uuid
+        room_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - id
+      - room_id
+      - section_id
+      - slot_id
+      - weekday
+    TimetableSection:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        subject_name:
+          type: string
+        teacher_names:
+          type: array
+          items:
+            type: string
+        default_room_name:
+          type: string
+      required:
+      - default_room_name
+      - id
+      - subject_name
+      - teacher_names
+    TimetableStatusEnum:
+      enum:
+      - draft
+      - published
+      - replaced
+      type: string
+      description: |-
+        * `draft` - Rascunho
+        * `published` - Publicado
+        * `replaced` - Substituído
+    TimetableVersion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/TimetableStatusEnum'
+        valid_from:
+          type: string
+          format: date
+        valid_until:
+          type: string
+          format: date
+          nullable: true
+        is_current:
+          type: boolean
+      required:
+      - id
+      - is_current
+      - status
+      - valid_from
+      - valid_until
     Today:
       type: object
       properties:
@@ -24120,6 +24945,74 @@ components:
       - relationship
       - student
       - student_name
+    Week:
+      type: object
+      properties:
+        teachers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Named'
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/Named'
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeekLesson'
+      required:
+      - lessons
+      - rooms
+      - teachers
+    WeekLesson:
+      type: object
+      description: 'Aula da semana para o aluno e a família: sem o nome do professor
+        (A VALIDAR).'
+      properties:
+        id:
+          type: string
+          format: uuid
+        weekday:
+          type: integer
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+        subject_name:
+          type: string
+        room_name:
+          type: string
+        starts_on:
+          type: string
+          format: date
+          nullable: true
+          description: Só quando o quadro ainda não começou
+        class_group_name:
+          type: string
+        teacher_names:
+          type: array
+          items:
+            type: string
+        section_id:
+          type: string
+          format: uuid
+        is_today:
+          type: boolean
+          description: 'Acontece hoje: quadro em vigor e dia letivo'
+      required:
+      - class_group_name
+      - end_time
+      - id
+      - is_today
+      - room_name
+      - section_id
+      - start_time
+      - starts_on
+      - subject_name
+      - teacher_names
+      - weekday
     ZoneEnum:
       enum:
       - urban

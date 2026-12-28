@@ -4,7 +4,7 @@ Calendário de provas, diários e acompanhamento pedagógico.
 
 ## O que você acessa
 
-Início, relatórios pedagógicos, diários, calendário, turmas, disciplinas e cursos. O cadastro de pessoas, a saúde e o financeiro não fazem parte deste perfil.
+Início, relatórios pedagógicos, diários, calendário, quadro de horários, turmas, disciplinas e cursos. O cadastro de pessoas, a saúde e o financeiro não fazem parte deste perfil.
 
 ## Marcar provas
 
@@ -17,6 +17,10 @@ Início, relatórios pedagógicos, diários, calendário, turmas, disciplinas e 
 A família é avisada quando a prova é publicada, alterada ou removida. Marcar a prova não cria a avaliação no diário: quem lança a nota é o professor.
 
 ![Calendário com as provas](imagens/sup-cal.jpg)
+
+## Consultar o quadro de horários
+
+Em **Pedagógico > Horários**, abra a turma para ver as aulas da semana. Em **Por professor ou sala**, veja a semana de um professor ou de uma sala. Quem monta o quadro é a Secretaria ou a Direção.
 
 ## Acompanhar os diários
 

@@ -8,6 +8,8 @@ Ao entrar, você vê **Hoje**: as aulas do dia, as chamadas pendentes e as suas 
 
 ![Aulas de hoje e turmas](imagens/prof-hoje.jpg)
 
+**Seu horário de hoje** mostra as aulas do quadro publicado pela escola. Toque na aula para abrir a turma, ou em **Ver a semana** para o horário completo. O quadro não registra a aula no diário: isso continua com você.
+
 ## Registrar uma aula
 
 1. Na turma, toque em **Registrar aula**.

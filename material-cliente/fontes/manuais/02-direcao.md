@@ -91,6 +91,14 @@ A data precisa ser um dia letivo. Se uma prova publicada mudar ou for removida, 
 
 ![Calendário acadêmico](imagens/calendario.jpg)
 
+## Acompanhar o quadro de horários
+
+Em **Pedagógico > Horários**, veja quais turmas têm quadro publicado, rascunho ou conflito. A Direção também pode montar e publicar: o passo a passo está no manual da Secretaria.
+
+Se um professor for alocado em outra turma depois da publicação, pode surgir um conflito. Ele aparece nesta lista.
+
+Em **Por professor ou sala**, consulte a semana de cada um.
+
 ## Enviar um comunicado
 
 1. Abra **Comunicação > Comunicados** e toque em **Novo comunicado**.

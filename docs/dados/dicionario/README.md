@@ -20,3 +20,4 @@
 | [people](people.md) | `people_address`, `people_authorized_pickup`, `people_emergency_contact`, `people_guardianship_link`, `people_health_record`, `people_pedagogical_accommodation`, `people_person`, `people_person_change_request`, `people_person_contact`, `people_person_document`, `people_special_need`, `people_staff`, `people_student`, `people_teacher`, `people_teacher_qualification` |
 | [platform](platform.md) | `platform_domain`, `platform_module`, `platform_plan`, `platform_plan_module`, `platform_subscription_invoice`, `platform_support_access_grant`, `platform_tenant`, `platform_tenant_module` |
 | [privacy](privacy.md) | `privacy_consent`, `privacy_consent_term`, `privacy_data_subject_request`, `privacy_data_subject_request_event` |
+| [scheduling](scheduling.md) | `scheduling_bell_schedule`, `scheduling_bell_slot`, `scheduling_timetable`, `scheduling_timetable_entry` |

@@ -29,6 +29,7 @@ O **Início** mostra a frequência, a última nota, a próxima prova, a parcela 
 Em **Acadêmico** você encontra:
 
 - o **calendário de provas** publicado pela escola;
+- o **horário de aulas** da semana, quando a escola o publica;
 - as notas das etapas já fechadas;
 - a frequência em cada disciplina;
 - o botão **Baixar boletim (PDF)**.

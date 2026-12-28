@@ -11,7 +11,7 @@ Siga esta ordem. Cada passo depende do anterior.
 3. **Pedagógico > Calendário:** cadastre feriados, recessos e eventos.
 4. **Escola > Parâmetros:** confira as regras do regimento.
 5. **Pedagógico > Disciplinas** e **Cursos e matrizes:** monte as matrizes curriculares.
-6. **Pedagógico > Turmas:** crie as turmas, com vagas, e aloque os professores.
+6. **Pedagógico > Turmas:** crie as turmas, com vagas, e aloque os professores. Depois, monte o quadro em **Pedagógico > Horários**.
 7. **Diários > Sistemas de avaliação:** defina como cada série é avaliada.
 8. **Financeiro > Planos de pagamento:** crie um plano para cada série.
 9. **Matrículas > Exigências e contrato:** defina documentos e contrato.

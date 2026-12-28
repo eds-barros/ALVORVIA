@@ -5434,6 +5434,197 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/scheduling/bell-schedules/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description O módulo contratado é o acadêmico: o quadro de horários não é vendido à parte. */
+        get: operations["bell_schedules_list"];
+        put?: never;
+        /** @description O módulo contratado é o acadêmico: o quadro de horários não é vendido à parte. */
+        post: operations["bell_schedules_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduling/bell-schedules/{bell_schedule_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description O módulo contratado é o acadêmico: o quadro de horários não é vendido à parte. */
+        put: operations["bell_schedules_update"];
+        post?: never;
+        /** @description O módulo contratado é o acadêmico: o quadro de horários não é vendido à parte. */
+        delete: operations["bell_schedules_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduling/classes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Turmas e ofertas dos períodos não encerrados, com a situação do quadro. */
+        get: operations["timetable_classes_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduling/classes/{owner_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description O módulo contratado é o acadêmico: o quadro de horários não é vendido à parte. */
+        get: operations["timetable_classes_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduling/my-week/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Horário do professor da sessão. */
+        get: operations["timetable_my_week"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduling/portal/students/{student_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Horário do aluno, para ele e para os responsáveis sem restrição (RN-CAD-005). */
+        get: operations["portal_timetable"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduling/timetables/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description O módulo contratado é o acadêmico: o quadro de horários não é vendido à parte. */
+        post: operations["timetables_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduling/timetables/{timetable_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description O módulo contratado é o acadêmico: o quadro de horários não é vendido à parte. */
+        get: operations["timetables_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description O módulo contratado é o acadêmico: o quadro de horários não é vendido à parte. */
+        delete: operations["timetables_destroy"];
+        options?: never;
+        head?: never;
+        /** @description O módulo contratado é o acadêmico: o quadro de horários não é vendido à parte. */
+        patch: operations["timetables_set_start"];
+        trace?: never;
+    };
+    "/api/v1/scheduling/timetables/{timetable_id}/cells/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description O módulo contratado é o acadêmico: o quadro de horários não é vendido à parte. */
+        put: operations["timetables_set_cell"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduling/timetables/{timetable_id}/publish/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description O módulo contratado é o acadêmico: o quadro de horários não é vendido à parte. */
+        post: operations["timetables_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduling/week/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Semana de um professor ou de uma sala, nas unidades do perfil. */
+        get: operations["timetable_week"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/webhooks/{provider}/{token}/": {
         parameters: {
             query?: never;
@@ -5827,6 +6018,49 @@ export interface components {
          * @enum {string}
          */
         AuditEntryOutcomeEnum: "success" | "denied" | "failure";
+        BellSchedule: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            name: string;
+            has_saturday: boolean;
+            slots: components["schemas"]["BellSlot"][];
+            /** @description Usado em quadro publicado: os horários não mudam */
+            is_locked: boolean;
+            timetable_count: number;
+        };
+        BellScheduleCreate: {
+            name: string;
+            /** @default false */
+            has_saturday: boolean;
+            slots: components["schemas"]["BellSlotWrite"][];
+            /** Format: uuid */
+            unit_id: string;
+        };
+        BellScheduleWrite: {
+            name: string;
+            /** @default false */
+            has_saturday: boolean;
+            slots: components["schemas"]["BellSlotWrite"][];
+        };
+        BellSlot: {
+            /** Format: uuid */
+            id: string;
+            /** Format: time */
+            start_time: string;
+            /** Format: time */
+            end_time: string;
+        };
+        BellSlotWrite: {
+            /** Format: uuid */
+            id?: string | null;
+            /** Format: time */
+            start_time: string;
+            /** Format: time */
+            end_time: string;
+        };
         /** @enum {unknown} */
         BlankEnum: "";
         Branding: {
@@ -5959,6 +6193,12 @@ export interface components {
          * @enum {string}
          */
         CategoryEnum: "physical" | "visual" | "hearing" | "intellectual" | "multiple" | "autism" | "gifted" | "other";
+        CellLesson: {
+            /** Format: uuid */
+            section_id: string;
+            /** Format: uuid */
+            room_id?: string | null;
+        };
         /**
          * @description * `cancel_future` - Cancelar as dos meses seguintes
          *     * `prorate` - Cancelar as seguintes e cobrar o mês pelos dias
@@ -7997,6 +8237,11 @@ export interface components {
             values: components["schemas"]["RequestedValue"][];
             has_proof: boolean;
         };
+        Named: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         /**
          * @description * `announcement` - Comunicados
          *     * `attendance` - Alertas de frequência
@@ -8317,6 +8562,10 @@ export interface components {
             monthly_price?: string;
             is_active?: boolean;
             readonly modules?: string[];
+        };
+        PatchedTimetableStart: {
+            /** Format: date */
+            valid_from?: string;
         };
         Payable: {
             /** Format: uuid */
@@ -9365,6 +9614,23 @@ export interface components {
             justified_hours: string;
             /** Format: decimal */
             attendance_pct: string | null;
+        };
+        /** @description Aula da semana para o aluno e a família: sem o nome do professor (A VALIDAR). */
+        PortalWeekLesson: {
+            /** Format: uuid */
+            id: string;
+            weekday: number;
+            /** Format: time */
+            start_time: string;
+            /** Format: time */
+            end_time: string;
+            subject_name: string;
+            room_name: string;
+            /**
+             * Format: date
+             * @description Só quando o quadro ainda não começou
+             */
+            starts_on: string | null;
         };
         PreEnrollmentAccess: {
             protocol: string;
@@ -10804,6 +11070,136 @@ export interface components {
             purpose: string;
             body: string;
         };
+        TimetableCell: {
+            weekday: number;
+            /** Format: uuid */
+            slot_id: string;
+            lessons: components["schemas"]["CellLesson"][];
+        };
+        /** @description Turma (ou oferta sem turma) com a situação do quadro. */
+        TimetableClass: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            is_class_group: boolean;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            period_name: string;
+            shift_label: string;
+            /**
+             * Format: date
+             * @description Início do quadro em vigor
+             */
+            current_from: string | null;
+            /**
+             * Format: date
+             * @description Início do próximo quadro já publicado
+             */
+            next_from: string | null;
+            has_draft: boolean;
+            /** @description Conflitos nos quadros publicados */
+            conflicts: number;
+            can_manage: boolean;
+        };
+        TimetableClassDetail: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            unit_name: string;
+            period_name: string;
+            /** Format: date */
+            period_start: string;
+            /** Format: date */
+            period_end: string;
+            shift_label: string;
+            can_manage: boolean;
+            sections: components["schemas"]["TimetableSection"][];
+            rooms: components["schemas"]["Named"][];
+            bell_schedules: components["schemas"]["Named"][];
+            versions: components["schemas"]["TimetableVersion"][];
+        };
+        TimetableConflict: {
+            kind: components["schemas"]["TimetableConflictKindEnum"];
+            entry_ids: string[];
+            weekday: number;
+            /** Format: time */
+            start_time: string;
+            resource_name: string;
+            /** @description Outra turma; sem o nome quando é de unidade fora do perfil */
+            other_class: string;
+            /** Format: time */
+            other_start_time: string;
+            /** Format: time */
+            other_end_time: string;
+        };
+        /**
+         * @description * `teacher` - Professor
+         *     * `room` - Sala
+         * @enum {string}
+         */
+        TimetableConflictKindEnum: "teacher" | "room";
+        TimetableCreate: {
+            /**
+             * Format: uuid
+             * @description Turma ou oferta sem turma
+             */
+            owner_id: string;
+            /** Format: uuid */
+            bell_schedule_id: string;
+            /** Format: date */
+            valid_from?: string | null;
+        };
+        TimetableDetail: {
+            /** Format: uuid */
+            id: string;
+            status: components["schemas"]["TimetableStatusEnum"];
+            /** Format: date */
+            valid_from: string;
+            /** Format: date */
+            valid_until: string | null;
+            is_current: boolean;
+            /** Format: uuid */
+            owner_id: string;
+            bell_schedule: components["schemas"]["BellSchedule"];
+            entries: components["schemas"]["TimetableEntry"][];
+            conflicts: components["schemas"]["TimetableConflict"][];
+        };
+        TimetableEntry: {
+            /** Format: uuid */
+            id: string;
+            weekday: number;
+            /** Format: uuid */
+            slot_id: string;
+            /** Format: uuid */
+            section_id: string;
+            /** Format: uuid */
+            room_id: string | null;
+        };
+        TimetableSection: {
+            /** Format: uuid */
+            id: string;
+            subject_name: string;
+            teacher_names: string[];
+            default_room_name: string;
+        };
+        /**
+         * @description * `draft` - Rascunho
+         *     * `published` - Publicado
+         *     * `replaced` - Substituído
+         * @enum {string}
+         */
+        TimetableStatusEnum: "draft" | "published" | "replaced";
+        TimetableVersion: {
+            /** Format: uuid */
+            id: string;
+            status: components["schemas"]["TimetableStatusEnum"];
+            /** Format: date */
+            valid_from: string;
+            /** Format: date */
+            valid_until: string | null;
+            is_current: boolean;
+        };
         Today: {
             /** Format: date */
             date: string;
@@ -10973,6 +11369,34 @@ export interface components {
             is_legal_guardian: boolean;
             is_financial: boolean;
             access_restricted: boolean;
+        };
+        Week: {
+            teachers: components["schemas"]["Named"][];
+            rooms: components["schemas"]["Named"][];
+            lessons: components["schemas"]["WeekLesson"][];
+        };
+        /** @description Aula da semana para o aluno e a família: sem o nome do professor (A VALIDAR). */
+        WeekLesson: {
+            /** Format: uuid */
+            id: string;
+            weekday: number;
+            /** Format: time */
+            start_time: string;
+            /** Format: time */
+            end_time: string;
+            subject_name: string;
+            room_name: string;
+            /**
+             * Format: date
+             * @description Só quando o quadro ainda não começou
+             */
+            starts_on: string | null;
+            class_group_name: string;
+            teacher_names: string[];
+            /** Format: uuid */
+            section_id: string;
+            /** @description Acontece hoje: quadro em vigor e dia letivo */
+            is_today: boolean;
         };
         /**
          * @description * `urban` - Urbana
@@ -20852,6 +21276,340 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Term"];
+                };
+            };
+        };
+    };
+    bell_schedules_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BellSchedule"][];
+                };
+            };
+        };
+    };
+    bell_schedules_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BellScheduleCreate"];
+                "application/x-www-form-urlencoded": components["schemas"]["BellScheduleCreate"];
+                "multipart/form-data": components["schemas"]["BellScheduleCreate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BellSchedule"];
+                };
+            };
+        };
+    };
+    bell_schedules_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bell_schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BellScheduleWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["BellScheduleWrite"];
+                "multipart/form-data": components["schemas"]["BellScheduleWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BellSchedule"];
+                };
+            };
+        };
+    };
+    bell_schedules_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bell_schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    timetable_classes_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableClass"][];
+                };
+            };
+        };
+    };
+    timetable_classes_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                owner_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableClassDetail"];
+                };
+            };
+        };
+    };
+    timetable_my_week: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeekLesson"][];
+                };
+            };
+        };
+    };
+    portal_timetable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalWeekLesson"][];
+                };
+            };
+        };
+    };
+    timetables_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableCreate"];
+                "application/x-www-form-urlencoded": components["schemas"]["TimetableCreate"];
+                "multipart/form-data": components["schemas"]["TimetableCreate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableDetail"];
+                };
+            };
+        };
+    };
+    timetables_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                timetable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableDetail"];
+                };
+            };
+        };
+    };
+    timetables_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                timetable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    timetables_set_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                timetable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTimetableStart"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTimetableStart"];
+                "multipart/form-data": components["schemas"]["PatchedTimetableStart"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableDetail"];
+                };
+            };
+        };
+    };
+    timetables_set_cell: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                timetable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableCell"];
+                "application/x-www-form-urlencoded": components["schemas"]["TimetableCell"];
+                "multipart/form-data": components["schemas"]["TimetableCell"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableDetail"];
+                };
+            };
+        };
+    };
+    timetables_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                timetable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableDetail"];
+                };
+            };
+        };
+    };
+    timetable_week: {
+        parameters: {
+            query?: {
+                room_id?: string;
+                teacher_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Week"];
                 };
             };
         };

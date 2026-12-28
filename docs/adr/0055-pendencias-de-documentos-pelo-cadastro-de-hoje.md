@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito |
 | Data | 2026-12-28 |
 | Decisores | Arquitetura, Product Owner, Secretaria da escola piloto |
 | Requisitos relacionados | RF-MAT-006, RN-MAT-006, HU-CAD-006; ADR-0033, ADR-0050 |

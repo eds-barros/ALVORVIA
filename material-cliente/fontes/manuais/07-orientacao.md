@@ -33,6 +33,10 @@ Em **Pedagógico > Ocorrências**, você lê os relatos, escolhe a medida e escr
 
 Você pode registrar o conselho em **Diários > Resultado final**, na turma, em **Conselho de classe**. Informe a data, os participantes, o registro da reunião e a decisão de cada aluno. **Salvar e gerar ata** cria o PDF.
 
+## Consultar o quadro de horários
+
+Em **Pedagógico > Horários**, veja as aulas da semana de cada turma e, em **Por professor ou sala**, quando um professor está livre para uma conversa.
+
 ## Acompanhar faltas
 
 **Diários > Alertas de faltas** lista os alunos que chegaram a 50% e a 80% do limite.

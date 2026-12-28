@@ -24,6 +24,8 @@ const PAGES: [Role | null, string[]][] = [
       "/app/matriculas",
       "/app/matriculas/nova",
       "/app/matriculas/documentos",
+      "/app/academico/horarios",
+      "/app/academico/horarios/configuracao",
       "/app/turmas",
       "/app/comunicacao",
     ],

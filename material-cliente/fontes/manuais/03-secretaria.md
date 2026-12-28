@@ -116,6 +116,22 @@ A família altera contatos e endereço direto no portal. Nome, nascimento, CPF, 
 2. Compare o valor atual com o pedido e veja o comprovante.
 3. Toque em **Aprovar e atualizar** ou **Recusar**, com o motivo.
 
+## Montar o quadro de horários
+
+Antes de começar, em **Pedagógico > Horários > Horários de aula**, cadastre o início e o fim das aulas de cada turno. O intervalo é o tempo entre uma aula e outra.
+
+1. Em **Pedagógico > Horários**, abra a turma e toque em **Montar quadro**.
+2. Escolha os **Horários de aula** e, se quiser, a data em que o quadro **começa a valer**.
+3. Toque em cada horário e escolha a **Disciplina** e a **Sala**. O professor é o que está alocado na disciplina.
+4. Resolva os conflitos mostrados em vermelho: professor ou sala em dois lugares na mesma hora.
+5. Toque em **Publicar**. Professores, alunos e famílias passam a ver o horário.
+
+Se a turma se separa em duas atividades no mesmo horário, toque em **Dividir a turma neste horário**.
+
+Quadro publicado não é alterado. Para mudar, toque em **Nova versão**: ela já vem com as aulas atuais, e o quadro anterior vale até a véspera da nova data. O sistema não avisa a família da mudança; se for preciso, envie um comunicado.
+
+Em **Por professor ou sala**, veja a semana de um professor ou de uma sala.
+
 ## Emitir boletim e histórico
 
 - **Boletim da turma:** em **Diários > Resultado final**, abra a turma, escolha a etapa e toque em **Baixar boletins da turma**.

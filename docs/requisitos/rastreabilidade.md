@@ -506,3 +506,16 @@ Sem requisito próprio: amplia a conferência do RF-MAT-006.
 | Escopo da unidade e permissão | `api/pending_views.py` | `::test_escopo_por_unidade_e_permissao`; `config/tests/test_security_sweep.py` |
 | Desempenho | consultas em lote | `::test_consultas_nao_crescem_com_a_lista` |
 | Telas | `/app/matriculas/documentos`, `/app` | `frontend/src/components/__tests__/pending-documents.test.tsx`; `e2e/aparencia.spec.ts` |
+
+## 38. Quadro de horários (ciclo C10.4)
+
+| Requisito | Implementação | Testes (`apps/scheduling/tests/test_timetable_api.py`) |
+|---|---|---|
+| RF-ACA-012 (quadro por turma, com versões) | `services.py` | `::test_monta_publica_e_troca_de_versao`, `::test_validacoes_da_aula_e_da_vigencia` |
+| RF-ACA-012 (horários de aula) | `services.py::create_bell_schedule`, `::update_bell_schedule` | `::test_conjunto_de_horarios` |
+| RN-ACA-011 (professor) | `board.py::find_conflicts` | `::test_professor_nao_da_duas_aulas_ao_mesmo_tempo` |
+| RN-ACA-011 (sala e turma dividida) | `board.py::find_conflicts` | `::test_sala_nao_recebe_duas_turmas_e_turma_dividida` |
+| RF-IAM-006/007 (perfil e unidade) | `api/views.py` | `::test_escopo_da_unidade_e_do_perfil`; `config/tests/test_security_sweep.py` |
+| RN-CAD-005 e RN-ACA-006 (portal e professor) | `api/views.py::PortalWeekView`, `::MyWeekView` | `::test_horario_do_professor_do_aluno_e_da_sala` |
+| Desempenho | consultas em lote | `::test_quadro_futuro_mostra_a_data_e_consultas_nao_crescem` |
+| Telas | `/app/academico/horarios`, `/app/professor/horario`, `/portal/academico` | `frontend/src/components/__tests__/timetable.test.tsx`; `e2e/aparencia.spec.ts` |

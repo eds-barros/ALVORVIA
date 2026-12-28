@@ -9,10 +9,20 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from django.db.models import QuerySet
+from django.db.models import Q, QuerySet, TextField
+from django.db.models.functions import Cast, Coalesce
 
 from apps.curriculum.class_services import _overlapping, teacher_sections
-from apps.curriculum.models import ClassGroup, Curriculum, CurriculumLevel, Program, Section, Shift, TeachingAssignment
+from apps.curriculum.models import (
+    ClassGroup,
+    Curriculum,
+    CurriculumLevel,
+    Program,
+    Room,
+    Section,
+    Shift,
+    TeachingAssignment,
+)
 from apps.institution.interfaces import period_stages, unit_names, units_periods
 
 
@@ -321,9 +331,113 @@ def section_allocations(section_ids: Any) -> list[Allocation]:
     return _allocations(TeachingAssignment.objects.filter(section_id__in=list(section_ids)))
 
 
+@dataclass(frozen=True, slots=True)
+class RoomInfo:
+    """Sala como o quadro de horários precisa dela."""
+
+    id: uuid.UUID
+    name: str
+    unit_id: uuid.UUID
+    is_active: bool
+
+
+def _room_infos(qs: QuerySet[Room]) -> list[RoomInfo]:
+    return [RoomInfo(*r) for r in qs.order_by("name").values_list("id", "name", "unit_id", "is_active")]
+
+
+def room_infos(room_ids: Any) -> dict[uuid.UUID, RoomInfo]:
+    """Salas não excluídas, por id."""
+    return {r.id: r for r in _room_infos(Room.objects.filter(id__in=list(room_ids)))}
+
+
+def unit_rooms(unit_ids: list[uuid.UUID] | None) -> list[RoomInfo]:
+    """Salas ativas das unidades (``None`` = todas), por nome."""
+    rooms = Room.objects.filter(is_active=True)
+    return _room_infos(rooms if unit_ids is None else rooms.filter(unit_id__in=unit_ids))
+
+
+def default_rooms(section_ids: Any) -> dict[uuid.UUID, uuid.UUID]:
+    """Sala da oferta ou, na escola, a sala padrão da turma. Sem sala, a turma-disciplina fica de fora."""
+    rows = Section.objects.filter(id__in=list(section_ids)).values_list("id", "room_id", "class_group__default_room_id")
+    return {section_id: room or default for section_id, room, default in rows if room or default}
+
+
+@dataclass(frozen=True, slots=True)
+class Offering:
+    """Turma ou, no superior, oferta sem turma: quem tem um quadro de horários."""
+
+    id: uuid.UUID
+    name: str
+    is_class_group: bool
+    unit_id: uuid.UUID
+    academic_period_id: uuid.UUID
+    shift_label: str
+
+
+def offerings(unit_ids: list[uuid.UUID] | None, academic_period_ids: list[uuid.UUID]) -> list[Offering]:
+    """Turmas com disciplina e ofertas sem turma, nas unidades (``None`` = todas) e nos períodos."""
+    shifts = dict(Shift.choices)
+    active = Section.objects.filter(academic_period_id__in=academic_period_ids).exclude(status=Section.Status.CANCELLED)
+    groups = ClassGroup.objects.filter(id__in=active.filter(class_group__isnull=False).values("class_group_id"))
+    single = active.filter(class_group__isnull=True)
+    if unit_ids is not None:
+        groups, single = groups.filter(unit_id__in=unit_ids), single.filter(unit_id__in=unit_ids)
+    fields = ("unit_id", "academic_period_id", "shift")
+    return [
+        Offering(r[0], r[1], True, r[2], r[3], str(shifts.get(r[4], r[4])))
+        for r in groups.values_list("id", "name", *fields)
+    ] + [
+        Offering(r[0], f"{r[1]} ({r[2]})", False, r[3], r[4], str(shifts.get(r[5], r[5])))
+        for r in single.values_list("id", "component__subject__name", "code", *fields)
+    ]
+
+
+def teacher_pairs(sections: QuerySet[Any]) -> list[tuple[str, str]]:
+    """Pares (turma-disciplina, professor) de qualquer data, em texto, para varrer a escola inteira."""
+    rows = TeachingAssignment.objects.filter(section_id__in=sections).annotate(
+        s=Cast("section_id", TextField()), t=Cast("teacher_id", TextField())
+    )
+    return list(rows.values_list("s", "t").distinct())
+
+
+def room_pairs(sections: QuerySet[Any]) -> list[tuple[str, str]]:
+    """Pares (turma-disciplina, sala de uso normal), em texto."""
+    rows = Section.objects.filter(id__in=sections).annotate(
+        s=Cast("id", TextField()), r=Cast(Coalesce("room_id", "class_group__default_room_id"), TextField())
+    )
+    return list(rows.filter(r__isnull=False).values_list("s", "r"))
+
+
+def sections_of_teachers(teacher_ids: Any) -> set[uuid.UUID]:
+    """Turmas-disciplina dos professores, em qualquer data."""
+    rows = TeachingAssignment.objects.filter(teacher_id__in=list(teacher_ids))
+    return set(rows.values_list("section_id", flat=True))
+
+
+def sections_in_rooms(room_ids: Any) -> set[uuid.UUID]:
+    """Turmas-disciplina que usam normalmente as salas."""
+    ids = list(room_ids)
+    rows = Section.objects.filter(Q(room_id__in=ids) | Q(room__isnull=True, class_group__default_room_id__in=ids))
+    return set(rows.values_list("id", flat=True))
+
+
+def unit_teacher_ids(
+    unit_ids: list[uuid.UUID] | None, academic_period_ids: list[uuid.UUID], on: date
+) -> set[uuid.UUID]:
+    """Professores com alocação em aberto ou futura nas unidades (``None`` = todas)."""
+    rows = TeachingAssignment.objects.filter(section__academic_period_id__in=academic_period_ids).filter(
+        Q(valid_until__isnull=True) | Q(valid_until__gte=on)
+    )
+    if unit_ids is not None:
+        rows = rows.filter(section__unit_id__in=unit_ids)
+    return set(rows.values_list("teacher_id", flat=True).distinct())
+
+
 __all__ = [
     "Allocation",
     "ClassGroupInfo",
+    "Offering",
+    "RoomInfo",
     "SectionInfo",
     "active_curricula",
     "class_group_info",
@@ -333,17 +447,26 @@ __all__ = [
     "class_group_teacher_ids",
     "class_group_units",
     "class_groups_for",
+    "default_rooms",
     "level_steps",
     "lock_class_group",
+    "offerings",
     "open_class_groups",
     "program_exists",
     "program_names",
     "program_offered_in",
     "report_periods",
+    "room_infos",
+    "room_pairs",
     "section_allocations",
     "section_exists",
     "section_infos",
     "sections_in",
+    "sections_in_rooms",
+    "sections_of_teachers",
     "teacher_allocations",
+    "teacher_pairs",
     "teacher_section_ids",
+    "unit_rooms",
+    "unit_teacher_ids",
 ]

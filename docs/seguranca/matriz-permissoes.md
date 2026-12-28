@@ -59,6 +59,8 @@ Situação em C3.1. Os documentos de pessoas não têm permissão própria: o la
 | `academic.exam.manage` |  | ● | ● | ● | ● | — | — | — | — | — | — | — | — |
 | `pedagogical.occurrence.register` |  | ● | ● | — | — | — | ● | ● | — | — | — | — | — |
 | `pedagogical.occurrence.manage` | S | ● | ● | — | — | — | — | ● | — | — | — | — | — |
+| `scheduling.timetable.view` |  | ● | ● | ● | ● | — | — | ● | — | — | — | — | — |
+| `scheduling.timetable.manage` |  | ● | ● | — | ● | — | — | — | — | — | — | — | — |
 | `privacy.request.manage` | S | ● | — | — | — | — | — | — | — | — | — | ● | — |
 | `privacy.consent.manage` | S | ● | — | — | — | — | — | — | — | — | — | ● | — |
 
@@ -103,6 +105,8 @@ O superusuário do Django (`is_superuser`) recebe todas as permissões da plataf
 **Comunicação (`communication`, C3.1):** Direção e Secretaria redigem, publicam e acompanham comunicados, no escopo de unidade da atribuição: um comunicado só é visível a quem tem a permissão em todas as unidades do público, e o público "todas as unidades" exige escopo global. A Direção mantém os modelos de mensagem. A caixa de entrada (`/inbox/`) e as preferências (`/preferences/`) não exigem permissão: valem para o próprio usuário. Tudo exige o módulo `communication` contratado. Distribuição **A VALIDAR**.
 
 **Contas a pagar (`finance`, C10.1):** `finance.payable.view` consulta contas e fornecedores e `finance.cashflow.view`, o fluxo de caixa (Direção e Financeiro); `finance.payable.manage` lança, altera, cancela, paga e estorna (Financeiro); `finance.payable.approve` decide as que passam do limite (Direção). Quem lançou não aprova, inclusive o Administrador. Distribuição **A VALIDAR**.
+
+**Quadro de horários (`scheduling`, C10.4):** `scheduling.timetable.manage` cadastra os horários de aula, monta e publica (Direção e Secretaria, como na alocação de professores); `scheduling.timetable.view` consulta turmas, professores e salas nas unidades do perfil (também Supervisão e Orientação). O professor vê o próprio horário com `academic.diary.edit`. No portal, vale o vínculo vigente com o aluno. Distribuição **A VALIDAR** (Product Owner).
 
 **Ocorrências (`pedagogical`, C10.2):** com `pedagogical.occurrence.register` só, a pessoa registra para os alunos que ensina hoje e vê apenas os próprios registros. `pedagogical.occurrence.manage` alcança as unidades do perfil: lê, comunica, arquiva, cancela, registra ciência presencial e mantém os tipos. No portal não há permissão: valem o responsável legal do menor e o aluno maior, sem restrição de acesso. Supervisão e Secretaria ficam sem acesso. Distribuição **A VALIDAR** (Product Owner).
 

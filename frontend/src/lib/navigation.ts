@@ -40,7 +40,8 @@ export type NavIcon =
   | "privacy"
   | "report"
   | "occurrence"
-  | "documentCheck";
+  | "documentCheck"
+  | "timetable";
 
 export interface NavItem {
   id: string;
@@ -190,6 +191,15 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     icon: "calendar",
     group: "Pedagógico",
     permission: "institution.calendar.view",
+  },
+  {
+    id: "timetables",
+    label: "Horários",
+    href: "/app/academico/horarios",
+    icon: "timetable",
+    group: "Pedagógico",
+    module: "academic",
+    permission: "scheduling.timetable.view",
   },
   {
     id: "class-groups",

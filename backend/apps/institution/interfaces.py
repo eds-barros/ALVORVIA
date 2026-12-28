@@ -36,6 +36,14 @@ def period_info(period_id: uuid.UUID) -> PeriodInfo | None:
     return PeriodInfo(p.id, p.unit_id, p.education_level, p.name, p.status, p.start_date, p.end_date)
 
 
+def periods_by_id(period_ids: Any) -> dict[uuid.UUID, PeriodInfo]:
+    """Dados de vários períodos letivos, em uma consulta."""
+    return {
+        p.id: PeriodInfo(p.id, p.unit_id, p.education_level, p.name, p.status, p.start_date, p.end_date)
+        for p in AcademicPeriod.objects.filter(id__in=list(period_ids))
+    }
+
+
 def unit_periods(unit_id: uuid.UUID) -> list[PeriodInfo]:
     """Períodos letivos não encerrados da unidade, do mais recente ao mais antigo."""
     rows = AcademicPeriod.objects.filter(unit_id=unit_id).exclude(status=AcademicPeriod.Status.CLOSED)
@@ -149,6 +157,7 @@ __all__ = [
     "period_names",
     "period_school_dates",
     "period_stages",
+    "periods_by_id",
     "resolve_parameter",
     "running_periods",
     "unit_cnpj",

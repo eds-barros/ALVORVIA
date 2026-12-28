@@ -2,6 +2,7 @@ import {
   Bell,
   Building2,
   BookOpen,
+  CalendarClock,
   CalendarDays,
   CalendarRange,
   DoorOpen,
@@ -63,6 +64,7 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   report: FileChartColumn,
   occurrence: MessageSquareWarning,
   documentCheck: FileCheck2,
+  timetable: CalendarClock,
 };
 
 export function NavIcon({ name, className }: { name: NavIconName; className?: string }) {

@@ -72,7 +72,7 @@ erDiagram
 - `Section.capacity` nula herda a capacidade da turma (escola). Vagas (RN-MAT-001) são verificadas no service com bloqueio de linha da turma/seção.
 - `academic_period_id` **não** é FK física: a exceção do ADR-0006 vale apenas para `Unit`. O período é referenciado por UUID e validado via `institution.interfaces`.
 - `TeachingAssignment.teacher_id` referencia `people.Teacher` por UUID (fronteira de módulo). É a base do escopo ABAC do professor (RN-ACA-006).
-- Grade de horários e detecção de conflitos (RN-ACA-011) ficam no app `scheduling` (R2), que referenciará `Section` e `Room`.
+- Grade de horários e detecção de conflitos (RN-ACA-011) ficam no app [`scheduling`](scheduling.md) (C10.4), que referencia `Section` e `Room` por UUID e lê o professor de `TeachingAssignment`.
 
 ## Desvios no C2.2
 

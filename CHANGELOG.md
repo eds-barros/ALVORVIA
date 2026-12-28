@@ -4,6 +4,13 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C10.4 (2026-12-28)
+
+- Quadro de horários (`/app/academico/horarios`): horários de aula por unidade, montagem por turma, vigência, versões e turma dividida. ADR-0056.
+- Conflito de professor e de sala mostrado na montagem; a publicação é bloqueada até resolver.
+- Consulta da semana por professor ou sala; horário de hoje e da semana para o professor; horário de aulas no portal.
+- App `scheduling` e permissões `scheduling.timetable.view` e `scheduling.timetable.manage`.
+
 ### Adicionado — ciclo C10.3 (2026-12-28)
 
 - Documentos pendentes (`/app/matriculas/documentos`): o que falta entregar, conferir, reenviar ou renovar em todas as matrículas pendentes e ativas, com totais e filtros. ADR-0055.

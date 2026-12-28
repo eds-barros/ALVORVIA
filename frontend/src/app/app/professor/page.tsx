@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 
 import { LessonList, SectionCards, TEACHER_AREA } from "@/components/academic/diary";
 import { PageHeader } from "@/components/layout/page-header";
+import { TodayLessons } from "@/components/scheduling/today-lessons";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { components } from "@/lib/api/schema";
 import { formatDate } from "@/lib/format";
@@ -12,6 +13,7 @@ import {
   requireModule,
   requirePermission,
 } from "@/lib/server/session";
+import type { WeekLesson } from "@/lib/timetable";
 
 export const metadata: Metadata = { title: "Hoje" };
 
@@ -20,11 +22,15 @@ export default async function TeacherTodayPage() {
   const access = await getTenantAccess();
   requireModule(access, "academic");
   requirePermission(access, "academic.diary.edit");
-  const day = await loadOrRedirect<components["schemas"]["Today"]>("academic/today/");
+  const [day, week] = await Promise.all([
+    loadOrRedirect<components["schemas"]["Today"]>("academic/today/"),
+    loadOrRedirect<WeekLesson[]>("scheduling/my-week/"),
+  ]);
   return (
     <>
       <PageHeader title={`Hoje · ${formatDate(day.date)}`} description="Suas aulas e pendências." />
       <div className="flex flex-col gap-8">
+        <TodayLessons lessons={week} />
         {day.pending.length > 0 ? (
           <section aria-labelledby="pending-title" className="flex flex-col gap-3">
             <h2 id="pending-title" className="text-lg font-semibold">

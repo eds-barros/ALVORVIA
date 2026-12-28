@@ -54,6 +54,7 @@ A escola pode criar perfis próprios. Cada acesso pode valer para todas as unida
 - Avaliação por nota, conceito ou parecer, com regras de média e recuperação por série.
 - Fechamento de etapa com lista do que falta.
 - Calendário de provas publicado para as famílias.
+- Quadro de horários por turma, com aviso de professor ou sala em dois lugares e consulta pelo professor e pela família.
 - Ocorrências com análise da Direção ou Orientação e ciência do responsável no portal.
 - Resultado final, conselho de classe com ata, boletim e histórico escolar.
 
@@ -173,7 +174,7 @@ A medição usou uma base fictícia de 4.500 alunos em três unidades, com uma r
 ### Fora desta versão
 
 - Importação de notas, faltas e histórico de anos anteriores.
-- Grade horária e uso sem internet.
+- Geração automática do quadro de horários e uso sem internet.
 - Matrícula e regras acadêmicas do ensino superior.
 - Nota fiscal de serviço, cartão recorrente, conciliação bancária e DRE.
 - WhatsApp e SMS.

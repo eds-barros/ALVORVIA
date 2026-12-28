@@ -67,6 +67,8 @@ Tempo p95 em milissegundos, no computador de desenvolvimento, com o mesmo banco.
 | Inadimplência em Excel | 309 ms | No limite: de 274 a 324 ms em seis rodadas |
 | Documentos pendentes (C10.3) | 343 a 387 ms | No limite: mediana de 267 a 319 ms, medida no serviço com 4.500 matrículas, todas com pendência e cinco exigências. No porte do piloto, o volume é um terço disso |
 
+O quadro de horários (C10.4) ficou dentro do limite, medido no serviço com 324 quadros e 7.290 aulas por semana: conflitos da escola inteira com mediana de 85 ms (máximo de 242 ms), conflitos de uma turma com 74 ms e semana de um professor com 47 ms.
+
 O primeiro cálculo dos gráficos acadêmicos soma a chamada do ano inteiro (3,6 milhões de linhas na base de medição). Por isso o resultado fica guardado por 15 minutos, por conjunto de unidades, e a página mostra o restante do Início sem esperar por ele.
 
 Fechamento de etapa e inadimplência em Excel precisam ser medidas de novo no staging, onde o banco não divide o computador com a aplicação.

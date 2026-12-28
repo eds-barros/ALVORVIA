@@ -109,6 +109,7 @@ SELF_CHECKED = _routes("""
     get people/portal/address-lookup/<str:postal_code>/
     get pedagogical/portal/students/<uuid:student_id>/occurrences/
     post pedagogical/portal/occurrences/<uuid:occurrence_id>/acknowledge/
+    get scheduling/portal/students/<uuid:student_id>/
     get privacy/portal/
     post privacy/portal/consents/
     post privacy/portal/consents/<uuid:consent_id>/revoke/
