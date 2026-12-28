@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito |
 | Data | 2026-12-27 |
 | Decisores | Arquitetura, Product Owner, Direção e Financeiro da escola piloto |
 | Requisitos relacionados | RF-FIN-010 (em parte), RN-FIN-007, RNF-AUD; ADR-0010, ADR-0040, ADR-0045 |

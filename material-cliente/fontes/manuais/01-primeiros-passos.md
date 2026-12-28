@@ -28,7 +28,7 @@ A verificação em duas etapas pede um código do celular além da senha. Ela é
 
 - **Menu à esquerda:** as áreas do sistema, agrupadas por assunto. Você vê só o que o seu perfil permite.
 - **Início:** o resumo do dia. O bloco **O que precisa da sua atenção** lista as pendências, das mais urgentes para as demais. Cada item tem um atalho para resolver.
-- **Alto da tela:** busca, avisos, aparência e a sua conta. O número no sino mostra quantos comunicados faltam ler.
+- **Alto da tela:** busca, avisos, aparência e a sua conta. O sino abre as notificações, e o número mostra quantas são novas.
 
 ![Tela de início com o resumo e as pendências](imagens/inicio.jpg)
 

@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { GlobalSearch } from "@/components/layout/global-search";
-import { InboxBell } from "@/components/layout/inbox-bell";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import { RoutedShell } from "@/components/layout/routed-shell";
 import { SupportBanner } from "@/components/layout/support-banner";
 import { UserMenu } from "@/components/layout/user-menu";
@@ -37,7 +37,9 @@ export default async function BackofficeLayout({ children }: { children: ReactNo
       headerTools={
         <>
           <GlobalSearch pages={items} />
-          {inbox ? <InboxBell unread={inbox.ok ? inbox.data.unread : 0} /> : null}
+          {inbox ? (
+            <NotificationBell unreadAnnouncements={inbox.ok ? inbox.data.unread : 0} />
+          ) : null}
           {access.permissions.includes("institution.parameter.manage") ? (
             <BrandMenu current={brandColor} logoUrl={logoUrl} />
           ) : null}

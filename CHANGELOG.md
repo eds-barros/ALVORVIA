@@ -12,12 +12,13 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 - Menu lateral escuro nos dois temas, do topo ao fim da tela e com rolagem própria. O logotipo da escola saiu do cabeçalho e fica fixo no topo do menu, também na gaveta do celular; sem logotipo, aparece o nome.
 - Diálogos longos, como "Novo comunicado", rolam por dentro em vez de passar da altura da tela.
 - Campos de texto, datas e seletores totalmente arredondados; campos de texto longo com cantos de 16 px. O seletor tem seta própria.
+- O sino do cabeçalho abre um painel de notificações, em vez de ir direto a Meus comunicados. Por ora, mostra os comunicados não lidos; os avisos do sistema são tarefa futura (DT-21).
 - Fonte Roboto no lugar de Besley e Atkinson Hyperlegible Next.
 - No celular, o menu da conta vira um ícone e sobra espaço para o nome da escola.
 
 ### Adicionado — ciclo C10.1 (2026-12-27)
 
-- Contas a pagar (`/app/financeiro/contas-a-pagar`): lançamento único, mensal ou parcelado, aprovação da Direção acima do limite, pagamento, estorno e exportação. ADR-0052 proposto.
+- Contas a pagar (`/app/financeiro/contas-a-pagar`): lançamento único, mensal ou parcelado, aprovação da Direção acima do limite, pagamento, estorno e exportação. ADR-0052.
 - Cadastros de fornecedores e de categorias de despesa.
 - Fluxo de caixa (`/app/financeiro/fluxo-de-caixa`): entradas, saídas e saldo previsto de seis meses.
 - Início: contas aguardando aprovação e contas vencidas.

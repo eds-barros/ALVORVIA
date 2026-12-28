@@ -10,7 +10,7 @@ Planos de pagamento, parcelas e cobrança. Decisões: [ADR-0039](../adr/0039-pla
 | **C6.2** | Descontos e bolsas com alçada, encargos de atraso, baixa manual e estorno; bloqueio da rematrícula por débito | RF-FIN-003, RF-FIN-006, RF-MAT-011, RN-FIN-003 a 005, RN-FIN-007, RN-MAT-003 — **Aprovado** |
 | **C6.3** | Gateway (boleto, PIX e webhook) e Financeiro no portal | RF-FIN-004, RF-FIN-005, RN-FIN-006, RN-FIN-010, RF-POR-003, ADR-0017, ADR-0041 — **Aprovado** |
 | **C6.4** | Régua de cobrança, saldos em aberto importados e inadimplência no painel | RF-FIN-008, RF-IMP-003, RN-FIN-009, ADR-0042, ADR-0043 — **Aprovado** |
-| **C10.1** | Contas a pagar, fornecedores, categorias de despesa e fluxo de caixa | RF-FIN-010 em parte, RN-FIN-007, ADR-0052 — aguardando aprovação |
+| **C10.1** | Contas a pagar, fornecedores, categorias de despesa e fluxo de caixa | RF-FIN-010 em parte, RN-FIN-007, ADR-0052 |
 
 ## 2. Fluxo
 

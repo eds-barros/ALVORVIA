@@ -417,7 +417,7 @@ Código do frontend em `frontend/src/`. Testes em `src/lib/__tests__/` e `src/co
 | Gráficos acadêmicos (antecipa parte do RF-BI-001) | `academic/overview.py::charts`; `components/dashboard/charts.tsx` | `test_diary_api.py::test_graficos_do_painel`; `charts.test.tsx` |
 | Previsto e recebido por mês (antecipa parte do RF-BI-001) | `finance/delinquency.py::monthly` | `test_dunning_api.py::test_previsto_e_recebido_por_mes`; `charts.test.tsx` |
 | Busca geral (arquitetura de informação §5) | `people/api/search.py`; `global-search.tsx` | `test_search_api.py`; `global-search.test.tsx` |
-| Sino com comunicados não lidos | `inbox-bell.tsx` | `global-search.test.tsx` |
+| Sino que abre o painel de notificações | `notification-bell.tsx` | `global-search.test.tsx` |
 
 ## 31. Segurança e testes de ponta a ponta (ciclo C9.3)
 

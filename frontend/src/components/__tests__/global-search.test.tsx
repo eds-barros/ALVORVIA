@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GlobalSearch } from "@/components/layout/global-search";
-import { InboxBell } from "@/components/layout/inbox-bell";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import { BACKOFFICE_NAV } from "@/lib/navigation";
 import { axeViolations, formatViolations } from "@/test/axe";
 
@@ -92,13 +92,23 @@ describe("GlobalSearch", () => {
   });
 });
 
-describe("InboxBell", () => {
-  it("diz quantos comunicados faltam ler", () => {
-    const { rerender } = render(<InboxBell unread={12} />);
-    expect(screen.getByRole("link", { name: "Meus comunicados: 12 não lidos" })).toHaveTextContent(
-      "9+",
+describe("NotificationBell", () => {
+  it("abre o painel e leva aos comunicados não lidos", async () => {
+    const user = userEvent.setup();
+    render(<NotificationBell unreadAnnouncements={12} />);
+    const bell = screen.getByRole("button", { name: "Notificações: 12 novas" });
+    expect(bell).toHaveTextContent("9+");
+    await user.click(bell);
+    expect(screen.getByRole("link", { name: "12 comunicados não lidos" })).toHaveAttribute(
+      "href",
+      "/app/comunicados",
     );
-    rerender(<InboxBell unread={0} />);
-    expect(screen.getByRole("link", { name: "Meus comunicados" })).toHaveTextContent("");
+  });
+
+  it("sem nada novo, diz isso no painel", async () => {
+    const user = userEvent.setup();
+    render(<NotificationBell unreadAnnouncements={0} />);
+    await user.click(screen.getByRole("button", { name: "Notificações" }));
+    expect(screen.getByText("Nenhuma notificação nova.")).toBeInTheDocument();
   });
 });

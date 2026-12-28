@@ -136,7 +136,7 @@ Isso confirma a proposta do C1C: RF-CAD-013 e RF-CAD-015 entram no C2.1, no app 
 
 | Entrega | Escopo | Situação |
 |---|---|---|
-| **C10.1** | Contas a pagar, fornecedores e fluxo de caixa | RF-FIN-010, em parte; ADR-0052 (proposto) — **aguardando aprovação** ([financeiro.md](docs/modulos/financeiro.md#contas-a-pagar-e-fluxo-de-caixa-c101)) |
+| **C10.1** | Contas a pagar, fornecedores e fluxo de caixa | RF-FIN-010, em parte; ADR-0052 — **Aprovado** ([financeiro.md](docs/modulos/financeiro.md#contas-a-pagar-e-fluxo-de-caixa-c101)) |
 | **C10.2** | Ocorrências disciplinares, com ciência do responsável | RF-EAD-002 |
 | **C10.3** | Tela única de documentos pendentes | Sem requisito próprio; amplia RF-MAT |
 | **C10.4** | Quadro de horários | Previsto para a R2 |
@@ -255,6 +255,7 @@ Resultado do C1B.2 em 2026-12-18:
 | DT-17 | Rejeitar senhas vazadas (Have I Been Pwned com k-anonimato), se aprovado | A VALIDAR; Etapa 8 |
 | DT-18 | E-mail pelo SES escrito (C9.4): domínio, DKIM, DMARC, alarmes e envio pela API. Faltam aplicar e sair da sandbox | Primeiro ambiente AWS |
 | DT-19 | T-053: lista de acessos de suporte vigentes para o suporte da plataforma (falta endpoint) | C1C ou ciclo da plataforma |
+| DT-21 | **Rotina de notificações do sistema no sino**, pedida pelo Product Owner em 2026-12-27. O sino já abre o painel, mas só mostra comunicados não lidos. Falta a caixa de notificações por usuário (hoje `notify` só envia e-mail e push), a rotina que a alimenta e a marcação de lida. A VALIDAR: quais eventos avisam cada perfil | Ciclo próprio, depois do C10 |
 | DT-20 | Renovação concorrente do mesmo refresh em tarefas diferentes do `web` (ADR-0025): medir e, se preciso, lock no Redis | Após as métricas (DT-03) |
 
 ## A VALIDAR (infraestrutura)
