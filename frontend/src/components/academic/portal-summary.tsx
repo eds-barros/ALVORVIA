@@ -1,3 +1,4 @@
+import { CountUp } from "@/components/ui/count-up";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { absenceUsage, formatFinal, formatPct } from "@/lib/academic";
 import type { components } from "@/lib/api/schema";
@@ -20,7 +21,7 @@ export function PortalAcademicSummary({ current }: { current: Current }) {
             <span className="text-text text-sm">Ainda sem chamadas</span>
           ) : (
             <span className="text-text text-2xl font-semibold tabular-nums">
-              {formatPct(current.attendance_pct)}
+              <CountUp value={formatPct(current.attendance_pct)} />
             </span>
           )}
           {usage.pct >= WARN_PCT ? (
@@ -34,7 +35,11 @@ export function PortalAcademicSummary({ current }: { current: Current }) {
           {latest ? (
             <>
               <span className="text-2xl font-semibold tabular-nums">
-                {latest.grade === null ? latest.concept || "Parecer" : formatFinal(latest.grade)}
+                {latest.grade === null ? (
+                  latest.concept || "Parecer"
+                ) : (
+                  <CountUp value={formatFinal(latest.grade)} />
+                )}
               </span>
               <span className="text-text-muted text-sm">
                 {latest.subject_name}, {latest.stage_name}

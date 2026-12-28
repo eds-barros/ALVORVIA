@@ -1,4 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CountUp } from "@/components/ui/count-up";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { absenceUsage, formatHours, formatPct } from "@/lib/academic";
 import type { components } from "@/lib/api/schema";
@@ -17,7 +18,7 @@ export function PortalFrequencyCard({ item }: { item: components["schemas"]["Por
       <CardContent className="flex flex-col gap-4">
         <p className="flex flex-wrap items-center gap-2">
           <span className="text-3xl font-semibold tabular-nums">
-            {formatPct(item.attendance_pct)}
+            <CountUp value={formatPct(item.attendance_pct)} />
           </span>
           <span className="text-text-muted text-sm">
             de presença até agora (mínimo {formatPct(item.min_attendance_pct)})

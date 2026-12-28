@@ -5,6 +5,7 @@ import Link from "next/link";
 import { type ReactNode, useState } from "react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CountUp } from "@/components/ui/count-up";
 import type { components } from "@/lib/api/schema";
 import { BANDS, formatPercent, monthPoints, niceMax, share, shortMoney } from "@/lib/charts";
 import { formatMoney } from "@/lib/format";
@@ -95,7 +96,7 @@ export function PerformanceChart({ data }: { data: S["PerformanceChart"] }) {
             </svg>
             <p className="absolute inset-0 flex flex-col items-center justify-center">
               <span className="text-lg font-semibold tabular-nums">
-                {formatPercent(Number(data.average_pct))}
+                <CountUp value={formatPercent(Number(data.average_pct))} />
               </span>
               <span className="text-text-muted text-xs">Média geral</span>
             </p>
@@ -162,7 +163,9 @@ export function RevenueChart({ rows }: { rows: S["FinanceMonth"][] }) {
                   <Swatch color={s.color} />
                   {s.label} em {current.label}
                 </dt>
-                <dd className="text-lg font-bold tabular-nums">{formatMoney(current[s.key])}</dd>
+                <dd className="text-lg font-bold tabular-nums">
+                  <CountUp value={formatMoney(current[s.key])} />
+                </dd>
               </div>
             ))}
           </dl>
@@ -296,7 +299,9 @@ export function AttendanceChart({ data }: { data: S["AttendanceChart"] }) {
               />
             </svg>
             <p className="absolute inset-x-0 bottom-0 flex flex-col items-center">
-              <span className="text-2xl font-semibold tabular-nums">{formatPercent(pct)}</span>
+              <span className="text-2xl font-semibold tabular-nums">
+                <CountUp value={formatPercent(pct)} />
+              </span>
               <span className="text-text-muted text-xs">Frequência média</span>
             </p>
           </div>
@@ -304,7 +309,9 @@ export function AttendanceChart({ data }: { data: S["AttendanceChart"] }) {
             {totals.map((t) => (
               <div key={t.label}>
                 <dt className="text-text-muted text-xs">{t.label}</dt>
-                <dd className="font-bold tabular-nums">{hours(t.value)}</dd>
+                <dd className="font-bold tabular-nums">
+                  <CountUp value={hours(t.value)} />
+                </dd>
               </div>
             ))}
           </dl>

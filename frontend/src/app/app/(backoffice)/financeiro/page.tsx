@@ -6,6 +6,7 @@ import { InstallmentTable } from "@/components/finance/installment-table";
 import { PageHeader } from "@/components/layout/page-header";
 import { ExportButtons } from "@/components/reports/export-buttons";
 import { Button } from "@/components/ui/button";
+import { CountUp } from "@/components/ui/count-up";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { InlineAlert } from "@/components/ui/inline-alert";
@@ -42,7 +43,7 @@ function Total({ label, value, count }: { label: string; value: string; count: n
     <div className="border-border bg-surface rounded-md border px-4 py-3">
       <dt className="text-text-muted text-sm">{label}</dt>
       <dd className="text-xl font-semibold tabular-nums">
-        {formatMoney(value)}
+        <CountUp value={formatMoney(value)} />
         <span className="text-text-muted block text-xs font-normal">{count} parcela(s)</span>
       </dd>
     </div>

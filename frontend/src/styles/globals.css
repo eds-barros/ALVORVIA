@@ -264,6 +264,21 @@
         outline-offset: 2px;
     }
 
+    /* Número que conta do zero (CountUp): fica oculto até a contagem começar, para o
+       valor final não piscar antes. Se o JavaScript falhar, aparece em 4 s. */
+    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+        [data-count-up="pending"] {
+            opacity: 0;
+            animation: count-up-fallback 0s 4s forwards;
+        }
+    }
+
+    @keyframes count-up-fallback {
+        to {
+            opacity: 1;
+        }
+    }
+
     @media (prefers-reduced-motion: reduce) {
         *,
         *::before,

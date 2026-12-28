@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CountUp } from "@/components/ui/count-up";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { type Dashboard, relativeDay, UPCOMING_DAYS } from "@/lib/dashboard";
 import { formatDate } from "@/lib/format";
@@ -50,7 +51,7 @@ export function HomeDashboard({
               >
                 <span className="text-text-muted block text-sm">{kpi.label}</span>
                 <span className="text-text block py-1 text-xl font-normal tabular-nums sm:text-3xl">
-                  {kpi.value}
+                  <CountUp value={kpi.value} />
                 </span>
                 <span className="text-text-muted block text-xs">{kpi.hint}</span>
               </Link>

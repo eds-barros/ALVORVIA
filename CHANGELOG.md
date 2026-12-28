@@ -4,6 +4,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Alterado — painéis de números (2026-12-28)
+
+- Os números dos painéis contam do zero até o valor quando aparecem: Início e gráficos, Financeiro, Contas a pagar, Inadimplência, Rematrícula, Período letivo e, no portal, frequência e última nota. Quem usa "reduzir movimento" no aparelho vê o valor direto.
+
 ### Adicionado — ciclo C10.2 (2026-12-27)
 
 - Ocorrências (`/app/ocorrencias` e `/app/professor/ocorrencias`): registro pelo professor, análise pela Direção ou Orientação, medida, comunicação à família, arquivamento e cancelamento. ADR-0054.

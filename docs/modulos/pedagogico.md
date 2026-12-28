@@ -3,7 +3,7 @@
 App `apps.pedagogical`, no schema do tenant. Faz parte do módulo contratado `academic`.
 
 - Requisitos: RF-EAD-002; RF-POR-009 em parte (ocorrências; autorizações e reuniões seguem na R2).
-- Decisão: [ADR-0054](../adr/0054-ocorrencias-com-relato-interno-e-comunicacao-em-separado.md) (Proposto).
+- Decisão: [ADR-0054](../adr/0054-ocorrencias-com-relato-interno-e-comunicacao-em-separado.md) (Aceito).
 - Modelo de dados: [dados/modulos/pedagogical.md](../dados/modulos/pedagogical.md). Dicionário: [dados/dicionario/pedagogical.md](../dados/dicionario/pedagogical.md).
 
 ## 1. O que foi entregue

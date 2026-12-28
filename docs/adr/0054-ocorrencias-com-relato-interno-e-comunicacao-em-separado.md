@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito |
 | Data | 2026-12-27 |
 | Decisores | Arquitetura, Product Owner, Direção e Orientação da escola piloto |
 | Requisitos relacionados | RF-EAD-002, RF-POR-009 (em parte), RN-CAD-005; ADR-0007, ADR-0010, ADR-0044 |

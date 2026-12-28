@@ -137,7 +137,7 @@ Isso confirma a proposta do C1C: RF-CAD-013 e RF-CAD-015 entram no C2.1, no app 
 | Entrega | Escopo | Situação |
 |---|---|---|
 | **C10.1** | Contas a pagar, fornecedores e fluxo de caixa | RF-FIN-010, em parte; ADR-0052 — **Aprovado** ([financeiro.md](docs/modulos/financeiro.md#contas-a-pagar-e-fluxo-de-caixa-c101)) |
-| **C10.2** | Ocorrências disciplinares, com ciência do responsável | RF-EAD-002; ADR-0054 (proposto) — **Aguardando aprovação** ([pedagogico.md](docs/modulos/pedagogico.md)) |
+| **C10.2** | Ocorrências disciplinares, com ciência do responsável | RF-EAD-002; ADR-0054 — **Aprovado** em 2026-12-28 ([pedagogico.md](docs/modulos/pedagogico.md)) |
 | **C10.3** | Tela única de documentos pendentes | Sem requisito próprio; amplia RF-MAT |
 | **C10.4** | Quadro de horários | Previsto para a R2 |
 | **C10.5** | Estoque e vendas | RF-SUP-001; vendas sem requisito aprovado |

@@ -59,7 +59,7 @@ Ciclo de vida: **Proposto** → **Aceito** → (**Substituído por ADR-XXXX** | 
 | [0051](0051-deploy-manual-com-migracao-antes-e-volta-por-versao.md) | Publicar por acionamento manual, migrar antes e voltar republicando a versão anterior | Aceito | 2026-12-27 |
 | [0052](0052-contas-a-pagar-com-alcada-por-lancamento.md) | Registrar contas a pagar com alçada sobre o lançamento inteiro e pagamento por lançamento imutável | Aceito | 2026-12-27 |
 | [0053](0053-material-design-3-com-paleta-da-cor-da-escola.md) | Adotar o Material Design 3 nos componentes próprios, com a paleta gerada pela cor da escola | Aceito | 2026-12-27 |
-| [0054](0054-ocorrencias-com-relato-interno-e-comunicacao-em-separado.md) | Separar o relato interno da ocorrência do texto comunicado à família | Proposto | 2026-12-27 |
+| [0054](0054-ocorrencias-com-relato-interno-e-comunicacao-em-separado.md) | Separar o relato interno da ocorrência do texto comunicado à família | Aceito | 2026-12-27 |
 
 ## ADRs previstos
 

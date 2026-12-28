@@ -8,6 +8,7 @@ import {
 } from "@/components/institution/periods";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CountUp } from "@/components/ui/count-up";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { components } from "@/lib/api/schema";
@@ -110,7 +111,9 @@ export default async function PeriodPage({ params }: { params: Promise<{ id: str
               <dl className="grid gap-3 text-sm sm:grid-cols-2">
                 <div>
                   <dt className="text-text-muted">Dias letivos</dt>
-                  <dd className="text-lg font-semibold">{summary.school_days}</dd>
+                  <dd className="text-lg font-semibold tabular-nums">
+                    <CountUp value={summary.school_days} />
+                  </dd>
                 </div>
                 <div>
                   <dt className="text-text-muted">Mínimo exigido</dt>
@@ -118,7 +121,9 @@ export default async function PeriodPage({ params }: { params: Promise<{ id: str
                 </div>
                 <div>
                   <dt className="text-text-muted">Carga horária prevista</dt>
-                  <dd className="text-lg font-semibold">{hours(summary.expected_hours)} h</dd>
+                  <dd className="text-lg font-semibold tabular-nums">
+                    <CountUp value={`${hours(summary.expected_hours)} h`} />
+                  </dd>
                 </div>
                 <div>
                   <dt className="text-text-muted">Horas por dia</dt>

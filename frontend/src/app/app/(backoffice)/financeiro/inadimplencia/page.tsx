@@ -6,6 +6,7 @@ import { ReminderButton } from "@/components/finance/reminder-button";
 import { PageHeader } from "@/components/layout/page-header";
 import { ExportButtons } from "@/components/reports/export-buttons";
 import { Button } from "@/components/ui/button";
+import { CountUp } from "@/components/ui/count-up";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Input } from "@/components/ui/input";
@@ -40,7 +41,7 @@ function Figure({ label, value, hint }: { label: string; value: string; hint: st
     <div className="bg-surface px-4 py-3">
       <dt className="text-text-muted text-sm">{label}</dt>
       <dd className="text-xl font-semibold tabular-nums">
-        {value}
+        <CountUp value={value} />
         <span className="text-text-muted block text-xs font-normal">{hint}</span>
       </dd>
     </div>

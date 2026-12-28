@@ -8,6 +8,7 @@ import {
 } from "@/components/enrollment/re-enrollment-campaign";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent } from "@/components/ui/card";
+import { CountUp } from "@/components/ui/count-up";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Select } from "@/components/ui/select";
@@ -75,7 +76,9 @@ export default async function CampaignPage({
               {totals.map((t) => (
                 <div key={t.label}>
                   <dt className="text-text-muted text-xs">{t.label}</dt>
-                  <dd className="text-2xl font-semibold tabular-nums">{t.value}</dd>
+                  <dd className="text-2xl font-semibold tabular-nums">
+                    <CountUp value={t.value} />
+                  </dd>
                 </div>
               ))}
             </dl>
