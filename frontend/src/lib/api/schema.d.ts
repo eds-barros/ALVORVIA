@@ -2293,6 +2293,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/enrollment/pending-documents/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description O que falta entregar, conferir, reenviar ou renovar, nas unidades do perfil. */
+        get: operations["enrollment_pending_documents_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/enrollment/portal/re-enrollments/": {
         parameters: {
             query?: never;
@@ -8598,6 +8615,49 @@ export interface components {
         PaymentReversal: {
             reason: string;
         };
+        PendingDocument: {
+            kind: string;
+            kind_label: string;
+            holder: components["schemas"]["DocumentHolderEnum"];
+            /** Format: uuid */
+            person_id: string;
+            person_name: string;
+            status: components["schemas"]["PendingDocumentStatusEnum"];
+        };
+        PendingDocumentKind: {
+            value: string;
+            label: string;
+        };
+        /**
+         * @description * `missing` - missing
+         *     * `pending` - pending
+         *     * `rejected` - rejected
+         *     * `expired` - expired
+         * @enum {string}
+         */
+        PendingDocumentStatusEnum: "missing" | "pending" | "rejected" | "expired";
+        PendingDocumentsPage: {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components["schemas"]["PendingDocumentsRow"][];
+            totals: components["schemas"]["PendingTotals"];
+            kinds: components["schemas"]["PendingDocumentKind"][];
+        };
+        PendingDocumentsRow: {
+            /** Format: uuid */
+            enrollment_id: string;
+            student_name: string;
+            registration_number: string;
+            unit_name: string;
+            class_group_name: string;
+            enrollment_status: components["schemas"]["EnrollmentStatusEnum"];
+            /** @description A pendência impede efetivar a matrícula (RN-MAT-006) */
+            blocks_confirmation: boolean;
+            documents: components["schemas"]["PendingDocument"][];
+        };
         /** @description Matrícula ativa sem parcelas. ``has_plan``: já dá para gerar. */
         PendingEnrollment: {
             /** Format: uuid */
@@ -8616,6 +8676,13 @@ export interface components {
             ready_total: number;
             can_manage: boolean;
             items: components["schemas"]["PendingEnrollment"][];
+        };
+        PendingTotals: {
+            missing: number;
+            /** @description Entregues, à espera da conferência da Secretaria */
+            pending: number;
+            rejected: number;
+            expired: number;
         };
         PerformanceChart: {
             /**
@@ -15263,6 +15330,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Movement"];
+                };
+            };
+        };
+    };
+    enrollment_pending_documents_list: {
+        parameters: {
+            query?: {
+                kind?: "birth_certificate" | "cpf" | "proof_of_address" | "rg" | "school_transcript" | "vaccination_card";
+                page?: number;
+                /** @description Padrão 25, máximo 100 */
+                page_size?: number;
+                /** @description Nome ou RA do aluno */
+                q?: string;
+                situation?: "expired" | "missing" | "pending" | "rejected";
+                /** @description Situação da matrícula */
+                status?: "active" | "pending";
+                unit_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingDocumentsPage"];
                 };
             };
         };

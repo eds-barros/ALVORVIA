@@ -41,6 +41,7 @@ A escola pode criar perfis próprios. Cada acesso pode valer para todas as unida
 
 - Controle de vagas por turma, com reserva enquanto a matrícula está pendente.
 - Documentos exigidos e contrato com o texto da própria escola.
+- Lista única dos documentos que faltam, venceram ou esperam conferência.
 - Pré-matrícula em página pública e rematrícula pelo portal.
 - Transferência, trancamento, reingresso e cancelamento, com declaração em PDF.
 

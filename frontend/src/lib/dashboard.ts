@@ -1,5 +1,6 @@
 import type { StatusTone } from "@/components/ui/status-badge";
 import type { components } from "@/lib/api/schema";
+import { PENDING_DOCUMENTS } from "@/lib/enrollment";
 import { formatDate, formatMoney } from "@/lib/format";
 
 type S = components["schemas"];
@@ -80,6 +81,8 @@ export interface DashboardInput {
   privacyRequests?: { running: number; overdue: number; next_due_date: string | null } | null;
   /** Ocorrências em análise e comunicadas sem ciência da família. */
   occurrences?: S["OccurrenceSummary"] | null;
+  /** Documentos entregues que a Secretaria ainda não conferiu. */
+  documentsToReview?: number | null;
   /** Alterações cadastrais pedidas no portal. */
   personChanges?: { pending: number; oldest_at: string | null } | null;
 }
@@ -364,6 +367,17 @@ export function buildDashboard(input: DashboardInput): Dashboard {
       detail: "As vagas estão reservadas; confira os dados e efetive ou cancele.",
       href: "/app/matriculas?status=pending",
       cta: "Ver matrículas",
+    });
+  }
+
+  if (input.documentsToReview) {
+    actions.push({
+      key: "documents-review",
+      tone: "warning",
+      title: plural(input.documentsToReview, "documento a conferir", "documentos a conferir"),
+      detail: "A família já entregou. Confira ou recuse com o motivo.",
+      href: `${PENDING_DOCUMENTS}?situation=pending`,
+      cta: "Conferir",
     });
   }
 

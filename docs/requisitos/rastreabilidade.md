@@ -493,3 +493,16 @@ Conciliação bancária, centros de custo, orçamento e DRE seguem na R2.
 | Telas | `/app/ocorrencias`, `/app/professor/ocorrencias`, `/portal/ocorrencias`, `/app` | `frontend/src/components/__tests__/occurrences.test.tsx`; `e2e/aparencia.spec.ts` |
 
 Autorizações e agendamento de reuniões (RF-POR-009) seguem na R2.
+
+## 37. Documentos pendentes (ciclo C10.3)
+
+Sem requisito próprio: amplia a conferência do RF-MAT-006.
+
+| Item | Implementação | Testes (`apps/enrollment/tests/test_pending_documents_api.py`) |
+|---|---|---|
+| Situação de hoje nas matrículas pendentes e ativas (ADR-0055) | `pending_documents.py` | `::test_lista_pendentes_e_ativas_com_a_situacao_de_hoje` |
+| Filtros, páginas e totais | `api/pending_views.py` | `::test_filtros_mantem_os_totais_e_recusam_opcao_invalida`, `::test_documento_em_duas_matriculas_conta_uma_vez` |
+| RN-MAT-006 (dispensa e parâmetro) | `pending_documents.py` | `::test_dispensa_encerramento_e_parametro` |
+| Escopo da unidade e permissão | `api/pending_views.py` | `::test_escopo_por_unidade_e_permissao`; `config/tests/test_security_sweep.py` |
+| Desempenho | consultas em lote | `::test_consultas_nao_crescem_com_a_lista` |
+| Telas | `/app/matriculas/documentos`, `/app` | `frontend/src/components/__tests__/pending-documents.test.tsx`; `e2e/aparencia.spec.ts` |

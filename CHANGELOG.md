@@ -4,6 +4,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C10.3 (2026-12-28)
+
+- Documentos pendentes (`/app/matriculas/documentos`): o que falta entregar, conferir, reenviar ou renovar em todas as matrículas pendentes e ativas, com totais e filtros. ADR-0055.
+- Início: documentos entregues à espera de conferência.
+- O link da lista abre a pessoa direto na aba Documentos.
+
 ### Alterado — painéis de números (2026-12-28)
 
 - Os números dos painéis contam do zero até o valor quando aparecem: Início e gráficos, Financeiro, Contas a pagar, Inadimplência, Rematrícula, Período letivo e, no portal, frequência e última nota. Quem usa "reduzir movimento" no aparelho vê o valor direto.

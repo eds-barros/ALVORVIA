@@ -122,6 +122,8 @@ O superusuário do Django (`is_superuser`) recebe todas as permissões da plataf
 
 **Acadêmico (`academic`, C5.1):** o professor escreve só nas turmas em que está alocado na data da aula e até o prazo da etapa; a permissão sozinha não basta. A Direção corrige em exceção, com justificativa auditada. Secretaria e Orientação consultam, sem ver o motivo das faltas justificadas. O Administrador tem as três permissões porque a RN-IAM-006 só deixa conceder o que se possui; sem alocação ele não lança, e corrigir exige a mesma justificativa da Direção. No portal, a autorização é o vínculo vigente com o aluno. Exige o módulo `academic` contratado. Distribuição **A VALIDAR**.
 
+**Matrícula (`enrollment`, C10.3):** a lista de documentos pendentes usa `enrollment.enrollment.view`; a Orientação também consulta. Abrir ou conferir o documento segue exigindo `people.identity.view` e `people.person.manage`. Distribuição **A VALIDAR**.
+
 **Matrícula (`enrollment`, C4.4):** as movimentações usam `enrollment.enrollment.manage`. Transferir entre unidades exige a permissão nas duas; turma lotada exige `enrollment.capacity.override` na unidade de destino. Orientação consulta. Distribuição **A VALIDAR**.
 
 **Matrícula (`enrollment`, C4.3):** a fila de pré-matrículas e a campanha de rematrícula usam as permissões que já existem: `enrollment.enrollment.manage` para analisar, converter, recusar e abrir campanha. A página pública não tem sessão: exige protocolo e código e tem limite por IP. No portal, a autorização é o vínculo vigente de responsável financeiro, e não uma permissão. Distribuição **A VALIDAR**.

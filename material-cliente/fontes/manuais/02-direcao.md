@@ -13,6 +13,7 @@ O **Início** reúne o que depende de você:
 | Alunos perto do limite de faltas | **Ver alunos** e procurar a família |
 | Comunicado com confirmação baixa | **Ver destinatários** e reforçar o aviso |
 | Matrículas pendentes de efetivação | **Ver matrículas** e conferir o que falta |
+| Documentos a conferir | **Conferir**, ou falar com a Secretaria |
 | Aulas sem chamada | **Ver diários** e falar com o professor |
 | Desconto aguardando aprovação | **Decidir** |
 | Conta aguardando aprovação | **Decidir** |

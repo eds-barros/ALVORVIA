@@ -51,6 +51,25 @@ Ao efetivar, o aluno entra nos diários da turma e as parcelas são geradas, se 
 
 > A assinatura eletrônica depende de um provedor contratado e configurado. Enquanto isso, use o contrato em papel.
 
+## Acompanhar os documentos pendentes
+
+**Secretaria > Documentos** reúne o que falta em todas as matrículas pendentes e ativas.
+
+| Situação | O que fazer |
+|---|---|
+| Aguardando conferência | A família entregou. Abra e confira |
+| Não entregue | Peça à família |
+| Rejeitado | Peça outro arquivo ou foto |
+| Vencido | Peça o documento atualizado |
+
+1. Filtre por aluno, unidade, documento ou situação.
+2. Toque no nome do documento. O cadastro da pessoa abre na aba **Documentos**.
+3. Envie ou confira o arquivo. Ele sai da lista assim que for conferido.
+
+**Impede efetivar** aparece nas matrículas pendentes. Nas ativas, a pendência não suspende o aluno: serve para você cobrar.
+
+> Quando a Direção passa a exigir um documento novo, ele aparece como pendente para todos os alunos do curso.
+
 ## Atender as pré-matrículas da internet
 
 A página pública de pré-matrícula é ligada por unidade, em **Parâmetros**.

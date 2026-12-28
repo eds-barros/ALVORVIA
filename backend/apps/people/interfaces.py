@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
 from enum import StrEnum
 from typing import Any
 
-from django.db.models import Q, QuerySet
+from django.db.models import Case, IntegerField, Max, Q, QuerySet, TextField, Value, When
+from django.db.models.functions import Cast
 
 from apps.documents.interfaces import UploadedFile
 from apps.people import services
@@ -225,6 +227,19 @@ def student_infos(student_ids: Any) -> dict[uuid.UUID, StudentInfo]:
     return {s.id: _student_info(s) for s in qs}
 
 
+def student_person_names(students: QuerySet[Any]) -> dict[str, tuple[str, str]]:
+    """Pessoa e nome de exibição por aluno, para listas longas.
+
+    ``students`` é uma subconsulta de ids. Os ids saem como texto: em milhares de linhas, criar
+    e comparar ``UUID`` custa mais que a própria consulta.
+    """
+    rows = Student.objects.filter(id__in=students).annotate(
+        key=Cast("id", TextField()), person_key=Cast("person_id", TextField())
+    )
+    columns = ("key", "person_key", "person__social_name", "person__full_name")
+    return {key: (person, social or full) for key, person, social, full in rows.values_list(*columns)}
+
+
 def search_students(query: str, unit_ids: list[uuid.UUID] | None, limit: int = 20) -> list[StudentInfo]:
     """Alunos por nome, nome social ou RA (opcionalmente restritos às unidades)."""
     qs = Student.objects.select_related("person")
@@ -415,16 +430,45 @@ def document_situations(
 ) -> dict[tuple[uuid.UUID, str], tuple[DocumentSituation, uuid.UUID | None]]:
     """Melhor situação de cada (pessoa, tipo de documento) e o documento correspondente."""
     best: dict[tuple[uuid.UUID, str], tuple[DocumentSituation, uuid.UUID | None]] = {}
-    for item in PersonDocument.objects.filter(person_id__in=list(person_ids)).order_by("-created_at"):
-        if item.expires_on is not None and item.expires_on < on:
+    items = PersonDocument.objects.filter(person_id__in=list(person_ids))
+    columns = ("id", "person_id", "kind", "status", "expires_on")
+    for item_id, person_id, kind, status, expires_on in items.order_by("-created_at").values_list(*columns):
+        if expires_on is not None and expires_on < on:
             situation = DocumentSituation.EXPIRED
         else:
-            situation = DocumentSituation(item.status)
-        key = (item.person_id, item.kind)
+            situation = DocumentSituation(status)
+        key = (person_id, kind)
         current = best.get(key)
         if current is None or _SITUATION_RANK[situation] > _SITUATION_RANK[current[0]]:
-            best[key] = (situation, item.id)
+            best[key] = (situation, item_id)
     return best
+
+
+def best_situations(
+    students: QuerySet[Any], persons: QuerySet[Any], kinds: Iterable[str], on: date
+) -> dict[str, dict[str, DocumentSituation]]:
+    """O mesmo que ``document_situations``, somado no banco: por tipo e pessoa (id em texto).
+
+    ``students`` e ``persons`` são subconsultas de ids. Quem não tem o documento não aparece.
+    """
+    rank = Case(
+        When(expires_on__lt=on, then=Value(_SITUATION_RANK[DocumentSituation.EXPIRED])),
+        *(When(status=s.value, then=Value(_SITUATION_RANK[DocumentSituation(s.value)])) for s in PersonDocument.Status),
+        output_field=IntegerField(),
+    )
+    holders = Q(person_id__in=Student.objects.filter(id__in=students).values("person_id")) | Q(person_id__in=persons)
+    rows = (
+        PersonDocument.objects.filter(holders, kind__in=list(kinds))
+        .annotate(person_key=Cast("person_id", TextField()))
+        .values("kind", "person_key")
+        .annotate(best=Max(rank))
+        .values_list("kind", "person_key", "best")
+    )
+    by_rank = {rank: situation for situation, rank in _SITUATION_RANK.items()}
+    found: dict[str, dict[str, DocumentSituation]] = {}
+    for kind, person, best in rows:
+        found.setdefault(kind, {})[person] = by_rank[best]
+    return found
 
 
 @dataclass(frozen=True, slots=True)

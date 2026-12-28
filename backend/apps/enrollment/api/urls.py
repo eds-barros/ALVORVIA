@@ -4,6 +4,7 @@ from django.urls import path
 
 from apps.enrollment.api import movement_views as moves
 from apps.enrollment.api import online_views as online
+from apps.enrollment.api import pending_views as pending
 from apps.enrollment.api import report_views as reports
 from apps.enrollment.api import views
 
@@ -34,6 +35,7 @@ urlpatterns = [
     path("contracts/<uuid:contract_id>/cancel/", views.ContractCancelView.as_view(), name="contract-cancel"),
     path("contracts/<uuid:contract_id>/download/", views.ContractDownloadView.as_view(), name="contract-download"),
     path("contracts/<uuid:contract_id>/simulate/", views.ContractSimulateView.as_view(), name="contract-simulate"),
+    path("pending-documents/", pending.PendingDocumentsView.as_view(), name="pending-documents"),
     path("document-requirements/", views.DocumentRequirementsView.as_view(), name="document-requirements"),
     path(
         "document-requirements/<uuid:requirement_id>/",

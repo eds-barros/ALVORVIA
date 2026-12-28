@@ -138,7 +138,7 @@ Isso confirma a proposta do C1C: RF-CAD-013 e RF-CAD-015 entram no C2.1, no app 
 |---|---|---|
 | **C10.1** | Contas a pagar, fornecedores e fluxo de caixa | RF-FIN-010, em parte; ADR-0052 — **Aprovado** ([financeiro.md](docs/modulos/financeiro.md#contas-a-pagar-e-fluxo-de-caixa-c101)) |
 | **C10.2** | Ocorrências disciplinares, com ciência do responsável | RF-EAD-002; ADR-0054 — **Aprovado** em 2026-12-28 ([pedagogico.md](docs/modulos/pedagogico.md)) |
-| **C10.3** | Tela única de documentos pendentes | Sem requisito próprio; amplia RF-MAT |
+| **C10.3** | Tela única de documentos pendentes | Sem requisito próprio; amplia RF-MAT-006; ADR-0055 (proposto) — **Aguardando aprovação** ([matricula.md](docs/modulos/matricula.md#12-documentos-pendentes-c103)) |
 | **C10.4** | Quadro de horários | Previsto para a R2 |
 | **C10.5** | Estoque e vendas | RF-SUP-001; vendas sem requisito aprovado |
 | **C10.6** | Férias e afastamentos | RF-RH-003, sem ponto |
@@ -146,6 +146,8 @@ Isso confirma a proposta do C1C: RF-CAD-013 e RF-CAD-015 entram no C2.1, no app 
 A VALIDAR da C10.1: limite de R$ 1.000 sem aprovação (Direção); quem lança, aprova e consulta (Product Owner); Financeiro de uma só unidade alterar fornecedores e categorias da escola inteira (Product Owner); retenção de tributos e guarda de comprovantes (Contabilidade); dados do fornecedor pessoa física (DPO).
 
 A VALIDAR da C10.2: prazo de ciência de 3 dias, medidas e quem pode aplicá-las (regimento; Direção e Jurídico); Supervisão, Secretaria e responsável pedagógico que não é o legal sem acesso, e uso dentro do módulo acadêmico (Product Owner); aluno menor não ver as próprias ocorrências (Direção); prazo de guarda e eliminação (DPO e Jurídico).
+
+A VALIDAR da C10.3: cobrar documentos de matrículas já ativas, inclusive as importadas (Product Owner e Secretaria); consulta pela Orientação (Product Owner); o que a escola pode fazer quando a família não entrega (Jurídico).
 
 **Material Design 3 (ADR-0053, aceito):** aplicado a toda a aplicação em 2026-12-27, a pedido do Product Owner, inclusive nas telas de acesso, que ele havia pedido para refazer — **aprovado em 2026-12-27**. As imagens dos manuais e da apresentação ainda mostram o visual anterior; refazer uma única vez, ao fim do C10.
 

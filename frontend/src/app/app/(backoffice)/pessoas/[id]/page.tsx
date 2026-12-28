@@ -20,7 +20,7 @@ import type { components } from "@/lib/api/schema";
 import { formatDate } from "@/lib/format";
 import { ageOn, ROLE_LABELS } from "@/lib/people";
 import { serverApiGet } from "@/lib/server/api";
-import { isUuid } from "@/lib/server/params";
+import { isUuid, param, type SearchParams } from "@/lib/server/params";
 import { getTenantAccess, loadOrRedirect, requirePermission } from "@/lib/server/session";
 
 export const metadata: Metadata = { title: "Pessoa" };
@@ -33,8 +33,14 @@ async function optional<T>(path: string, fallback: T): Promise<T> {
 }
 
 /** Ficha da pessoa, com uma aba por assunto e papéis acumulados (RN-CAD-008). */
-export default async function PersonPage({ params }: { params: Promise<{ id: string }> }) {
-  const [{ id }, access] = await Promise.all([params, getTenantAccess()]);
+export default async function PersonPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<SearchParams>;
+}) {
+  const [{ id }, query, access] = await Promise.all([params, searchParams, getTenantAccess()]);
   requirePermission(access, "people.person.view");
   if (!isUuid(id)) notFound();
   const can = (code: string) => access.permissions.includes(code);
@@ -42,6 +48,8 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   const canHealth = can("people.health.view");
   const canHealthManage = can("people.health.manage");
   const canDocuments = can("people.identity.view") || canHealth;
+  // Endereço usado pela tela de documentos pendentes.
+  const openDocuments = canDocuments && param(query, "aba", 20) === "documentos";
 
   const person = await loadOrRedirect<S["PersonDetail"]>(`people/${id}/`);
   const student = person.student;
@@ -118,7 +126,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
         ) : null}
       </div>
 
-      <Tabs defaultValue="dados">
+      <Tabs defaultValue={openDocuments ? "documentos" : "dados"}>
         <TabsList aria-label="Seções da ficha" className="flex-wrap overflow-visible">
           <TabsTrigger value="dados">Dados pessoais</TabsTrigger>
           <TabsTrigger value="contatos">Contatos e endereços</TabsTrigger>

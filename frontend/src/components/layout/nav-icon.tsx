@@ -6,6 +6,7 @@ import {
   CalendarRange,
   DoorOpen,
   FileChartColumn,
+  FileCheck2,
   Fingerprint,
   FileUp,
   ClipboardList,
@@ -61,6 +62,7 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   privacy: Fingerprint,
   report: FileChartColumn,
   occurrence: MessageSquareWarning,
+  documentCheck: FileCheck2,
 };
 
 export function NavIcon({ name, className }: { name: NavIconName; className?: string }) {

@@ -19,7 +19,14 @@ const PAGES: [Role | null, string[]][] = [
   ],
   [
     "secretary0",
-    ["/app/pessoas", "/app/matriculas", "/app/matriculas/nova", "/app/turmas", "/app/comunicacao"],
+    [
+      "/app/pessoas",
+      "/app/matriculas",
+      "/app/matriculas/nova",
+      "/app/matriculas/documentos",
+      "/app/turmas",
+      "/app/comunicacao",
+    ],
   ],
   [
     "finance0",

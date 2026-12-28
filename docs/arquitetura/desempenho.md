@@ -65,6 +65,7 @@ Tempo p95 em milissegundos, no computador de desenvolvimento, com o mesmo banco.
 | Lista de alunos em Excel | 438 ms | Gera um arquivo com 1.500 alunos. Aceitável pelo mesmo motivo |
 | Fechamento de etapa | 318 ms | No limite: de 284 a 498 ms em seis rodadas, com mediana perto de 260 ms |
 | Inadimplência em Excel | 309 ms | No limite: de 274 a 324 ms em seis rodadas |
+| Documentos pendentes (C10.3) | 343 a 387 ms | No limite: mediana de 267 a 319 ms, medida no serviço com 4.500 matrículas, todas com pendência e cinco exigências. No porte do piloto, o volume é um terço disso |
 
 O primeiro cálculo dos gráficos acadêmicos soma a chamada do ano inteiro (3,6 milhões de linhas na base de medição). Por isso o resultado fica guardado por 15 minutos, por conjunto de unidades, e a página mostra o restante do Início sem esperar por ele.
 

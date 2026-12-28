@@ -67,6 +67,7 @@ export default async function BackofficeHomePage() {
     events,
     pendingEnrollments,
     preEnrollments,
+    documents,
     academic,
     unbilled,
     discountRequests,
@@ -111,6 +112,14 @@ export default async function BackofficeHomePage() {
     load<{ count: number }>(
       has("enrollment") && can("enrollment.enrollment.manage"),
       { label: "pré-matrículas", path: "enrollment/pre-enrollments/?status=submitted&page_size=1" },
+      failed,
+    ),
+    load<{ totals: { pending: number } }>(
+      has("enrollment") &&
+        can("enrollment.enrollment.view") &&
+        can("people.person.manage") &&
+        can("people.identity.view"),
+      { label: "documentos a conferir", path: "enrollment/pending-documents/?page_size=1" },
       failed,
     ),
     load<NonNullable<DashboardInput["academic"]>>(
@@ -182,6 +191,7 @@ export default async function BackofficeHomePage() {
     events,
     pendingEnrollments,
     preEnrollments: preEnrollments?.count,
+    documentsToReview: documents?.totals.pending,
     academic,
     unbilled,
     discountRequests,

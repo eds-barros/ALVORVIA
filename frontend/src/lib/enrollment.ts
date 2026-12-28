@@ -42,6 +42,11 @@ const CONTRACT: Record<string, StatusLabel> = {
   cancelled: { label: "Cancelado", tone: "neutral" },
 };
 
+export const PENDING_DOCUMENTS = "/app/matriculas/documentos";
+
+/** Situações que ainda pedem ação da família ou da Secretaria, na ordem da tela. */
+export const OPEN_DOCUMENT_STATUSES = ["pending", "missing", "rejected", "expired"] as const;
+
 /** Situação de um documento exigido (RN-MAT-006). */
 export const documentStatus = (value: string): StatusLabel =>
   DOCUMENT[value] ?? { label: value, tone: "neutral" };

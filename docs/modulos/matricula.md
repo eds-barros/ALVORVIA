@@ -262,3 +262,22 @@ sequenceDiagram
 Telas: **Registrar movimentação** e histórico em `/app/matriculas/{id}`; lista em `/app/matriculas/movimentacoes` (T-125).
 
 Limitações: o histórico escolar é do C5; não há pedido de movimentação pelo portal nem aviso à família; aulas e notas lançadas depois de uma data retroativa serão tratadas no C5.
+
+## 12. Documentos pendentes (C10.3)
+
+Tela `/app/matriculas/documentos`, no menu **Secretaria > Documentos**. Decisão: [ADR-0055](../adr/0055-pendencias-de-documentos-pelo-cadastro-de-hoje.md).
+
+| Regra | Comportamento |
+|---|---|
+| Quem entra | Matrículas pendentes e ativas de períodos não encerrados, nas unidades do perfil. |
+| O que conta | Exigência em vigor sem documento conferido e válido no cadastro, e sem dispensa naquela matrícula. |
+| Situações | Aguardando conferência, não entregue, rejeitado e vencido. |
+| Ordem | Primeiro as pendentes de efetivação; depois, por nome. |
+| Totais | Documentos distintos nas quatro situações. Seguem os filtros, menos o de situação. |
+| Efeito | Nenhum sobre a matrícula ativa. "Impede efetivar" aparece só na pendente, se a unidade exigir documentos. |
+
+`GET /api/v1/enrollment/pending-documents/`, permissão `enrollment.enrollment.view`. Filtros: `unit_id`, `q`, `kind`, `situation` e `status`. A resposta tem páginas, `totals` e `kinds`.
+
+O Início mostra os documentos a conferir para quem altera cadastros e vê documentos de identificação.
+
+Limitações: não avisa a família, não exporta a lista e não mostra o que está perto de vencer. O aviso automático depende da rotina de notificações (DT-21).

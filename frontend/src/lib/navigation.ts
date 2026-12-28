@@ -39,7 +39,8 @@ export type NavIcon =
   | "clock"
   | "privacy"
   | "report"
-  | "occurrence";
+  | "occurrence"
+  | "documentCheck";
 
 export interface NavItem {
   id: string;
@@ -142,6 +143,15 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     label: "Matrículas",
     href: "/app/matriculas",
     icon: "clipboard",
+    group: "Secretaria",
+    module: "enrollment",
+    permission: "enrollment.enrollment.view",
+  },
+  {
+    id: "pendingDocuments",
+    label: "Documentos",
+    href: "/app/matriculas/documentos",
+    icon: "documentCheck",
     group: "Secretaria",
     module: "enrollment",
     permission: "enrollment.enrollment.view",
