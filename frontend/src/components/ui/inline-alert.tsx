@@ -6,10 +6,10 @@ import { cn } from "@/lib/utils";
 export type AlertTone = "info" | "success" | "warning" | "danger";
 
 const STYLES: Record<AlertTone, { className: string; Icon: typeof Info }> = {
-  info: { className: "border-info/40 bg-info-surface text-info", Icon: Info },
-  success: { className: "border-success/40 bg-success-surface text-success", Icon: CheckCircle2 },
-  warning: { className: "border-warning/40 bg-warning-surface text-warning", Icon: AlertTriangle },
-  danger: { className: "border-danger/40 bg-danger-surface text-danger", Icon: XCircle },
+  info: { className: "bg-info-surface text-info", Icon: Info },
+  success: { className: "bg-success-surface text-success", Icon: CheckCircle2 },
+  warning: { className: "bg-warning-surface text-warning", Icon: AlertTriangle },
+  danger: { className: "bg-danger-surface text-danger", Icon: XCircle },
 };
 
 export interface InlineAlertProps {
@@ -30,7 +30,7 @@ export function InlineAlert({ tone, title, children, action, className }: Inline
   return (
     <div
       role={tone === "danger" ? "alert" : "status"}
-      className={cn("flex gap-3 rounded-md border p-4", toneClass, className)}
+      className={cn("flex gap-3 rounded-md p-4", toneClass, className)}
     >
       <Icon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
       <div className="flex flex-1 flex-col gap-1">

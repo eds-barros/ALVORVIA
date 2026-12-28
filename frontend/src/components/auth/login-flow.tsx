@@ -93,7 +93,7 @@ export function LoginFlow({
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{TITLES[step.name]}</h1>
+      <h1 className="text-xl font-normal">{TITLES[step.name]}</h1>
       {notice ? (
         <InlineAlert tone="warning" title="Entre novamente">
           {notice}

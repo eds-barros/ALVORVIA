@@ -16,12 +16,12 @@ export function EmptyState({ icon: Icon, title, description, action, className }
   return (
     <div
       className={cn(
-        "border-border flex flex-col items-center gap-3 rounded-lg border border-dashed px-6 py-12 text-center",
+        "bg-surface-low flex flex-col items-center gap-3 rounded-lg px-6 py-12 text-center",
         className,
       )}
     >
       {Icon ? <Icon className="text-text-muted size-10" aria-hidden="true" /> : null}
-      <h2 className="text-text text-lg font-semibold">{title}</h2>
+      <h2 className="text-text text-lg font-normal">{title}</h2>
       <p className="text-text-muted max-w-prose text-sm">{description}</p>
       {action ? <div className="mt-2">{action}</div> : null}
     </div>

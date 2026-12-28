@@ -35,7 +35,10 @@ export function ThemeToggle({ className }: { className?: string }) {
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
         aria-label={`Tema: ${current.label}`}
-        className={cn("inline-flex rounded-md p-2 hover:bg-black/10", className)}
+        className={cn(
+          "state-layer inline-flex size-10 items-center justify-center rounded-full",
+          className,
+        )}
       >
         <CurrentIcon className="size-5" aria-hidden="true" />
       </DropdownMenu.Trigger>
@@ -43,7 +46,7 @@ export function ThemeToggle({ className }: { className?: string }) {
         <DropdownMenu.Content
           align="end"
           sideOffset={4}
-          className="border-border bg-surface shadow-2 z-50 min-w-52 rounded-md border p-1"
+          className="bg-surface-container shadow-2 z-50 min-w-52 rounded-sm py-2"
         >
           <DropdownMenu.Label className="text-text-muted px-3 py-1.5 text-xs font-medium">
             Tema
@@ -56,12 +59,12 @@ export function ThemeToggle({ className }: { className?: string }) {
               <DropdownMenu.RadioItem
                 key={value}
                 value={value}
-                className="text-text data-[highlighted]:bg-surface-muted flex h-10 cursor-pointer items-center gap-2 rounded-sm px-3 text-sm outline-none"
+                className="text-text data-[highlighted]:bg-surface-highest flex h-12 cursor-pointer items-center gap-3 px-4 text-sm outline-none"
               >
-                <Icon className="size-4" aria-hidden="true" />
+                <Icon className="size-5" aria-hidden="true" />
                 <span className="flex-1">{label}</span>
                 <DropdownMenu.ItemIndicator>
-                  <Check className="size-4" aria-hidden="true" />
+                  <Check className="size-5" aria-hidden="true" />
                 </DropdownMenu.ItemIndicator>
               </DropdownMenu.RadioItem>
             ))}

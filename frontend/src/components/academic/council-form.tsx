@@ -21,7 +21,7 @@ import { useAction } from "@/lib/client/use-action";
 
 type Choice = "" | "approve" | "keep";
 const TEXTAREA =
-  "border-border bg-surface text-text placeholder:text-text-muted w-full rounded-md border px-3 py-2 text-sm";
+  "border-outline bg-transparent text-text placeholder:text-text-muted w-full rounded-lg border px-4 py-2.5 text-sm";
 
 /** Conselho de classe da turma: participantes, registro e deliberações (T-141, RF-ACA-008). */
 export function CouncilForm({ data, today }: { data: ClassResult; today: string }) {

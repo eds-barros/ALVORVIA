@@ -34,25 +34,22 @@ export function HomeDashboard({
   return (
     <div className="flex flex-col gap-6">
       {kpis.length > 0 && (
-        <ul
-          aria-label="Indicadores"
-          className="border-border bg-border flex flex-wrap gap-px overflow-hidden rounded-lg border"
-        >
+        <ul aria-label="Indicadores" className="flex flex-wrap gap-3">
           {kpis.map((kpi) => (
             <li
               key={kpi.key}
               // Cresce para a última linha não deixar um vão na grade.
               className={cn(
-                "bg-surface grow max-sm:basis-2/5",
+                "bg-surface-low grow overflow-hidden rounded-lg max-sm:basis-2/5",
                 kpis.length > 4 ? "sm:basis-60 min-[112.5rem]:basis-52" : "sm:basis-44",
               )}
             >
               <Link
                 href={kpi.href}
-                className="hover:bg-surface-muted block h-full p-4 transition-colors focus-visible:-outline-offset-2 sm:p-5"
+                className="state-layer block h-full rounded-lg p-4 focus-visible:-outline-offset-2 sm:p-5"
               >
                 <span className="text-text-muted block text-sm">{kpi.label}</span>
-                <span className="text-text font-display block py-1 text-xl font-semibold tabular-nums sm:text-3xl">
+                <span className="text-text block py-1 text-xl font-normal tabular-nums sm:text-3xl">
                   {kpi.value}
                 </span>
                 <span className="text-text-muted block text-xs">{kpi.hint}</span>

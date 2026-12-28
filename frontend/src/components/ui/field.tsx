@@ -45,7 +45,7 @@ export function Field({
   if (!optional) control["aria-required"] = true;
 
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
+    <div className={cn("focus-within:[&>label]:text-link flex flex-col gap-1.5", className)}>
       <Label htmlFor={id}>
         {label}
         {optional ? <span className="text-text-muted font-normal"> (opcional)</span> : null}

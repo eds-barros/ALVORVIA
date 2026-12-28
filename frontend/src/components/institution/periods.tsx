@@ -341,7 +341,7 @@ export function PeriodStatusActions({ periodId, status, canReopen }: PeriodStatu
                     onChange={(e) => setReason(e.target.value)}
                     maxLength={500}
                     rows={3}
-                    className="border-text-muted/75 bg-surface text-text aria-[invalid=true]:border-danger w-full rounded-md border px-3 py-2 text-base"
+                    className="border-outline text-text aria-[invalid=true]:border-danger w-full rounded-lg border bg-transparent px-4 py-2.5 text-base"
                   />
                 )}
               </Field>

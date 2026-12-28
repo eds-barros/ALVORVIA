@@ -51,10 +51,10 @@ export function SidebarNav({
                 onClick={onNavigate}
                 title={collapsed ? item.label : undefined}
                 className={cn(
-                  "flex h-10 items-center gap-3 rounded-l-md px-3 text-sm md:h-9",
+                  "state-layer flex h-12 items-center gap-3 rounded-full px-4 text-sm font-medium focus-visible:-outline-offset-2 md:h-10",
                   isActive
-                    ? "bg-bg text-text font-bold"
-                    : "text-sidebar-text hover:bg-sidebar-hover font-medium hover:text-white",
+                    ? "bg-secondary-container text-on-secondary-container"
+                    : "text-text-muted",
                   collapsed && "justify-center px-0",
                 )}
               >
@@ -77,7 +77,7 @@ export function SidebarNav({
         if (collapsed) {
           // Só ícones: um traço separa as categorias.
           return (
-            <div key={name} className="border-sidebar-text/25 border-t pt-3">
+            <div key={name} className="border-border border-t pt-3">
               {list(group, id)}
             </div>
           );
@@ -92,8 +92,8 @@ export function SidebarNav({
               aria-controls={id}
               onClick={() => toggle(name)}
               className={cn(
-                "hover:bg-sidebar-hover mb-0.5 flex h-8 w-full items-center justify-between rounded-l-md px-3 text-left text-xs hover:text-white",
-                !open && holdsActive ? "font-bold text-white" : "text-sidebar-text/80 font-medium",
+                "state-layer mb-0.5 flex h-9 w-full items-center justify-between rounded-full px-4 text-left text-sm font-medium focus-visible:-outline-offset-2",
+                !open && holdsActive ? "text-link" : "text-text",
               )}
             >
               {name}

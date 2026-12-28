@@ -153,7 +153,7 @@ export function HealthPanel({ personId, canManage }: HealthPanelProps) {
                     name={name}
                     defaultValue={String(record?.[name] ?? "")}
                     rows={2}
-                    className="border-text-muted/75 bg-surface rounded-md border px-3 py-2 text-sm"
+                    className="border-outline rounded-lg border bg-transparent px-4 py-2.5 text-sm"
                   />
                 ) : (
                   <Input name={name} defaultValue={String(record?.[name] ?? "")} />

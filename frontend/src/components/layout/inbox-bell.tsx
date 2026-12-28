@@ -12,13 +12,13 @@ export function InboxBell({ unread }: { unread: number }) {
       href="/app/comunicados"
       aria-label={label}
       title={label}
-      className="relative inline-flex rounded-md p-2 hover:bg-black/10"
+      className="state-layer relative inline-flex size-10 items-center justify-center rounded-full"
     >
       <Bell className="size-5" aria-hidden="true" />
       {unread > 0 && (
         <span
           aria-hidden="true"
-          className="bg-danger-solid absolute top-0 right-0 min-w-4 rounded-full px-1 text-center text-xs leading-4 font-bold text-white"
+          className="bg-danger-solid text-on-danger-solid absolute top-0 right-0 min-w-4 rounded-full px-1 text-center text-xs leading-4 font-medium"
         >
           {unread > 9 ? "9+" : unread}
         </span>

@@ -20,7 +20,7 @@ export default async function PreEnrollmentPage() {
         <>
           <header className="flex flex-col gap-1">
             <p className="text-text-muted text-sm font-semibold">{result.data.institution_name}</p>
-            <h1 className="text-2xl font-semibold">Pré-matrícula</h1>
+            <h1 className="text-2xl font-normal">Pré-matrícula</h1>
           </header>
           <Card>
             <CardContent className="pt-6">
@@ -30,7 +30,7 @@ export default async function PreEnrollmentPage() {
         </>
       ) : (
         <>
-          <h1 className="text-2xl font-semibold">Pré-matrícula</h1>
+          <h1 className="text-2xl font-normal">Pré-matrícula</h1>
           <EmptyState
             title="Pré-matrícula indisponível"
             description="Procure a secretaria da instituição."

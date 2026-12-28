@@ -94,7 +94,7 @@ export function ImportUploadForm({ kind = "students_guardians" }: { kind?: Impor
           accept={ACCEPTED_SHEETS}
           aria-describedby="import-file-hint"
           aria-invalid={fieldError("file") ? true : undefined}
-          className="file:bg-surface-muted text-sm file:mr-3 file:rounded-md file:border-0 file:px-3 file:py-2"
+          className="file:bg-secondary-container file:text-on-secondary-container text-sm file:mr-3 file:rounded-full file:border-0 file:px-4 file:py-2"
         />
         <span id="import-file-hint" className="text-text-muted text-xs">
           CSV ou XLSX no formato do modelo, até {MAX_IMPORT_MB} MB e {MAX_IMPORT_ROWS} linhas. Nada

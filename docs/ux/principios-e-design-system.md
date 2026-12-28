@@ -18,7 +18,8 @@ A base do design system está no [ADR-0020](../adr/0020-design-system-base.md):
 
 - **Radix UI** como primitivos acessíveis;
 - componentes no padrão **shadcn/ui**, copiados para o repositório e de propriedade do projeto;
-- **Tailwind CSS** com tokens expostos em variáveis CSS.
+- **Tailwind CSS** com tokens expostos em variáveis CSS;
+- **Material Design 3** como linguagem visual ([ADR-0053](../adr/0053-material-design-3-com-paleta-da-cor-da-escola.md)).
 
 **Implementação (C1A.2):** os tokens estão em `frontend/src/styles/globals.css`, os componentes base em `frontend/src/components`, e a documentação viva no Storybook (`pnpm storybook`). Situação e lista de componentes: [frontend-shell.md §4](../modulos/frontend-shell.md#4-design-system).
 
@@ -27,22 +28,23 @@ A base do design system está no [ADR-0020](../adr/0020-design-system-base.md):
 | Grupo | Tokens | Observação |
 |---|---|---|
 | Cor da marca | `--brand-primary`, `--brand-primary-foreground` | Definidos por tenant no menu "Cor e logotipo" (HU-PLT-004). Padrão da plataforma: verde-lousa `#1f5b4a` |
-| Cor neutra e semântica | `--bg`, `--surface`, `--border`, `--text`, `--text-muted`, `--success`, `--warning`, `--danger`, `--info` | Fixos da plataforma, para que estados nunca dependam da marca do cliente |
-| Tipografia | **Besley** (`--font-display`) em títulos de página, nome da escola e números do painel; **Atkinson Hyperlegible Next** (`--font-sans`) no restante; escala 12/14/16/20/24/32 e título de página com 28 px | Fontes livres (OFL) servidas pela própria aplicação, sem chamada a terceiros. A Atkinson distingue 0/O e 1/l/I, útil em RA, CPF e valores. Corpo mínimo de 16 px no portal e 14 px no backoffice |
+| Papéis do Material | `--md-primary`, `--md-primary-container`, `--md-secondary-container`, `--md-surface*`, `--md-on-*`, `--md-outline*` | Gerados da cor da escola em `src/lib/material.ts`, uma paleta por tema. `--bg`, `--surface`, `--border`, `--text`, `--text-muted`, `--link` e `--focus-ring` apontam para eles |
+| Cor semântica | `--success`, `--warning`, `--danger`, `--info`, `--danger-solid`, `--chart-*` | Fixas da plataforma, para que estados nunca dependam da marca do cliente |
+| Tipografia | **Roboto** (`--font-sans`); escala 12/14/16/20/24/32 e título de página com 28 px. Títulos em peso normal; ênfase em peso médio | Fonte livre (OFL) servida pela própria aplicação, sem chamada a terceiros. Corpo mínimo de 16 px no portal e 14 px no backoffice |
 | Espaçamento | Escala de 4 px (4, 8, 12, 16, 24, 32, 48) | — |
-| Raio e sombra | `--radius-sm/md/lg` (3, 5 e 8 px); `--shadow-2` | Sombra só no que flutua (menus e diálogos). Cartões usam borda, sem sombra |
+| Cantos e sombra | `--radius-xs/sm/md/lg/xl` (4, 8, 12, 16 e 28 px) e `rounded-full`; `--shadow-1/2/3` | Campos de uma linha, datas e seletores totalmente redondos; textos longos 16; selos 8; tabelas e quadros 12, cartões 16, diálogos e área de conteúdo 28; botões e item do menu totalmente redondos. Sombra só no que flutua; cartões se separam pelo tom |
 | Foco | `--focus-ring` com 2 px e contraste mínimo de 3:1 | Sempre visível na navegação por teclado |
-| Links e ação destrutiva | `--link`, `--danger-solid` | Azul e vermelho de caneta, como no boletim. Links não usam a cor da marca, que pode ser clara demais sobre o fundo escuro |
-| Listas e tabelas | `--surface-stripe` (neutro com 2% da cor da marca no claro e 8% no escuro) | Cabeçalho com linha firme embaixo e zebrado leve nas linhas pares de toda tabela (`TBody`) e na lista de permissões, sempre sobre `--surface`. Toda mudança visual vale para os dois temas |
-| Menu lateral | `--sidebar-bg` (30% da cor da marca sobre `#141616`), `--sidebar-text`, `--sidebar-hover` | Escuro nos dois temas, inclusive na gaveta do celular. O item ativo usa o fundo da página e se emenda a ela, como a divisória de um fichário. Contraste ≥ 4,5:1 mesmo com marca branca ou amarela (conferido por cálculo) |
-| Modo escuro | Mesmos tokens em `[data-theme=dark]` e em `prefers-color-scheme: dark` | Antecipado do R2 no C1B.2. Seletor no cabeçalho (Claro, Escuro, Automático); preferência no cookie `alv_theme`, lido pelo servidor para a página nascer no tema certo. Contrastes ≥ 4,5:1 conferidos por cálculo; falta conferir em navegador (DT-15) |
+| Listas e tabelas | `--surface-stripe` (`surface-container-low`) | Contorno com cantos de 12 px, cabeçalho em `surface-container` e zebrado leve nas linhas pares de toda tabela (`TBody`). Toda mudança visual vale para os dois temas |
+| Moldura e menu | `--frame` (`surface-container`) | O cabeçalho é a moldura; o conteúdo fica em um painel de cantos redondos e o menu ocupa a lateral inteira, com o logotipo no topo. O menu é escuro nos dois temas (`data-theme="dark"` no próprio menu), fica fixo e rola separado da página quando os itens não cabem. O item ativo usa `secondary-container` em formato de pílula, também na barra inferior do celular |
+| Estados | utilitário `state-layer` | Véu da cor do próprio texto: 8% ao apontar e 12% ao pressionar |
+| Modo escuro | Mesmos tokens em `[data-theme=dark]` e em `prefers-color-scheme: dark` | Antecipado do R2 no C1B.2. Seletor no cabeçalho (Claro, Escuro, Automático); preferência no cookie `alv_theme`, lido pelo servidor para a página nascer no tema certo. Contraste ≥ 4,5:1 conferido em `material.test.ts` e, nas telas principais, em navegador (`e2e/aparencia.spec.ts`) |
 
 ### 3.1 Marca por tenant
 
-1. O Administrador escolhe **uma** cor primária em "Cor e logotipo", no cabeçalho: dez cores prontas ou qualquer outra, com prévia. O valor fica no parâmetro `appearance.brand_color` e é auditado. O logotipo é enviado no mesmo menu: PNG, JPEG ou WEBP de até 1 MB. SVG é recusado, porque pode levar código. Ele aparece nas telas de acesso e no cabeçalho, sempre sobre fundo branco; no celular, o cabeçalho administrativo mostra só o nome.
+1. O Administrador escolhe **uma** cor primária em "Cor e logotipo", no cabeçalho: dez cores prontas ou qualquer outra, com prévia. O valor fica no parâmetro `appearance.brand_color` e é auditado. O logotipo é enviado no mesmo menu: PNG, JPEG ou WEBP de até 1 MB. SVG é recusado, porque pode levar código. Ele aparece nas telas de acesso e no topo do menu lateral (no cabeçalho, no portal), sempre sobre fundo branco; no celular, o cabeçalho administrativo mostra só o nome.
 2. O sistema calcula `--brand-primary-foreground` (branco ou quase preto) para garantir **contraste mínimo de 4,5:1**.
 3. Se nenhuma das duas cores atinge o contraste, o menu avisa e usa a variante mais escura sugerida.
-4. A marca é aplicada ao portal. O logotipo ainda não entra nos e-mails nem nos PDFs (boletim, contrato). O backoffice usa a marca no cabeçalho, no tom do menu lateral e nos botões principais; tabelas e estados usam só as cores fixas.
+4. A marca é aplicada ao portal. O logotipo ainda não entra nos e-mails nem nos PDFs (boletim, contrato). A cor da escola tinge a moldura, o menu, os botões e as superfícies; estados e gráficos usam só as cores fixas.
 
 ## 4. Componentes base
 

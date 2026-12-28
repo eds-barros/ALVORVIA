@@ -70,7 +70,7 @@ export function BrandMenu({
       <Popover.Trigger
         aria-label="Cor e logotipo"
         title="Cor e logotipo"
-        className="inline-flex rounded-md p-2 hover:bg-black/10"
+        className="state-layer inline-flex size-10 items-center justify-center rounded-full"
       >
         <Palette className="size-5" aria-hidden="true" />
       </Popover.Trigger>
@@ -80,7 +80,7 @@ export function BrandMenu({
           sideOffset={4}
           collisionPadding={8}
           aria-label="Cor e logotipo"
-          className="border-border bg-surface text-text shadow-2 z-50 flex max-h-[var(--radix-popover-content-available-height)] w-80 max-w-[calc(100vw-1rem)] flex-col gap-4 overflow-y-auto rounded-md border p-4"
+          className="bg-surface-container text-text shadow-2 z-50 flex max-h-[var(--radix-popover-content-available-height)] w-80 max-w-[calc(100vw-1rem)] flex-col gap-4 overflow-y-auto rounded-lg p-4"
         >
           <LogoField logoUrl={logoUrl} />
           <form
@@ -109,7 +109,7 @@ export function BrandMenu({
                       backgroundColor: preset.color,
                       color: usableBrand(preset.color)?.foreground,
                     }}
-                    className="border-text-muted/75 flex h-11 items-center justify-center rounded-md border"
+                    className="border-outline flex h-11 items-center justify-center rounded-full border"
                   >
                     {selected ? <Check className="size-5" aria-hidden="true" /> : null}
                   </button>
@@ -124,7 +124,7 @@ export function BrandMenu({
                   aria-label="Escolher na paleta"
                   value={parseHexColor(color) && color.length === 7 ? color : saved}
                   onChange={(event) => choose(event.target.value)}
-                  className="border-text-muted/75 bg-surface h-10 w-14 shrink-0 cursor-pointer rounded-md border p-1"
+                  className="border-outline bg-surface h-10 w-14 shrink-0 cursor-pointer rounded-full border p-1"
                 />
                 <Input
                   id="brand-hex"
@@ -151,7 +151,7 @@ export function BrandMenu({
               </InlineAlert>
             ) : null}
             <div className="flex justify-end gap-2">
-              <Button variant="secondary" onClick={() => onOpenChange(false)}>
+              <Button variant="ghost" onClick={() => onOpenChange(false)}>
                 Cancelar
               </Button>
               <Button type="submit" loading={pending} disabled={usable === null}>

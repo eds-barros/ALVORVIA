@@ -30,23 +30,24 @@ export function UserMenu({ displayName, accountHref, onSignedOut }: UserMenuProp
 
   return (
     <DropdownMenu.Root>
-      <DropdownMenu.Trigger className="inline-flex h-10 items-center gap-2 rounded-md px-3 text-sm font-medium hover:bg-black/10">
-        <span className="max-w-28 truncate sm:max-w-60">{displayName}</span>
-        <ChevronDown className="size-4" aria-hidden="true" />
+      <DropdownMenu.Trigger className="state-layer inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium">
+        <UserRound className="size-5 sm:hidden" aria-hidden="true" />
+        <span className="truncate max-sm:sr-only sm:max-w-60">{displayName}</span>
+        <ChevronDown className="size-4 max-sm:hidden" aria-hidden="true" />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
           align="end"
           sideOffset={4}
-          className="border-border bg-surface shadow-2 z-50 min-w-48 rounded-md border p-1"
+          className="bg-surface-container shadow-2 z-50 min-w-48 rounded-sm py-2"
         >
           {accountHref ? (
             <DropdownMenu.Item
               asChild
-              className="text-text data-[highlighted]:bg-surface-muted flex h-10 cursor-pointer items-center gap-2 rounded-sm px-3 text-sm outline-none"
+              className="text-text data-[highlighted]:bg-surface-highest flex h-12 cursor-pointer items-center gap-3 px-4 text-sm outline-none"
             >
               <a href={accountHref}>
-                <UserRound className="size-4" aria-hidden="true" />
+                <UserRound className="size-5" aria-hidden="true" />
                 Minha conta
               </a>
             </DropdownMenu.Item>
@@ -54,9 +55,9 @@ export function UserMenu({ displayName, accountHref, onSignedOut }: UserMenuProp
           <DropdownMenu.Item
             disabled={busy}
             onSelect={() => void signOut()}
-            className="text-text data-[highlighted]:bg-surface-muted flex h-10 cursor-pointer items-center gap-2 rounded-sm px-3 text-sm outline-none"
+            className="text-text data-[highlighted]:bg-surface-highest flex h-12 cursor-pointer items-center gap-3 px-4 text-sm outline-none"
           >
-            <LogOut className="size-4" aria-hidden="true" />
+            <LogOut className="size-5" aria-hidden="true" />
             Sair
           </DropdownMenu.Item>
         </DropdownMenu.Content>

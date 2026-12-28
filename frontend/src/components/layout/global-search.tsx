@@ -158,7 +158,7 @@ export function GlobalSearch({ pages }: { pages: readonly NavItem[] }) {
         aria-keyshortcuts="Control+K Meta+K"
         title="Buscar (Ctrl+K)"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 rounded-md p-2 text-sm hover:bg-black/10 lg:mr-2 lg:w-80 lg:border lg:border-current/40 lg:bg-black/10 lg:px-3 lg:hover:bg-black/20"
+        className="state-layer text-text-muted lg:bg-surface-highest inline-flex size-10 items-center justify-center gap-3 rounded-full text-sm lg:mr-2 lg:h-12 lg:w-96 lg:justify-start lg:px-4"
       >
         <Search className="size-5 shrink-0" aria-hidden="true" />
         <span className="sr-only flex-1 truncate text-left lg:not-sr-only">
@@ -180,7 +180,7 @@ export function GlobalSearch({ pages }: { pages: readonly NavItem[] }) {
           <div ref={panel} className="flex min-h-0 flex-col gap-4">
             <div className="relative">
               <Search
-                className="text-text-muted pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2"
+                className="text-text-muted pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2"
                 aria-hidden="true"
               />
               <input
@@ -191,7 +191,7 @@ export function GlobalSearch({ pages }: { pages: readonly NavItem[] }) {
                 value={term}
                 onChange={(event) => setTerm(event.target.value)}
                 placeholder="Nome, RA, CPF completo, turma ou página"
-                className="border-border bg-surface text-text placeholder:text-text-muted h-12 w-full rounded-md border pr-3 pl-11 text-base"
+                className="bg-surface-highest text-text placeholder:text-text-muted h-14 w-full rounded-full pr-4 pl-12 text-base"
               />
             </div>
             <p role="status" className={message ? "text-text-muted text-sm" : "sr-only"}>

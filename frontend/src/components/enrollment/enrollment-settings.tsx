@@ -212,7 +212,7 @@ export function ContractTemplateForm({ template }: { template: S["ContractTempla
             rows={16}
             maxLength={100000}
             onChange={(e) => setBody(e.target.value)}
-            className="border-text-muted/75 bg-surface text-text aria-[invalid=true]:border-danger w-full rounded-md border p-3 text-base"
+            className="border-outline text-text aria-[invalid=true]:border-danger w-full rounded-lg border bg-transparent px-4 py-3 text-base"
           />
         )}
       </Field>

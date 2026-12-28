@@ -180,8 +180,9 @@ export function GradesScreen({
                 });
               }}
               className={cn(
-                "border-border bg-surface hover:bg-surface-muted inline-flex min-h-11 items-center rounded-md border px-4 text-sm font-medium",
-                s.id === stage.id && "border-brand bg-surface-muted",
+                "state-layer border-outline inline-flex min-h-11 items-center rounded-sm border px-4 text-sm font-medium",
+                s.id === stage.id &&
+                  "bg-secondary-container text-on-secondary-container border-transparent",
               )}
             >
               {s.name}

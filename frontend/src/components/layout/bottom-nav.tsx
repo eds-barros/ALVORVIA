@@ -18,7 +18,7 @@ export function BottomNav({ items, pathname, className }: BottomNavProps) {
     <nav
       aria-label="Navegação principal"
       className={cn(
-        "border-border bg-surface fixed inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)]",
+        "bg-surface-container fixed inset-x-0 bottom-0 z-30 pb-[env(safe-area-inset-bottom)]",
         className,
       )}
     >
@@ -31,11 +31,20 @@ export function BottomNav({ items, pathname, className }: BottomNavProps) {
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "text-text-muted flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs",
-                  isActive && "border-link text-text border-t-3 font-bold",
+                  "group text-text-muted flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium",
+                  isActive && "text-text font-bold",
                 )}
               >
-                <NavIcon name={item.icon} className="size-5" />
+                <span
+                  className={cn(
+                    "flex h-8 w-14 items-center justify-center rounded-full",
+                    isActive
+                      ? "bg-secondary-container text-on-secondary-container"
+                      : "group-hover:bg-surface-highest",
+                  )}
+                >
+                  <NavIcon name={item.icon} className="size-5" />
+                </span>
                 {item.label}
               </Link>
             </li>

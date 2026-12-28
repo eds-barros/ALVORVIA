@@ -17,7 +17,7 @@ import { useAction } from "@/lib/client/use-action";
 type Detail = components["schemas"]["LessonDetail"];
 
 export const TEXTAREA =
-  "border-border bg-surface text-text w-full rounded-md border px-3 py-2 text-base aria-[invalid=true]:border-danger";
+  "border-outline bg-transparent text-text w-full rounded-lg border px-4 py-2.5 text-base aria-[invalid=true]:border-danger";
 
 export interface LessonDialogProps {
   sectionId: string;

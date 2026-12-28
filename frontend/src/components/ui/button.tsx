@@ -6,20 +6,20 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-md font-semibold whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 state-layer rounded-full font-medium whitespace-nowrap transition-shadow disabled:pointer-events-none disabled:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-brand text-brand-foreground hover:brightness-90",
-        secondary: "border border-text-muted/75 bg-surface text-text hover:bg-surface-muted",
-        ghost: "text-text hover:bg-surface-muted",
-        danger: "bg-danger-solid text-white hover:brightness-95",
+        primary: "bg-brand text-brand-foreground hover:shadow-1",
+        secondary: "border border-outline text-link",
+        ghost: "text-link",
+        danger: "bg-danger-solid text-on-danger-solid hover:shadow-1",
       },
       size: {
-        sm: "h-8 px-3 text-sm",
-        md: "h-10 px-4 text-sm",
+        sm: "h-8 px-4 text-sm",
+        md: "h-10 px-5 text-sm",
         /** 44 px: área de toque mínima no portal e na área do professor (design system §6). */
-        lg: "h-11 px-5 text-base",
+        lg: "h-12 px-6 text-base",
       },
     },
     defaultVariants: { variant: "primary", size: "md" },

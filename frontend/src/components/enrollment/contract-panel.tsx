@@ -131,7 +131,7 @@ export function ContractPanel({
                     </Button>
                   ) : null}
                   {editable && waitingPaper ? (
-                    <label className="border-border hover:bg-surface-muted focus-within:outline-focus inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border px-4 font-medium focus-within:outline-2">
+                    <label className="border-border hover:bg-surface-muted focus-within:outline-focus inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 font-medium focus-within:outline-2">
                       <FileUp className="size-4" aria-hidden="true" />
                       Anexar contrato assinado
                       <input

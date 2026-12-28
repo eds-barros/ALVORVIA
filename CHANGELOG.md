@@ -4,6 +4,17 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Alterado — Material Design 3 (2026-12-27)
+
+- Visual de toda a aplicação no Material Design 3, nos temas claro e escuro: moldura, menu, botões, campos, tabelas, cartões, diálogos e barra inferior. ADR-0053.
+- A cor da escola gera a paleta inteira, pela biblioteca oficial do Google. Estados e gráficos seguem com cores fixas.
+- Login, recuperação de senha, nova senha e convite com painel na cor da escola, no lugar dos azulejos.
+- Menu lateral escuro nos dois temas, do topo ao fim da tela e com rolagem própria. O logotipo da escola saiu do cabeçalho e fica fixo no topo do menu, também na gaveta do celular; sem logotipo, aparece o nome.
+- Diálogos longos, como "Novo comunicado", rolam por dentro em vez de passar da altura da tela.
+- Campos de texto, datas e seletores totalmente arredondados; campos de texto longo com cantos de 16 px. O seletor tem seta própria.
+- Fonte Roboto no lugar de Besley e Atkinson Hyperlegible Next.
+- No celular, o menu da conta vira um ícone e sobra espaço para o nome da escola.
+
 ### Adicionado — ciclo C10.1 (2026-12-27)
 
 - Contas a pagar (`/app/financeiro/contas-a-pagar`): lançamento único, mensal ou parcelado, aprovação da Direção acima do limite, pagamento, estorno e exportação. ADR-0052 proposto.

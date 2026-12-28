@@ -26,8 +26,8 @@ export function TabsTrigger({
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "text-text-muted -mb-px border-b-3 border-transparent px-4 py-2 text-sm font-medium whitespace-nowrap",
-        "hover:text-text data-[state=active]:border-link data-[state=active]:text-text data-[state=active]:font-bold",
+        "text-text-muted state-layer -mb-px flex h-12 items-center border-b-3 border-transparent px-4 text-sm font-medium whitespace-nowrap",
+        "data-[state=active]:border-link data-[state=active]:text-link focus-visible:-outline-offset-2",
         className,
       )}
       {...props}

@@ -179,7 +179,7 @@ export function DocumentsPanel(props: DocumentsPanelProps) {
               type="file"
               required
               accept={ACCEPTED_FILES}
-              className="file:bg-surface-muted text-sm file:mr-3 file:rounded-md file:border-0 file:px-3 file:py-2"
+              className="file:bg-secondary-container file:text-on-secondary-container text-sm file:mr-3 file:rounded-full file:border-0 file:px-4 file:py-2"
             />
             <span className="text-text-muted text-xs">
               PDF, JPEG, PNG ou WEBP, até {MAX_UPLOAD_MB} MB. O arquivo é verificado antes de ficar

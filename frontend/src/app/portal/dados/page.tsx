@@ -42,9 +42,9 @@ export default async function PortalMyDataPage({
                   href={`${PORTAL_DATA}?pessoa=${p.person_id}`}
                   aria-current={p.person_id === data.person_id ? "page" : undefined}
                   className={cn(
-                    "border-border flex min-h-11 items-center rounded-md border px-3 text-sm font-medium",
+                    "state-layer border-outline flex min-h-11 items-center rounded-sm border px-4 text-sm font-medium",
                     p.person_id === data.person_id
-                      ? "bg-brand text-brand-foreground border-brand"
+                      ? "bg-secondary-container text-on-secondary-container border-transparent"
                       : "bg-surface hover:bg-surface-muted",
                   )}
                 >

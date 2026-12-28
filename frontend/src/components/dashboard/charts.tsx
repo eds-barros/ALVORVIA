@@ -45,7 +45,7 @@ function ChartCard({
 }
 
 const Swatch = ({ color }: { color: string }) => (
-  <span aria-hidden className="size-3 shrink-0 rounded-sm" style={{ background: color }} />
+  <span aria-hidden className="size-3 shrink-0 rounded-xs" style={{ background: color }} />
 );
 
 const RING = 2 * Math.PI * 48;
@@ -94,7 +94,7 @@ export function PerformanceChart({ data }: { data: S["PerformanceChart"] }) {
               ))}
             </svg>
             <p className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="font-display text-lg font-semibold tabular-nums">
+              <span className="text-lg font-semibold tabular-nums">
                 {formatPercent(Number(data.average_pct))}
               </span>
               <span className="text-text-muted text-xs">Média geral</span>
@@ -296,9 +296,7 @@ export function AttendanceChart({ data }: { data: S["AttendanceChart"] }) {
               />
             </svg>
             <p className="absolute inset-x-0 bottom-0 flex flex-col items-center">
-              <span className="font-display text-2xl font-semibold tabular-nums">
-                {formatPercent(pct)}
-              </span>
+              <span className="text-2xl font-semibold tabular-nums">{formatPercent(pct)}</span>
               <span className="text-text-muted text-xs">Frequência média</span>
             </p>
           </div>

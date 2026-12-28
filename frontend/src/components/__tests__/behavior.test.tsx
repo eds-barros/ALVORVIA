@@ -95,6 +95,32 @@ describe("AppShell", () => {
     );
   });
 
+  it("mostra o logotipo no topo do menu lateral, fora da área que rola", () => {
+    render(
+      <AppShell
+        institutionName="Colégio Alfa"
+        logoUrl="/logo.png"
+        navItems={BACKOFFICE_NAV}
+        pathname="/app"
+      >
+        conteúdo
+      </AppShell>,
+    );
+    const logo = screen.getByRole("img", { name: "Colégio Alfa" });
+    expect(logo.closest("#menu-lateral")).not.toBeNull();
+    const nav = screen.getByRole("navigation", { name: "Menu principal" });
+    expect(nav.parentElement).not.toContainElement(logo);
+  });
+
+  it("sem logotipo, o topo do menu mostra o nome da escola", () => {
+    render(
+      <AppShell institutionName="Colégio Alfa" navItems={BACKOFFICE_NAV} pathname="/app">
+        conteúdo
+      </AppShell>,
+    );
+    expect(document.getElementById("menu-lateral")).toHaveTextContent("Colégio Alfa");
+  });
+
   it("portal usa barra inferior sem menu lateral", () => {
     render(
       <AppShell

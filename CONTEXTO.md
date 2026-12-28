@@ -145,7 +145,7 @@ Isso confirma a proposta do C1C: RF-CAD-013 e RF-CAD-015 entram no C2.1, no app 
 
 A VALIDAR da C10.1: limite de R$ 1.000 sem aprovação (Direção); quem lança, aprova e consulta (Product Owner); Financeiro de uma só unidade alterar fornecedores e categorias da escola inteira (Product Owner); retenção de tributos e guarda de comprovantes (Contabilidade); dados do fornecedor pessoa física (DPO).
 
-**Tela de login:** aprovada no funcionamento em 2026-12-27, mas o Product Owner não gostou do visual. Refazer depois, a partir de uma imagem de referência dele.
+**Material Design 3 (ADR-0053, aceito):** aplicado a toda a aplicação em 2026-12-27, a pedido do Product Owner, inclusive nas telas de acesso, que ele havia pedido para refazer — **aprovado em 2026-12-27**. As imagens dos manuais e da apresentação ainda mostram o visual anterior; refazer uma única vez, ao fim do C10.
 
 ## Decisões tomadas na implementação (não exigiram ADR novo)
 

@@ -1,96 +1,90 @@
 @import "tailwindcss";
 
 /*
- * Tokens do design system ALVORVIA (docs/ux/principios-e-design-system.md §3, ADR-0020).
+ * Tokens do design system ALVORVIA sobre o Material Design 3
+ * (docs/ux/principios-e-design-system.md §3, ADR-0053).
  *
- * - Cores neutras e semânticas são fixas da plataforma: estados nunca dependem da marca.
- * - A marca do tenant sobrescreve apenas --brand-primary e --brand-primary-foreground em
- *   tempo de execução (src/lib/brand.ts), sem rebuild.
- * - Os fundos neutros levam um toque da cor da escola, para combinar com qualquer escolha.
- * - Os valores foram escolhidos para contraste ≥ 4,5:1 do texto sobre --bg/--surface.
+ * - src/lib/material.ts gera as paletas clara e escura a partir da cor da escola e o servidor as
+ *   grava no <html> como --md-light-* e --md-dark-*. Aqui o tema só escolhe uma delas.
+ * - Sucesso, aviso, erro, informação e gráficos são fixos: estados nunca dependem da marca.
+ * - Contraste ≥ 4,5:1 do texto conferido em src/lib/__tests__/material.test.ts.
  */
 :root {
-    --brand-primary: #1f5b4a;
-    --brand-primary-foreground: #ffffff;
-
-    --bg: color-mix(in srgb, var(--brand-primary) 3%, #f6f6f5);
-    --surface: #ffffff;
-    --surface-muted: color-mix(in srgb, var(--brand-primary) 7%, #f1f1f0);
-    --border: #c6c9c7;
-    --text: #1d201f;
-    --text-muted: #565b59;
+    --md-primary: var(--md-light-primary);
+    --md-on-primary: var(--md-light-on-primary);
+    --md-primary-container: var(--md-light-primary-container);
+    --md-on-primary-container: var(--md-light-on-primary-container);
+    --md-secondary-container: var(--md-light-secondary-container);
+    --md-on-secondary-container: var(--md-light-on-secondary-container);
+    --md-surface: var(--md-light-surface);
+    --md-surface-container-low: var(--md-light-surface-container-low);
+    --md-surface-container: var(--md-light-surface-container);
+    --md-surface-container-high: var(--md-light-surface-container-high);
+    --md-surface-container-highest: var(--md-light-surface-container-highest);
+    --md-on-surface: var(--md-light-on-surface);
+    --md-on-surface-variant: var(--md-light-on-surface-variant);
+    --md-outline: var(--md-light-outline);
+    --md-outline-variant: var(--md-light-outline-variant);
 
     --success: #1e6b3c;
-    --success-surface: #e6f3ea;
-    --warning: #80500a;
-    --warning-surface: #fbf1da;
-    --danger: #b0261e;
-    --danger-surface: #fbeae8;
+    --success-surface: #d9f0df;
+    --warning: #784a06;
+    --warning-surface: #fbeac6;
+    --danger: #ba1a1a;
+    --danger-surface: #ffdad6;
+    --danger-solid: #ba1a1a;
+    --on-danger-solid: #ffffff;
     --info: #1b4f9c;
-    --info-surface: #e9f0fa;
+    --info-surface: #dde8fa;
 
-    --focus-ring: #1b4f9c;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
+    --shadow-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);
+    --shadow-3: 0 1px 3px rgb(0 0 0 / 0.3), 0 4px 8px 3px rgb(0 0 0 / 0.15);
 
-    /* Links: cor própria, com contraste garantido nos dois temas (a marca pode ser clara). */
-    --link: #1b4f9c;
-    /* Fundo sólido de ações destrutivas, com texto branco. */
-    --danger-solid: #b0261e;
-    /* Linhas pares de tabelas e listas (zebrado leve), sobre --surface nos dois temas. */
-    --surface-stripe: color-mix(in srgb, var(--brand-primary) 2%, #fafafa);
-
-    /*
-     * Menu lateral escuro nos dois temas, tingido pela cor da escola. O item ativo usa o fundo
-     * da página e se emenda a ela, como a divisória de um fichário.
-     */
-    --sidebar-bg: color-mix(in srgb, var(--brand-primary) 30%, #141616);
-    --sidebar-text: #dbe5df;
-    --sidebar-hover: rgb(255 255 255 / 0.08);
-
-    --radius-sm: 0.1875rem;
-    --radius-md: 0.3125rem;
-    --radius-lg: 0.5rem;
-
-    --shadow-2: 0 8px 24px rgb(15 23 42 / 0.14);
-
-    /* Véu sobre os azulejos das telas de acesso: só no tema escuro. */
-    --tile-veil: transparent;
-
-    /* Gráficos: conferidos para daltonismo e contraste ≥ 3:1 sobre --surface, em cada tema. */
     --chart-good: #2f7d4f;
     --chart-blue: #2a78d6;
-    --chart-amber: #c98500;
+    --chart-amber: #b87900;
     --chart-red: #c8372d;
 }
 
 /*
- * Modo escuro (antecipado do R2). Escolha do usuário no cookie `alv_theme`:
+ * Modo escuro. Escolha do usuário no cookie `alv_theme`:
  * - `dark`/`light`: o servidor grava `data-theme` no <html> (sem piscar na carga);
  * - `system` (padrão): segue `prefers-color-scheme`.
- * Os dois blocos abaixo têm os mesmos valores; contraste ≥ 4,5:1 conferido.
+ * Os dois blocos abaixo têm os mesmos valores.
  */
 [data-theme="dark"] {
-    --bg: color-mix(in srgb, var(--brand-primary) 4%, #161717);
-    --surface: color-mix(in srgb, var(--brand-primary) 6%, #1d1f1f);
-    --surface-muted: color-mix(in srgb, var(--brand-primary) 8%, #2a2c2c);
-    --surface-stripe: color-mix(in srgb, var(--brand-primary) 8%, #212323);
-    --border: #454948;
-    --text: #eeefee;
-    --text-muted: #bcc0be;
+    --md-primary: var(--md-dark-primary);
+    --md-on-primary: var(--md-dark-on-primary);
+    --md-primary-container: var(--md-dark-primary-container);
+    --md-on-primary-container: var(--md-dark-on-primary-container);
+    --md-secondary-container: var(--md-dark-secondary-container);
+    --md-on-secondary-container: var(--md-dark-on-secondary-container);
+    --md-surface: var(--md-dark-surface);
+    --md-surface-container-low: var(--md-dark-surface-container-low);
+    --md-surface-container: var(--md-dark-surface-container);
+    --md-surface-container-high: var(--md-dark-surface-container-high);
+    --md-surface-container-highest: var(--md-dark-surface-container-highest);
+    --md-on-surface: var(--md-dark-on-surface);
+    --md-on-surface-variant: var(--md-dark-on-surface-variant);
+    --md-outline: var(--md-dark-outline);
+    --md-outline-variant: var(--md-dark-outline-variant);
 
     --success: #7fd19b;
     --success-surface: #173523;
     --warning: #ecc566;
     --warning-surface: #3a2d10;
-    --danger: #f59a90;
-    --danger-surface: #45201c;
-    --danger-solid: #c0392f;
+    --danger: #ffb4ab;
+    --danger-surface: #5c1a16;
+    --danger-solid: #ffb4ab;
+    --on-danger-solid: #690005;
     --info: #a3c4f3;
     --info-surface: #1b2f4d;
 
-    --link: #a3c4f3;
-    --focus-ring: #a3c4f3;
-    --shadow-2: 0 8px 24px rgb(0 0 0 / 0.5);
-    --tile-veil: rgb(0 0 0 / 0.55);
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.5), 0 1px 3px 1px rgb(0 0 0 / 0.3);
+    --shadow-2: 0 1px 2px rgb(0 0 0 / 0.5), 0 2px 6px 2px rgb(0 0 0 / 0.3);
+    --shadow-3: 0 1px 3px rgb(0 0 0 / 0.5), 0 4px 8px 3px rgb(0 0 0 / 0.3);
+
     --chart-good: #4fae74;
     --chart-blue: #3987e5;
     --chart-amber: #c48a08;
@@ -100,28 +94,37 @@
 
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-        --bg: color-mix(in srgb, var(--brand-primary) 4%, #161717);
-        --surface: color-mix(in srgb, var(--brand-primary) 6%, #1d1f1f);
-        --surface-muted: color-mix(in srgb, var(--brand-primary) 8%, #2a2c2c);
-        --surface-stripe: color-mix(in srgb, var(--brand-primary) 8%, #212323);
-        --border: #454948;
-        --text: #eeefee;
-        --text-muted: #bcc0be;
+        --md-primary: var(--md-dark-primary);
+        --md-on-primary: var(--md-dark-on-primary);
+        --md-primary-container: var(--md-dark-primary-container);
+        --md-on-primary-container: var(--md-dark-on-primary-container);
+        --md-secondary-container: var(--md-dark-secondary-container);
+        --md-on-secondary-container: var(--md-dark-on-secondary-container);
+        --md-surface: var(--md-dark-surface);
+        --md-surface-container-low: var(--md-dark-surface-container-low);
+        --md-surface-container: var(--md-dark-surface-container);
+        --md-surface-container-high: var(--md-dark-surface-container-high);
+        --md-surface-container-highest: var(--md-dark-surface-container-highest);
+        --md-on-surface: var(--md-dark-on-surface);
+        --md-on-surface-variant: var(--md-dark-on-surface-variant);
+        --md-outline: var(--md-dark-outline);
+        --md-outline-variant: var(--md-dark-outline-variant);
 
         --success: #7fd19b;
         --success-surface: #173523;
         --warning: #ecc566;
         --warning-surface: #3a2d10;
-        --danger: #f59a90;
-        --danger-surface: #45201c;
-        --danger-solid: #c0392f;
+        --danger: #ffb4ab;
+        --danger-surface: #5c1a16;
+        --danger-solid: #ffb4ab;
+        --on-danger-solid: #690005;
         --info: #a3c4f3;
         --info-surface: #1b2f4d;
 
-        --link: #a3c4f3;
-        --focus-ring: #a3c4f3;
-        --shadow-2: 0 8px 24px rgb(0 0 0 / 0.5);
-        --tile-veil: rgb(0 0 0 / 0.55);
+        --shadow-1: 0 1px 2px rgb(0 0 0 / 0.5), 0 1px 3px 1px rgb(0 0 0 / 0.3);
+        --shadow-2: 0 1px 2px rgb(0 0 0 / 0.5), 0 2px 6px 2px rgb(0 0 0 / 0.3);
+        --shadow-3: 0 1px 3px rgb(0 0 0 / 0.5), 0 4px 8px 3px rgb(0 0 0 / 0.3);
+
         --chart-good: #4fae74;
         --chart-blue: #3987e5;
         --chart-amber: #c48a08;
@@ -130,13 +133,49 @@
     }
 }
 
+/*
+ * Nomes usados pelos componentes, apontados para os papéis do Material. Valem também em um trecho
+ * com data-theme="dark": é assim que o menu lateral fica escuro nos dois temas.
+ */
+:root,
+[data-theme="dark"] {
+    --frame: var(--md-surface-container);
+    --bg: var(--md-surface);
+    --surface: var(--md-surface);
+    --surface-muted: var(--md-surface-container-high);
+    --surface-stripe: var(--md-surface-container-low);
+    --border: var(--md-outline-variant);
+    --text: var(--md-on-surface);
+    --text-muted: var(--md-on-surface-variant);
+    --link: var(--md-primary);
+    --focus-ring: var(--md-primary);
+
+    /* Escala de cantos do Material: 4, 8, 12, 16 e 28 px. */
+    --radius-xs: 0.25rem;
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --radius-xl: 1.75rem;
+}
+
 @theme inline {
-    --color-brand: var(--brand-primary);
-    --color-brand-foreground: var(--brand-primary-foreground);
+    --color-brand: var(--md-primary);
+    --color-brand-foreground: var(--md-on-primary);
+    --color-primary-container: var(--md-primary-container);
+    --color-on-primary-container: var(--md-on-primary-container);
+    --color-secondary-container: var(--md-secondary-container);
+    --color-on-secondary-container: var(--md-on-secondary-container);
+    --color-frame: var(--frame);
     --color-bg: var(--bg);
     --color-surface: var(--surface);
+    --color-surface-low: var(--md-surface-container-low);
+    --color-surface-container: var(--md-surface-container);
+    --color-surface-high: var(--md-surface-container-high);
+    --color-surface-highest: var(--md-surface-container-highest);
     --color-surface-muted: var(--surface-muted);
+    --color-surface-stripe: var(--surface-stripe);
     --color-border: var(--border);
+    --color-outline: var(--md-outline);
     --color-text: var(--text);
     --color-text-muted: var(--text-muted);
     --color-success: var(--success);
@@ -145,24 +184,26 @@
     --color-warning-surface: var(--warning-surface);
     --color-danger: var(--danger);
     --color-danger-surface: var(--danger-surface);
+    --color-danger-solid: var(--danger-solid);
+    --color-on-danger-solid: var(--on-danger-solid);
     --color-info: var(--info);
     --color-info-surface: var(--info-surface);
     --color-link: var(--link);
-    --color-danger-solid: var(--danger-solid);
-    --color-surface-stripe: var(--surface-stripe);
-    --color-sidebar: var(--sidebar-bg);
-    --color-sidebar-text: var(--sidebar-text);
-    --color-sidebar-hover: var(--sidebar-hover);
     --color-focus: var(--focus-ring);
 
+    --radius-xs: var(--radius-xs);
     --radius-sm: var(--radius-sm);
     --radius-md: var(--radius-md);
     --radius-lg: var(--radius-lg);
+    --radius-xl: var(--radius-xl);
+    --shadow-1: var(--shadow-1);
     --shadow-2: var(--shadow-2);
+    --shadow-3: var(--shadow-3);
 
-    --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, "Segoe UI", sans-serif;
-    /* Só títulos de página, nome da escola e números do painel. */
-    --font-display: "Besley Variable", Georgia, serif;
+    --font-sans: "Roboto Variable", Roboto, system-ui, "Segoe UI", sans-serif;
+    /* O Material dá ênfase com peso médio, não com negrito pesado. */
+    --font-weight-semibold: 500;
+    --font-weight-bold: 600;
 
     /* Escala tipográfica 12/14/16/20/24/32 */
     --text-xs: 0.75rem;
@@ -171,6 +212,28 @@
     --text-lg: 1.25rem;
     --text-xl: 1.5rem;
     --text-2xl: 2rem;
+}
+
+/* Camada de estado do Material: véu da própria cor do texto, 8% ao apontar e 12% ao pressionar. */
+/* Seta própria do `select`: a do navegador encosta na borda curva. O cinza (outline) serve aos dois temas. */
+@utility select-chevron {
+    appearance: none;
+    background: transparent
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%237f7982' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+        no-repeat right 0.75rem center;
+
+    &:disabled {
+        background-color: var(--surface-muted);
+    }
+}
+
+@utility state-layer {
+    &:hover {
+        background-image: linear-gradient(color-mix(in srgb, currentColor 8%, transparent) 0 100%);
+    }
+    &:active {
+        background-image: linear-gradient(color-mix(in srgb, currentColor 12%, transparent) 0 100%);
+    }
 }
 
 @layer base {
@@ -186,8 +249,13 @@
     }
 
     h1 {
-        font-family: var(--font-display);
         text-wrap: balance;
+    }
+
+    /* Caixas de seleção e botões de opção nativos na cor primária. */
+    input[type="checkbox"],
+    input[type="radio"] {
+        accent-color: var(--md-primary);
     }
 
     /* Foco sempre visível na navegação por teclado (2 px, contraste ≥ 3:1). */

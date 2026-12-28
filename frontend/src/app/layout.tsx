@@ -7,8 +7,7 @@ import { ThemeProvider } from "@/components/theme/theme-provider";
 import { brandVars } from "@/lib/brand";
 import { getBrandColor } from "@/lib/server/branding";
 import { parseTheme, THEME_COOKIE, themeAttribute } from "@/lib/theme";
-import "@fontsource-variable/atkinson-hyperlegible-next";
-import "@fontsource-variable/besley";
+import "@fontsource-variable/roboto";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
@@ -19,8 +18,22 @@ export const metadata: Metadata = {
 };
 
 export async function generateViewport(): Promise<Viewport> {
-  const themeColor = brandVars(await getBrandColor())["--brand-primary"];
-  return { width: "device-width", initialScale: 1, ...(themeColor ? { themeColor } : {}) };
+  const [jar, brandColor] = await Promise.all([cookies(), getBrandColor()]);
+  const theme = parseTheme(jar.get(THEME_COOKIE)?.value);
+  const vars = brandVars(brandColor);
+  // A barra do navegador no celular acompanha a moldura da tela, no tema em uso.
+  const color = (name: "light" | "dark") => vars[`--md-${name}-surface-container`] ?? "";
+  return {
+    width: "device-width",
+    initialScale: 1,
+    themeColor:
+      theme === "system"
+        ? [
+            { media: "(prefers-color-scheme: light)", color: color("light") },
+            { media: "(prefers-color-scheme: dark)", color: color("dark") },
+          ]
+        : color(theme),
+  };
 }
 
 /**

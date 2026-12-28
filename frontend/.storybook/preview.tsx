@@ -1,8 +1,7 @@
 import type { Decorator, Preview } from "@storybook/react-vite";
 
 import { brandVars } from "../src/lib/brand";
-import "@fontsource-variable/atkinson-hyperlegible-next";
-import "@fontsource-variable/besley";
+import "@fontsource-variable/roboto";
 import "../src/styles/globals.css";
 
 function brandCss(brand: string | null): string {

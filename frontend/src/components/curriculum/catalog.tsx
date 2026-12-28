@@ -38,7 +38,7 @@ export function FormError({ error, title }: { error: BffError | null; title: str
 }
 
 export const TEXTAREA =
-  "border-border bg-surface text-text focus-visible:ring-focus rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none";
+  "border-outline bg-transparent text-text focus-visible:ring-focus rounded-lg border px-4 py-2.5 text-sm focus-visible:ring-2 focus-visible:outline-none";
 
 interface FormDialogProps {
   trigger: (open: () => void) => ReactNode;

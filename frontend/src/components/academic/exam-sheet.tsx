@@ -149,7 +149,7 @@ export function ExamSheetScreen({
                               setEdits((old) => ({ ...old, [r.id]: e.target.value }));
                             }}
                             className={cn(
-                              "border-border bg-surface text-text aria-[invalid=true]:border-danger h-11 w-20 rounded-md border px-2 text-center text-base sm:h-9",
+                              "border-outline bg-surface text-text aria-[invalid=true]:border-danger h-11 w-20 rounded-full border px-2 text-center text-base sm:h-9",
                               dirty && "border-brand",
                             )}
                           />

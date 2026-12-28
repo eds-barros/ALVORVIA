@@ -37,10 +37,10 @@ export function PageHeader({ title, description, breadcrumbs, actions }: PageHea
             </ol>
           </nav>
         ) : null}
-        <h1 className="text-text text-[1.75rem] leading-tight font-semibold">{title}</h1>
+        <h1 className="text-text text-[1.75rem] leading-tight font-normal">{title}</h1>
         {description ? <p className="text-text-muted text-sm">{description}</p> : null}
       </div>
-      {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+      {actions ? <div className="flex flex-wrap gap-2 sm:justify-end">{actions}</div> : null}
     </header>
   );
 }

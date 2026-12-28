@@ -1,3 +1,5 @@
+import { materialVars } from "./material";
+
 /**
  * Marca por tenant (design system §3.1, HU-PLT-004).
  *
@@ -100,11 +102,15 @@ export function usableBrand(value: string): { primary: string; foreground: strin
   return evaluation.ok ? { primary: evaluation.primary, foreground: evaluation.foreground } : null;
 }
 
-/** Tokens de marca para o `style` do `<html>`; cor ausente ou inválida usa a marca padrão. */
+/**
+ * Tokens de marca e paletas do Material 3 para o `style` do `<html>`; cor ausente ou inválida usa
+ * a marca padrão.
+ */
 export function brandVars(value: string | null | undefined): Record<string, string> {
   const brand = (value ? usableBrand(value) : null) ?? DEFAULT_BRAND;
   return {
     "--brand-primary": brand.primary,
     "--brand-primary-foreground": brand.foreground,
+    ...materialVars(brand.primary),
   };
 }

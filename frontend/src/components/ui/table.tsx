@@ -19,7 +19,10 @@ export function Table({
   return (
     <ScrollRegion
       label={caption}
-      className={cn("border-border bg-surface relative overflow-x-auto border-b", className)}
+      className={cn(
+        "border-border bg-surface relative overflow-x-auto rounded-md border",
+        className,
+      )}
     >
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">{caption}</caption>
@@ -30,7 +33,11 @@ export function Table({
 }
 
 export function THead({ children }: { children: React.ReactNode }) {
-  return <thead className="border-text-muted text-text border-b-2">{children}</thead>;
+  return (
+    <thead className="border-border bg-surface-container text-text-muted border-b">
+      {children}
+    </thead>
+  );
 }
 
 /** Linhas pares em zebrado leve (`--surface-stripe`), nos temas claro e escuro. */
@@ -44,12 +51,12 @@ export function TBody({ children }: { children: React.ReactNode }) {
 
 export function Th({ children, className }: { children?: React.ReactNode; className?: string }) {
   return (
-    <th scope="col" className={cn("px-3 py-2.5 font-bold whitespace-nowrap", className)}>
+    <th scope="col" className={cn("px-4 py-3 font-medium whitespace-nowrap", className)}>
       {children}
     </th>
   );
 }
 
 export function Td({ children, className }: { children?: React.ReactNode; className?: string }) {
-  return <td className={cn("px-3 py-2.5 align-top", className)}>{children}</td>;
+  return <td className={cn("px-4 py-3 align-top", className)}>{children}</td>;
 }

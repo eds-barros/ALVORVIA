@@ -243,7 +243,7 @@ function Progress({
                       id={id}
                       type="file"
                       accept={ACCEPTED_FILES}
-                      className="file:bg-surface-muted w-full text-sm file:mr-3 file:rounded-md file:border-0 file:px-3 file:py-2"
+                      className="file:bg-secondary-container file:text-on-secondary-container w-full text-sm file:mr-3 file:rounded-full file:border-0 file:px-4 file:py-2"
                       disabled={pending}
                       onChange={(event) => {
                         const file = event.currentTarget.files?.[0];

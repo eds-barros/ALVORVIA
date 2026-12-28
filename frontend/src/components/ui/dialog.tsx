@@ -19,17 +19,17 @@ export function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content>) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/50" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/40" />
       <DialogPrimitive.Content
         className={cn(
-          "bg-surface shadow-2 fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-lg p-6",
+          "bg-surface-high shadow-3 fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 [scrollbar-width:thin] [scrollbar-color:var(--md-outline)_transparent] flex-col gap-4 overflow-y-auto rounded-xl p-6",
           className,
         )}
         {...props}
       >
         {children}
         <DialogPrimitive.Close
-          className="text-text-muted hover:bg-surface-muted absolute top-3 right-3 rounded-sm p-1"
+          className="text-text-muted state-layer absolute top-4 right-4 rounded-full p-2"
           aria-label="Fechar"
         >
           <X className="size-5" aria-hidden="true" />
@@ -44,7 +44,10 @@ export function DialogTitle({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Title>) {
   return (
-    <DialogPrimitive.Title className={cn("pr-8 text-lg font-semibold", className)} {...props} />
+    <DialogPrimitive.Title
+      className={cn("pr-10 text-xl leading-snug font-normal", className)}
+      {...props}
+    />
   );
 }
 
@@ -95,7 +98,7 @@ export function ConfirmDialog({
         {children}
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <DialogClose asChild>
-            <Button variant="secondary">{cancelLabel}</Button>
+            <Button variant="ghost">{cancelLabel}</Button>
           </DialogClose>
           <Button
             variant={destructive ? "danger" : "primary"}

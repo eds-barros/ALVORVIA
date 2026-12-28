@@ -72,7 +72,7 @@ describe("brandVars", () => {
   const primary = (value: string | null) => brandVars(value)["--brand-primary"];
 
   it("usa a cor válida", () => {
-    expect(brandVars("#047857")).toEqual({
+    expect(brandVars("#047857")).toMatchObject({
       "--brand-primary": "#047857",
       "--brand-primary-foreground": "#ffffff",
     });

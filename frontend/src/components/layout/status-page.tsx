@@ -17,7 +17,7 @@ export function StatusPage({
     <main id="conteudo" className="flex min-h-dvh items-center justify-center p-6">
       <div className="flex max-w-md flex-col items-center gap-4 text-center">
         <Icon className="text-text-muted size-12" aria-hidden="true" />
-        <h1 className="text-text text-xl font-semibold">{title}</h1>
+        <h1 className="text-text text-xl font-normal">{title}</h1>
         <div className="text-text-muted">{children}</div>
         {action}
       </div>
