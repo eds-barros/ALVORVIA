@@ -519,3 +519,16 @@ Sem requisito próprio: amplia a conferência do RF-MAT-006.
 | RN-CAD-005 e RN-ACA-006 (portal e professor) | `api/views.py::PortalWeekView`, `::MyWeekView` | `::test_horario_do_professor_do_aluno_e_da_sala` |
 | Desempenho | consultas em lote | `::test_quadro_futuro_mostra_a_data_e_consultas_nao_crescem` |
 | Telas | `/app/academico/horarios`, `/app/professor/horario`, `/portal/academico` | `frontend/src/components/__tests__/timetable.test.tsx`; `e2e/aparencia.spec.ts` |
+
+## 39. Almoxarifado (ciclo C10.5)
+
+| Requisito | Implementação | Testes (`apps/supplies/tests/test_stock_api.py`) |
+|---|---|---|
+| RF-SUP-001 (itens e locais) | `services.py::save_item`, `::save_location` | `::test_cadastro_de_itens_e_locais` |
+| RF-SUP-001 (entradas, saídas, transferência e contagem) | `services.py::move` | `::test_entrada_saida_transferencia_e_contagem` |
+| RF-SUP-001 (estoque mínimo) | `services.py::set_minimum` | `::test_minimo_filtros_e_totais` |
+| RF-SUP-001 (requisições) | `services.py::create_request`, `::deliver`, `::reject`, `::cancel` | `::test_requisicao_entrega_parcial`, `::test_requisicao_recusada_cancelada_e_alheia` |
+| ADR-0057 (saldo nunca negativo) | trava dos saldos e restrição do banco | `::test_saidas_simultaneas_nao_deixam_saldo_negativo` |
+| RF-IAM-006/007 (perfil, unidade e módulo) | `api/views.py` | `::test_alcance_da_unidade_do_perfil_e_do_modulo`; `config/tests/test_security_sweep.py` |
+| Desempenho | consultas em lote e índices | `::test_consultas_nao_crescem_com_a_lista` |
+| Telas | `/app/almoxarifado`, `/app/professor/material` | `frontend/src/components/__tests__/supplies.test.tsx`; `e2e/aparencia.spec.ts` |

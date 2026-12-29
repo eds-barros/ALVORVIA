@@ -69,6 +69,8 @@ Tempo p95 em milissegundos, no computador de desenvolvimento, com o mesmo banco.
 
 O quadro de horários (C10.4) ficou dentro do limite, medido no serviço com 324 quadros e 7.290 aulas por semana: conflitos da escola inteira com mediana de 85 ms (máximo de 242 ms), conflitos de uma turma com 74 ms e semana de um professor com 47 ms.
 
+O almoxarifado (C10.5) também ficou dentro do limite no uso comum, medido com 1.000 itens, 9.000 saldos, 100 mil movimentos e 20 mil requisições: estoque com p95 de 111 ms, movimentos com 69 ms (204 ms com busca) e requisições com 153 ms. A exceção é abrir direto uma página muito antiga dos movimentos: a página 1.000 leva 349 ms. É aceitável, porque os filtros de local, tipo e período chegam antes ao registro.
+
 O primeiro cálculo dos gráficos acadêmicos soma a chamada do ano inteiro (3,6 milhões de linhas na base de medição). Por isso o resultado fica guardado por 15 minutos, por conjunto de unidades, e a página mostra o restante do Início sem esperar por ele.
 
 Fechamento de etapa e inadimplência em Excel precisam ser medidas de novo no staging, onde o banco não divide o computador com a aplicação.

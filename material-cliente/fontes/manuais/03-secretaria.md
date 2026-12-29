@@ -132,6 +132,30 @@ Quadro publicado não é alterado. Para mudar, toque em **Nova versão**: ela j�
 
 Em **Por professor ou sala**, veja a semana de um professor ou de uma sala.
 
+## Cuidar do almoxarifado
+
+Este recurso aparece só se a escola contratou o Almoxarifado.
+
+**Para começar:** em **Almoxarifado > Estoque**, abra **Locais** e cadastre onde o material fica guardado. Depois, em **Itens**, cadastre cada material e a unidade de medida.
+
+**Para movimentar:**
+
+1. Em **Almoxarifado > Estoque**, toque em **Movimentar**.
+2. Escolha o **Tipo**: Entrada, Saída, Transferência ou Contagem.
+3. Escolha o item, o local e a quantidade. Na saída, informe o destino.
+
+Movimento registrado não é alterado. Se o saldo estiver errado, conte o material e registre uma **Contagem**, com o motivo.
+
+**Para repor a tempo:** defina o **Estoque mínimo** do item. Quando o saldo chega a esse valor, o item aparece em **Itens a repor**.
+
+## Atender requisições de material
+
+1. Abra **Almoxarifado > Requisições**.
+2. Toque em **Entregar**, escolha de onde sai o material e ajuste as quantidades, se faltar algo.
+3. Toque em **Confirmar entrega**. O estoque é baixado e a requisição se encerra.
+
+Se não puder atender, toque em **Recusar** e escreva o motivo. Quem pediu vai ler. O sistema ainda não avisa quando chega uma requisição: consulte a tela todos os dias.
+
 ## Emitir boletim e histórico
 
 - **Boletim da turma:** em **Diários > Resultado final**, abra a turma, escolha a etapa e toque em **Baixar boletins da turma**.

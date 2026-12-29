@@ -57,7 +57,9 @@ def tenants(transactional_db: None) -> list[Any]:
     from apps.platform.models import Domain, Module, Plan, Tenant
 
     # O flush dos testes transacionais apaga os dados semeados por migração no public.
-    for code, name, description, is_core in import_module("apps.platform.migrations.0003_seed_module_catalog").MODULES:
+    seeds = ("0003_seed_module_catalog", "0004_supplies_module")
+    modules = [m for seed in seeds for m in import_module(f"apps.platform.migrations.{seed}").MODULES]
+    for code, name, description, is_core in modules:
         Module.objects.update_or_create(
             code=code, defaults={"name": name, "description": description, "is_core": is_core}
         )

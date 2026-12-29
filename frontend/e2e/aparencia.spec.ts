@@ -26,6 +26,10 @@ const PAGES: [Role | null, string[]][] = [
       "/app/matriculas/documentos",
       "/app/academico/horarios",
       "/app/academico/horarios/configuracao",
+      "/app/almoxarifado",
+      "/app/almoxarifado/movimentos",
+      "/app/almoxarifado/requisicoes",
+      "/app/almoxarifado/itens",
       "/app/turmas",
       "/app/comunicacao",
     ],
@@ -40,7 +44,15 @@ const PAGES: [Role | null, string[]][] = [
       "/app/financeiro/contas-a-pagar/fornecedores",
     ],
   ],
-  ["prof0", ["/app/professor", "/app/professor/turmas", "/app/professor/ocorrencias"]],
+  [
+    "prof0",
+    [
+      "/app/professor",
+      "/app/professor/material",
+      "/app/professor/turmas",
+      "/app/professor/ocorrencias",
+    ],
+  ],
   [
     "resp0",
     [

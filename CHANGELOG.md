@@ -4,6 +4,13 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — ciclo C10.5 (2026-12-29)
+
+- Almoxarifado (`/app/almoxarifado`): itens, locais por unidade, saldo, estoque mínimo, entradas, saídas, transferências e contagens. ADR-0057.
+- Requisições: a equipe pede material (`/app/almoxarifado/pedidos` e `/app/professor/material`); a Secretaria entrega, no todo ou em parte, ou recusa com motivo.
+- App `supplies`, três permissões e módulo contratável "Almoxarifado", desligado por padrão.
+- Proposta de regras para vendas, sem implementação.
+
 ### Adicionado — ciclo C10.4 (2026-12-28)
 
 - Quadro de horários (`/app/academico/horarios`): horários de aula por unidade, montagem por turma, vigência, versões e turma dividida. ADR-0056.

@@ -11504,6 +11504,502 @@ paths:
               schema:
                 $ref: '#/components/schemas/Week'
           description: ''
+  /api/v1/supplies/items/:
+    get:
+      operationId: supply_items_list
+      tags:
+      - supplies
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StockItem'
+          description: ''
+    post:
+      operationId: supply_items_create
+      tags:
+      - supplies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockItemInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StockItemInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StockItemInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockItem'
+          description: ''
+  /api/v1/supplies/items/{item_id}/:
+    put:
+      operationId: supplies_items_update
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - supplies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockItemInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StockItemInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StockItemInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockItem'
+          description: ''
+  /api/v1/supplies/locations/:
+    get:
+      operationId: supply_locations_list
+      tags:
+      - supplies
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StockLocation'
+          description: ''
+    post:
+      operationId: supply_locations_create
+      tags:
+      - supplies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockLocationInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StockLocationInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StockLocationInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockLocation'
+          description: ''
+  /api/v1/supplies/locations/{location_id}/:
+    put:
+      operationId: supplies_locations_update
+      parameters:
+      - in: path
+        name: location_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - supplies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockLocationInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StockLocationInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StockLocationInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockLocation'
+          description: ''
+  /api/v1/supplies/movements/:
+    get:
+      operationId: supply_movements_list
+      summary: Movimentos, do mais recente ao mais antigo
+      parameters:
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: item
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - count
+          - entry
+          - exit
+          - request
+          - transfer
+      - in: query
+        name: location
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Item, nota ou observação
+      tags:
+      - supplies
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockMovementPage'
+          description: ''
+    post:
+      operationId: supply_movements_create
+      summary: Registra entrada, saída, transferência ou contagem
+      tags:
+      - supplies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockMovementInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StockMovementInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StockMovementInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockMovement'
+          description: ''
+  /api/v1/supplies/my-requests/:
+    get:
+      operationId: my_supply_requests_list
+      summary: Requisições de quem está na sessão
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - delivered
+          - pending
+          - rejected
+      tags:
+      - supplies
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplyRequestPage'
+          description: ''
+    post:
+      operationId: my_supply_requests_create
+      tags:
+      - supplies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplyRequestInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupplyRequestInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupplyRequestInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplyRequest'
+          description: ''
+  /api/v1/supplies/my-requests/{request_id}/cancel/:
+    post:
+      operationId: supplies_my_requests_cancel_create
+      summary: Desiste do pedido
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - supplies
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplyRequest'
+          description: ''
+  /api/v1/supplies/my-requests/options/:
+    get:
+      operationId: supplies_my_requests_options_retrieve
+      summary: Opções para pedir material
+      tags:
+      - supplies
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplyRequestOptions'
+          description: ''
+  /api/v1/supplies/requests/:
+    get:
+      operationId: supply_requests_list
+      summary: Requisições das unidades do perfil
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - delivered
+          - pending
+          - rejected
+      tags:
+      - supplies
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplyRequestPage'
+          description: ''
+  /api/v1/supplies/requests/{request_id}/deliver/:
+    post:
+      operationId: supplies_requests_deliver_create
+      summary: Entrega o material e baixa o estoque
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - supplies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplyDelivery'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupplyDelivery'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupplyDelivery'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplyRequest'
+          description: ''
+  /api/v1/supplies/requests/{request_id}/reject/:
+    post:
+      operationId: supplies_requests_reject_create
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - supplies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplyRejection'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupplyRejection'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupplyRejection'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplyRequest'
+          description: ''
+  /api/v1/supplies/stock/:
+    get:
+      operationId: supplies_stock_retrieve
+      summary: Saldo por item e local
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: query
+        name: location
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Nome do item
+      - in: query
+        name: situation
+        schema:
+          type: string
+          enum:
+          - empty
+          - low
+      tags:
+      - supplies
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockPage'
+          description: ''
+  /api/v1/supplies/stock/minimum/:
+    put:
+      operationId: supplies_stock_minimum_update
+      summary: Define o estoque mínimo
+      tags:
+      - supplies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockMinimum'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StockMinimum'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StockMinimum'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/webhooks/{provider}/{token}/:
     post:
       operationId: signature_webhook
@@ -23313,6 +23809,344 @@ components:
         * `scheduled` - scheduled
         * `open` - open
         * `closed` - closed
+    StockItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        category:
+          type: string
+        measure:
+          $ref: '#/components/schemas/StockMeasureEnum'
+        is_active:
+          type: boolean
+      required:
+      - category
+      - id
+      - is_active
+      - measure
+      - name
+    StockItemInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        category:
+          type: string
+          default: ''
+          maxLength: 60
+        measure:
+          $ref: '#/components/schemas/StockMeasureEnum'
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - measure
+      - name
+    StockLevel:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        item:
+          $ref: '#/components/schemas/StockItem'
+        location_id:
+          type: string
+          format: uuid
+        location_name:
+          type: string
+        unit_name:
+          type: string
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+        minimum:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+        is_low:
+          type: boolean
+          description: Saldo igual ou menor que o mínimo
+        can_manage:
+          type: boolean
+      required:
+      - can_manage
+      - id
+      - is_low
+      - item
+      - location_id
+      - location_name
+      - minimum
+      - quantity
+      - unit_name
+    StockLocation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        unit_id:
+          type: string
+          format: uuid
+        unit_name:
+          type: string
+        name:
+          type: string
+        is_active:
+          type: boolean
+      required:
+      - id
+      - is_active
+      - name
+      - unit_id
+      - unit_name
+    StockLocationInput:
+      type: object
+      properties:
+        unit_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 80
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - name
+      - unit_id
+    StockMeasureEnum:
+      enum:
+      - unit
+      - box
+      - pack
+      - ream
+      - kg
+      - l
+      - m
+      type: string
+      description: |-
+        * `unit` - Unidade
+        * `box` - Caixa
+        * `pack` - Pacote
+        * `ream` - Resma
+        * `kg` - Quilograma
+        * `l` - Litro
+        * `m` - Metro
+    StockMinimum:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        location_id:
+          type: string
+          format: uuid
+        minimum:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,3})?$
+      required:
+      - item_id
+      - location_id
+      - minimum
+    StockMovement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        kind:
+          $ref: '#/components/schemas/StockMovementKindEnum'
+        item_name:
+          type: string
+        measure:
+          $ref: '#/components/schemas/StockMeasureEnum'
+        location_name:
+          type: string
+        other_location_name:
+          type: string
+        unit_name:
+          type: string
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+        balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        document_number:
+          type: string
+        note:
+          type: string
+        recorded_by_name:
+          type: string
+      required:
+      - balance
+      - created_at
+      - document_number
+      - id
+      - item_name
+      - kind
+      - location_name
+      - measure
+      - note
+      - other_location_name
+      - quantity
+      - recorded_by_name
+      - unit_cost
+      - unit_name
+    StockMovementInput:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/StockMovementInputKindEnum'
+        item_id:
+          type: string
+          format: uuid
+        location_id:
+          type: string
+          format: uuid
+        target_location_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Destino da transferência
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,3})?$
+          description: Na contagem, a quantidade contada
+        expected_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+          nullable: true
+          description: Saldo visto na tela ao contar
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+          description: Só na entrada
+        document_number:
+          type: string
+          default: ''
+          description: Só na entrada
+          maxLength: 60
+        note:
+          type: string
+          default: ''
+          maxLength: 300
+      required:
+      - item_id
+      - kind
+      - location_id
+      - quantity
+    StockMovementInputKindEnum:
+      enum:
+      - entry
+      - exit
+      - transfer
+      - count
+      type: string
+      description: |-
+        * `entry` - Entrada
+        * `exit` - Saída
+        * `transfer` - Transferência
+        * `count` - Contagem
+    StockMovementKindEnum:
+      enum:
+      - entry
+      - exit
+      - transfer
+      - count
+      - request
+      type: string
+      description: |-
+        * `entry` - Entrada
+        * `exit` - Saída
+        * `transfer` - Transferência
+        * `count` - Contagem
+        * `request` - Requisição
+    StockMovementPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockMovement'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    StockPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockLevel'
+        totals:
+          $ref: '#/components/schemas/StockTotals'
+        categories:
+          type: array
+          items:
+            type: string
+      required:
+      - categories
+      - count
+      - next
+      - previous
+      - results
+      - totals
+    StockTotals:
+      type: object
+      properties:
+        low:
+          type: integer
+          description: Itens a repor, por local
+        empty:
+          type: integer
+          description: Itens sem saldo, por local
+        pending_requests:
+          type: integer
+      required:
+      - empty
+      - low
+      - pending_requests
     Student:
       type: object
       properties:
@@ -23753,6 +24587,207 @@ components:
           default: true
       required:
       - name
+    SupplyDelivery:
+      type: object
+      properties:
+        location_id:
+          type: string
+          format: uuid
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplyDeliveryLine'
+      required:
+      - items
+      - location_id
+    SupplyDeliveryLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Linha da requisição
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,3})?$
+      required:
+      - id
+      - quantity
+    SupplyOption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+    SupplyRejection:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+      required:
+      - reason
+    SupplyRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        unit_id:
+          type: string
+          format: uuid
+        unit_name:
+          type: string
+        purpose:
+          type: string
+        status:
+          $ref: '#/components/schemas/SupplyRequestStatusEnum'
+        requested_by_name:
+          type: string
+        decided_by_name:
+          type: string
+        decided_at:
+          type: string
+          format: date-time
+          nullable: true
+        reason:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplyRequestLine'
+        can_decide:
+          type: boolean
+        can_cancel:
+          type: boolean
+      required:
+      - can_cancel
+      - can_decide
+      - created_at
+      - decided_at
+      - decided_by_name
+      - id
+      - items
+      - purpose
+      - reason
+      - requested_by_name
+      - status
+      - unit_id
+      - unit_name
+    SupplyRequestInput:
+      type: object
+      properties:
+        unit_id:
+          type: string
+          format: uuid
+        purpose:
+          type: string
+          maxLength: 200
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplyRequestLineInput'
+      required:
+      - items
+      - purpose
+      - unit_id
+    SupplyRequestLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        item_id:
+          type: string
+          format: uuid
+        item_name:
+          type: string
+        measure:
+          $ref: '#/components/schemas/StockMeasureEnum'
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+        delivered:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+      required:
+      - delivered
+      - id
+      - item_id
+      - item_name
+      - measure
+      - quantity
+    SupplyRequestLineInput:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,3})?$
+      required:
+      - item_id
+      - quantity
+    SupplyRequestOptions:
+      type: object
+      properties:
+        units:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplyOption'
+          description: Unidades com almoxarifado
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockItem'
+      required:
+      - items
+      - units
+    SupplyRequestPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplyRequest'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    SupplyRequestStatusEnum:
+      enum:
+      - pending
+      - delivered
+      - rejected
+      - cancelled
+      type: string
+      description: |-
+        * `pending` - Aguardando
+        * `delivered` - Entregue
+        * `rejected` - Recusada
+        * `cancelled` - Cancelada
     SupportGrant:
       type: object
       properties:

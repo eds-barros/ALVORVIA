@@ -64,6 +64,14 @@ Depois que a Secretaria apura o resultado, os alunos em recuperação aparecem e
 
 A Direção ou a Orientação analisa e decide o que comunicar. A família não vê o seu relato. Enquanto a ocorrência estiver em análise, você pode usar **Corrigir relato**. Você vê só os seus registros.
 
+## Pedir material ao almoxarifado
+
+1. Abra **Material** e toque em **Pedir material**.
+2. Diga **Para que será usado** e escolha os itens e as quantidades.
+3. Envie o pedido e acompanhe a situação na mesma tela.
+
+A entrega pode ser parcial. O que faltar precisa ser pedido de novo. Enquanto o pedido estiver aguardando, você pode desistir dele. Este recurso aparece só se a escola contratou o Almoxarifado.
+
 ## Ver a frequência da turma
 
 Abra a turma e a aba **Frequência**. Ela mostra as faltas de cada aluno e quanto do limite já foi usado.

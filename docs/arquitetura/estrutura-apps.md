@@ -31,6 +31,7 @@ ALVORVIA/
 │       ├── finance/
 │       ├── pedagogical/
 │       ├── scheduling/
+│       ├── supplies/
 │       ├── communication/
 │       ├── documents/
 │       ├── privacy/
@@ -109,7 +110,8 @@ apps/<modulo>/
 | `pedagogical` | tenant | Ocorrências (C10.2); orientação e PEI | R2 |
 | `scheduling` | tenant | Quadro de horários e conflitos (C10.4) | R2, antecipado |
 | `library` | tenant | Biblioteca | R3 |
-| `supplies`, `assets`, `facilities`, `transport`, `cafeteria` | tenant | Suprimentos, patrimônio, manutenção, transporte, cantina | R3 |
+| `supplies` | tenant | Almoxarifado (C10.5); compras | R3, antecipado em parte |
+| `assets`, `facilities`, `transport`, `cafeteria` | tenant | Patrimônio, manutenção, transporte, cantina | R3 |
 | `hr` | tenant | RH | R3 |
 | `lms` | tenant | Integração LTI | R3 |
 | `reports` | tenant | BI e exportações regulatórias | R3 |

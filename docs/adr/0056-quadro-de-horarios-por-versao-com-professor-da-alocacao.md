@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito |
 | Data | 2026-12-28 |
 | Decisores | Arquitetura, Product Owner, Direção e Secretaria da escola piloto |
 | Requisitos relacionados | RF-ACA-012, RN-ACA-011; ADR-0006, ADR-0014, ADR-0036 |

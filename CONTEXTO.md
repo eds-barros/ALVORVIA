@@ -139,8 +139,8 @@ Isso confirma a proposta do C1C: RF-CAD-013 e RF-CAD-015 entram no C2.1, no app 
 | **C10.1** | Contas a pagar, fornecedores e fluxo de caixa | RF-FIN-010, em parte; ADR-0052 — **Aprovado** ([financeiro.md](docs/modulos/financeiro.md#contas-a-pagar-e-fluxo-de-caixa-c101)) |
 | **C10.2** | Ocorrências disciplinares, com ciência do responsável | RF-EAD-002; ADR-0054 — **Aprovado** em 2026-12-28 ([pedagogico.md](docs/modulos/pedagogico.md)) |
 | **C10.3** | Tela única de documentos pendentes | Sem requisito próprio; amplia RF-MAT-006; ADR-0055 — **Aprovado** em 2026-12-28 ([matricula.md](docs/modulos/matricula.md#12-documentos-pendentes-c103)) |
-| **C10.4** | Quadro de horários por turma, com conflitos de professor e sala | RF-ACA-012, antecipado da R2; ADR-0056 (proposto) — **Aguardando aprovação** ([horarios.md](docs/modulos/horarios.md)) |
-| **C10.5** | Estoque e vendas | RF-SUP-001; vendas sem requisito aprovado |
+| **C10.4** | Quadro de horários por turma, com conflitos de professor e sala | RF-ACA-012, antecipado da R2; ADR-0056 — **Aprovado** em 2026-12-28 ([horarios.md](docs/modulos/horarios.md)) |
+| **C10.5** | Almoxarifado; para vendas, só a [proposta de regras](docs/requisitos/proposta-vendas.md) | RF-SUP-001, antecipado da R3; ADR-0057 (proposto) — **Aguardando aprovação** ([almoxarifado.md](docs/modulos/almoxarifado.md)) |
 | **C10.6** | Férias e afastamentos | RF-RH-003, sem ponto |
 
 A VALIDAR da C10.1: limite de R$ 1.000 sem aprovação (Direção); quem lança, aprova e consulta (Product Owner); Financeiro de uma só unidade alterar fornecedores e categorias da escola inteira (Product Owner); retenção de tributos e guarda de comprovantes (Contabilidade); dados do fornecedor pessoa física (DPO).
@@ -150,6 +150,8 @@ A VALIDAR da C10.2: prazo de ciência de 3 dias, medidas e quem pode aplicá-las
 A VALIDAR da C10.3: cobrar documentos de matrículas já ativas, inclusive as importadas (Product Owner e Secretaria); consulta pela Orientação (Product Owner); o que a escola pode fazer quando a família não entrega (Jurídico).
 
 A VALIDAR da C10.4: quem monta (Direção e Secretaria) e quem consulta (Product Owner); auxiliar contar no conflito e turmas juntas na mesma aula (Direção e Secretaria); nome do professor no horário do portal (Product Owner e DPO); aviso à família quando o quadro muda (Product Owner).
+
+A VALIDAR da C10.5: quem cuida, consulta e pede material (Product Owner); atender o próprio pedido e a falta de aprovação da requisição (Direção); Secretaria de uma só unidade alterar os itens da escola inteira (Product Owner); valor e guarda contábil do estoque (Contabilidade); vendas: documento fiscal, tributos e atividades do CNPJ (Contabilidade), exigência de compra na escola e troca (Jurídico).
 
 **Material Design 3 (ADR-0053, aceito):** aplicado a toda a aplicação em 2026-12-27, a pedido do Product Owner, inclusive nas telas de acesso, que ele havia pedido para refazer — **aprovado em 2026-12-27**. As imagens dos manuais e da apresentação ainda mostram o visual anterior; refazer uma única vez, ao fim do C10.
 

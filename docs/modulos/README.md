@@ -37,7 +37,8 @@ Documentação técnica dos módulos entregues na Etapa 7 (Parte G de cada ciclo
 | Contas a pagar, fornecedores e fluxo de caixa (`finance`) e telas | C10.1 | Aprovado | [financeiro.md](financeiro.md#contas-a-pagar-e-fluxo-de-caixa-c101) |
 | Ocorrências com análise, comunicação e ciência da família (`pedagogical`) e telas | C10.2 | Aprovado | [pedagogico.md](pedagogico.md) |
 | Documentos pendentes de todas as matrículas (`enrollment`) e tela | C10.3 | Aprovado | [matricula.md](matricula.md#12-documentos-pendentes-c103) |
-| Quadro de horários por turma, professor e sala (`scheduling`) e telas | C10.4 | Aguardando aprovação | [horarios.md](horarios.md) |
+| Quadro de horários por turma, professor e sala (`scheduling`) e telas | C10.4 | Aprovado | [horarios.md](horarios.md) |
+| Almoxarifado: itens, saldo por local, movimentos e requisições (`supplies`) e telas | C10.5 | Aguardando aprovação | [almoxarifado.md](almoxarifado.md) |
 
 \* No C1A.1, somente os models necessários à fundação; o restante entrou no C1B.1.
 

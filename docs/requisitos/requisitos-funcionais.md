@@ -151,7 +151,7 @@ Regras de negócio referenciadas estão em [regras-de-negocio.md](regras-de-nego
 
 | ID | Requisito | Seg | Rel |
 |---|---|---|---|
-| RF-SUP-001 | Almoxarifado: itens, estoque por local, entradas, saídas, requisições e estoque mínimo. | C | R3 |
+| RF-SUP-001 | Almoxarifado: itens, estoque por local, entradas, saídas, requisições e estoque mínimo. Antecipado para o C10.5. | C | R3 |
 | RF-SUP-002 | Compras: cotação, pedido, aprovação por alçada e recebimento. | C | R3 |
 | RF-SUP-003 | Patrimônio: tombamento, transferência, depreciação, manutenção e inventário. | C | R3 |
 | RF-SUP-004 | Chamados internos e manutenção predial. | C | R3 |

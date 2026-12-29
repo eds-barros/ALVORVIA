@@ -18,6 +18,8 @@ Siga esta ordem. Cada passo depende do anterior.
 10. **Escola > Importação:** traga os alunos e responsáveis do sistema anterior. Depois, em **Importar matrículas**, coloque-os nas turmas.
 11. **Acesso e segurança > Usuários:** convide a equipe.
 
+Se a escola contratou o Almoxarifado, a Secretaria cadastra os locais e os itens em **Almoxarifado > Estoque**.
+
 O detalhe do período mostra os dias letivos previstos e avisa se estiverem abaixo do mínimo configurado.
 
 ![Períodos letivos](imagens/periodos.jpg)

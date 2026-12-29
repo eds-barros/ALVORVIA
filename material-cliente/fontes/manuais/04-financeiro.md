@@ -120,6 +120,10 @@ Conta recusada pela Direção pode ser corrigida em **Editar**.
 
 **Financeiro > Fluxo de caixa** compara entradas e saídas de seis meses e mostra as despesas por categoria. O saldo previsto é só o do mês e não inclui o dinheiro que já estava no banco.
 
+## Consultar o almoxarifado
+
+Em **Almoxarifado > Estoque**, veja os saldos e, em **Movimentos**, as entradas com número da nota e custo por unidade. A entrada no estoque não cria a conta a pagar: lance a conta em **Contas a pagar**. O recurso aparece só se a escola contratou o Almoxarifado.
+
 ## Exportar
 
 Use **Exportar em Excel** ou **Exportar em PDF** nas telas de parcelas, de inadimplência e de contas a pagar, ou abra **Relatórios**. Cada exportação fica registrada na auditoria.

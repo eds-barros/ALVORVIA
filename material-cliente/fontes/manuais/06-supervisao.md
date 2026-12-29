@@ -34,6 +34,14 @@ Abra **Diários > Alertas de faltas**. O sistema verifica uma vez por dia e avis
 
 ![Alertas de faltas](imagens/alertas.jpg)
 
+## Pedir material ao almoxarifado
+
+1. Abra **Almoxarifado > Pedir material** e toque em **Pedir material**.
+2. Diga **Para que será usado** e escolha os itens e as quantidades.
+3. Envie o pedido e acompanhe a situação na mesma tela.
+
+A entrega pode ser parcial. O que faltar precisa ser pedido de novo. Enquanto o pedido estiver aguardando, você pode desistir dele. Este recurso aparece só se a escola contratou o Almoxarifado.
+
 ## Exportar relatórios
 
 Em **Relatórios**, exporte a frequência por turma e a ata de notas em Excel ou PDF. Os arquivos têm dados pessoais e cada exportação fica registrada.

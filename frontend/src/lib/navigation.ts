@@ -41,7 +41,10 @@ export type NavIcon =
   | "report"
   | "occurrence"
   | "documentCheck"
-  | "timetable";
+  | "timetable"
+  | "stock"
+  | "supplyRequest"
+  | "supplyOrder";
 
 export interface NavItem {
   id: string;
@@ -299,6 +302,33 @@ export const BACKOFFICE_NAV: readonly NavItem[] = [
     permission: "imports.balance.manage",
   },
   {
+    id: "stock",
+    label: "Estoque",
+    href: "/app/almoxarifado",
+    icon: "stock",
+    group: "Almoxarifado",
+    module: "supplies",
+    permission: "supplies.stock.view",
+  },
+  {
+    id: "supply-requests",
+    label: "Requisições",
+    href: "/app/almoxarifado/requisicoes",
+    icon: "supplyRequest",
+    group: "Almoxarifado",
+    module: "supplies",
+    permission: "supplies.stock.view",
+  },
+  {
+    id: "my-supply-requests",
+    label: "Pedir material",
+    href: "/app/almoxarifado/pedidos",
+    icon: "supplyOrder",
+    group: "Almoxarifado",
+    module: "supplies",
+    permission: "supplies.request.create",
+  },
+  {
     id: "communication",
     label: "Comunicados",
     href: "/app/comunicacao",
@@ -431,6 +461,14 @@ export const TEACHER_NAV: readonly NavItem[] = [
     href: "/app/professor/avisos",
     icon: "bell",
     module: "communication",
+  },
+  {
+    id: "supplies",
+    label: "Material",
+    href: "/app/professor/material",
+    icon: "supplyOrder",
+    module: "supplies",
+    permission: "supplies.request.create",
   },
   {
     // Quem também gere a escola volta por aqui; o professor não vê este item.

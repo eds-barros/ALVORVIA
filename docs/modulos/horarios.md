@@ -3,7 +3,7 @@
 App `apps.scheduling`, no schema do tenant. Faz parte do módulo contratado `academic`.
 
 - Requisitos: RF-ACA-012, RN-ACA-011.
-- Decisão: [ADR-0056](../adr/0056-quadro-de-horarios-por-versao-com-professor-da-alocacao.md) (Proposto).
+- Decisão: [ADR-0056](../adr/0056-quadro-de-horarios-por-versao-com-professor-da-alocacao.md) (Aceito).
 - Modelo de dados: [dados/modulos/scheduling.md](../dados/modulos/scheduling.md). Dicionário: [dados/dicionario/scheduling.md](../dados/dicionario/scheduling.md).
 
 ## 1. O que foi entregue

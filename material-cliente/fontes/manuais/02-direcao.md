@@ -99,6 +99,12 @@ Se um professor for alocado em outra turma depois da publicação, pode surgir u
 
 Em **Por professor ou sala**, consulte a semana de cada um.
 
+## Consultar o almoxarifado
+
+Em **Almoxarifado > Estoque**, veja o saldo de cada item, o que precisa de reposição e o que acabou. Em **Movimentos**, confira quem registrou cada entrada, saída ou contagem. Quem movimenta o estoque é a Secretaria.
+
+Para pedir material, use **Almoxarifado > Pedir material**. O recurso aparece só se a escola contratou o Almoxarifado.
+
 ## Enviar um comunicado
 
 1. Abra **Comunicação > Comunicados** e toque em **Novo comunicado**.

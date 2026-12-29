@@ -61,6 +61,9 @@ Situação em C3.1. Os documentos de pessoas não têm permissão própria: o la
 | `pedagogical.occurrence.manage` | S | ● | ● | — | — | — | — | ● | — | — | — | — | — |
 | `scheduling.timetable.view` |  | ● | ● | ● | ● | — | — | ● | — | — | — | — | — |
 | `scheduling.timetable.manage` |  | ● | ● | — | ● | — | — | — | — | — | — | — | — |
+| `supplies.stock.view` |  | ● | ● | — | ● | ● | — | — | — | — | — | — | — |
+| `supplies.stock.manage` |  | ● | — | — | ● | — | — | — | — | — | — | — | — |
+| `supplies.request.create` |  | ● | ● | ● | ● | ● | ● | ● | — | — | ● | — | — |
 | `privacy.request.manage` | S | ● | — | — | — | — | — | — | — | — | — | ● | — |
 | `privacy.consent.manage` | S | ● | — | — | — | — | — | — | — | — | — | ● | — |
 
@@ -105,6 +108,8 @@ O superusuário do Django (`is_superuser`) recebe todas as permissões da plataf
 **Comunicação (`communication`, C3.1):** Direção e Secretaria redigem, publicam e acompanham comunicados, no escopo de unidade da atribuição: um comunicado só é visível a quem tem a permissão em todas as unidades do público, e o público "todas as unidades" exige escopo global. A Direção mantém os modelos de mensagem. A caixa de entrada (`/inbox/`) e as preferências (`/preferences/`) não exigem permissão: valem para o próprio usuário. Tudo exige o módulo `communication` contratado. Distribuição **A VALIDAR**.
 
 **Contas a pagar (`finance`, C10.1):** `finance.payable.view` consulta contas e fornecedores e `finance.cashflow.view`, o fluxo de caixa (Direção e Financeiro); `finance.payable.manage` lança, altera, cancela, paga e estorna (Financeiro); `finance.payable.approve` decide as que passam do limite (Direção). Quem lançou não aprova, inclusive o Administrador. Distribuição **A VALIDAR**.
+
+**Almoxarifado (`supplies`, C10.5):** `supplies.stock.manage` cadastra itens e locais, movimenta e atende requisições nas unidades do perfil (Secretaria); `supplies.stock.view` só consulta (também Direção e Financeiro); `supplies.request.create` pede material e vê apenas os próprios pedidos, sem o saldo. O cadastro de itens vale para a escola inteira. Exige o módulo `supplies` contratado. Distribuição **A VALIDAR** (Product Owner).
 
 **Quadro de horários (`scheduling`, C10.4):** `scheduling.timetable.manage` cadastra os horários de aula, monta e publica (Direção e Secretaria, como na alocação de professores); `scheduling.timetable.view` consulta turmas, professores e salas nas unidades do perfil (também Supervisão e Orientação). O professor vê o próprio horário com `academic.diary.edit`. No portal, vale o vínculo vigente com o aluno. Distribuição **A VALIDAR** (Product Owner).
 

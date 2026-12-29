@@ -45,6 +45,7 @@ describe("navGroups", () => {
       "Secretaria",
       "Pedagógico",
       "Financeiro",
+      "Almoxarifado",
       "Comunicação",
       "Escola",
       "Acesso e segurança",

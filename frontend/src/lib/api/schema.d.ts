@@ -5625,6 +5625,223 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/supplies/items/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["supply_items_list"];
+        put?: never;
+        post: operations["supply_items_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplies/items/{item_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["supplies_items_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplies/locations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["supply_locations_list"];
+        put?: never;
+        post: operations["supply_locations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplies/locations/{location_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["supplies_locations_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplies/movements/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Movimentos, do mais recente ao mais antigo */
+        get: operations["supply_movements_list"];
+        put?: never;
+        /** Registra entrada, saída, transferência ou contagem */
+        post: operations["supply_movements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplies/my-requests/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Requisições de quem está na sessão */
+        get: operations["my_supply_requests_list"];
+        put?: never;
+        post: operations["my_supply_requests_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplies/my-requests/{request_id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Desiste do pedido */
+        post: operations["supplies_my_requests_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplies/my-requests/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Opções para pedir material */
+        get: operations["supplies_my_requests_options_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplies/requests/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Requisições das unidades do perfil */
+        get: operations["supply_requests_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplies/requests/{request_id}/deliver/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Entrega o material e baixa o estoque */
+        post: operations["supplies_requests_deliver_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplies/requests/{request_id}/reject/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["supplies_requests_reject_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplies/stock/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Saldo por item e local */
+        get: operations["supplies_stock_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplies/stock/minimum/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Define o estoque mínimo */
+        put: operations["supplies_stock_minimum_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/webhooks/{provider}/{token}/": {
         parameters: {
             query?: never;
@@ -10665,6 +10882,166 @@ export interface components {
          * @enum {string}
          */
         StateEnum: "scheduled" | "open" | "closed";
+        StockItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            category: string;
+            measure: components["schemas"]["StockMeasureEnum"];
+            is_active: boolean;
+        };
+        StockItemInput: {
+            name: string;
+            /** @default  */
+            category: string;
+            measure: components["schemas"]["StockMeasureEnum"];
+            /** @default true */
+            is_active: boolean;
+        };
+        StockLevel: {
+            /** Format: uuid */
+            id: string;
+            item: components["schemas"]["StockItem"];
+            /** Format: uuid */
+            location_id: string;
+            location_name: string;
+            unit_name: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            minimum: string;
+            /** @description Saldo igual ou menor que o mínimo */
+            is_low: boolean;
+            can_manage: boolean;
+        };
+        StockLocation: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            name: string;
+            is_active: boolean;
+        };
+        StockLocationInput: {
+            /** Format: uuid */
+            unit_id: string;
+            name: string;
+            /** @default true */
+            is_active: boolean;
+        };
+        /**
+         * @description * `unit` - Unidade
+         *     * `box` - Caixa
+         *     * `pack` - Pacote
+         *     * `ream` - Resma
+         *     * `kg` - Quilograma
+         *     * `l` - Litro
+         *     * `m` - Metro
+         * @enum {string}
+         */
+        StockMeasureEnum: "unit" | "box" | "pack" | "ream" | "kg" | "l" | "m";
+        StockMinimum: {
+            /** Format: uuid */
+            item_id: string;
+            /** Format: uuid */
+            location_id: string;
+            /** Format: decimal */
+            minimum: string;
+        };
+        StockMovement: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            created_at: string;
+            kind: components["schemas"]["StockMovementKindEnum"];
+            item_name: string;
+            measure: components["schemas"]["StockMeasureEnum"];
+            location_name: string;
+            other_location_name: string;
+            unit_name: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            balance: string;
+            /** Format: decimal */
+            unit_cost: string | null;
+            document_number: string;
+            note: string;
+            recorded_by_name: string;
+        };
+        StockMovementInput: {
+            kind: components["schemas"]["StockMovementInputKindEnum"];
+            /** Format: uuid */
+            item_id: string;
+            /** Format: uuid */
+            location_id: string;
+            /**
+             * Format: uuid
+             * @description Destino da transferência
+             */
+            target_location_id?: string | null;
+            /**
+             * Format: decimal
+             * @description Na contagem, a quantidade contada
+             */
+            quantity: string;
+            /**
+             * Format: decimal
+             * @description Saldo visto na tela ao contar
+             */
+            expected_quantity?: string | null;
+            /**
+             * Format: decimal
+             * @description Só na entrada
+             */
+            unit_cost?: string | null;
+            /**
+             * @description Só na entrada
+             * @default
+             */
+            document_number: string;
+            /** @default  */
+            note: string;
+        };
+        /**
+         * @description * `entry` - Entrada
+         *     * `exit` - Saída
+         *     * `transfer` - Transferência
+         *     * `count` - Contagem
+         * @enum {string}
+         */
+        StockMovementInputKindEnum: "entry" | "exit" | "transfer" | "count";
+        /**
+         * @description * `entry` - Entrada
+         *     * `exit` - Saída
+         *     * `transfer` - Transferência
+         *     * `count` - Contagem
+         *     * `request` - Requisição
+         * @enum {string}
+         */
+        StockMovementKindEnum: "entry" | "exit" | "transfer" | "count" | "request";
+        StockMovementPage: {
+            count: number;
+            next: string | null;
+            previous: string | null;
+            results: components["schemas"]["StockMovement"][];
+        };
+        StockPage: {
+            count: number;
+            next: string | null;
+            previous: string | null;
+            results: components["schemas"]["StockLevel"][];
+            totals: components["schemas"]["StockTotals"];
+            categories: string[];
+        };
+        StockTotals: {
+            /** @description Itens a repor, por local */
+            low: number;
+            /** @description Itens sem saldo, por local */
+            empty: number;
+            pending_requests: number;
+        };
         Student: {
             /** Format: uuid */
             readonly id: string;
@@ -10866,6 +11243,90 @@ export interface components {
             /** @default true */
             is_active: boolean;
         };
+        SupplyDelivery: {
+            /** Format: uuid */
+            location_id: string;
+            items: components["schemas"]["SupplyDeliveryLine"][];
+        };
+        SupplyDeliveryLine: {
+            /**
+             * Format: uuid
+             * @description Linha da requisição
+             */
+            id: string;
+            /** Format: decimal */
+            quantity: string;
+        };
+        SupplyOption: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        SupplyRejection: {
+            reason: string;
+        };
+        SupplyRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            purpose: string;
+            status: components["schemas"]["SupplyRequestStatusEnum"];
+            requested_by_name: string;
+            decided_by_name: string;
+            /** Format: date-time */
+            decided_at: string | null;
+            reason: string;
+            items: components["schemas"]["SupplyRequestLine"][];
+            can_decide: boolean;
+            can_cancel: boolean;
+        };
+        SupplyRequestInput: {
+            /** Format: uuid */
+            unit_id: string;
+            purpose: string;
+            items: components["schemas"]["SupplyRequestLineInput"][];
+        };
+        SupplyRequestLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            item_id: string;
+            item_name: string;
+            measure: components["schemas"]["StockMeasureEnum"];
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            delivered: string;
+        };
+        SupplyRequestLineInput: {
+            /** Format: uuid */
+            item_id: string;
+            /** Format: decimal */
+            quantity: string;
+        };
+        SupplyRequestOptions: {
+            /** @description Unidades com almoxarifado */
+            units: components["schemas"]["SupplyOption"][];
+            items: components["schemas"]["StockItem"][];
+        };
+        SupplyRequestPage: {
+            count: number;
+            next: string | null;
+            previous: string | null;
+            results: components["schemas"]["SupplyRequest"][];
+        };
+        /**
+         * @description * `pending` - Aguardando
+         *     * `delivered` - Entregue
+         *     * `rejected` - Recusada
+         *     * `cancelled` - Cancelada
+         * @enum {string}
+         */
+        SupplyRequestStatusEnum: "pending" | "delivered" | "rejected" | "cancelled";
         SupportGrant: {
             /** Format: uuid */
             id: string;
@@ -21611,6 +22072,418 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Week"];
                 };
+            };
+        };
+    };
+    supply_items_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockItem"][];
+                };
+            };
+        };
+    };
+    supply_items_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockItemInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["StockItemInput"];
+                "multipart/form-data": components["schemas"]["StockItemInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockItem"];
+                };
+            };
+        };
+    };
+    supplies_items_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockItemInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["StockItemInput"];
+                "multipart/form-data": components["schemas"]["StockItemInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockItem"];
+                };
+            };
+        };
+    };
+    supply_locations_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockLocation"][];
+                };
+            };
+        };
+    };
+    supply_locations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockLocationInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["StockLocationInput"];
+                "multipart/form-data": components["schemas"]["StockLocationInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockLocation"];
+                };
+            };
+        };
+    };
+    supplies_locations_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockLocationInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["StockLocationInput"];
+                "multipart/form-data": components["schemas"]["StockLocationInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockLocation"];
+                };
+            };
+        };
+    };
+    supply_movements_list: {
+        parameters: {
+            query?: {
+                date_from?: string;
+                date_to?: string;
+                item?: string;
+                kind?: "count" | "entry" | "exit" | "request" | "transfer";
+                location?: string;
+                page?: number;
+                page_size?: number;
+                /** @description Item, nota ou observação */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockMovementPage"];
+                };
+            };
+        };
+    };
+    supply_movements_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockMovementInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["StockMovementInput"];
+                "multipart/form-data": components["schemas"]["StockMovementInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockMovement"];
+                };
+            };
+        };
+    };
+    my_supply_requests_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                status?: "cancelled" | "delivered" | "pending" | "rejected";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyRequestPage"];
+                };
+            };
+        };
+    };
+    my_supply_requests_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplyRequestInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SupplyRequestInput"];
+                "multipart/form-data": components["schemas"]["SupplyRequestInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyRequest"];
+                };
+            };
+        };
+    };
+    supplies_my_requests_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyRequest"];
+                };
+            };
+        };
+    };
+    supplies_my_requests_options_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyRequestOptions"];
+                };
+            };
+        };
+    };
+    supply_requests_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                status?: "cancelled" | "delivered" | "pending" | "rejected";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyRequestPage"];
+                };
+            };
+        };
+    };
+    supplies_requests_deliver_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplyDelivery"];
+                "application/x-www-form-urlencoded": components["schemas"]["SupplyDelivery"];
+                "multipart/form-data": components["schemas"]["SupplyDelivery"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyRequest"];
+                };
+            };
+        };
+    };
+    supplies_requests_reject_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplyRejection"];
+                "application/x-www-form-urlencoded": components["schemas"]["SupplyRejection"];
+                "multipart/form-data": components["schemas"]["SupplyRejection"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyRequest"];
+                };
+            };
+        };
+    };
+    supplies_stock_retrieve: {
+        parameters: {
+            query?: {
+                category?: string;
+                location?: string;
+                page?: number;
+                page_size?: number;
+                /** @description Nome do item */
+                q?: string;
+                situation?: "empty" | "low";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockPage"];
+                };
+            };
+        };
+    };
+    supplies_stock_minimum_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockMinimum"];
+                "application/x-www-form-urlencoded": components["schemas"]["StockMinimum"];
+                "multipart/form-data": components["schemas"]["StockMinimum"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

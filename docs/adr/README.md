@@ -61,7 +61,8 @@ Ciclo de vida: **Proposto** → **Aceito** → (**Substituído por ADR-XXXX** | 
 | [0053](0053-material-design-3-com-paleta-da-cor-da-escola.md) | Adotar o Material Design 3 nos componentes próprios, com a paleta gerada pela cor da escola | Aceito | 2026-12-27 |
 | [0054](0054-ocorrencias-com-relato-interno-e-comunicacao-em-separado.md) | Separar o relato interno da ocorrência do texto comunicado à família | Aceito | 2026-12-27 |
 | [0055](0055-pendencias-de-documentos-pelo-cadastro-de-hoje.md) | Medir as pendências de documentos pelo cadastro e pelas exigências de hoje | Aceito | 2026-12-28 |
-| [0056](0056-quadro-de-horarios-por-versao-com-professor-da-alocacao.md) | Publicar o quadro de horários por versão, com o professor vindo da alocação | Proposto | 2026-12-28 |
+| [0056](0056-quadro-de-horarios-por-versao-com-professor-da-alocacao.md) | Publicar o quadro de horários por versão, com o professor vindo da alocação | Aceito | 2026-12-28 |
+| [0057](0057-almoxarifado-com-saldo-por-local-e-movimentos-imutaveis.md) | Controlar o almoxarifado por saldo em cada local, com movimentos que não se alteram | Proposto | 2026-12-29 |
 
 ## ADRs previstos
 

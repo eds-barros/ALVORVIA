@@ -72,6 +72,12 @@ A escola pode criar perfis próprios. Cada acesso pode valer para todas as unida
 
 ![Inadimplência](imagens/fin-inad.jpg)
 
+### Almoxarifado (módulo opcional)
+
+- Saldo de cada item por local, com estoque mínimo e lista do que repor.
+- Entradas, saídas, transferências e contagens, com autor e histórico que não se altera.
+- Pedido de material pela equipe, com entrega total ou parcial pela Secretaria.
+
 ### Comunicação
 
 - Comunicados por unidade e perfil, com confirmação de leitura.

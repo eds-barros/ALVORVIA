@@ -37,6 +37,14 @@ Você pode registrar o conselho em **Diários > Resultado final**, na turma, em 
 
 Em **Pedagógico > Horários**, veja as aulas da semana de cada turma e, em **Por professor ou sala**, quando um professor está livre para uma conversa.
 
+## Pedir material ao almoxarifado
+
+1. Abra **Almoxarifado > Pedir material** e toque em **Pedir material**.
+2. Diga **Para que será usado** e escolha os itens e as quantidades.
+3. Envie o pedido e acompanhe a situação na mesma tela.
+
+A entrega pode ser parcial. O que faltar precisa ser pedido de novo. Enquanto o pedido estiver aguardando, você pode desistir dele. Este recurso aparece só se a escola contratou o Almoxarifado.
+
 ## Acompanhar faltas
 
 **Diários > Alertas de faltas** lista os alunos que chegaram a 50% e a 80% do limite.

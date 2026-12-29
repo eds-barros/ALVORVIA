@@ -29,6 +29,9 @@ import {
   Wallet,
   Receipt,
   ChartColumn,
+  Package,
+  PackageCheck,
+  PackagePlus,
   type LucideIcon,
 } from "lucide-react";
 
@@ -65,6 +68,9 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   occurrence: MessageSquareWarning,
   documentCheck: FileCheck2,
   timetable: CalendarClock,
+  stock: Package,
+  supplyRequest: PackageCheck,
+  supplyOrder: PackagePlus,
 };
 
 export function NavIcon({ name, className }: { name: NavIconName; className?: string }) {

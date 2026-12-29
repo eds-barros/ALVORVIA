@@ -21,3 +21,4 @@
 | [platform](platform.md) | `platform_domain`, `platform_module`, `platform_plan`, `platform_plan_module`, `platform_subscription_invoice`, `platform_support_access_grant`, `platform_tenant`, `platform_tenant_module` |
 | [privacy](privacy.md) | `privacy_consent`, `privacy_consent_term`, `privacy_data_subject_request`, `privacy_data_subject_request_event` |
 | [scheduling](scheduling.md) | `scheduling_bell_schedule`, `scheduling_bell_slot`, `scheduling_timetable`, `scheduling_timetable_entry` |
+| [supplies](supplies.md) | `supplies_item`, `supplies_level`, `supplies_location`, `supplies_movement`, `supplies_request`, `supplies_request_item` |

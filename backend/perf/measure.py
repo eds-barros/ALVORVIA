@@ -37,6 +37,9 @@ EXTRA = (
     "/api/v1/finance/installments/?status=overdue",
     "/api/v1/finance/delinquency/?q=Silva",
     "/api/v1/enrollment/students/?q=Ana",
+    "/api/v1/supplies/movements/?q=Item",
+    "/api/v1/supplies/movements/?page=100",
+    "/api/v1/supplies/requests/?status=pending",
 )
 
 
