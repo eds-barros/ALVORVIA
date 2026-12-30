@@ -36,8 +36,8 @@ jobs:
           if ./configurar.sh "$DOMINIO" ci@homologacao.test; then echo "trocou as chaves"; exit 1; fi
           # Autoridade certificadora própria do Caddy: o domínio de teste não existe na internet.
           echo "CADDY_OPCOES_GLOBAIS=local_certs" >> .env
-      - name: Quem ocupa as portas 80 e 443 antes de publicar
-        run: sudo ss -ltnup | grep -E ':(80|443)\b' || echo livres
+          # Há máquinas do GitHub com um serviço delas em 127.0.0.2:443; escutar em todos os endereços colidiria.
+          printf 'PORTA_HTTP=127.0.0.1:80\nPORTA_HTTPS=127.0.0.1:443\n' >> .env
       - name: Publicar
         run: ./publicar.sh --codigo-atual
       - name: Criar uma escola

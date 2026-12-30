@@ -55,7 +55,10 @@ services:
   caddy:
     <<: *comum
     image: caddy:2-alpine
-    ports: ["80:80", "443:443", "443:443/udp"]
+    ports: # as variáveis só mudam no CI
+      - "${PORTA_HTTP:-80}:80"
+      - "${PORTA_HTTPS:-443}:443"
+      - "${PORTA_HTTPS:-443}:443/udp"
     environment:
       ACME_EMAIL: ${ACME_EMAIL:?rode configurar.sh}
       CADDY_OPCOES_GLOBAIS: ${CADDY_OPCOES_GLOBAIS:-}
