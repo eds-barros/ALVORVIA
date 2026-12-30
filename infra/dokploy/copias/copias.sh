@@ -38,6 +38,15 @@ restaurar_em() { # <banco> <pasta>
     || erro "A cópia não tem nenhuma tabela."
 }
 
+limpar_redis() {
+  local resposta
+  exec 3<>/dev/tcp/redis/6379 || return 1
+  printf 'FLUSHALL\r\n' >&3
+  read -r -t 10 resposta <&3 || return 1
+  exec 3>&-
+  [[ "$resposta" == +OK* ]]
+}
+
 escolher() {
   [[ "${1:-}" =~ ^[a-z-]+-[0-9]{8}-[0-9]{6}$ && -f "/copias/$1/banco.dump" && -f "/copias/$1/arquivos.tar.gz" ]] \
     || erro "Cópia não encontrada. Veja os nomes com: copias listar"
@@ -97,7 +106,7 @@ SQL
     tar -C /dados/arquivos -xzf "$guardada/arquivos.tar.gz"
     rm -rf "$guardada"
     # Filas e cache falam do banco antigo.
-    printf 'FLUSHALL\r\n' | nc -w 3 redis 6379 | grep -q OK || erro "Dados trocados, mas o Redis não foi limpo. Reinicie a pilha no painel."
+    limpar_redis || erro "Dados trocados, mas o Redis não foi limpo. Reinicie a pilha no painel."
     echo "Restaurado. Todos precisam entrar de novo. Situação anterior: a cópia antes-de-restaurar mais nova."
     ;;
   *) sed -n '2,8p' "$0"; exit 1 ;;
