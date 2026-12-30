@@ -107,6 +107,8 @@ SQL
     rm -rf "$guardada"
     # Filas e cache falam do banco antigo.
     limpar_redis || erro "Dados trocados, mas o Redis não foi limpo. Reinicie a pilha no painel."
+    # O PgBouncer só tenta de novo 15 s depois de uma conexão recusada (server_login_retry).
+    sleep 17
     echo "Restaurado. Todos precisam entrar de novo. Situação anterior: a cópia antes-de-restaurar mais nova."
     ;;
   *) sed -n '2,8p' "$0"; exit 1 ;;
