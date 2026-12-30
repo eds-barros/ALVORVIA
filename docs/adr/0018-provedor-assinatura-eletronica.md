@@ -140,7 +140,7 @@ A pontuação abaixo é **preliminar**. Ela vem de conhecimento geral de mercado
 - **Falta:** o adaptador real. Ele não foi escrito sem sandbox porque a API dos fornecedores não foi verificada.
 - **Ao integrar:** registrar o adaptador em `adapters/registry.py`, rodar o teste de contrato contra o sandbox, conferir se o provedor devolve o hash do documento original (exigido por `_sync`) e criar a tela de credenciais.
 
-### 4. ZapSign no ambiente de testes (2026-12-29)
+### 4. ZapSign no ambiente de testes (2026-12-29 e 30)
 
 O Product Owner abriu a conta na ZapSign, que passa a ser a primeira opção. A Clicksign fica como alternativa; trocar exige só outro adaptador.
 
@@ -148,8 +148,8 @@ O Product Owner abriu a conta na ZapSign, que passa a ser a primeira opção. A 
 |---|---|
 | E1 (envio, signatários e ordem) | Envio com um signatário confirmado; ordem entre vários não testada |
 | E2 (avisos) | Adaptador pronto; aviso real exige endereço público |
-| E3 (autenticação extra) | Código por e-mail aceito |
-| E4 (PDF assinado e evidências) | Pendente: a página de assinatura tem verificação contra robôs e precisa de uma pessoa |
+| E3 (autenticação extra) | Confirmado: código por e-mail |
+| E4 (PDF assinado e evidências) | Confirmado: hash do original igual ao enviado, PDF assinado e relatório com data, IP e código por e-mail |
 | E5 (ambiente de testes) | Confirmado |
 | E6 (LGPD) | **A VALIDAR** (DPO) |
 

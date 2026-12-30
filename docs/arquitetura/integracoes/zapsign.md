@@ -3,7 +3,7 @@
 Implementa a porta `SignatureProvider` (`apps/enrollment/adapters/zapsign.py`). Decisões: [ADR-0018](../../adr/0018-provedor-assinatura-eletronica.md) e [ADR-0033](../../adr/0033-contrato-por-modelo-e-assinatura-assincrona.md).
 
 !!! warning "Homologação em andamento"
-    Envio, consulta, repetição e cancelamento foram conferidos no ambiente de testes em 2026-12-29. Falta assinar um contrato e baixar o PDF assinado, e receber um aviso real. Até lá, a produção fica bloqueada (`SIGNATURE_ALLOW_PRODUCTION=False`).
+    O ciclo completo foi conferido no ambiente de testes em 2026-12-30: envio, assinatura por uma pessoa com código por e-mail, consulta, PDF assinado, repetição e cancelamento. Falta receber um aviso real. Até lá, a produção fica bloqueada (`SIGNATURE_ALLOW_PRODUCTION=False`).
 
 ## 1. Fluxo
 
@@ -54,7 +54,8 @@ A tela de configuração ainda não existe. O cadastro do aviso no painel da Zap
 
 ## 5. A confirmar
 
-- Assinatura completa, download e relatório de evidências.
+- O PDF assinado traz, na última página, o relatório da ZapSign: e-mail, telefone, IP, dispositivo e **localização aproximada** do signatário. A coleta desses dados precisa constar do aviso de privacidade: **A VALIDAR** (DPO).
+- A trilha separada (`signer-log`) respondeu 403 nesta conta. Não é usada: o relatório do PDF basta.
 - Aviso real, em um endereço público.
 - Plano que inclui a API em produção e custo do código por e-mail (comercial da ZapSign).
 - Nível de assinatura exigido, AV-05 (Jurídico). Local de tratamento dos dados, AV-01 (DPO): os arquivos do ambiente de testes ficam na Amazon S3, em região não informada.

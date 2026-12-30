@@ -374,7 +374,7 @@ Resultado do C1B.2 em 2026-12-18:
 - Efetivação continua manual depois da assinatura.
 - Laudo médico, decisão judicial e "outro" não podem ser exigidos.
 - Texto do contrato: responsabilidade do jurídico de cada escola.
-- Adaptador real: ZapSign, escrito em 2026-12-29 e em homologação ([zapsign.md](docs/arquitetura/integracoes/zapsign.md)).
+- Adaptador real: ZapSign, com o ciclo completo conferido no ambiente de testes em 2026-12-30; falta o aviso real, que exige staging ([zapsign.md](docs/arquitetura/integracoes/zapsign.md)).
 - Exceção do `pillow` (CVE-2026-137940) no portão `security`, aprovada em 2026-12-25 e **válida até 2027-03-31**: atualizar o pacote quando houver correção (ADR-0033).
 
 ## A VALIDAR (C4.1)
@@ -491,4 +491,4 @@ Resultado do C1B.2 em 2026-12-18:
 
 1. Respostas aos itens A VALIDAR pendentes.
 2. C10, na ordem da tabela do ciclo. Em paralelo, o primeiro ambiente AWS (staging) e a homologação dos provedores.
-3. ZapSign: assinar um contrato de teste e concluir a homologação; depois, a tela de configuração. Asaas: o Product Owner abre a conta de sandbox (homologar a C6.3).
+3. ZapSign: criar a tela de configuração e receber um aviso real no staging. Asaas: o Product Owner abre a conta de sandbox (homologar a C6.3).

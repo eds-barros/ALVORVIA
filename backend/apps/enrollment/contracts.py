@@ -12,7 +12,7 @@ import json
 import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import ClassVar
 
 import structlog
@@ -297,7 +297,10 @@ def _sync(contract: Contract) -> None:
                 if envelope.document_sha256 != contract.document_sha256:
                     raise SignatureError("O documento assinado não é o enviado.")
                 artifacts = provider.download(contract.external_id)
-                _finish(contract, UploadedFile(f"contrato-assinado-{contract.id}.pdf", artifacts.signed_pdf))
+                # A data é a da última assinatura; a consulta pode acontecer bem depois.
+                signed_at = max((s.signed_at for s in envelope.signers if s.signed_at), default=None)
+                upload = UploadedFile(f"contrato-assinado-{contract.id}.pdf", artifacts.signed_pdf)
+                _finish(contract, upload, signed_at)
                 contract.evidence = json.loads(json.dumps(artifacts.evidence, default=str))
             elif envelope.status in _CLOSED:
                 contract.status = _CLOSED[envelope.status]
@@ -339,11 +342,11 @@ def due_contracts(limit: int = 200) -> list[uuid.UUID]:
     return list(qs.values_list("id", flat=True)[:limit])
 
 
-def _finish(contract: Contract, upload: UploadedFile) -> None:
+def _finish(contract: Contract, upload: UploadedFile, signed_at: datetime | None = None) -> None:
     before = contract.status
     add_version(contract.document_id, upload)
     contract.status = S.SIGNED
-    contract.signed_at = timezone.now()
+    contract.signed_at = signed_at or timezone.now()
     contract.next_attempt_at = None
     contract.last_error = ""
     contract.save()

@@ -254,7 +254,10 @@ def test_varredura_consulta_quando_o_aviso_se_perde(api: Any, ready: dict[str, A
         Contract.objects.update(document_sha256=original, next_attempt_at=timezone.now())
     tasks.process_contracts_all_tenants()
     with schema_context(tenant.schema_name):
-        assert Contract.objects.get(id=contract_id).status == "signed"
+        contract.refresh_from_db()
+        assert contract.status == "signed"
+        # Vale a data da assinatura, não a da consulta.
+        assert contract.signed_at == fake_provider().get_envelope(contract.external_id).signers[0].signed_at
 
 
 def test_papel_exige_arquivo_e_cancelamentos(api: Any, ready: dict[str, Any]) -> None:
