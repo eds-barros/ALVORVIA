@@ -6827,6 +6827,13 @@ export interface components {
             expires_in: number;
             filename: string;
         };
+        ContractSigner: {
+            /** Format: uuid */
+            person_id: string;
+            name: string;
+            /** @description Vazio quando não há e-mail no cadastro */
+            email: string;
+        };
         /**
          * @description * `queued` - Na fila de envio
          *     * `sent` - Aguardando assinatura
@@ -10368,6 +10375,8 @@ export interface components {
             contracts: components["schemas"]["Contract"][];
             has_template: boolean;
             electronic_available: boolean;
+            /** @description Quem recebe o contrato eletrônico; só na matrícula pendente */
+            signer: components["schemas"]["ContractSigner"] | null;
             can_simulate: boolean;
         };
         Requisite: {

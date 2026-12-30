@@ -102,6 +102,16 @@ def _cpf(value: str) -> str:
     return f"{v[:3]}.{v[3:6]}.{v[6:9]}-{v[9:]}" if len(v) == 11 else v  # noqa: PLR2004
 
 
+def electronic_signer(enrollment: Enrollment) -> dict[str, object] | None:
+    """Quem vai receber o contrato eletrônico, para conferir antes do envio."""
+    if enrollment.status != Enrollment.Status.PENDING:
+        return None
+    party = contract_party(enrollment.financial_guardian_id)
+    if party is None:
+        return None
+    return {"person_id": enrollment.financial_guardian_id, "name": party.full_name, "email": party.email}
+
+
 def _values(enrollment: Enrollment) -> dict[str, str]:
     student = student_info(enrollment.student_id)
     group = class_group_info(enrollment.class_group_id) if enrollment.class_group_id else None

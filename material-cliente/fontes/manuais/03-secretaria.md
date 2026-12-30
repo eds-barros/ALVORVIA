@@ -51,6 +51,8 @@ Ao efetivar, o aluno entra nos diários da turma e as parcelas são geradas, se 
 
 > A assinatura eletrônica depende de um provedor contratado e configurado. Enquanto isso, use o contrato em papel.
 
+Se a escola usa a assinatura eletrônica, confira o e-mail mostrado antes de enviar. Se estiver errado, toque em **Trocar e-mail** e corrija em **Contatos e endereços**. Depois do envio, o destino não muda: cancele o contrato e gere outro.
+
 ## Acompanhar os documentos pendentes
 
 **Secretaria > Documentos** reúne o que falta em todas as matrículas pendentes e ativas.

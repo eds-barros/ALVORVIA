@@ -78,6 +78,7 @@ const REQ: S["Requirements"] = {
   contracts: [],
   has_template: true,
   electronic_available: true,
+  signer: { person_id: "p1", name: "Rita Souza", email: "rita@example.com" },
   can_simulate: true,
 };
 
@@ -183,6 +184,20 @@ describe("ContractPanel", () => {
     await waitFor(() => expect(json()).toEqual({ electronic: true }));
     await user.click(screen.getByRole("button", { name: /assinar em papel/ }));
     await waitFor(() => expect(json(1)).toEqual({ electronic: false }));
+  });
+
+  it("mostra o e-mail de destino e só envia se houver um", () => {
+    const { unmount } = panel({});
+    expect(screen.getByText("rita@example.com")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Trocar e-mail" })).toHaveAttribute(
+      "href",
+      "/app/pessoas/p1?aba=contatos",
+    );
+    unmount();
+    panel({ signer: { person_id: "p1", name: "Rita Souza", email: "" } });
+    expect(screen.getByRole("link", { name: "Cadastrar e-mail" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /assinatura eletrônica/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /assinar em papel/ })).toBeEnabled();
   });
 
   it("orienta quando falta o provedor ou o modelo", () => {

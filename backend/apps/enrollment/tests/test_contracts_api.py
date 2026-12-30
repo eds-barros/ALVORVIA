@@ -324,6 +324,19 @@ def test_aluno_adulto_responde_por_si_uma_vez(api: Any, ready: dict[str, Any]) -
     assert [(d["kind"], d["person_name"]) for d in docs] == [("rg", "Caio Adulto")]
 
 
+def test_mostra_o_email_que_recebe_o_contrato(api: Any, ready: dict[str, Any]) -> None:
+    signer = _reqs(api, ready)["signer"]
+    assert (signer["name"], signer["email"]) == ("Rita Souza", "rita@example.com")
+    # O e-mail dos contatos tem prioridade sobre o de Dados pessoais, na tela e no envio.
+    with schema_context(ready["tenant"].schema_name):
+        people.set_contacts(ready["mother"], [people.ContactInput("email", "contato@example.com", True)])
+    assert _reqs(api, ready)["signer"]["email"] == "contato@example.com"
+    contract_id = _contract(api, ready, electronic=True)
+    with schema_context(ready["tenant"].schema_name):
+        external_id = Contract.objects.get(id=contract_id).external_id
+    assert fake_provider().get_envelope(external_id).signers[0].email == "contato@example.com"
+
+
 def test_prazo_vencido_encerra_nos_dois_lados(api: Any, ready: dict[str, Any]) -> None:
     contract_id = _contract(api, ready, electronic=True)
     with schema_context(ready["tenant"].schema_name):

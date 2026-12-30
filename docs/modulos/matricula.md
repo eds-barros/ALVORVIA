@@ -87,7 +87,7 @@ stateDiagram-v2
 - Existe no máximo um contrato vigente por matrícula. Recusado, expirado ou cancelado permite gerar outro.
 - Cancelar a matrícula cancela o contrato, também no provedor.
 - Prazo para assinar: parâmetro `enrollment.contract_sign_days` (15 dias).
-- Quem assina é o responsável financeiro, com o nome civil; a assinatura eletrônica exige e-mail no cadastro.
+- Quem assina é o responsável financeiro, com o nome civil; a assinatura eletrônica exige e-mail no cadastro. O e-mail de **Contatos e endereços** tem prioridade sobre o de **Dados pessoais**, e a tela mostra o destino antes do envio. Contrato já enviado não muda de destinatário: cancela-se e gera-se outro.
 - `failed` aparece no painel de início, em "O que precisa da sua atenção".
 - Com o Financeiro contratado, o modelo pode citar o plano de pagamento: `plano_nome`, `plano_valor_total`, `plano_parcelas` e `plano_vencimentos`. Sem plano para a série, o contrato não é gerado. O contrato que cita o plano trava as condições dele (C8.2).
 

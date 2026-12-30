@@ -1,6 +1,7 @@
 "use client";
 
 import { Download, FileSignature, FileText, FileUp, RefreshCw } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,28 @@ export interface ContractPanelProps {
   requirements: Requirements;
   editable: boolean;
   canDownload: boolean;
+}
+
+/** Para onde vai o contrato eletrônico, conferido antes do envio. */
+function Recipient({ signer }: { signer: NonNullable<Requirements["signer"]> }) {
+  const link = (
+    <Link
+      href={`/app/pessoas/${signer.person_id}?aba=contatos`}
+      className="text-link font-medium underline-offset-4 hover:underline"
+    >
+      {signer.email ? "Trocar e-mail" : "Cadastrar e-mail"}
+    </Link>
+  );
+  return signer.email ? (
+    <p className="text-sm">
+      O contrato eletrônico será enviado para <strong className="break-all">{signer.email}</strong>{" "}
+      ({signer.name}). {link}
+    </p>
+  ) : (
+    <p className="text-sm">
+      {signer.name} não tem e-mail cadastrado, necessário para a assinatura eletrônica. {link}
+    </p>
+  );
 }
 
 /** Contrato da matrícula (HU-MAT-003): gerar, enviar para assinatura ou registrar em papel. */
@@ -71,9 +94,14 @@ export function ContractPanel({
       {editable && !current ? (
         req.has_template ? (
           <div className="flex flex-col gap-2">
+            {req.electronic_available && req.signer ? <Recipient signer={req.signer} /> : null}
             <div className="flex flex-wrap gap-2">
               {req.electronic_available ? (
-                <Button loading={pending} onClick={() => void create(true)}>
+                <Button
+                  loading={pending}
+                  disabled={!req.signer?.email}
+                  onClick={() => void create(true)}
+                >
                   <FileSignature aria-hidden="true" />
                   Enviar para assinatura eletrônica
                 </Button>

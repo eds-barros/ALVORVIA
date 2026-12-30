@@ -367,6 +367,7 @@ def _requirements_payload(enrollment: Enrollment) -> dict[str, Any]:
                 ],
                 "has_template": active_template(contracts.TEMPLATE_CODE) is not None,
                 "electronic_available": config is not None,
+                "signer": contracts.electronic_signer(enrollment) if config is not None else None,
                 "can_simulate": config is not None and config.provider == FAKE,
             }
         ).data

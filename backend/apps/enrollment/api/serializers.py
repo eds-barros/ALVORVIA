@@ -146,6 +146,12 @@ class ContractSerializer(serializers.Serializer[Any]):
     cancel_reason = serializers.CharField()
 
 
+class ContractSignerSerializer(serializers.Serializer[Any]):
+    person_id = serializers.UUIDField()
+    name = serializers.CharField()
+    email = serializers.CharField(help_text="Vazio quando não há e-mail no cadastro")
+
+
 class RequirementsSerializer(serializers.Serializer[Any]):
     documents_required = serializers.BooleanField()
     contract_required = serializers.BooleanField()
@@ -154,6 +160,9 @@ class RequirementsSerializer(serializers.Serializer[Any]):
     contracts = ContractSerializer(many=True)
     has_template = serializers.BooleanField()
     electronic_available = serializers.BooleanField()
+    signer = ContractSignerSerializer(
+        allow_null=True, help_text="Quem recebe o contrato eletrônico; só na matrícula pendente"
+    )
     can_simulate = serializers.BooleanField()
 
 

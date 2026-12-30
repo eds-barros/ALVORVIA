@@ -48,8 +48,9 @@ export default async function PersonPage({
   const canHealth = can("people.health.view");
   const canHealthManage = can("people.health.manage");
   const canDocuments = can("people.identity.view") || canHealth;
-  // Endereço usado pela tela de documentos pendentes.
-  const openDocuments = canDocuments && param(query, "aba", 20) === "documentos";
+  // Endereços usados pelas telas de documentos pendentes e de contrato.
+  const wanted = param(query, "aba", 20);
+  const tab = wanted === "contatos" || (wanted === "documentos" && canDocuments) ? wanted : "dados";
 
   const person = await loadOrRedirect<S["PersonDetail"]>(`people/${id}/`);
   const student = person.student;
@@ -126,7 +127,7 @@ export default async function PersonPage({
         ) : null}
       </div>
 
-      <Tabs defaultValue={openDocuments ? "documentos" : "dados"}>
+      <Tabs defaultValue={tab}>
         <TabsList aria-label="Seções da ficha" className="flex-wrap overflow-visible">
           <TabsTrigger value="dados">Dados pessoais</TabsTrigger>
           <TabsTrigger value="contatos">Contatos e endereços</TabsTrigger>

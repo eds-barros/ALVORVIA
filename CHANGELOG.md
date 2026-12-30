@@ -7,6 +7,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 ### Adicionado — assinatura eletrônica com a ZapSign (2026-12-29)
 
 - Adaptador da ZapSign, em homologação no ambiente de testes; produção bloqueada (`SIGNATURE_ALLOW_PRODUCTION`). ADR-0018.
+- A matrícula mostra o e-mail que vai receber o contrato eletrônico, com atalho para trocá-lo, antes do envio.
 - Contrato com prazo vencido é encerrado pelo sistema, também no provedor.
 - O aviso do provedor de assinatura passa a responder HTTP 200, em vez de 202.
 
