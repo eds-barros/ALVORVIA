@@ -36,6 +36,8 @@ jobs:
           if ./configurar.sh "$DOMINIO" ci@homologacao.test; then echo "trocou as chaves"; exit 1; fi
           # Autoridade certificadora própria do Caddy: o domínio de teste não existe na internet.
           echo "CADDY_OPCOES_GLOBAIS=local_certs" >> .env
+      - name: Quem ocupa as portas 80 e 443 antes de publicar
+        run: sudo ss -ltnup | grep -E ':(80|443)\b' || echo livres
       - name: Publicar
         run: ./publicar.sh --codigo-atual
       - name: Criar uma escola
@@ -87,4 +89,7 @@ jobs:
         run: docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}'
       - name: Registros, se falhou
         if: failure()
-        run: docker compose logs --tail 80
+        run: |
+          sudo ss -ltnup | grep -E ':(80|443)\b' || true
+          docker ps -a
+          docker compose logs --tail 80
