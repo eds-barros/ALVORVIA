@@ -1,0 +1,36 @@
+{
+	email {$ACME_EMAIL}
+	admin off
+	# Só emite certificado para o Console e para escolas cadastradas.
+	on_demand_tls {
+		ask http://api:8000/internal/tls-check
+	}
+	{$CADDY_OPCOES_GLOBAIS}
+}
+
+http:// {
+	redir https://{host}{uri} permanent
+}
+
+https:// {
+	tls {
+		on_demand
+	}
+	encode zstd gzip
+	header {
+		-Server
+		# Ambiente de homologação: fora dos buscadores.
+		X-Robots-Tag "noindex, nofollow"
+	}
+	request_body {
+		max_size 12MB
+	}
+
+	# Avisos da ZapSign e do Asaas vão direto à API; a escola é resolvida pelo endereço. O resto da API não é público.
+	handle /api/v1/webhooks/* {
+		reverse_proxy api:8000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

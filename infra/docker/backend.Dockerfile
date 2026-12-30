@@ -31,6 +31,8 @@ RUN groupadd --system app && useradd --system --gid app --home /app app
 COPY --from=deps /opt/venv /opt/venv
 COPY backend/ ./
 RUN DJANGO_SETTINGS_MODULE=config.settings.test python manage.py collectstatic --noinput >/dev/null
+# Só usada com arquivos no disco (homologação, ADR-0058): o volume herda o dono desta pasta.
+RUN install -d -o app -g app /dados/arquivos
 USER app
 EXPOSE 8000
 # Endereço, processos e coleta de lixo: backend/gunicorn.conf.py.

@@ -63,6 +63,7 @@ Ciclo de vida: **Proposto** → **Aceito** → (**Substituído por ADR-XXXX** | 
 | [0055](0055-pendencias-de-documentos-pelo-cadastro-de-hoje.md) | Medir as pendências de documentos pelo cadastro e pelas exigências de hoje | Aceito | 2026-12-28 |
 | [0056](0056-quadro-de-horarios-por-versao-com-professor-da-alocacao.md) | Publicar o quadro de horários por versão, com o professor vindo da alocação | Aceito | 2026-12-28 |
 | [0057](0057-almoxarifado-com-saldo-por-local-e-movimentos-imutaveis.md) | Controlar o almoxarifado por saldo em cada local, com movimentos que não se alteram | Proposto | 2026-12-29 |
+| [0058](0058-homologacao-em-um-servidor-com-docker-compose.md) | Homologar e demonstrar em um único servidor com Docker Compose, só com dados fictícios | Proposto | 2026-12-30 |
 
 ## ADRs previstos
 

@@ -4,6 +4,16 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — publicação em um único servidor (2026-12-30)
+
+- Arquivos para homologação e demonstração em um VPS com Docker Compose (`infra/hostinger`): HTTPS por escola, cópia diária, restauração e volta de versão. ADR-0058.
+- Configuração `homologation`: como a de produção, com arquivos no disco e sem assinatura ou cobrança de verdade.
+- Workflow `hostinger`, que sobe a pilha inteira e a testa.
+
+### Corrigido — imagens (2026-12-30)
+
+- O `.dockerignore` deixava o `backend/.env` e os arquivos locais entrarem em uma imagem construída no computador de desenvolvimento.
+
 ### Adicionado — assinatura eletrônica com a ZapSign (2026-12-29)
 
 - Adaptador da ZapSign, em homologação no ambiente de testes; produção bloqueada (`SIGNATURE_ALLOW_PRODUCTION`). ADR-0018.

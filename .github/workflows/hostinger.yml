@@ -1,0 +1,90 @@
+# Publicação em um único servidor (ADR-0058): analisa os scripts e sobe a pilha inteira, como no servidor.
+name: hostinger
+
+on:
+  pull_request:
+    paths: ["infra/hostinger/**", "infra/docker/**", "backend/**", "frontend/**", ".github/workflows/hostinger.yml"]
+  push:
+    branches: [main]
+
+concurrency:
+  group: hostinger-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck -x -P SCRIPTDIR infra/hostinger/*.sh
+
+  pilha:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DOMINIO: homologacao.test
+    defaults:
+      run:
+        working-directory: infra/hostinger
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurar com chaves descartáveis
+        run: |
+          ./configurar.sh "$DOMINIO" ci@homologacao.test
+          test "$(stat -c %a .env)" = 600
+          if ./configurar.sh "$DOMINIO" ci@homologacao.test; then echo "trocou as chaves"; exit 1; fi
+          # Autoridade certificadora própria do Caddy: o domínio de teste não existe na internet.
+          echo "CADDY_OPCOES_GLOBAIS=local_certs" >> .env
+      - name: Publicar
+        run: ./publicar.sh --codigo-atual
+      - name: Criar uma escola
+        run: ./criar-escola.sh demo "Escola Demonstração" direcao@example.com "Direção Exemplo"
+      - name: Conferir de fora
+        run: |
+          pedir() { # <host> <caminho> [opções do curl]
+            local host="$1" caminho="$2"; shift 2
+            curl -sk -o /tmp/corpo -w '%{http_code}' --max-time 30 --resolve "$host:443:127.0.0.1" --resolve "$host:80:127.0.0.1" "$@" "https://$host$caminho"
+          }
+          espera() { [[ "$2" == "$3" ]] && echo "ok: $1" || { echo "FALHOU: $1: esperado $3, veio $2"; head -c 400 /tmp/corpo; exit 1; }; }
+
+          espera "Console" "$(pedir "console.$DOMINIO" /login)" 200
+          espera "login da escola" "$(pedir "demo.$DOMINIO" /login)" 200
+          grep -q "Escola Demonstração" /tmp/corpo
+          espera "consulta interna fechada" "$(pedir "demo.$DOMINIO" /internal/tls-check?domain=x)" 404
+          espera "API fechada fora dos avisos" "$(pedir "demo.$DOMINIO" /api/v1/auth/session/)" 404
+          pedir "demo.$DOMINIO" /api/v1/webhooks/zapsign/inexistente/ -X POST -H 'Content-Type: application/json' -d '{}' > /tmp/codigo
+          echo "aviso: $(cat /tmp/codigo)"; grep -q request_id /tmp/corpo
+          espera "endereço desconhecido sem certificado" "$(pedir "invasor.$DOMINIO" /login || true)" 000
+          espera "HTTP vai para HTTPS" "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --resolve "demo.$DOMINIO:80:127.0.0.1" "http://demo.$DOMINIO/login")" "301 https://demo.$DOMINIO/login"
+          curl -skI --resolve "demo.$DOMINIO:443:127.0.0.1" "https://demo.$DOMINIO/login" | grep -i "x-robots-tag: noindex"
+      - name: Banco e filas sem porta aberta; e-mails só na própria máquina
+        run: |
+          docker ps --format '{{.Names}} {{.Ports}}'
+          ! docker ps --format '{{.Ports}}' | grep -E '(0\.0\.0\.0|\[::\]):(5432|6432|6379|8000|3000|8025)->'
+      - name: Convite do administrador chegou ao Mailpit
+        run: |
+          for _ in $(seq 30); do
+            curl -s http://127.0.0.1:8025/api/v1/messages | grep -q direcao@example.com && exit 0
+            sleep 3
+          done
+          docker compose logs --tail 50 worker; exit 1
+      - name: Copiar, conferir, estragar e restaurar
+        run: |
+          docker compose exec -T api sh -c 'echo guardado > /dados/arquivos/prova.txt'
+          ./copiar.sh
+          copia="$(find copias -mindepth 1 -maxdepth 1 -type d -name '20*' | sort | tail -1)"
+          ./restaurar.sh --conferir "$copia"
+          docker compose exec -T postgres psql -U alvorvia -d alvorvia -qc "UPDATE platform_tenant SET display_name = 'estragado'"
+          docker compose exec -T api rm /dados/arquivos/prova.txt
+          ./restaurar.sh --substituir-dados-atuais "$copia"
+          docker compose exec -T postgres psql -U alvorvia -d alvorvia -tAc "SELECT display_name FROM platform_tenant" | grep -x "Escola Demonstração"
+          test "$(docker compose exec -T api cat /dados/arquivos/prova.txt)" = guardado
+      - name: Publicar de novo sem migrar, como em uma volta de versão
+        run: ./publicar.sh --codigo-atual --sem-migrar
+      - name: Memória em uso
+        if: always()
+        run: docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}'
+      - name: Registros, se falhou
+        if: failure()
+        run: docker compose logs --tail 80

@@ -8,6 +8,13 @@
 **/node_modules
 **/.next
 .git
-.env
+**/.env
+**/.env.*
+**/.media
+**/.test-media
+**/.terraform
+.dev-credentials.txt
+.*.log
+infra/hostinger/copias
 site
 docs

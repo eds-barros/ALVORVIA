@@ -111,3 +111,19 @@ def test_effective_modules_follow_plan_and_overrides(tenants: list[Any]) -> None
     assert is_module_enabled(tenant, "finance")
     with pytest.raises(DomainError):
         set_tenant_module(tenant, "core", enabled=False, reason="x")
+
+
+def test_tls_check_only_allows_registered_hosts(tenants: list[Any], api: Any) -> None:
+    alpha, beta = tenants
+    Tenant.objects.filter(id=beta.id).update(status="cancelled")
+
+    def check(domain: str) -> int:
+        return int(api.get("/internal/tls-check", {"domain": domain}, HTTP_HOST="api").status_code)
+
+    assert check(settings.ALVORVIA_CONSOLE_HOST) == 200
+    assert check(tenant_host(alpha)) == 200
+    assert check(tenant_host(beta)) == 404
+    assert check("desconhecido.alvorvia.test") == 404
+    assert check("") == 404
+    # Pelo endereço de uma escola, a consulta não existe.
+    assert api.get("/internal/tls-check", {"domain": "x"}, HTTP_HOST=tenant_host(alpha)).status_code == 404
