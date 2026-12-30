@@ -54,7 +54,7 @@ jobs:
           espera "login da escola" "$(pedir "demo.$DOMINIO" /login)" 200
           grep -q "Escola Demonstração" /tmp/corpo
           espera "consulta interna fechada" "$(pedir "demo.$DOMINIO" /internal/tls-check?domain=x)" 404
-          espera "API fechada fora dos avisos" "$(pedir "demo.$DOMINIO" /api/v1/auth/session/)" 404
+          espera "API fechada fora dos avisos" "$(pedir "demo.$DOMINIO" /api/v1/auth/session)" 404
           pedir "demo.$DOMINIO" /api/v1/webhooks/zapsign/inexistente/ -X POST -H 'Content-Type: application/json' -d '{}' > /tmp/codigo
           echo "aviso: $(cat /tmp/codigo)"; grep -q request_id /tmp/corpo
           espera "endereço desconhecido sem certificado" "$(pedir "invasor.$DOMINIO" /login || true)" 000
