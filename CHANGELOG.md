@@ -4,6 +4,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — publicação no Dokploy (2026-12-30)
+
+- Pilha para o painel Dokploy (`infra/dokploy`): cópia do banco antes de cada migração e todo dia, restauração pelo terminal do painel e caixa de e-mails com senha. ADR-0058.
+- Comando `create_demo_tenant`, que cria uma escola fictícia em homologação.
+- Workflow `dokploy`, que sobe a pilha atrás de um Traefik e a testa.
+
 ### Adicionado — publicação em um único servidor (2026-12-30)
 
 - Arquivos para homologação e demonstração em um VPS com Docker Compose (`infra/hostinger`): HTTPS por escola, cópia diária, restauração e volta de versão. ADR-0058.

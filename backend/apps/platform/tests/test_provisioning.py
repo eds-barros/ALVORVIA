@@ -155,3 +155,24 @@ def test_provision_command_and_task(tenants: list[Any]) -> None:
             call_command("provision_tenant", "--slug", "zeta2", "--admin-email", "a@z.test", "--admin-name", "A")
     finally:
         _drop("t_zeta")
+
+
+def test_create_demo_tenant(tenants: list[Any], settings: Any) -> None:
+    from django.core.management import call_command
+    from django.core.management.base import CommandError
+
+    args = ("create_demo_tenant", "demo", "Escola Demo", "direcao@demo.test", "Direção Exemplo")
+    settings.ENVIRONMENT = "prod"
+    with pytest.raises(CommandError):
+        call_command(*args)
+    assert not Tenant.objects.filter(slug="demo").exists()
+
+    settings.ENVIRONMENT = "homologation"
+    try:
+        call_command(*args)
+        tenant = Tenant.objects.get(slug="demo")
+        assert tenant.status == Tenant.Status.ONBOARDING
+        assert tenant.legal_name == "Escola Demo"
+        assert Plan.objects.get(code="demonstracao").modules.exists()
+    finally:
+        _drop("t_demo")

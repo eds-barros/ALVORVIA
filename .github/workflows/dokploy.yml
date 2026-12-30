@@ -1,0 +1,155 @@
+# Publicação pelo Dokploy (ADR-0058): sobe a pilha como o painel faz, atrás de um Traefik e em uma rede compartilhada.
+name: dokploy
+
+on:
+  pull_request:
+    paths: ["infra/dokploy/**", "infra/docker/**", "backend/**", "frontend/**", ".github/workflows/dokploy.yml"]
+  push:
+    branches: [main]
+
+concurrency:
+  group: dokploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck infra/dokploy/*.sh infra/dokploy/copias/*.sh
+
+  pilha:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DOMINIO: homologacao.test
+      COMPOSE_PROJECT_NAME: alvorvia-teste
+      COMPOSE_FILE: docker-compose.yml:/tmp/dokploy.yml
+    defaults:
+      run:
+        working-directory: infra/dokploy
+    steps:
+      - uses: actions/checkout@v4
+      - name: Variáveis descartáveis
+        run: |
+          bash gerar-variaveis.sh "$DOMINIO"
+          test "$(stat -c %a .env)" = 600
+          if bash gerar-variaveis.sh "$DOMINIO"; then echo "trocou as chaves"; exit 1; fi
+      - name: Rede e Traefik, como no servidor
+        run: |
+          docker network create dokploy-network
+          docker run -d --name traefik --network dokploy-network -p 127.0.0.1:443:443 \
+            -v /var/run/docker.sock:/var/run/docker.sock:ro traefik:v3.8.3 \
+            --providers.docker=true --providers.docker.exposedbydefault=false --entrypoints.websecure.address=:443
+          # O que o painel acrescenta ao arquivo quando um domínio é cadastrado.
+          cat > /tmp/dokploy.yml <<FIM
+          services:
+            alvorvia-entrada:
+              networks: [dokploy-network, default]
+              labels:
+                - traefik.enable=true
+                - traefik.docker.network=dokploy-network
+                - traefik.http.routers.escola.rule=Host(\`console.$DOMINIO\`) || Host(\`demo.$DOMINIO\`)
+                - traefik.http.routers.escola.entrypoints=websecure
+                - traefik.http.routers.escola.tls=true
+                - traefik.http.routers.escola.service=escola
+                - traefik.http.services.escola.loadbalancer.server.port=8080
+            alvorvia-emails:
+              networks: [dokploy-network, default]
+              labels:
+                - traefik.enable=true
+                - traefik.docker.network=dokploy-network
+                - traefik.http.routers.emails.rule=Host(\`emails.$DOMINIO\`)
+                - traefik.http.routers.emails.entrypoints=websecure
+                - traefik.http.routers.emails.tls=true
+                - traefik.http.routers.emails.service=emails
+                - traefik.http.services.emails.loadbalancer.server.port=8025
+          networks:
+            dokploy-network: { external: true }
+          FIM
+      - name: A entrada repassa só o IP real do cliente
+        run: |
+          docker build -q -t entrada-teste entrada
+          docker network create eco
+          docker run -d --name eco --network eco --network-alias alvorvia-web traefik/whoami --port 3000
+          docker create --name entrada-teste --network eco -l traefik.enable=true -l traefik.docker.network=dokploy-network \
+            -l 'traefik.http.routers.eco.rule=Host(`eco.test`)' -l traefik.http.routers.eco.tls=true \
+            -l traefik.http.services.eco.loadbalancer.server.port=8080 entrada-teste
+          docker network connect dokploy-network entrada-teste
+          docker start entrada-teste
+          for _ in $(seq 20); do
+            curl -skf --resolve eco.test:443:127.0.0.1 -H 'X-Forwarded-For: 6.6.6.6' https://eco.test/ > /tmp/eco && break
+            sleep 1
+          done
+          cat /tmp/eco
+          cliente="$(docker network inspect dokploy-network -f '{{(index .IPAM.Config 0).Gateway}}')"
+          grep -ix "x-forwarded-for: $cliente" <(tr -d '\r' < /tmp/eco)
+          grep -ix "x-forwarded-proto: https" <(tr -d '\r' < /tmp/eco)
+          grep -ix "host: eco.test" <(tr -d '\r' < /tmp/eco)
+          docker rm -f eco entrada-teste
+      - name: Publicar com o comando do painel
+        run: docker compose up -d --build --remove-orphans
+      - name: Criar uma escola
+        run: |
+          docker compose exec -T alvorvia-api python manage.py create_demo_tenant demo "Escola Demonstração" direcao@example.com "Direção Exemplo"
+      - name: Conferir de fora
+        run: |
+          pedir() { # <host> <caminho> [opções do curl]
+            local host="$1" caminho="$2"; shift 2
+            curl -sk -o /tmp/corpo -w '%{http_code}' --max-time 30 --resolve "$host:443:127.0.0.1" "$@" "https://$host$caminho"
+          }
+          espera() { [[ "$2" == "$3" ]] && echo "ok: $1" || { echo "FALHOU: $1: esperado $3, veio $2"; head -c 400 /tmp/corpo; exit 1; }; }
+          for _ in $(seq 40); do [[ "$(pedir "console.$DOMINIO" /login)" == 200 ]] && break; sleep 3; done
+
+          espera "Console" "$(pedir "console.$DOMINIO" /login)" 200
+          espera "login da escola" "$(pedir "demo.$DOMINIO" /login)" 200
+          grep -q "Escola Demonstração" /tmp/corpo
+          espera "consulta interna fechada" "$(pedir "demo.$DOMINIO" /internal/tls-check?domain=x)" 404
+          espera "API fechada fora dos avisos" "$(pedir "demo.$DOMINIO" /api/v1/auth/session)" 404
+          pedir "demo.$DOMINIO" /api/v1/webhooks/zapsign/inexistente/ -X POST -H 'Content-Type: application/json' -d '{}' > /tmp/codigo
+          echo "aviso: $(cat /tmp/codigo)"; grep -q request_id /tmp/corpo
+          espera "endereço não cadastrado" "$(pedir "invasor.$DOMINIO" /login)" 404
+          espera "e-mails exigem senha" "$(pedir "emails.$DOMINIO" /api/v1/messages)" 401
+          curl -skI --resolve "demo.$DOMINIO:443:127.0.0.1" "https://demo.$DOMINIO/login" | grep -i "x-robots-tag: noindex"
+
+          acesso="$(sed -n 's/^EMAILS_ACESSO=//p' .env)"
+          for _ in $(seq 30); do
+            pedir "emails.$DOMINIO" /api/v1/messages -u "$acesso" > /dev/null
+            grep -q direcao@example.com /tmp/corpo && { echo "ok: convite chegou"; exit 0; }
+            sleep 3
+          done
+          docker compose logs --tail 50 alvorvia-worker; exit 1
+      - name: Nenhuma porta aberta pela pilha
+        run: |
+          docker ps --format '{{.Names}} {{.Ports}}'
+          ! docker ps --format '{{.Names}} {{.Ports}}' | grep -v '^traefik ' | grep -- '->'
+      - name: Processador de tarefas responde
+        run: docker compose exec -T alvorvia-worker celery -A config inspect ping --timeout 10
+      - name: Copiar, conferir, estragar e restaurar
+        run: |
+          copias() { docker compose exec -T alvorvia-copias copias "$@"; }
+          docker compose exec -T alvorvia-api sh -c 'echo guardado > /dados/arquivos/prova.txt'
+          copias agora
+          copia="$(copias listar | grep '^avulsa-' | tail -1)"
+          copias conferir "$copia"
+          if copias conferir inexistente; then exit 1; fi
+          docker compose exec -T postgres psql -U alvorvia -d alvorvia -qc "UPDATE platform_tenant SET display_name = 'estragado'"
+          docker compose exec -T alvorvia-api rm /dados/arquivos/prova.txt
+          copias substituir-dados-atuais "$copia"
+          docker compose exec -T postgres psql -U alvorvia -d alvorvia -tAc "SELECT display_name FROM platform_tenant" | grep -x "Escola Demonstração"
+          test "$(docker compose exec -T alvorvia-api cat /dados/arquivos/prova.txt)" = guardado
+          curl -skf --retry 5 --retry-all-errors --resolve "demo.$DOMINIO:443:127.0.0.1" "https://demo.$DOMINIO/login" | grep -q "Escola Demonstração"
+      - name: Publicar de novo faz a cópia antes de migrar
+        run: |
+          docker compose up -d --build --remove-orphans --force-recreate
+          docker compose exec -T alvorvia-copias copias listar | grep '^antes-de-migrar-'
+      - name: Memória em uso
+        if: always()
+        run: docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}'
+      - name: Registros, se falhou
+        if: failure()
+        run: |
+          docker ps -a
+          docker logs --tail 40 traefik || true
+          docker compose logs --tail 80

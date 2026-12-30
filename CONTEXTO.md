@@ -487,12 +487,12 @@ Resultado do C1B.2 em 2026-12-18:
 - Revisores obrigatórios do ambiente `prod` no plano atual do GitHub.
 - Carga horária e calendário do treinamento (piloto).
 
-## A VALIDAR (publicação na Hostinger, ADR-0058)
+## A VALIDAR (publicação no Dokploy, ADR-0058)
 
-- Domínio registrado e contratação do servidor (Product Owner). A pilha foi testada só no CI.
+- Memória e disco livres no servidor, e país onde ele está (Product Owner). A pilha foi testada só no CI. A Hostinger ficou como reserva.
 
 ## Próximos passos
 
 1. Respostas aos itens A VALIDAR pendentes.
 2. C10, na ordem da tabela do ciclo. Em paralelo, o primeiro ambiente AWS (staging) e a homologação dos provedores.
-3. ZapSign: criar a tela de configuração e receber um aviso real no servidor de homologação ([guia](docs/operacao/implantacao-hostinger.md)). Asaas: o Product Owner abre a conta de sandbox (homologar a C6.3).
+3. ZapSign: criar a tela de configuração e receber um aviso real no servidor de homologação ([guia](docs/operacao/implantacao-dokploy.md)). Asaas: o Product Owner abre a conta de sandbox (homologar a C6.3).

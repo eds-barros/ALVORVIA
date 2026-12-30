@@ -1,0 +1,37 @@
+# O Traefik do Dokploy recebe a internet e cuida do HTTPS. Aqui só se decide o que vai ao site e o que vai à API.
+{
+	admin off
+	auto_https off
+	servers {
+		# Só o Traefik alcança esta porta. Sem isto, o IP registrado na auditoria seria o dele.
+		trusted_proxies static private_ranges
+		trusted_proxies_strict
+	}
+}
+
+:8080 {
+	encode zstd gzip
+	header {
+		-Server
+		# Ambiente de homologação: fora dos buscadores.
+		X-Robots-Tag "noindex, nofollow"
+	}
+	request_body {
+		max_size 12MB
+	}
+
+	handle /saude-da-entrada {
+		respond 204
+	}
+	# Avisos da ZapSign e do Asaas vão direto à API; a escola é resolvida pelo endereço. O resto da API não é público.
+	handle /api/v1/webhooks/* {
+		reverse_proxy alvorvia-api:8000 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+	handle {
+		reverse_proxy alvorvia-web:3000 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+}

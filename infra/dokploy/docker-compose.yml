@@ -1,0 +1,214 @@
+# Homologação e demonstração em um servidor com Dokploy (ADR-0058). Somente dados fictícios.
+# Guia: docs/operacao/implantacao-dokploy.md. Os domínios são cadastrados no painel, que liga o HTTPS (Traefik).
+#
+# A rede do Dokploy é dividida com os outros sistemas do servidor. Só a entrada e a caixa de e-mails participam dela, e
+# os serviços que a entrada procura têm nome próprio: um "api" de outro sistema atenderia no lugar do nosso.
+
+x-comum: &comum
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+x-backend: &backend
+  <<: *comum
+  image: alvorvia-backend:dokploy
+  build:
+    context: ../..
+    dockerfile: infra/docker/backend.Dockerfile
+    target: runtime
+  cap_drop: [ALL]
+  environment: &backend-env
+    DJANGO_SETTINGS_MODULE: config.settings.homologation
+    ALVORVIA_ENVIRONMENT: homologation
+    DJANGO_ALLOWED_HOSTS: ".${DOMINIO:?cole as variáveis na aba Environment},alvorvia-api"
+    DJANGO_SECURE_SSL_REDIRECT: "false" # o Traefik já redireciona HTTP para HTTPS
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?}
+    FIELD_ENCRYPTION_KEYS: ${FIELD_ENCRYPTION_KEYS:?}
+    PII_HMAC_KEY: ${PII_HMAC_KEY:?}
+    JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?}
+    VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+    DATABASE_URL: postgres://alvorvia:${POSTGRES_PASSWORD:?}@pgbouncer:6432/alvorvia
+    DATABASE_POOL_MODE: transaction
+    REDIS_URL: redis://redis:6379/0
+    DOCUMENTS_LOCAL_ROOT: /dados/arquivos
+    TENANT_HEADER_HOSTS: alvorvia-api
+    TRUSTED_PROXY_COUNT: "1" # a entrada, ou o BFF, repassa só o IP do cliente
+    ALVORVIA_BASE_DOMAIN: ${DOMINIO}
+    ALVORVIA_CONSOLE_HOST: console.${DOMINIO}
+    EMAIL_HOST: alvorvia-emails
+    EMAIL_PORT: "1025"
+    EMAIL_USE_TLS: "false"
+    EMAIL_HOST_USER: ""
+    EMAIL_HOST_PASSWORD: ""
+    DEFAULT_FROM_EMAIL: "ALVORVIA <nao-responda@${DOMINIO}>"
+    LOG_LEVEL: INFO
+    WEB_CONCURRENCY: "3"
+  volumes: [arquivos:/dados/arquivos]
+  networks: [dados, saida]
+  # Sem banco migrado, a versão nova não sobe.
+  depends_on: &backend-espera
+    alvorvia-migrar: { condition: service_completed_successfully }
+    pgbouncer: { condition: service_started }
+    redis: { condition: service_healthy }
+
+services:
+  # Único serviço que recebe os domínios do Console e das escolas no painel (porta 8080).
+  alvorvia-entrada:
+    <<: *comum
+    image: alvorvia-entrada:dokploy
+    build: { context: entrada }
+    networks: [saida]
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/saude-da-entrada"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    depends_on: [alvorvia-api, alvorvia-web]
+
+  alvorvia-web:
+    <<: *comum
+    image: alvorvia-web:dokploy
+    build:
+      context: ../..
+      dockerfile: infra/docker/frontend.Dockerfile
+      target: runtime
+    cap_drop: [ALL]
+    environment:
+      API_INTERNAL_URL: http://alvorvia-api:8000
+      ALVORVIA_BASE_DOMAIN: ${DOMINIO}
+      ALVORVIA_CONSOLE_HOST: console.${DOMINIO}
+      SESSION_COOKIE_SECURE: "true"
+      ALVORVIA_PUBLIC_SCHEME: https
+      TRUSTED_PROXY_COUNT: "1"
+    networks: [saida]
+    mem_limit: 1g
+    depends_on: [alvorvia-api]
+
+  alvorvia-api:
+    <<: *backend
+    mem_limit: 1536m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/readyz', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 40s
+      retries: 5
+
+  alvorvia-worker:
+    <<: *backend
+    command: ["celery", "-A", "config", "worker", "-l", "info", "-Q", "default,events", "-c", "2"]
+    mem_limit: 1g
+    stop_grace_period: 60s
+
+  # Exatamente um: dois agendadores duplicariam as tarefas.
+  alvorvia-beat:
+    <<: *backend
+    command: ["celery", "-A", "config", "beat", "-l", "info", "-s", "/tmp/celerybeat-schedule"]
+    mem_limit: 384m
+
+  # Roda a cada publicação e termina. Vai direto ao banco: DDL fora do pool transacional.
+  alvorvia-migrar:
+    <<: *backend
+    restart: "no"
+    command:
+      - sh
+      - -c
+      - python manage.py migrate_schemas --shared && python manage.py migrate_schemas --tenant --executor=multiprocessing
+    environment:
+      <<: *backend-env
+      DATABASE_URL: postgres://alvorvia:${POSTGRES_PASSWORD}@postgres:5432/alvorvia
+      DATABASE_POOL_MODE: session
+    depends_on:
+      alvorvia-copia-previa: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  # Cópia antes de cada migração; termina em seguida.
+  alvorvia-copia-previa: &copias
+    <<: *comum
+    image: alvorvia-copias:dokploy
+    build: { context: copias }
+    restart: "no"
+    command: ["antes-de-migrar"]
+    environment: { PGPASSWORD: "${POSTGRES_PASSWORD}" }
+    volumes: [arquivos:/dados/arquivos, copias:/copias]
+    networks: [dados]
+    mem_limit: 512m
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # Cópia de todo dia. O terminal deste serviço também lista, confere e restaura.
+  alvorvia-copias:
+    <<: *copias
+    restart: unless-stopped
+    command: ["diaria"]
+
+  postgres:
+    <<: *comum
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: alvorvia
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: alvorvia
+    volumes: [banco:/var/lib/postgresql/data]
+    networks: [dados]
+    shm_size: 256m
+    mem_limit: 2g
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alvorvia -d alvorvia"]
+      interval: 5s
+      retries: 12
+
+  pgbouncer:
+    <<: *comum
+    image: edoburu/pgbouncer:v1.26.2-p0
+    environment:
+      DB_HOST: postgres
+      DB_NAME: alvorvia
+      DB_USER: alvorvia
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      LISTEN_PORT: "6432"
+      POOL_MODE: transaction
+      AUTH_TYPE: scram-sha-256
+      MAX_CLIENT_CONN: "200"
+      DEFAULT_POOL_SIZE: "20"
+    networks: [dados]
+    mem_limit: 128m
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  redis:
+    <<: *comum
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [filas:/data]
+    networks: [dados]
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  # Guarda os e-mails do sistema sem enviar a ninguém. Tem convites dentro: a tela exige usuário e senha.
+  alvorvia-emails:
+    <<: *comum
+    image: axllent/mailpit:v1.29
+    environment:
+      MP_MAX_MESSAGES: "2000"
+      MP_UI_AUTH: ${EMAILS_ACESSO:?}
+    networks: [saida]
+    mem_limit: 128m
+
+networks:
+  # Sem saída para a internet e sem porta publicada.
+  dados: { internal: true }
+  saida:
+
+volumes:
+  banco:
+  arquivos:
+  filas:
+  copias:

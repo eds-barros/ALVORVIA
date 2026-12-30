@@ -11,6 +11,7 @@ Guias para quem mantém o ALVORVIA no ar. Os comandos AWS usam `<amb>` para `dev
 | [testes-ponta-a-ponta.md](testes-ponta-a-ponta.md) | Conferir os fluxos críticos em um navegador real antes de publicar |
 | [implantacao-em-producao.md](implantacao-em-producao.md) | Criar o ambiente, publicar ou voltar uma versão |
 | [implantacao-hostinger.md](implantacao-hostinger.md) | Publicar o ambiente de homologação e demonstração em um único servidor |
+| [implantacao-dokploy.md](implantacao-dokploy.md) | Publicar a homologação e demonstração no servidor com Dokploy |
 | [migracao-do-legado.md](migracao-do-legado.md) | Trazer os dados de uma escola e conferir se fecham |
 | [virada-e-acompanhamento.md](virada-e-acompanhamento.md) | Decidir o go-live, conduzir o dia da virada e as semanas seguintes |
 | [aceite-do-piloto.md](aceite-do-piloto.md) | Conduzir a sessão de aceite com a escola piloto e assinar o termo |
