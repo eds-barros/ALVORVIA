@@ -374,7 +374,7 @@ Resultado do C1B.2 em 2026-12-18:
 - Efetivação continua manual depois da assinatura.
 - Laudo médico, decisão judicial e "outro" não podem ser exigidos.
 - Texto do contrato: responsabilidade do jurídico de cada escola.
-- Adaptador real (Clicksign ou ZapSign): depende das contas de sandbox.
+- Adaptador real: ZapSign, escrito em 2026-12-29 e em homologação ([zapsign.md](docs/arquitetura/integracoes/zapsign.md)).
 - Exceção do `pillow` (CVE-2026-137940) no portão `security`, aprovada em 2026-12-25 e **válida até 2027-03-31**: atualizar o pacote quando houver correção (ADR-0033).
 
 ## A VALIDAR (C4.1)
@@ -387,7 +387,7 @@ Resultado do C1B.2 em 2026-12-18:
 
 ## A VALIDAR (C3.4)
 
-- Escolha final do provedor de assinatura (Clicksign ou ZapSign): depende de sandbox e de propostas comerciais. A comparação no ADR-0018 não foi verificada.
+- Provedor de assinatura: ZapSign, escolhida pelo Product Owner em 2026-12-29. Faltam a proposta comercial e o plano que inclui a API.
 - AV-05 (nível mínimo de assinatura) e E6/AV-01 (dados no Brasil) continuam com Jurídico e DPO.
 - Regras do painel de início: aviso 15 dias antes do fim do período; alerta para comunicados com menos de 80% de confirmação; eventos dos próximos 30 dias.
 
@@ -491,4 +491,4 @@ Resultado do C1B.2 em 2026-12-18:
 
 1. Respostas aos itens A VALIDAR pendentes.
 2. C10, na ordem da tabela do ciclo. Em paralelo, o primeiro ambiente AWS (staging) e a homologação dos provedores.
-3. Em **2026-12-28**, o Product Owner abre as contas de sandbox do Asaas (homologar a C6.3) e do provedor de assinatura, Clicksign ou ZapSign (escrever o adaptador real).
+3. ZapSign: assinar um contrato de teste e concluir a homologação; depois, a tela de configuração. Asaas: o Product Owner abre a conta de sandbox (homologar a C6.3).

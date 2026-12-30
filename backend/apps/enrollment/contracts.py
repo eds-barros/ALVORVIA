@@ -293,6 +293,12 @@ def _sync(contract: Contract) -> None:
                 contract.status = _CLOSED[envelope.status]
                 contract.next_attempt_at = None
                 _audit(contract, S.SENT)
+            elif contract.expires_at and contract.expires_at <= timezone.now():
+                # Nem todo provedor encerra o que venceu (a ZapSign mantém "pendente"): encerra-se nos dois lados.
+                provider.cancel_envelope(contract.external_id)
+                contract.status = S.EXPIRED
+                contract.next_attempt_at = None
+                _audit(contract, S.SENT)
     except Exception as exc:  # a varredura consulta de novo; o contrato segue aguardando
         contract.refresh_from_db()
         contract.last_error = type(exc).__name__

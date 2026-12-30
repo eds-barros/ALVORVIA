@@ -19,7 +19,7 @@ As afirmações sobre fornecedores vêm de conhecimento geral de mercado e **nã
 
 1. Adotar um **provedor nacional de assinatura eletrônica com API e webhook**, com conta em nome da instituição (credenciais por tenant, coerente com Q-07 e ADR-0009).
 2. Selecionar pelos critérios abaixo em um **spike técnico de 3 dias no ciclo C3**, antes do ciclo Matrícula.
-3. **Candidato preferencial:** Clicksign. **Segundo candidato:** ZapSign. D4Sign e DocuSign ficam como alternativas.
+3. **Candidato preferencial:** ZapSign, por escolha do Product Owner em 2026-12-29 (ver a seção 4 do resultado do spike). **Segundo candidato:** Clicksign. D4Sign e DocuSign ficam como alternativas.
 4. O documento assinado e o relatório de evidências são **copiados para o S3 do tenant** (ADR-0012), e a validade do contrato não depende da permanência do arquivo no provedor.
 
 ### Critérios eliminatórios
@@ -139,3 +139,18 @@ A pontuação abaixo é **preliminar**. Ela vem de conhecimento geral de mercado
 - **Pronto:** fluxo completo do contrato, webhook `/api/v1/webhooks/<provider>/<tenant_token>/`, varredura, novas tentativas e contingência em papel ([ADR-0033](0033-contrato-por-modelo-e-assinatura-assincrona.md)), exercitados com o adaptador falso.
 - **Falta:** o adaptador real. Ele não foi escrito sem sandbox porque a API dos fornecedores não foi verificada.
 - **Ao integrar:** registrar o adaptador em `adapters/registry.py`, rodar o teste de contrato contra o sandbox, conferir se o provedor devolve o hash do documento original (exigido por `_sync`) e criar a tela de credenciais.
+
+### 4. ZapSign no ambiente de testes (2026-12-29)
+
+O Product Owner abriu a conta na ZapSign, que passa a ser a primeira opção. A Clicksign fica como alternativa; trocar exige só outro adaptador.
+
+| Critério | Resultado |
+|---|---|
+| E1 (envio, signatários e ordem) | Envio com um signatário confirmado; ordem entre vários não testada |
+| E2 (avisos) | Adaptador pronto; aviso real exige endereço público |
+| E3 (autenticação extra) | Código por e-mail aceito |
+| E4 (PDF assinado e evidências) | Pendente: a página de assinatura tem verificação contra robôs e precisa de uma pessoa |
+| E5 (ambiente de testes) | Confirmado |
+| E6 (LGPD) | **A VALIDAR** (DPO) |
+
+Faltam a proposta comercial e a confirmação do plano que inclui a API. Detalhes: [zapsign.md](../arquitetura/integracoes/zapsign.md).

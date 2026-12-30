@@ -610,7 +610,7 @@ class SignatureWebhookView(APIView):
     @extend_schema(
         tags=["webhooks"],
         request=OpenApiTypes.OBJECT,
-        responses={202: None, 401: None, 404: None},
+        responses={200: None, 401: None, 404: None},
         auth=[],
         operation_id="signature_webhook",
     )
@@ -624,4 +624,4 @@ class SignatureWebhookView(APIView):
             contracts.receive_webhook(provider, request._request.body, request.headers)
         except SignatureError:
             raise AuthenticationFailedError("Assinatura do aviso inválida.", code="webhook_invalid") from None
-        return Response(status=status.HTTP_202_ACCEPTED)
+        return Response(status=status.HTTP_200_OK)  # a ZapSign reenvia o aviso se não for 200

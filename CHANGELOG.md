@@ -4,6 +4,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — assinatura eletrônica com a ZapSign (2026-12-29)
+
+- Adaptador da ZapSign, em homologação no ambiente de testes; produção bloqueada (`SIGNATURE_ALLOW_PRODUCTION`). ADR-0018.
+- Contrato com prazo vencido é encerrado pelo sistema, também no provedor.
+- O aviso do provedor de assinatura passa a responder HTTP 200, em vez de 202.
+
 ### Adicionado — ciclo C10.5 (2026-12-29)
 
 - Almoxarifado (`/app/almoxarifado`): itens, locais por unidade, saldo, estoque mínimo, entradas, saídas, transferências e contagens. ADR-0057.

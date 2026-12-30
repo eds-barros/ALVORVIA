@@ -194,6 +194,10 @@ DOCUMENTS_SCAN_INLINE = env.bool("DOCUMENTS_SCAN_INLINE", default=False)
 
 # Assinatura eletrônica (ADR-0018): o adaptador falso só vale em desenvolvimento e testes.
 SIGNATURE_ALLOW_FAKE = False
+# Só ligar depois da homologação do adaptador no ambiente de testes, registrada no ADR-0018.
+SIGNATURE_ALLOW_PRODUCTION = env.bool("SIGNATURE_ALLOW_PRODUCTION", default=False)
+SIGNATURE_TIMEOUT_SECONDS = env.float("SIGNATURE_TIMEOUT_SECONDS", default=20.0)
+SIGNATURE_USER_AGENT = env.str("SIGNATURE_USER_AGENT", default="erp-escolar/1.0")
 
 # Gateway de pagamento (ADR-0017, ADR-0041). O adaptador falso só vale em desenvolvimento e testes.
 PAYMENT_ALLOW_FAKE = False

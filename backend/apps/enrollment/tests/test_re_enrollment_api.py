@@ -265,7 +265,7 @@ def test_contrato_gerado_com_o_pedido(api: Any, campaign: dict[str, Any], make_m
     with schema_context(campaign["tenant"].schema_name):
         institution.set_parameter("enrollment.require_contract", True, unit_id=None, actor_id=ACTOR)
         IntegrationConfig.objects.create(
-            kind="signature", provider="fake", webhook_token=uuid.uuid4().hex, is_active=True
+            kind="signature", provider="fake", webhook_token=uuid.uuid4().hex, is_active=True, is_sandbox=True
         )
         publish_template(contracts.TEMPLATE_CODE, title="Contrato", body="Aluno: {{aluno_nome}}", actor_id=ACTOR)
         people.set_contacts(campaign["mother"], [people.ContactInput("email", "rita@example.com", True)])

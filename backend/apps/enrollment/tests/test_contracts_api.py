@@ -16,7 +16,7 @@ from apps.audit.models import AuditEntry
 from apps.core.models import IntegrationConfig, OutboxEvent
 from apps.documents.interfaces import UploadedFile, read_document, versions_of
 from apps.enrollment import contracts, tasks
-from apps.enrollment.adapters.registry import fake_provider
+from apps.enrollment.adapters.registry import active_config, fake_provider, provider_for
 from apps.enrollment.adapters.signature import SIGNATURE_HEADER, SignatureError
 from apps.enrollment.models import Contract, EnrollmentDocumentCheck
 from apps.enrollment.tests.test_enrollment_api import (  # noqa: F401
@@ -169,8 +169,8 @@ def test_assinatura_eletronica_pelo_webhook(api: Any, ready: dict[str, Any]) -> 
     assert hook(f"fake/{token}", "0" * 64) == 401
     with schema_context(tenant.schema_name):
         assert Contract.objects.get(id=contract_id).status == "sent"
-    assert hook(f"fake/{token}", good) == 202
-    assert hook(f"fake/{token}", good) == 202  # entrega repetida não duplica nada
+    assert hook(f"fake/{token}", good) == 200
+    assert hook(f"fake/{token}", good) == 200  # entrega repetida não duplica nada
     with schema_context(tenant.schema_name):
         contract.refresh_from_db()
         assert contract.status == "signed" and contract.evidence["envelope_id"] == contract.external_id
@@ -322,3 +322,32 @@ def test_aluno_adulto_responde_por_si_uma_vez(api: Any, ready: dict[str, Any]) -
     enrollment = _enroll(api, host, ready, "adult", "adult_person", over_capacity_reason="Teste").json()
     docs = _reqs(api, {**ready, "enrollment": enrollment["id"]})["documents"]
     assert [(d["kind"], d["person_name"]) for d in docs] == [("rg", "Caio Adulto")]
+
+
+def test_prazo_vencido_encerra_nos_dois_lados(api: Any, ready: dict[str, Any]) -> None:
+    contract_id = _contract(api, ready, electronic=True)
+    with schema_context(ready["tenant"].schema_name):
+        contract = Contract.objects.get(id=contract_id)
+        Contract.objects.update(expires_at=timezone.now() - timedelta(minutes=1))
+        assert contracts.process(contract.id) == "expired"
+        assert fake_provider().get_envelope(contract.external_id).status == "cancelled"
+    assert _contract(api, ready, electronic=True) != contract_id
+
+
+def test_configura_a_zapsign_sem_expor_a_chave(
+    api: Any, ready: dict[str, Any], settings: Any, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    schema = ready["tenant"].schema_name
+    with pytest.raises(CommandError):
+        call_command("configure_signature", schema=schema, provider="zapsign", token_env="SEM_CHAVE")
+    monkeypatch.setenv("CHAVE_ZAPSIGN", "chave-de-teste")
+    with pytest.raises(CommandError):
+        call_command(
+            "configure_signature", schema=schema, provider="zapsign", token_env="CHAVE_ZAPSIGN", production=True
+        )
+    call_command("configure_signature", schema=schema, provider="zapsign", token_env="CHAVE_ZAPSIGN")
+    assert "chave-de-teste" not in capsys.readouterr().out
+    with schema_context(schema):
+        assert provider_for("zapsign").api_token == "chave-de-teste"  # type: ignore[attr-defined]
+        IntegrationConfig.objects.filter(is_active=True).update(is_sandbox=False)
+        assert active_config() is None  # produção bloqueada até a homologação

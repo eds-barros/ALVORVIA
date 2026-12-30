@@ -12033,7 +12033,7 @@ paths:
               type: object
               additionalProperties: {}
       responses:
-        '202':
+        '200':
           description: No response body
         '401':
           description: No response body

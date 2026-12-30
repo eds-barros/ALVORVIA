@@ -22512,7 +22512,7 @@ export interface operations {
         };
         responses: {
             /** @description No response body */
-            202: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

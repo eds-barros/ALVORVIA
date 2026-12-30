@@ -93,7 +93,9 @@ stateDiagram-v2
 
 ### Ativar a assinatura eletrônica
 
-Em desenvolvimento: `manage.py configure_signature --schema <schema> --provider fake`. A tela mostra "Simular assinatura" só com esse provedor. Em produção ainda não há provedor disponível; use o contrato em papel.
+Em desenvolvimento: `manage.py configure_signature --schema <schema> --provider fake`. A tela mostra "Simular assinatura" só com esse provedor.
+
+Com a ZapSign, no ambiente de testes: ver [zapsign.md](../arquitetura/integracoes/zapsign.md#4-configurar). A produção segue bloqueada até o fim da homologação; use o contrato em papel.
 
 ## 4. API (`/api/v1/enrollment/`, módulo `enrollment`)
 
@@ -109,7 +111,7 @@ Em desenvolvimento: `manage.py configure_signature --schema <schema> --provider 
 | `POST contracts/{id}/sign-on-paper/` · `resend/` · `cancel/` · `download/` | manage | Registrar papel · reenviar · cancelar · abrir PDF |
 | `GET/POST document-requirements/`, `DELETE document-requirements/{id}/` | `enrollment.settings.manage` | Documentos exigidos |
 | `GET/POST contract-template/` | `enrollment.settings.manage` | Modelo em uso · publicar versão |
-| `POST /api/v1/webhooks/{provider}/{token}/` | token da URL e HMAC | Aviso do provedor |
+| `POST /api/v1/webhooks/{provider}/{token}/` | token da URL e segredo do provedor | Aviso do provedor |
 | `GET class-groups/?unit_id&academic_period_id` | view | Turmas com capacidade, ocupadas e livres |
 | `GET students/?q=` | manage | Busca de alunos nas unidades do ator |
 | `GET students/{id}/guardians/` | manage | Opções de responsável financeiro |
