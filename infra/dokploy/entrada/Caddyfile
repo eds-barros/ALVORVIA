@@ -3,9 +3,8 @@
 	admin off
 	auto_https off
 	servers {
-		# Só o Traefik alcança esta porta. Sem isto, o IP registrado na auditoria seria o dele.
+		# Mantém o "https" informado pelo Traefik, único que alcança esta porta.
 		trusted_proxies static private_ranges
-		trusted_proxies_strict
 	}
 }
 
@@ -23,15 +22,17 @@
 	handle /saude-da-entrada {
 		respond 204
 	}
+	# O IP do cliente é o que o Traefik viu (X-Real-Ip). Ele descarta o que o cliente mandar nesse cabeçalho.
+
 	# Avisos da ZapSign e do Asaas vão direto à API; a escola é resolvida pelo endereço. O resto da API não é público.
 	handle /api/v1/webhooks/* {
 		reverse_proxy alvorvia-api:8000 {
-			header_up X-Forwarded-For {client_ip}
+			header_up X-Forwarded-For {header.X-Real-Ip}
 		}
 	}
 	handle {
 		reverse_proxy alvorvia-web:3000 {
-			header_up X-Forwarded-For {client_ip}
+			header_up X-Forwarded-For {header.X-Real-Ip}
 		}
 	}
 }

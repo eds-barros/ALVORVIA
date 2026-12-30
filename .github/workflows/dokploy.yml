@@ -79,7 +79,7 @@ jobs:
           docker network connect dokploy-network entrada-teste
           docker start entrada-teste
           for _ in $(seq 20); do
-            curl -skf --resolve eco.test:443:127.0.0.1 -H 'X-Forwarded-For: 6.6.6.6' https://eco.test/ > /tmp/eco && break
+            curl -skf --resolve eco.test:443:127.0.0.1 -H 'X-Forwarded-For: 6.6.6.6' -H 'X-Real-Ip: 6.6.6.6' https://eco.test/ > /tmp/eco && break
             sleep 1
           done
           cat /tmp/eco
