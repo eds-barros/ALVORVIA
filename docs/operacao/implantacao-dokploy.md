@@ -75,7 +75,15 @@ No painel, abra o terminal do contêiner `alvorvia-api` e entre na pasta do sist
     python manage.py create_demo_tenant demo "Escola Demonstração" direcao@exemplo.com.br "Nome da Direção"
     ```
 
-3. Abra `https://emails.alvorvia.exemplo.com.br` com o usuário e a senha de `EMAILS_ACESSO` e siga o convite. O administrador configura a segunda etapa de login com um aplicativo autenticador.
+3. Preencha a escola com dados fictícios: 60 alunos em 5 turmas, notas, chamada, mensalidades, contas a pagar, estoque e uma matrícula pronta para assinar. O e-mail deve ser **seu**: é ele que recebe o contrato de teste da ZapSign.
+
+    ```bash
+    python manage.py fill_demo_tenant demo voce@exemplo.com.br
+    ```
+
+    O comando só aceita escola sem unidades cadastradas e não mistura dados. Ele também convida uma professora e uma responsável, sem criar senha.
+
+4. Abra `https://emails.alvorvia.exemplo.com.br` com o usuário e a senha de `EMAILS_ACESSO` e siga o convite. O administrador configura a segunda etapa de login com um aplicativo autenticador.
 
 Nenhum e-mail do ALVORVIA sai do servidor. Os da ZapSign e do Asaas são enviados por eles e chegam de verdade: use só endereços seus.
 
@@ -105,6 +113,8 @@ Com o endereço no ar, siga a página da [ZapSign](../arquitetura/integracoes/za
 ```bash
 bash -c 'cd /app && read -rs ZAPSIGN_SANDBOX_TOKEN && export ZAPSIGN_SANDBOX_TOKEN && python manage.py configure_signature --schema t_demo --provider zapsign --token-env ZAPSIGN_SANDBOX_TOKEN'
 ```
+
+O comando também cadastra o aviso na conta da ZapSign. Para testar: **Matrículas › Aurora Exemplo da Assinatura › Enviar para assinatura eletrônica**, assine pelo e-mail recebido e confira a situação na mesma tela.
 
 O [Asaas](../arquitetura/integracoes/asaas.md) é configurado na tela Financeiro › Gateway.
 

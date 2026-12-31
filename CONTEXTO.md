@@ -489,7 +489,8 @@ Resultado do C1B.2 em 2026-12-18:
 
 ## A VALIDAR (publicação no Dokploy, ADR-0058)
 
-- Memória e disco livres no servidor, e país onde ele está (Product Owner). A pilha foi testada só no CI. A Hostinger ficou como reserva.
+- País onde o servidor está (Product Owner). Publicado e acessível desde 2026-12-30; ADR-0058 aceito em 2026-12-31. A Hostinger ficou como reserva.
+- Restauração de cópia e aviso real da ZapSign ainda não testados no servidor.
 
 ## Próximos passos
 

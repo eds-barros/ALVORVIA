@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from apps.core.api.pagination import MappedQuery
 from apps.identity.authentication import session_claims
 from apps.identity.models import TenantMembership, User
-from apps.identity.services.accounts import invite_user, send_invitation, set_membership_status
+from apps.identity.services.accounts import invite_user, public_url, send_invitation, set_membership_status
 from apps.identity.services.auth import mfa_satisfied
 from apps.identity.tokens import CTX_PLATFORM, CTX_SUPPORT, CTX_TENANT, SessionClaims
 
@@ -126,6 +126,7 @@ __all__ = [
     "invite_user",
     "list_members",
     "mfa_satisfied",
+    "public_url",
     "resend_invitation",
     "session_claims",
     "set_membership_status",

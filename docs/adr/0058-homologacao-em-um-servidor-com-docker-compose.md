@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Proposto |
+| Status | Aceito (2026-12-31) |
 | Data | 2026-12-30 |
 | Decisores | Product Owner, Arquitetura, Infraestrutura |
 | Requisitos relacionados | RNF-SEG-02, RNF-DIS-01; ADR-0008, ADR-0012, ADR-0017, ADR-0018, ADR-0051 |

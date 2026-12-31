@@ -4,6 +4,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — demonstração e aviso da ZapSign (2026-12-31)
+
+- Comando `fill_demo_tenant`: preenche uma escola vazia com dados fictícios coerentes. Só funciona em homologação ou no computador local.
+- `configure_signature` cadastra o aviso na conta da ZapSign e apaga o anterior.
+- ADR-0058 aceito.
+
 ### Adicionado — publicação no Dokploy (2026-12-30)
 
 - Pilha para o painel Dokploy (`infra/dokploy`): cópia do banco antes de cada migração e todo dia, restauração pelo terminal do painel e caixa de e-mails com senha. ADR-0058.

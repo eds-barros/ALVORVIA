@@ -137,7 +137,7 @@ class ZapSignProvider:
     webhook_secret: str
     is_sandbox: bool
 
-    def _call(self, method: str, path: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
+    def _send(self, method: str, path: str, body: dict[str, Any] | None = None) -> bytes:
         base = SANDBOX_URL if self.is_sandbox else PRODUCTION_URL
         headers = {
             "Authorization": f"Bearer {self.api_token}",
@@ -146,9 +146,11 @@ class ZapSignProvider:
             "Content-Type": "application/json",
         }
         payload = None if body is None else json.dumps(body).encode()
-        request = urllib.request.Request(f"{base}{path}", data=payload, headers=headers, method=method)  # noqa: S310 (base fixa em https)
+        return _read(urllib.request.Request(f"{base}{path}", data=payload, headers=headers, method=method))  # noqa: S310 (base fixa em https)
+
+    def _call(self, method: str, path: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
         try:
-            data = json.loads(_read(request))
+            data = json.loads(self._send(method, path, body))
         except ValueError:
             raise SignatureError("invalid_response") from None
         if not isinstance(data, dict):
@@ -192,6 +194,18 @@ class ZapSignProvider:
         reason = "Contrato cancelado pela escola."
         self._call("POST", "/refuse/", {"doc_token": envelope_id, "rejected_reason": reason})
         return self.get_envelope(envelope_id)
+
+    def register_webhook(self, url: str) -> int:
+        """Cadastra na conta da escola o endereço que recebe os avisos. Tipo vazio: todos os eventos."""
+        secret = {"name": WEBHOOK_HEADER, "value": self.webhook_secret}
+        data = self._call("POST", "/user/company/webhook/", {"url": url, "type": "", "headers": [secret]})
+        try:
+            return int(data["id"])
+        except (KeyError, TypeError, ValueError):
+            raise SignatureError("invalid_response") from None
+
+    def remove_webhook(self, webhook_id: int) -> None:
+        self._send("DELETE", "/user/company/webhook/delete/", {"id": webhook_id})
 
     def parse_webhook(self, body: bytes, headers: Mapping[str, str]) -> WebhookEvent:
         received = headers.get(WEBHOOK_HEADER, "")

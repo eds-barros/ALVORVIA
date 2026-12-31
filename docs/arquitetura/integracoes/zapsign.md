@@ -30,6 +30,7 @@ Sem o aviso, a varredura consulta o contrato de hora em hora.
 | Autenticação | `Authorization: Bearer`, com a chave da conta da escola |
 | Signatário | Assinatura na tela mais código por e-mail (`assinaturaTela-tokenEmail`); nome e e-mail travados |
 | Aviso | `POST /api/v1/webhooks/zapsign/<token>/`, com o segredo no cabeçalho `X-Webhook-Token` |
+| Cadastro do aviso | `POST /user/company/webhook/`, com todos os eventos e o cabeçalho; troca de chave usa `DELETE /user/company/webhook/delete/` |
 | Resposta ao aviso | Só HTTP 200 conta; qualquer outra gera reenvio |
 | Evidências guardadas | Hash do original e, por signatário, nome, e-mail, autenticação, data e IP |
 | Limite | 500 requisições por minuto |
@@ -50,7 +51,9 @@ A chave fica em uma variável de ambiente, nunca na linha de comando:
 
 `manage.py configure_signature --schema <schema> --provider zapsign --token-env ZAPSIGN_SANDBOX_TOKEN`
 
-A tela de configuração ainda não existe. O cadastro do aviso no painel da ZapSign também não está automatizado: exige um endereço público (staging).
+O comando gera o segredo e cadastra o aviso na conta da escola. Ao trocar a configuração, apaga o aviso anterior, que passaria a receber 404. Se a ZapSign recusar o cadastro, nada muda no sistema. Em endereço local (`http`), o aviso não é cadastrado e vale a varredura.
+
+A tela de configuração ainda não existe.
 
 ## 5. A confirmar
 

@@ -133,6 +133,18 @@ def test_nao_baixa_de_endereco_estranho(serve: Any, url: str | None) -> None:
         provider.download("d-1")
 
 
+def test_cadastra_e_remove_o_aviso(serve: Any) -> None:
+    server = serve({"POST /user/company/webhook/": {"id": 7}, "DELETE /user/company/webhook/delete/": b""})
+    assert provider.register_webhook("https://a.example/x/") == 7
+    provider.remove_webhook(7)
+    sent = [json.loads(r.data) for r in server.sent]
+    assert sent[0]["headers"] == [{"name": zapsign.WEBHOOK_HEADER, "value": "segredo"}]
+    assert (sent[0]["url"], sent[1]) == ("https://a.example/x/", {"id": 7})
+    serve({"POST /user/company/webhook/": {}})
+    with pytest.raises(SignatureError):
+        provider.register_webhook("https://a.example/x/")
+
+
 def test_aviso_exige_o_segredo() -> None:
     body = json.dumps(doc(status="signed") | {"event_type": "doc_signed"}).encode()
     event = provider.parse_webhook(body, {zapsign.WEBHOOK_HEADER: "segredo"})

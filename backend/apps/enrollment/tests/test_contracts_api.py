@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import uuid
 from datetime import timedelta
 from typing import Any
@@ -18,6 +19,7 @@ from apps.documents.interfaces import UploadedFile, read_document, versions_of
 from apps.enrollment import contracts, tasks
 from apps.enrollment.adapters.registry import active_config, fake_provider, provider_for
 from apps.enrollment.adapters.signature import SIGNATURE_HEADER, SignatureError
+from apps.enrollment.adapters.zapsign import ZapSignProvider
 from apps.enrollment.models import Contract, EnrollmentDocumentCheck
 from apps.enrollment.tests.test_enrollment_api import (  # noqa: F401
     ACTOR,
@@ -354,6 +356,7 @@ def test_configura_a_zapsign_sem_expor_a_chave(
     api: Any, ready: dict[str, Any], settings: Any, monkeypatch: pytest.MonkeyPatch, capsys: Any
 ) -> None:
     schema = ready["tenant"].schema_name
+    settings.ALVORVIA_PUBLIC_SCHEME = "http"  # endereço local: nada é cadastrado na ZapSign
     with pytest.raises(CommandError):
         call_command("configure_signature", schema=schema, provider="zapsign", token_env="SEM_CHAVE")
     monkeypatch.setenv("CHAVE_ZAPSIGN", "chave-de-teste")
@@ -367,3 +370,38 @@ def test_configura_a_zapsign_sem_expor_a_chave(
         assert provider_for("zapsign").api_token == "chave-de-teste"  # type: ignore[attr-defined]
         IntegrationConfig.objects.filter(is_active=True).update(is_sandbox=False)
         assert active_config() is None  # produção bloqueada até a homologação
+
+
+def test_configurar_cadastra_o_aviso_e_troca_o_anterior(
+    ready: dict[str, Any], settings: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    schema, calls = ready["tenant"].schema_name, []
+    ids = iter((1, 2))
+
+    def register(self: Any, url: str) -> int:
+        calls.append(url)
+        return next(ids)
+
+    monkeypatch.setattr(ZapSignProvider, "register_webhook", register)
+    monkeypatch.setattr(ZapSignProvider, "remove_webhook", lambda self, item: calls.append(item))
+    monkeypatch.setenv("CHAVE_ZAPSIGN", "chave-de-teste")
+    settings.ALVORVIA_PUBLIC_SCHEME = "https"
+
+    def configure() -> IntegrationConfig:
+        call_command("configure_signature", schema=schema, provider="zapsign", token_env="CHAVE_ZAPSIGN")
+        with schema_context(schema):
+            return IntegrationConfig.objects.get(is_active=True, kind="signature")
+
+    first = configure()
+    assert calls[0].startswith("https://") and calls[0].endswith(f"/api/v1/webhooks/zapsign/{first.webhook_token}/")
+    second = configure()
+    assert calls[2] == 1 and json.loads(second.encrypted_credentials)["webhook_id"] == 2
+
+    def refuse(self: Any, url: str) -> int:
+        raise SignatureError("http_403")
+
+    monkeypatch.setattr(ZapSignProvider, "register_webhook", refuse)
+    with pytest.raises(CommandError, match="Nada foi alterado"):
+        configure()
+    with schema_context(schema):
+        assert IntegrationConfig.objects.get(is_active=True, kind="signature").id == second.id
