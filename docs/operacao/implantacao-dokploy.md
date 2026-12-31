@@ -61,7 +61,7 @@ Clique em **Deploy**. A primeira vez demora mais, porque constrói tudo. A ordem
 
 ## 6. Primeiro acesso
 
-No painel, abra o terminal do contêiner `alvorvia-api`:
+No painel, abra o terminal do contêiner `alvorvia-api` e entre na pasta do sistema com `cd /app` (o terminal do Dokploy abre em `/`):
 
 1. Crie a sua conta da plataforma. O comando pede e-mail e senha:
 
@@ -103,7 +103,7 @@ A cópia roda todo dia às 3h15 (Brasília) e antes de cada migração. Ficam as
 Com o endereço no ar, siga a página da [ZapSign](../arquitetura/integracoes/zapsign.md). No terminal de `alvorvia-api`, a chave é lida sem aparecer na tela:
 
 ```bash
-bash -c 'read -rs ZAPSIGN_SANDBOX_TOKEN && export ZAPSIGN_SANDBOX_TOKEN && python manage.py configure_signature --schema t_demo --provider zapsign --token-env ZAPSIGN_SANDBOX_TOKEN'
+bash -c 'cd /app && read -rs ZAPSIGN_SANDBOX_TOKEN && export ZAPSIGN_SANDBOX_TOKEN && python manage.py configure_signature --schema t_demo --provider zapsign --token-env ZAPSIGN_SANDBOX_TOKEN'
 ```
 
 O [Asaas](../arquitetura/integracoes/asaas.md) é configurado na tela Financeiro › Gateway.
